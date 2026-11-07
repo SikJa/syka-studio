@@ -6,7 +6,7 @@
 // they overflow: the end of the streaming text stays right above the
 // composer, a wheel-up lets go, scrolling back near the bottom pins again.
 
-import { For, Show, createEffect, createSignal, createMemo, on } from "solid-js";
+import { For, Show, createEffect, createSignal, createMemo, on, onCleanup, onMount } from "solid-js";
 
 import type { Item } from "@diffusionstudio/agent-chat";
 
@@ -16,6 +16,9 @@ import { createStickToBottom } from "./stick-to-bottom";
 import { transcriptPresentation } from './transcript-visibility';
 import { turnTraces } from './thinking-entries';
 import { MirelThinking } from './mirel-messages';
+import { createElement } from 'react';
+import { createRoot } from '@/lib/react-root';
+import { MessageRail, RailWindow, messageAnchorId } from '@/mirel-chat/features/agents/proximity/MessageRail';
 
 type TranscriptProps = {
   items: Item[];
@@ -69,7 +72,13 @@ export function Transcript(props: TranscriptProps) {
   createEffect(on([() => props.chatKey, () => props.items.length > 0], pin));
   createEffect(on(() => props.chatKey, () => setShown(PAGE), { defer: true }));
 
+  // Syka Code's message rail, in the chat's left margin: one dash per message,
+  // a preview with a bookmark on hover; a message beyond «Ver anteriores» is shown first.
+  const railItems = createMemo(() => presentation().messages);
+  const reveal = (id: string) => { setShown(presentation().messages.length); return document.getElementById(messageAnchorId(id)); };
+
   return (
+    <div class="syka-chat-rail-host relative flex min-h-0 flex-1 flex-col" data-rail={railItems().filter(item => item.kind === 'user' || item.kind === 'assistant').length > 1 ? '' : undefined}>
     <div ref={setScrollEl} tabIndex={0} aria-label="Mensajes del chat" class="syka-chat-transcript min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
       <div class="syka-chat-transcript-content flex flex-col gap-2 px-4 pb-2 pt-4">
         <Show when={hidden() > 0}>
@@ -78,15 +87,28 @@ export function Transcript(props: TranscriptProps) {
           </button>
         </Show>
         <For each={visibleIds()}>
-          {(id) => <>
+          {(id) => <div id={messageAnchorId(id)} class="flex flex-col gap-2">
             <Show when={traces().get(id)}>{trace => <MirelThinking items={trace()} thinking={false} />}</Show>
             <ChatItem item={byId().get(id)!} />
-          </>}
+          </div>}
         </For>
         <Show when={props.waiting || (props.running && !responding())}>
           <TurnActivity items={presentation().activity} waiting={props.waiting} responding={responding()} />
         </Show>
       </div>
     </div>
+    <ChatRail chatKey={props.chatKey} items={railItems()} reveal={reveal} />
+    </div>
   );
+}
+
+function ChatRail(props: { chatKey: string; items: Item[]; reveal: (id: string) => HTMLElement | null }) {
+  let host!: HTMLDivElement;
+  let root: ReturnType<typeof createRoot> | undefined;
+  onMount(() => {
+    root = createRoot(host);
+    createEffect(() => root!.render(createElement(RailWindow, null, createElement(MessageRail, { threadId: props.chatKey, items: props.items, reveal: props.reveal, className: 'h-auto! py-8' }))));
+  });
+  onCleanup(() => root?.unmount());
+  return <div ref={host} class="syka-chat-rail contents" />;
 }

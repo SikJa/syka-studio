@@ -1,0 +1,21 @@
+/* Syka Studio: the message rail in the chat's 40 px left margin. Syka Code's rail
+   sits in a wide gutter (mx-8 and a 110 px strip per dash); here the strip is the
+   margin, so the transparent buttons never cover the text or block its clicks.
+   The dash still stretches over the text on hover, as in Syka Code. */
+.syka-chat-rail nav > div { margin-inline: 0 !important; }
+.syka-chat-rail nav button { width: 36px !important; overflow: visible; }
+
+/* Syka Code's «emerge» (at-emerge-down) for the preview and the marked list. */
+@keyframes syka-rail-emerge {
+  from { opacity: 0; transform: translateY(calc(-50% + 4px)) scale(0.98); }
+  to { opacity: 1; transform: translateY(-50%); }
+}
+@keyframes syka-rail-emerge-panel {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+[role="tooltip"].syka-rail-emerge { animation: syka-rail-emerge 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+[role="dialog"].syka-rail-emerge { animation: syka-rail-emerge-panel 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .syka-rail-emerge { animation: none !important; }
+}

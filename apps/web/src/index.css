@@ -54,6 +54,11 @@
   --color-subtle: color-mix(in srgb, var(--foreground) 3%, transparent);
   --color-fill-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
   --shadow-stroke: 0 0 0 0.5px color-mix(in srgb, var(--foreground) 14%, transparent);
+  --color-ghost-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --color-row-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --color-raised-opaque: var(--popover);
+  --color-syka-accent: var(--syka-accent-text, var(--primary));
+  --shadow-prominent: 0 12px 32px rgb(0 0 0 / 0.32), 0 0 0 0.5px color-mix(in srgb, var(--foreground) 14%, transparent);
   --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-foreground: var(--foreground);

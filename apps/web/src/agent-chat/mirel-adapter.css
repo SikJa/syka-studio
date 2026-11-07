@@ -215,6 +215,8 @@
 /* Reading width as in Syka Code: margin on the sides in the docked panel, and at most
    48rem (--at-thread-max-width) centered when the chat is wide. */
 .syka-agent-chat .syka-chat-transcript-content {padding:12px 20px 4px;gap:10px;width:100%;max-width:48rem;margin-inline:auto;box-sizing:border-box;}
+/* With the message rail (two or more messages) the left margin holds its dashes. */
+.syka-agent-chat .syka-chat-rail-host[data-rail] .syka-chat-transcript-content {padding-left:40px;}
 .syka-agent-chat .syka-user-message {align-items:flex-end;min-width:0;width:100%;}
 .syka-agent-chat [data-chat-message=user] > .syka-user-bubble {
   width:fit-content;max-width:88%;min-width:0;padding:8px 11px;
