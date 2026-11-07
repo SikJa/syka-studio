@@ -44,6 +44,16 @@
   --text-xxs: 10px;
   --text-xs: 11px;
   --text-lg: 18px;
+  /* Syka Code's text and fill tokens, so its copied chat components keep their
+     class names; the opacities are Syka Code's (tokens.css), over Studio's text color. */
+  --color-fg: var(--foreground);
+  --color-fg-secondary: color-mix(in srgb, var(--foreground) 65%, transparent);
+  --color-fg-tertiary: color-mix(in srgb, var(--foreground) 50%, transparent);
+  --color-icon-secondary: color-mix(in srgb, var(--foreground) 70%, transparent);
+  --color-icon-tertiary: color-mix(in srgb, var(--foreground) 50%, transparent);
+  --color-subtle: color-mix(in srgb, var(--foreground) 3%, transparent);
+  --color-fill-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --shadow-stroke: 0 0 0 0.5px color-mix(in srgb, var(--foreground) 14%, transparent);
   --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-foreground: var(--foreground);

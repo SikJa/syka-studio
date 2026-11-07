@@ -141,15 +141,36 @@ function snapshotItem(item: Item): Item {
   return { ...item, output: item.output.slice(0, SNAPSHOT_TOOL_OUTPUT) + `\n… (${item.output.length - SNAPSHOT_TOOL_OUTPUT} caracteres más en el historial local)` };
 }
 
+/** What the steps card needs from a finished step: what it was, on what, how it went and when. */
+const STEP_DETAIL = 300;
+/** A search's results, enough for its card to list about a dozen sources. */
+const SEARCH_OUTPUT = 6000;
+function stepItem(item: Extract<Item, { kind: 'tool' }>): Item {
+  // A web search keeps its (trimmed) results: they are the sources its card lists.
+  if (/web.?search|websearch|web.?fetch/i.test(item.name)) {
+    const { images: _images, ...search } = item;
+    return search.output && search.output.length > SEARCH_OUTPUT ? { ...search, output: search.output.slice(0, SEARCH_OUTPUT) } : search;
+  }
+  const { output: _output, images: _images, ...step } = item;
+  return step.detail && step.detail.length > STEP_DETAIL ? { ...step, detail: step.detail.slice(0, STEP_DETAIL) } : step;
+}
+
 /**
- * The chat view hides tool and reasoning steps once their turn is over (see
- * transcriptPresentation); only the latest turn shows them as activity. On a
- * 4,000-item chat ~180 items are visible, so older steps stay in the log and
- * out of the snapshot. Generated images remain: the view imports them.
+ * Finished turns keep their steps, folded before their answer as in Syka Code,
+ * so a reopened chat shows them too. Their heavy part, the tool output
+ * (~2 MB on a long chat), stays in the log: a past step goes without output or
+ * images and with a short detail. Private reasoning of past turns is left out;
+ * only summaries the engine marked public are shown. Generated images remain
+ * whole: the view imports them from their output.
  */
 export function snapshotItems(items: Item[]): Item[] {
   const lastUser = items.findLastIndex(item => item.kind === 'user');
-  return items.flatMap((item, index) => index < lastUser && (item.kind === 'reasoning' || item.kind === 'tool' && item.name !== 'imageGeneration') ? [] : [snapshotItem(item)]);
+  return items.flatMap((item, index) => {
+    if (index >= lastUser) return [snapshotItem(item)];
+    if (item.kind === 'reasoning') return item.summary === true ? [item] : [];
+    if (item.kind === 'tool' && item.name !== 'imageGeneration') return [stepItem(item)];
+    return [snapshotItem(item)];
+  });
 }
 
 function checkedAuthMethods(methods: NonNullable<HarnessInfo['authMethods']>): NonNullable<HarnessInfo['authMethods']> {

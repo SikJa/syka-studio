@@ -12,8 +12,7 @@ import {createContext,useContext} from 'solid-js';
 import { SYKA_ORB_STATE } from '@/lib/syka-brand';
 import {AgentUserText} from '@/mirel-chat/features/agents/agent-rich-text';
 import {withoutDuplicateImageLinks} from './image-message-presentation';
-import {ThinkingReasoning} from '@/mirel-chat/features/agents/thinking/ThinkingReasoning';
-import {thinkingEntries,thinkingSeconds} from './thinking-entries';
+import {TurnSteps} from '@/mirel-chat/features/agents/steps/TurnSteps';
 
 let messageView = MessageBubble;
 const messageUpdates: Set<(view: typeof MessageBubble) => void> | undefined = import.meta.hot
@@ -69,7 +68,7 @@ export function MirelThinking(props:{items:Item[];thinking:boolean}) {
  let el!:HTMLDivElement;let root:ReturnType<typeof createRoot>;
  onMount(()=>{root=createRoot(el);createEffect(()=>{
    const items=props.items;
-   root.render(createElement(ThinkingReasoning,{entries:thinkingEntries(items),thinking:props.thinking,elapsedS:thinkingSeconds(items,Date.now())}));
+   root.render(createElement(TurnSteps,{items,running:props.thinking}));
  });});
  onCleanup(()=>root?.unmount());
  return <div ref={el} class="syka-mirel-visuals syka-thinking" data-chat-thinking/>;

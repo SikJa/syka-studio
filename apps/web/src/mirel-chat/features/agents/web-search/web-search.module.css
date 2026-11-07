@@ -1,0 +1,23 @@
+/*
+ * Syka: los dos bucles del Web Search de Rare UI pasados a CSS. En el original
+ * los movía motion en JavaScript cuadro a cuadro (backgroundPosition y x); aquí
+ * corren en el compositor y no compiten con el chat. Mismos tiempos y curvas.
+ */
+.shimmer {
+  background-size: 250% 100%;
+  animation: ws-shimmer 1.6s linear infinite;
+}
+@keyframes ws-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+.sweep {
+  transform: translateX(-100%);
+  animation: ws-sweep 1.3s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes ws-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

@@ -26,10 +26,18 @@ const fixture: ChatEvent[] = [
 ];
 
 describe('chat snapshot', () => {
-  it('keeps every visible item and the whole latest turn, and drops hidden steps of finished turns', () => {
-    const items = [user('u1'), tool('old', 'done'), { id: 'r1', kind: 'reasoning' as const, text: 'x' }, { ...tool('img', 'done'), name: 'imageGeneration' },
-      { id: 'a1', kind: 'assistant' as const, text: 'listo' }, user('u2'), tool('now', 'running'), { id: 'r2', kind: 'reasoning' as const, text: 'y' }];
-    expect(snapshotItems(items as never).map(item => item.id)).toEqual(['u1', 'img', 'a1', 'u2', 'now', 'r2']);
+  it('keeps finished steps light, public summaries only, and the whole latest turn', () => {
+    const items = [user('u1'), { ...tool('old', 'done'), output: 'x'.repeat(5000), images: [{ data: 'b64' }], detail: 'd'.repeat(900) },
+      { id: 'r1', kind: 'reasoning' as const, text: 'privado' }, { id: 's1', kind: 'reasoning' as const, text: 'resumen', summary: true },
+      { ...tool('img', 'done'), name: 'imageGeneration' }, { id: 'a1', kind: 'assistant' as const, text: 'listo' },
+      user('u2'), tool('now', 'running'), { id: 'r2', kind: 'reasoning' as const, text: 'y' }];
+    const snapshot = snapshotItems(items as never);
+    expect(snapshot.map(item => item.id)).toEqual(['u1', 'old', 's1', 'img', 'a1', 'u2', 'now', 'r2']);
+    const old = snapshot[1] as { output?: string; images?: unknown; detail: string; status: string };
+    expect(old.output).toBeUndefined();
+    expect(old.images).toBeUndefined();
+    expect(old.detail.length).toBe(300);
+    expect(old.status).toBe('done');
   });
   it('trims long finished tool output but never a generated image result', () => {
     const long = 'x'.repeat(5000);
