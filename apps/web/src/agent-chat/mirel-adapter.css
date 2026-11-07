@@ -171,7 +171,7 @@
 .syka-composer-web-links .agent-rich-url-icon{position:relative;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center}
 .syka-composer-web-links .agent-rich-url-icon img{position:absolute;inset:0;width:15px;height:15px}
 .syka-composer-web-links .agent-rich-url-icon i{font-style:normal}
-.syka-user-text .agent-rich-text{font-size:12px;line-height:1.6;white-space:normal}
+.syka-user-text .agent-rich-text{font-size:11.5px;line-height:1.6;white-space:normal}
 .syka-user-text .agent-rich-text p{margin:0}
 .syka-user-text{min-width:0;max-width:100%;width:100%}
 .syka-user-text .agent-rich-text{min-width:0;max-width:100%}
@@ -188,7 +188,8 @@
 .syka-sidebar-toolbar>.syka-sidebar-tabs>[role=tab]{pointer-events:auto}
 .syka-sidebar-toolbar>.syka-sidebar-tabs>[data-tour-target=left-tab-assets]{grid-column:2;justify-self:end}
 .syka-sidebar-toolbar>.syka-sidebar-tabs>[data-tour-target=left-tab-chat]{grid-column:4;justify-self:start}
-.syka-agent-chat .syka-sidebar-toolbar .syka-chat-identity>.syka-orb-anchor{width:48px;height:48px;grid-column:3;grid-row:1;justify-self:center;margin:0}
+/* The mascot a size smaller in the header (Sikora, 2026-11-07: «se sigue viendo muy grande»). */
+.syka-agent-chat .syka-sidebar-toolbar .syka-chat-identity>.syka-orb-anchor{width:36px;height:36px;grid-column:3;grid-row:1;justify-self:center;margin:0}
 .syka-agent-chat .syka-sidebar-toolbar .syka-session-toggle{grid-column:1;grid-row:1;margin:0;border:0;background:transparent;color:var(--color-muted-foreground);border-radius:7px}
 .syka-agent-chat .syka-sidebar-toolbar .syka-chat-identity .syka-chat-placement-action{grid-column:5;grid-row:1;margin:0}
 .syka-sidebar-toolbar .syka-session-toggle:hover{background:var(--surface-hover);color:var(--color-foreground)}
@@ -215,8 +216,14 @@
 /* Reading width as in Syka Code: margin on the sides in the docked panel, and at most
    48rem (--at-thread-max-width) centered when the chat is wide. */
 .syka-agent-chat .syka-chat-transcript-content {padding:12px 20px 4px;gap:10px;width:100%;max-width:48rem;margin-inline:auto;box-sizing:border-box;}
-/* With the message rail (two or more messages) the left margin holds its dashes. */
-.syka-agent-chat .syka-chat-rail-host[data-rail] .syka-chat-transcript-content {padding-left:40px;}
+/* The message rail only when the chat is wide (the chat in large, a wide panel):
+   in the narrow panel it has no room and broke (Sikora, 2026-11-07). */
+.syka-agent-chat .syka-chat-rail-host {container-type:inline-size;container-name:chat-rail;}
+.syka-agent-chat .syka-chat-rail {display:none;}
+@container chat-rail (min-width: 640px) {
+  .syka-agent-chat .syka-chat-rail {display:contents;}
+  .syka-agent-chat .syka-chat-rail-host[data-rail] .syka-chat-transcript-content {padding-left:40px;}
+}
 .syka-agent-chat .syka-user-message {align-items:flex-end;min-width:0;width:100%;}
 .syka-agent-chat [data-chat-message=user] > .syka-user-bubble {
   width:fit-content;max-width:88%;min-width:0;padding:8px 11px;
@@ -235,10 +242,12 @@
 .syka-agent-chat [data-chat-message] {min-width:0;max-width:100%;overflow-wrap:anywhere;}
 .syka-agent-chat .agent-chat-message {margin-bottom:10px;}
 .syka-agent-chat .agent-message-header {margin-bottom:5px;}
-.syka-agent-chat .agent-message-surface {font-size:12px;line-height:1.55;color:var(--color-foreground);}
+/* Chat text a little smaller and softer, as Syka Code's #dfdfdf (Sikora, 2026-11-07: «el texto es muy grande»). */
+.syka-agent-chat .agent-message-surface {font-size:11.5px;line-height:1.6;color:color-mix(in srgb,var(--color-foreground) 88%,transparent);}
 .syka-agent-chat .agent-message-surface .agent-rich-text,
-.syka-agent-chat .agent-message-surface .agent-rich-text :is(p,li,strong,em,h2,h3,h4) {color:var(--color-foreground);}
-.syka-agent-chat .agent-rich-text {gap:8px;font-size:12px;}
+.syka-agent-chat .agent-message-surface .agent-rich-text :is(p,li,em) {color:color-mix(in srgb,var(--color-foreground) 88%,transparent);}
+.syka-agent-chat .agent-message-surface .agent-rich-text :is(strong,h2,h3,h4) {color:var(--color-foreground);}
+.syka-agent-chat .agent-rich-text {gap:8px;font-size:11.5px;}
 .syka-agent-chat .agent-rich-text p {line-height:1.55;}
 .syka-agent-chat .agent-rich-text > *,.syka-agent-chat .agent-rich-text li {min-width:0;}
 .syka-agent-chat .agent-rich-text :not(pre) > code {white-space:normal;overflow-wrap:anywhere;}

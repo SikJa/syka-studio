@@ -1,13 +1,15 @@
-import { createEffect, createSignal, onMount, onCleanup, createMemo } from 'solid-js';
+import { createEffect, createSignal, onMount, onCleanup, createMemo, createResource } from 'solid-js';
 import { createRoot, type Root } from '@/lib/react-root';
 import { t } from '@/i18n';
 import { createElement, Fragment } from 'react';
-import { BookOpen, FolderOpen, Globe2, ImagePlus, ListTodo, MousePointer2, Palette, PencilLine, Plug, Puzzle, Scan, Video } from 'lucide-react';
+import { BookOpen, FolderOpen, Globe2, ListTodo, MousePointer2, Palette, PencilLine, Plug, Puzzle, Scan, Video } from 'lucide-react';
 import { toast } from 'somoto';
 import { useLocation } from '@solidjs/router';
 import { modelLogo, modelRouteDescription, PROVIDER_LOGOS } from './provider-catalog';
-import { AgentComposer, type AgentComposerProps } from '@/mirel-chat/features/agents/agent-composer';
+import { AgentComposer, type AgentComposerMenuAction, type AgentComposerProps } from '@/mirel-chat/features/agents/agent-composer';
 import { applyModelPickerMaterial } from '@/mirel-chat/features/agents/model-picker-preferences';
+import { isFreeModel, isFreeTierBaseUrl } from '@/mirel-chat/features/agents/model-picker-options';
+import { isDesktop } from '@/projects';
 import { mainBridge } from '@/lib/ipc';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
 import type { ContextUsage, ModelRef, MessageQueue } from '@diffusionstudio/agent-chat';
@@ -95,8 +97,15 @@ export function Composer(props: ComposerProps) {
     props.onText([props.text.trimEnd(), text].filter(Boolean).join('\n\n'));
   };
   const drop = createDropZone(entries => props.onAttachments(mergeAttachments(props.attachments, entries)), transfer => props.onReferenceDrop?.(transfer) ?? false, files => void onFiles(files));
+  // Settings › Proveedores pointing at NVIDIA build or Groq: all their models are free.
+  const providerKeys = createMemo(() => [...new Set(pickerHarnesses().flatMap(h => h.models.flatMap(m => /^p:([^:]+):/.exec(m.id)?.[1] ?? [])))].sort().join(','));
+  const [freeProviders] = createResource(providerKeys, async keys => {
+    if (!keys || !isDesktop()) return new Set<string>();
+    try { return new Set((await mainBridge.call(MAIN_CHANNELS.SYKA_PROVIDERS, { action: 'list' })).providers.filter(p => isFreeTierBaseUrl(p.baseUrl)).map(p => p.id)); }
+    catch { return new Set<string>(); }
+  });
   const modelOptions = createMemo(() => pickerHarnesses().filter(pickableHarness).flatMap(h => h.models.map(m => ({
-    id: `${h.id}:${m.id}`, label: m.label, providerId: h.id, providerLabel: h.label, description: t(modelRouteDescription(h.id,m.id)), routeLabel:h.id==='antigravity'?t('vía Antigravity'):undefined, logoSvg: modelLogo(h.id, m.id), supportsFast: m.supportsFast === true,
+    id: `${h.id}:${m.id}`, label: m.label, free: isFreeModel(m.id, m.label, freeProviders.latest), providerId: h.id, providerLabel: h.label, description: t(modelRouteDescription(h.id,m.id)), routeLabel:h.id==='antigravity'?t('vía Antigravity'):undefined, logoSvg: modelLogo(h.id, m.id), supportsFast: m.supportsFast === true,
   }))));
   const selected = createMemo(() => chatState.harnesses.find(h => h.id === props.model?.harness)?.models.find(m => m.id === props.model?.model));
   const onFiles = async (files: File[]) => {
@@ -121,20 +130,22 @@ export function Composer(props: ComposerProps) {
           return {id,label:label === undefined ? id : t(label)};
         }); });
   const selectedModelOption = createMemo(() => { const ref = props.model, model = selected(); return ref && model ? { id: `${ref.harness}:${ref.model}`, label: model.label, description:t(modelRouteDescription(ref.harness,ref.model)), routeLabel:ref.harness==='antigravity'?t('vía Antigravity'):undefined, logoSvg: modelLogo(ref.harness, ref.model) } : undefined; });
-  const menuActions = createMemo(() => [
-          {id:'select',label:'Señalar componentes',icon:createElement(MousePointer2,{size:16}),hint:VISUAL_SELECT_SHORTCUT,description:'Ctrl + clic suma componentes. Soltá Ctrl para escribir una corrección conjunta.',disabled:!location.pathname.startsWith('/projects/'),onSelect:()=>setVisualPickMode('element')},
-          {id:'folder',label:'Adjuntar carpeta',icon:createElement(FolderOpen,{size:16}),description:'Elegí una carpeta local para darle contexto al agente.',onSelect:async()=>{try{const key=props.chatKey,path=await mainBridge.call(MAIN_CHANNELS.PROJECTS_PICK_FOLDER,undefined);if(path&&alive&&key===props.chatKey)props.onAttachments(mergeAttachments(props.attachments,[{...attachmentFromPath(path),kind:'folder'}]));}catch(error){toast.error('No se pudo adjuntar la carpeta',{description:String(error)});}}},
-          {id:'capture',label:'Capturar una zona del video',icon:createElement(Scan,{size:16}),description:location.pathname.startsWith('/projects/')?'Marcá una zona de la preview y agregala como referencia.':'Abrí un proyecto para marcar su preview.',disabled:!location.pathname.startsWith('/projects/'),onSelect:()=>setVisualPickMode('region')},
-          {id:'record',label:'Grabar pantalla',icon:createElement(Video,{size:16}),description:'Pantalla, micrófono y audio del sistema. Tu voz se transcribe al chat.',onSelect:()=>{void openRecording();}},
-          {id:'plan',label:'Modo plan',section:'Crear',icon:createElement(ListTodo,{size:16}),description:'Prepará un pedido de planificación para revisar antes de editar.',onSelect:()=>props.onText('Primero armá un plan y esperá mi aprobación antes de editar. '+props.text)},
-          {id:'draw',label:'Dibujar sobre el video',icon:createElement(PencilLine,{size:16}),accent:true,description:location.pathname.startsWith('/projects/')?'Dibujá una marca sobre la preview para explicar un cambio.':'Abrí un proyecto para dibujar sobre su preview.',disabled:!location.pathname.startsWith('/projects/'),onSelect:()=>setVisualPickMode('draw')},
-          {id:'web',label:'Buscar referencias en la web',icon:createElement(Globe2,{size:16}),description:'Prepará un pedido de búsqueda para el modelo del chat.',onSelect:()=>props.onText('Buscá en la web referencias para '+props.text)},
-          {id:'image',label:'Generar una imagen',icon:createElement(ImagePlus,{size:16}),description:'Prepará un pedido de imagen con el contexto de este video.',onSelect:()=>props.onText('Generá una imagen para este video: '+props.text)},
+  // The «+» menu, ordered like Syka Code's AddMenu: what can be added, then the
+  // tools. An action that cannot work here (no open project) is marked disabled
+  // and the menu leaves it out. «Generar una imagen» left: no tool makes images.
+  const menuActions = createMemo(() => { const project = location.pathname.startsWith('/projects/'), tile = { strokeWidth: 2.5 }; return ([
+          {id:'folder',label:'Carpeta',tone:'blue',icon:createElement(FolderOpen,tile),description:'Elegí una carpeta local para darle contexto al agente.',onSelect:async()=>{try{const key=props.chatKey,path=await mainBridge.call(MAIN_CHANNELS.PROJECTS_PICK_FOLDER,undefined);if(path&&alive&&key===props.chatKey)props.onAttachments(mergeAttachments(props.attachments,[{...attachmentFromPath(path),kind:'folder'}]));}catch(error){toast.error('No se pudo adjuntar la carpeta',{description:String(error)});}}},
+          {id:'capture',label:'Capturar una zona del video',tone:'green',icon:createElement(Scan,tile),description:'Marcá una zona de la preview y agregala como referencia.',disabled:!project,onSelect:()=>setVisualPickMode('region')},
+          {id:'draw',label:'Dibujar sobre el video',tone:'orange',icon:createElement(PencilLine,tile),description:'Dibujá una marca sobre la preview para explicar un cambio.',disabled:!project,onSelect:()=>setVisualPickMode('draw')},
+          {id:'select',label:'Señalar componentes',tone:'violet',icon:createElement(MousePointer2,tile),hint:VISUAL_SELECT_SHORTCUT,description:'Ctrl + clic suma componentes. Soltá Ctrl para escribir una corrección conjunta.',disabled:!project,onSelect:()=>setVisualPickMode('element')},
+          {id:'record',label:'Grabar pantalla',tone:'slate',icon:createElement(Video,tile),description:'Pantalla, micrófono y audio del sistema. Tu voz se transcribe al chat.',onSelect:()=>{void openRecording();}},
+          {id:'plan',label:'Modo plan',tone:'amber',icon:createElement(ListTodo,tile),description:'Prepará un pedido de planificación para revisar antes de editar.',onSelect:()=>props.onText('Primero armá un plan y esperá mi aprobación antes de editar. '+props.text)},
+          {id:'web',label:'Buscar referencias en la web',tone:'blue',icon:createElement(Globe2,tile),description:'Prepará un pedido de búsqueda para el modelo del chat.',onSelect:()=>props.onText('Buscá en la web referencias para '+props.text)},
           {id:'skills',label:'Skills',section:'Herramientas',icon:createElement(BookOpen,{size:16}),description:'Revisá y administrá las skills disponibles para los agentes.',onSelect:()=>openSettings('skills')},
-          {id:'connectors',label:'Conectar un proveedor',icon:createElement(Plug,{size:16}),description:'Conectá cuentas, modelos y herramientas del agente.',onSelect:()=>openSettings('codex')},
-          {id:'brand',label:'Identidad de marca',icon:createElement(Palette,{size:16}),description:'Configurá la marca, la tipografía y los colores del proyecto.',onSelect:()=>openSettings('brand-kit')},
-          {id:'plugins',label:'Plugins y complementos',icon:createElement(Puzzle,{size:16}),accent:true,description:'Administrá los complementos de Syka y sus capacidades.',onSelect:()=>openSettings('plugins')},
-        ].map(action => ({...action,label:t(action.label),description:t(action.description),section:t(action.section)})));
+          {id:'connectors',label:'Cuentas y modelos',section:'Herramientas',icon:createElement(Plug,{size:16}),description:'Conectá cuentas, modelos y herramientas del agente.',onSelect:()=>openSettings('codex')},
+          {id:'brand',label:'Brand kit',section:'Herramientas',icon:createElement(Palette,{size:16}),description:'Configurá la marca, la tipografía y los colores del proyecto.',onSelect:()=>openSettings('brand-kit')},
+          {id:'plugins',label:'Servidores MCP',section:'Herramientas',icon:createElement(Puzzle,{size:16}),description:'Servidores MCP que amplían las herramientas del agente.',onSelect:()=>openSettings('plugins')},
+        ] satisfies AgentComposerMenuAction[]).map(action => ({...action,label:t(action.label),description:t(action.description),section:t(action.section)})); });
   onMount(() => {
     applyModelPickerMaterial();
     const requested=(event:Event)=>{

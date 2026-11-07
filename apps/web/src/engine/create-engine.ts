@@ -12,6 +12,7 @@ import { clearObjectTrackOf, clearObjectTracks } from './object-mask';
 import { shortcutSystem } from './input/shortcuts';
 import { initializeFontCatalog } from './fonts';
 import { PreviewFramePacer } from './preview-frame-pacer';
+import { PREVIEW_FIT_MAX_SCALE, PREVIEW_FIT_PADDING } from './camera';
 import { focusRect, getContentBounds, getEntityBounds, getViewport } from '@diffusionstudio/runtime';
 
 import type { RuntimeWorld } from '@diffusionstudio/runtime';
@@ -283,7 +284,7 @@ class Engine {
 				const bounds = view.overview ? getContentBounds(this.world)
 					: scene ? getEntityBounds(this.world, [scene]) : null;
 				if (bounds && viewport && viewport.width > 56 && viewport.height > 56) {
-					focusRect(this.world, bounds, 28);
+					focusRect(this.world, bounds, PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE);
 					this.previewFitPending = false;
 					// Bounds include the camera. Apply all fit requests only once,
 					// then refresh transforms before rendering with the new camera.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterPickerModels, declaredEffortDefault } from './model-picker-options';
+import { filterPickerModels, declaredEffortDefault, isFreeModel, isFreeTierBaseUrl } from './model-picker-options';
 import { readModelPickerPreferences } from './model-picker-preferences';
 describe('Studio picker catalog and presentation', () => {
   const models=[{id:'codex:same',label:'Modelo Ágil'},{id:'opencode:same',label:'Modelo Ágil'}];
@@ -23,5 +23,17 @@ describe('Studio picker catalog and presentation', () => {
   });
   it('reads the durable Studio envelope used across app upgrades',()=>{
     expect(readModelPickerPreferences({getItem:()=>JSON.stringify({value:{orientation:'horizontal',material:'glass',favorites:[]}})})).toEqual({orientation:'horizontal',material:'glass',favorites:[]});
+  });
+  it('finds the free models of a provider for «Gratis», like Syka Code',()=>{
+    expect(isFreeModel('opencode/glm-5-free','GLM-5 Free')).toBe(true);
+    expect(isFreeModel('p:openrouter-1a2b3c4d:meta/llama-4:free','meta/llama-4:free · OpenRouter')).toBe(true);
+    expect(isFreeModel('opencode/glm-5','GLM-5')).toBe(false);
+    expect(isFreeModel('opencode/freeform-1','Freeform 1')).toBe(false);
+    expect(isFreeModel('p:openaicompatible-9f8e7d6c:meta/llama-3.3-70b','meta/llama-3.3-70b · NVIDIA',new Set(['openaicompatible-9f8e7d6c']))).toBe(true);
+    expect(isFreeTierBaseUrl('https://integrate.api.nvidia.com/v1')).toBe(true);
+    expect(isFreeTierBaseUrl('https://api.groq.com/openai/v1')).toBe(true);
+    expect(isFreeTierBaseUrl('https://api.openai.com/v1')).toBe(false);
+    const list=[{id:'opencode:a-free',label:'A Free',free:true},{id:'opencode:b',label:'B'}];
+    expect(filterPickerModels(list,'opencode','',false,[],true)).toEqual([list[0]]);
   });
 });

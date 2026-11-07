@@ -39,6 +39,9 @@ import { useEngineContext } from "@/engine";
 
 import type { Mount } from '@diffusionstudio/reconciler';
 import type { EditWriter } from '@/projects/edits';
+import { trackHairline } from '@/lib/hairline';
+
+trackHairline();
 
 const MIN_CANVAS_HEIGHT = 200;
 const INSPECTOR_WIDTH = 264;
@@ -364,8 +367,8 @@ export function EditorPage() {
     const height = timelineMinimized() ? RULER_HEIGHT : timelineHeight();
 
     return {
-      'grid-template-columns': `${leftSidebarWidth()}px 1px 1fr 1px ${INSPECTOR_WIDTH}px`,
-      'grid-template-rows': timelineMinimized() ? `1fr 1px ${height}px` : `1fr 1px 36px ${height}px`,
+      'grid-template-columns': `${leftSidebarWidth()}px var(--hairline, 1px) 1fr var(--hairline, 1px) ${INSPECTOR_WIDTH}px`,
+      'grid-template-rows': timelineMinimized() ? `1fr var(--hairline, 1px) ${height}px` : `1fr var(--hairline, 1px) 36px ${height}px`,
       ...(animateColumns() ? { transition: 'grid-template-columns 200ms ease-out' } : {}),
     };
   });

@@ -79,6 +79,8 @@ export interface AgentComposerModelOption {
   providerId?: string;
   disabled?: boolean;
   disabledReason?: string;
+  /** Costs nothing to run: the picker offers «Gratis» when a provider has one. */
+  free?: boolean;
 }
 
 export interface AgentComposerEffortOption {
@@ -94,9 +96,13 @@ export interface AgentComposerMenuAction {
   icon?: ReactNode;
   disabled?: boolean;
   accent?: boolean;
+  /** Syka Code's colored tile for the «+» menu; without one, a plain grey icon. */
+  tone?: AgentComposerMenuTone;
   hint?: string;
   onSelect: () => void;
 }
+
+export type AgentComposerMenuTone = 'blue' | 'orange' | 'green' | 'amber' | 'violet' | 'slate';
 
 export interface AgentComposerSuggestion {
   id: string;
@@ -520,6 +526,8 @@ export function AgentComposer({
 
             <div className="agent-composer-toolbar">
               {variant !== "reference" ? <div className="agent-composer-toolbar-start">
+                {/* The «+» in the same metal as the send button (Sikora, 2026-11-07). */}
+                <MetalFx className="agent-composer-add-metal" variant="button" preset="chromatic" strength={0.85} theme={appearance.theme} paused={appearance.paused} borderRadius={8} ringCssPx={1.4}>
                 <button
                   type="button"
                   className="agent-composer-icon-button agent-composer-add-trigger"
@@ -534,6 +542,7 @@ export function AgentComposer({
                 >
                   <Plus size={17} />
                 </button>
+                </MetalFx>
         {showContextUsage ? <button type="button" className="agent-composer-context" data-context-known={contextPercent !== null} data-context-dismissed={contextDetailsDismissed} aria-expanded={contextDetailsOpen} onMouseEnter={()=>setContextDetailsDismissed(false)} onFocus={()=>setContextDetailsDismissed(false)} onClick={()=>{setContextDetailsDismissed(contextDetailsOpen);setContextDetailsOpen(!contextDetailsOpen);}} onBlur={()=>{setContextDetailsOpen(false);setContextDetailsDismissed(false);}} onKeyDown={event=>{if(event.key==="Escape"){event.stopPropagation();setContextDetailsOpen(false);setContextDetailsDismissed(true);}}} aria-label={contextPercent === null ? "Uso de contexto no disponible" : `${contextUsage?.approximate ? 'Aproximadamente ' : ''}${contextPercent}% del contexto utilizado`}>
           <svg viewBox="0 0 22 22" aria-hidden="true">
             <circle cx="11" cy="11" r="8.5" pathLength="100" />

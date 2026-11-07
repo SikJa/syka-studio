@@ -95,7 +95,7 @@ export function ChatIdentityOrb(props: { working: boolean; paused?: boolean; act
     // to that slot rather than leaving a 28px orb inside a hero-sized space.
     const size = target.matches('[data-chat-orb-anchor="question"], [data-chat-orb-anchor="header"]')
       ? (target as HTMLElement).clientWidth || rect.width
-      : target.matches('[data-chat-orb-anchor="activity"]') ? 56 : 40;
+      : target.matches('[data-chat-orb-anchor="activity"]') ? 44 : 40;
     home={ x: rect.left + rect.width / 2 - size / 2, y: rect.top + rect.height / 2 - size / 2, size, visible:visible&&!document.hidden, zIndex };
     if(!journeyFrame)setPosition(home);
   };
@@ -103,9 +103,12 @@ export function ChatIdentityOrb(props: { working: boolean; paused?: boolean; act
   // Page changes are measured at most ~11 times a second; dragging a panel measures every frame.
   let lastMeasure = 0, later: ReturnType<typeof setTimeout> | undefined;
   const schedule = (now = false) => {
-    if (frame !== undefined) cancelAnimationFrame(frame);
+    // While a panel is dragged, pointer moves come faster than frames: cancelling the
+    // pending frame on each one starved it and the mascot was left behind (Sikora, 2026-11-07).
+    // A frame already on its way measures the latest layout anyway: keep it.
+    if (frame !== undefined) return;
     clearTimeout(later);
-    const run = () => { frame = requestAnimationFrame(() => { lastMeasure = performance.now(); measure(); }); };
+    const run = () => { frame = requestAnimationFrame(() => { frame = undefined; lastMeasure = performance.now(); measure(); }); };
     const wait = now ? 0 : Math.max(0, lastMeasure + 90 - performance.now());
     if (wait > 0) later = setTimeout(run, wait); else run();
   };

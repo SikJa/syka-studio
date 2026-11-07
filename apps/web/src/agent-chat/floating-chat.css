@@ -25,7 +25,10 @@
 .syka-chat-resize[data-chat-resize=sw]{bottom:-2px;left:-2px;cursor:nesw-resize}
 .syka-chat-resize:focus-visible{outline:2px solid var(--color-primary,#0096ff);outline-offset:2px}
 .syka-chat-dock-target{position:absolute;inset:8px;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;border:2px solid var(--color-primary,#0096ff);border-radius:12px;background:color-mix(in srgb,var(--color-primary,#0096ff) 12%,#171717ee);color:var(--color-foreground,#eee);pointer-events:none;font-size:13px}
-.syka-chat-width-handle{position:absolute;inset:0 -4px;z-index:12;cursor:ew-resize;touch-action:none}
-.syka-chat-width-handle:hover,.syka-chat-width-handle[data-active=true],.syka-chat-width-handle:focus-visible{background:color-mix(in srgb,var(--color-primary,#0096ff) 55%,transparent);outline:none}
+/* As Syka Code's ResizeHandle: a thin grab area and, on hover or drag, only a 1 px line lights up. */
+.syka-chat-width-handle{position:absolute;inset:0 -2px;z-index:12;cursor:ew-resize;touch-action:none}
+.syka-chat-width-handle::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-50%);background:transparent;transition:background-color 150ms ease}
+.syka-chat-width-handle:hover::after,.syka-chat-width-handle[data-active=true]::after,.syka-chat-width-handle:focus-visible::after{background:color-mix(in srgb,var(--color-primary,#0096ff) 80%,transparent)}
+.syka-chat-width-handle:focus-visible{outline:none}
 [data-chat-resizing=true] .grid{transition:none!important;user-select:none}
 @media(prefers-reduced-motion:reduce){.syka-floating-chat{transition:none!important}.syka-chat-placement-menu{animation:none!important}}

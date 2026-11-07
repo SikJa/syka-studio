@@ -18,6 +18,7 @@ const harness = vi.hoisted(() => ({
 }));
 
 vi.mock('@diffusionstudio/runtime', () => ({
+	MAX_CAMERA_ZOOM: 10,
 	Root: harness.root,
 	getActiveEntity: () => harness.active,
 	focusContent: harness.focusContent,
@@ -65,7 +66,7 @@ describe('editor fit target', () => {
 		setCameraLocked(world, false);
 		expect(isCameraLocked(world)).toBe(false);
 		zoomToFit(world);
-		expect(harness.focusEntities).toHaveBeenCalledWith(world, [harness.active]);
+		expect(harness.focusEntities).toHaveBeenCalledWith(world, [harness.active], 28, 10);
 		expect(harness.reportEdit).toHaveBeenCalledOnce();
 	});
 
@@ -76,7 +77,7 @@ describe('editor fit target', () => {
 		zoomToFit(world);
 		harness.active = second;
 		zoomToFit(world);
-		expect(harness.focusEntities.mock.calls).toEqual([[world, [first]], [world, [second]]]);
+		expect(harness.focusEntities.mock.calls).toEqual([[world, [first], 28, 10], [world, [second], 28, 10]]);
 		expect(harness.focusEntities.mock.calls[0]?.[1]?.[0]).toBe(first);
 		expect(harness.focusEntities.mock.calls[1]?.[1]?.[0]).toBe(second);
 		expect(harness.focusContent).not.toHaveBeenCalled();
@@ -84,7 +85,7 @@ describe('editor fit target', () => {
 
 	it('still fits the available stage when no scene is active and persists that camera', () => {
 		zoomToFit(world);
-		expect(harness.focusContent).toHaveBeenCalledWith(world);
+		expect(harness.focusContent).toHaveBeenCalledWith(world, 28, 10);
 		expect(harness.focusEntities).not.toHaveBeenCalled();
 		expect(harness.reportEdit).toHaveBeenCalledWith(stage, 'camera', harness.matrix);
 	});
@@ -92,7 +93,7 @@ describe('editor fit target', () => {
 	it('keeps the all-stage overview available even when a scene is active', () => {
 		harness.active = {} as Entity;
 		zoomToStageContent(world);
-		expect(harness.focusContent).toHaveBeenCalledWith(world);
+		expect(harness.focusContent).toHaveBeenCalledWith(world, 28, 10);
 		expect(harness.focusEntities).not.toHaveBeenCalled();
 		expect(harness.reportEdit).toHaveBeenCalledWith(stage, 'camera', harness.matrix);
 	});

@@ -11,7 +11,10 @@ export const [chatDockReady, setChatDockReady] = createSignal(false);
 export const [expandedChatMount, setExpandedChatMount] = createSignal<HTMLElement | null>(null);
 export const [chatExpanded, setChatExpanded] = createSignal(false);
 const FLOATING_KEY='syka:chat-floating:v1';
-export const [chatFloating, updateFloating] = createSignal(localStorage.getItem(FLOATING_KEY)==='true');
+// The chat is no longer dragged out of the sidebar (Sikora, 2026-11-07): it only grows to «Chat en grande».
+// A chat left floating by an earlier version comes back docked.
+export const [chatFloating, updateFloating] = createSignal(false);
+try { localStorage.removeItem(FLOATING_KEY); } catch { /* storage unavailable */ }
 
 let transition: Animation | undefined;
 let transitionFrame: number | undefined;

@@ -1,13 +1,31 @@
-.syka-composer-add-menu{position:fixed;z-index:10025;width:min(312px,calc(100vw - 16px));max-height:calc(100dvh - 16px);box-sizing:border-box;display:flex;flex-direction:column;padding:6px;background:var(--color-popover,#171717);color:var(--color-popover-foreground,var(--color-foreground,#eee));border:1px solid var(--color-border,#333);border-radius:14px;box-shadow:0 14px 42px #0005;transform-origin:bottom left;transform:scale(var(--dropdown-pre-scale,.97));opacity:0;pointer-events:none;transition:transform var(--dropdown-open-dur,250ms) var(--dropdown-ease,cubic-bezier(.22,1,.36,1)),opacity var(--dropdown-open-dur,250ms) var(--dropdown-ease,cubic-bezier(.22,1,.36,1));font-family:var(--font-body,Inter,sans-serif);}
+/* Syka Code's composer «+» menu (AddMenu.tsx, menu-styles.tsx): the composer's
+   glass, low pill rows with the title in the text color, grey headings, colored
+   tiles. Every item fits: no inner scrollbar (a short window still scrolls it). */
+.syka-composer-add-menu{position:fixed;z-index:10025;box-sizing:border-box;display:flex;flex-direction:column;padding:4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+ background:var(--syka-add-glass,color-mix(in srgb,#252526 62%,transparent));color:var(--syka-add-color,var(--color-foreground,#eee));
+ border:1px solid var(--syka-add-edge,color-mix(in srgb,var(--color-foreground,#fff) 11%,transparent));border-radius:18px;
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--color-foreground,#fff) 6%,transparent),0 24px 60px -28px rgb(0 0 0/60%);
+ backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
+ transform-origin:bottom left;transform:scale(var(--dropdown-pre-scale,.97));opacity:0;pointer-events:none;transition:transform var(--dropdown-open-dur,250ms) var(--dropdown-ease,cubic-bezier(.22,1,.36,1)),opacity var(--dropdown-open-dur,250ms) var(--dropdown-ease,cubic-bezier(.22,1,.36,1));font-family:var(--font-body,Inter,sans-serif);}
+.syka-composer-add-menu::-webkit-scrollbar{display:none;width:0;height:0}
 .syka-composer-add-menu[data-origin=top-left]{transform-origin:top left;}.syka-composer-add-menu.is-open{opacity:1;transform:scale(1);pointer-events:auto;}.syka-composer-add-menu.is-closing{opacity:0;transform:scale(var(--dropdown-closing-scale,.99));pointer-events:none;transition-duration:var(--dropdown-close-dur,150ms);}
-.syka-composer-add-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--color-border,#444) transparent;max-height:min(520px,calc(100dvh - 82px));}
-.syka-composer-add-scroll>small{display:block;padding:8px 10px 5px;color:var(--color-muted-foreground,#909090);font-size:11px;font-weight:400;}.syka-composer-add-scroll>.syka-composer-add-section{padding-top:11px;margin-top:5px;border-top:1px solid var(--color-border,#333);}
-.syka-composer-add-scroll button{display:flex;align-items:center;gap:10px;width:100%;min-height:33px;padding:7px 10px;background:transparent;border:0;border-radius:8px;color:inherit;text-align:left;font:inherit;font-size:12px;font-weight:450;cursor:pointer;transition:background-color 120ms;}
-.syka-composer-add-scroll button:hover,.syka-composer-add-scroll button:focus-visible{background:var(--color-accent,#292929);outline:none;}.syka-composer-add-scroll button:focus-visible{box-shadow:inset 0 0 0 1px var(--color-border,#555);}.syka-composer-add-scroll button:disabled{opacity:.45;cursor:not-allowed;}
-.syka-composer-add-scroll button>svg,.syka-composer-add-icon{width:16px;height:16px;flex:0 0 16px;display:grid;place-items:center;color:var(--color-muted-foreground,#b2b2b2);}.syka-composer-add-icon.has-accent{color:#85b6aa;}.syka-composer-add-scroll button>span:not(.syka-composer-add-icon){flex:1;min-width:0;}.syka-composer-add-scroll kbd{font:inherit;font-size:10px;color:var(--color-muted-foreground,#999);white-space:nowrap;}
-.syka-composer-add-help{font-size:11px;line-height:1.5;color:var(--color-muted-foreground,#aaa);border-top:1px solid var(--color-border,#333);padding:10px 10px 5px;margin:6px 0 0;min-height:36px;box-sizing:border-box;}
+.syka-composer-add-heading{margin:0;padding:12px 10px 4px;font-size:13px;line-height:18px;color:var(--color-muted-foreground,#8c8c8c);}
+.syka-composer-add-heading.is-first{padding-top:6px}
+.syka-composer-add-menu>button{display:flex;align-items:center;gap:10px;width:100%;height:30px;flex-shrink:0;padding:0 10px;background:transparent;border:0;border-radius:999px;color:inherit;text-align:left;font:inherit;font-size:13px;cursor:pointer;transition:background-color 120ms;}
+.syka-composer-add-menu>button:hover,.syka-composer-add-menu>button:focus-visible{background:color-mix(in srgb,var(--color-foreground,#fff) 7%,transparent);outline:none;}
+.syka-composer-add-menu>button:focus-visible{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--color-foreground,#fff) 22%,transparent);}
+.syka-composer-add-tile{display:flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px;border-radius:4.5px;color:#fff;box-shadow:inset 0 0 0 .5px rgb(255 255 255/.18);}
+.syka-composer-add-tile>svg{width:11px;height:11px;flex-shrink:0}
+.syka-composer-add-icon{display:flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px;color:var(--color-muted-foreground,#b2b2b2);}
+.syka-composer-add-icon>svg{width:16px;height:16px}
+.syka-composer-add-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.syka-composer-add-menu kbd{font:inherit;font-size:11px;color:var(--color-muted-foreground,#999);white-space:nowrap;}
+/* In a narrow chat column the shortcut would cut the label: it stays in the tooltip. */
+.syka-composer-add-menu{container-type:inline-size}
+@container (max-width:300px){.syka-composer-add-menu kbd{display:none}}
 @media(prefers-reduced-motion:reduce){.syka-composer-add-menu{transition:none!important;}}
 [data-syka-motion=reduced] .syka-composer-add-menu{transition:none!important;}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){.syka-composer-add-menu{background:var(--color-popover,#171717);backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 /* Transition.dev dropdown contract; the root tokens are already installed. */
 .t-dropdown {

@@ -7,7 +7,7 @@ import { getActiveEntity, Name, Source, SceneView, findSceneAt, screenToWorld, w
 import { useDerived } from '@/engine/hooks';
 import { createSignal, Show, onMount, onCleanup } from 'solid-js';
 import { CanvasPreview } from '@/engine/traits';
-import { isCameraLocked, setCameraLocked } from '@/engine/camera';
+import { isCameraLocked, setCameraLocked, PREVIEW_FIT_MAX_SCALE, PREVIEW_FIT_PADDING } from '@/engine/camera';
 import { CameraController, EngineCanvas } from "@/engine";
 import { insertAsset } from "@/engine/insert-asset";
 import { droppedFiles, importFiles } from "@/engine/asset-actions";
@@ -52,8 +52,8 @@ export function Canvas() {
     restoreFrame = requestAnimationFrame(() => {
       restoreFrame = requestAnimationFrame(() => {
         if (camera && !previousLock) setCameraMatrix(world, camera);
-        else if (sceneView?.overview) focusContent(world, 28);
-        else { const scene = getActiveEntity(world); if (scene) focusEntities(world, [scene], 28); }
+        else if (sceneView?.overview) focusContent(world, PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE);
+        else { const scene = getActiveEntity(world); if (scene) focusEntities(world, [scene], PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE); }
       });
     });
   };

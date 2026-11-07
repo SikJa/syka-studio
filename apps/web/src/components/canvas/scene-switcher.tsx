@@ -3,6 +3,7 @@ import { For, Show, createMemo, createSignal, onCleanup } from 'solid-js';
 import { useWorld } from '@diffusionstudio/koota-solid';
 import { getEntityChildren, Scene, SceneView, Source, Name, Root, setActive, focusEntities, focusContent } from '@diffusionstudio/runtime';
 import { useDerived } from '@/engine';
+import { PREVIEW_FIT_MAX_SCALE, PREVIEW_FIT_PADDING } from '@/engine/camera';
 import { Icon } from '@/components/ui/icon';
 import './scene-switcher.css';
 
@@ -43,7 +44,7 @@ export function SceneSwitcher() {
             if (!scene) return;
             world.set(SceneView, { key: value, overview: false });
             setActive(world, scene);
-            focusEntities(world, [scene]);
+            focusEntities(world, [scene], PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE);
           }}>
             <For each={scenes()}>{(scene, index) => <Menu.RadioItem class="syka-scene-option" value={key(scene)}>
               <Icon name="scene-frame-small" class="size-4 text-muted-foreground" />
@@ -59,7 +60,7 @@ export function SceneSwitcher() {
       const overview = !world.get(SceneView)?.overview;
       world.set(SceneView, { overview });
       if (!overview) world.set(SceneView, { key: '' });
-      else focusContent(world);
+      else focusContent(world, PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE);
     }}>
       <Icon name={view()?.overview ? 'scene-frame-small' : 'view.grid'} class="size-4" />
       <span>{view()?.overview ? 'Volver al video' : 'Todos los lienzos'}</span>

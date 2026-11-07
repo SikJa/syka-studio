@@ -30,6 +30,9 @@
 }
 .syka-agent-chat .syka-chat-identity .syka-chat-placement-action { grid-column: 3; grid-row: 1; justify-self: end; }
 .syka-chat-placement-action svg { width: 18px; height: 18px; }
+/* «Chat en grande» and «Desacoplar» share the header's trailing cell side by side. */
+.syka-agent-chat .syka-chat-identity .syka-chat-header-actions { grid-column: -2; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 2px; }
+.syka-agent-chat .syka-chat-identity .syka-chat-header-actions .syka-chat-placement-action { grid-column: auto; grid-row: auto; justify-self: auto; }
 .syka-chat-placement-action:hover {
   background-color: #ffffff09;
   color: #f0f0f2;

@@ -20,13 +20,16 @@ export function StudioModelMenu({ id, panelRef, models, providers: suppliedProvi
   const [providerId, setProviderId] = useState(() => selectedModel ? modelProviderId(selectedModel) : providers[0]?.id ?? '');
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  // Syka Code's «Gratis»: only the models without cost of this provider.
+  const [freeOnly, setFreeOnly] = useState(false);
   useEffect(() => { if (!providers.some(p => p.id === providerId)) setProviderId(providers[0]?.id ?? ''); }, [providers, providerId]);
   const provider = providers.find(p => p.id === providerId);
-  const visible = filterPickerModels(models, providerId, search, favoritesOnly, favorites);
+  const hasFree = models.some(model => model.free === true && modelProviderId(model) === providerId);
+  const visible = filterPickerModels(models, providerId, search, favoritesOnly, favorites, freeOnly && hasFree);
   const showingSelectedProvider = provider?.ready === true && selectedModel !== undefined && modelProviderId(selectedModel) === providerId;
   const showEffort = showingSelectedProvider && efforts.length > 1;
   const showFast = showingSelectedProvider && fastAvailable;
-  const chooseProvider = (id: string) => { setProviderId(id); setSearch(''); };
+  const chooseProvider = (id: string) => { setProviderId(id); setSearch(''); setFreeOnly(false); };
   const firstModel = () => panelRef.current?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)')?.focus();
   return <div ref={panelRef} id={id} className="syka-studio-model-picker" data-effort-layout={orientation} role="dialog" aria-label="Ajustes de modelo"
     onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); } }}>
@@ -42,7 +45,8 @@ export function StudioModelMenu({ id, panelRef, models, providers: suppliedProvi
       <div className="syka-studio-picker-main" data-has-controls={showEffort || showFast}>
         <div className="syka-studio-picker-center">
           <header><span title={provider?.detail}>{provider?.label ?? 'Modelos'}</span><label className="syka-studio-picker-search"><Search size={13} aria-hidden="true"/>
-            <input autoFocus type="search" aria-label="Buscar modelo" placeholder="Buscar modelo" value={search} onChange={e => setSearch(e.currentTarget.value)} onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); firstModel(); } }}/></label></header>
+            <input autoFocus type="search" aria-label="Buscar modelo" placeholder="Buscar modelo" value={search} onChange={e => setSearch(e.currentTarget.value)} onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); firstModel(); } }}/></label>
+            {hasFree ? <button type="button" className="syka-studio-picker-free" aria-pressed={freeOnly} title="Solo los modelos gratis" onClick={() => setFreeOnly(value => !value)}>Gratis</button> : null}</header>
           <div className="syka-studio-picker-models" role="listbox" aria-label={`Modelos de ${provider?.label ?? 'Syka'}`}
             onKeyDown={event => {
               if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key) || !(event.target instanceof HTMLElement) || event.target.getAttribute('role') !== 'option') return;
@@ -59,7 +63,7 @@ export function StudioModelMenu({ id, panelRef, models, providers: suppliedProvi
                 {model.id === selectedModelId ? <Check size={13} aria-hidden="true"/> : null}
               </button>
             </div>)}
-            {!visible.length ? <p className="syka-studio-picker-empty" role="status">{!provider?.ready ? provider?.detail ?? 'Conectá un proveedor para ver sus modelos.' : search ? 'No hay modelos que coincidan.' : favoritesOnly ? 'No hay favoritos en este motor.' : 'No hay modelos visibles. Revisá la configuración.'}</p> : null}
+            {!visible.length ? <p className="syka-studio-picker-empty" role="status">{!provider?.ready ? provider?.detail ?? 'Conectá un proveedor para ver sus modelos.' : search ? 'No hay modelos que coincidan.' : freeOnly && hasFree ? 'No hay modelos gratis que coincidan.' : favoritesOnly ? 'No hay favoritos en este motor.' : 'No hay modelos visibles. Revisá la configuración.'}</p> : null}
           </div>
         </div>
         {showEffort || showFast ? <div className="syka-studio-picker-effort">

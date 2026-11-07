@@ -25,6 +25,10 @@
 .syka-studio-picker-search>input{box-sizing:border-box;width:100%;height:26px;min-width:0;font:inherit;font-size:11px;line-height:18px;border:0;padding:0;background:transparent;color:inherit;outline:none}
 .syka-studio-picker-search>svg{flex:0 0 13px}
 .syka-studio-picker-search:focus-within{outline:1px solid var(--primary);outline-offset:1px}
+/* Syka Code's «Gratis» chip, beside the search (ModelPicker.tsx `freeChip`). */
+.syka-studio-picker-free{flex-shrink:0;height:24px;border:0;border-radius:999px;padding:0 10px;font-size:11.5px!important;font-weight:500;line-height:24px;background:transparent;color:var(--color-muted-foreground,var(--text-soft));transition:background-color .15s,color .15s}
+.syka-studio-picker-free:hover{background:var(--color-fill-hover,var(--syka-composer-row-hover));color:var(--color-foreground,var(--text))}
+.syka-studio-picker-free[aria-pressed="true"]{background:var(--success-accent);color:var(--color-success-accent-foreground,var(--success-accent-foreground))}
 .syka-studio-picker-models{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 7px 9px}
 .syka-studio-model-picker,.syka-studio-model-picker *{scrollbar-width:none;-ms-overflow-style:none}
 .syka-studio-model-picker::-webkit-scrollbar,.syka-studio-model-picker *::-webkit-scrollbar{display:none;width:0;height:0}
