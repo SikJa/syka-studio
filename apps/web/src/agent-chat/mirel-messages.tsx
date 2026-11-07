@@ -60,7 +60,7 @@ export function SykaChatOrb(props:{working:boolean;variant?:'header'|'hero';paus
  let element!:HTMLSpanElement;let root:ReturnType<typeof createRoot>;
   // Render at a stable resolution; the shared portal scales the same canvas
   // between the compact header, question and editor destinations.
-  onMount(()=>{root=createRoot(element);createEffect(()=>root.render(createElement(SykaOrganicMascot,{activity:props.activity??(props.working?'thinking':'idle'),size:96,finish:'accent',paused:props.paused,interactive:false})));});
+  onMount(()=>{root=createRoot(element);createEffect(()=>root.render(createElement(SykaOrganicMascot,{activity:props.activity??(props.working?'thinking':'idle'),size:96,paused:props.paused,interactive:false})));});
  onCleanup(()=>root?.unmount());return <span class="syka-header-orb" ref={element}/>;
 }
 

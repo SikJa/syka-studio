@@ -27,7 +27,8 @@ import { prepareVisualReview } from './prepare-visual-review';
 import { prepareReferences } from './prepare-references';
 import { Composer } from "./mirel-composer";
 import { ChatIdentityHeader } from './chat-identity-header';
-import {mascotActivity,mascotTimelineTool} from './mascot-activity';
+import {mascotActivity,mascotTravelTool} from './mascot-activity';
+import {createMascotSignals,reportUsageLimits} from './mascot-signals';
 import {emitMascotCue} from './mascot-journey';
 import { ChatPlacementControl } from './chat-placement-control';
 import { QuestionCard } from "./question-card";
@@ -188,16 +189,19 @@ export function ChatPanel() {
 
   const running = () => summary()?.status === "running" || summary()?.status === "waiting" || optimistic() !== null;
   const waiting = () => transcript().pending !== null;
-  const mascot = createMemo(()=>mascotActivity(items(),running(),waiting()));
+  const mascotSignals = createMascotSignals({items, running, draftText:()=>composerDraft().text});
+  const mascot = createMemo(()=>mascotActivity(items(),running(),waiting(),mascotSignals()));
+  createEffect(()=>{const limits=transcript().usageLimits;if(limits)reportUsageLimits(limits);});
   const mascotToolsSeen = new Set<string>();
   createEffect(()=>{
-    const tool=mascotTimelineTool(items(),running());
+    const tool=mascotTravelTool(items(),running());
     if(!tool||waiting())return;
     const id=key()+':'+tool.id;
     if(mascotToolsSeen.has(id))return;
     mascotToolsSeen.add(id);
     if(mascotToolsSeen.size>100)mascotToolsSeen.delete(mascotToolsSeen.values().next().value!);
-    emitMascotCue(project.id(),{kind:'timeline'});
+    const doing=mascot();
+    emitMascotCue(project.id(),{kind:tool.place,done:()=>!items().some(item=>item.kind==='tool'&&item.id===tool.id&&item.status==='running'),activity:(['editing','audio','review','captions'] as const).find(a=>a===doing)});
   });
 
   // The composer's model: in a chat, one of that chat's harness; in a draft,

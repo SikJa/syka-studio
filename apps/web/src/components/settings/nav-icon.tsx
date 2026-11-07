@@ -3,6 +3,7 @@ import { For } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { __iconNode as Activity } from 'lucide-react/dist/esm/icons/activity.js';
 import { __iconNode as AudioLines } from 'lucide-react/dist/esm/icons/audio-lines.js';
+import { __iconNode as Bot } from 'lucide-react/dist/esm/icons/bot.js';
 import { __iconNode as Bell } from 'lucide-react/dist/esm/icons/bell.js';
 import { __iconNode as Blocks } from 'lucide-react/dist/esm/icons/blocks.js';
 import { __iconNode as BookA } from 'lucide-react/dist/esm/icons/book-a.js';
@@ -25,7 +26,7 @@ import type { SettingsPage } from './state';
 type IconNode = readonly (readonly [string, Record<string, string>])[];
 
 const ICONS: Partial<Record<SettingsPage, IconNode>> = {
-  general: SlidersHorizontal, profile: UserRound, appearance: Palette, chat: MessageSquare, voice: Mic, shortcuts: Keyboard,
+  general: SlidersHorizontal, profile: UserRound, appearance: Palette, mascot: Bot, chat: MessageSquare, voice: Mic, shortcuts: Keyboard,
   notifications: Bell, codex: UsersRound, providers: Waypoints, groq: AudioLines, plugins: Plug, skills: Blocks, tools: Wrench,
   'brand-kit': SwatchBook, glossary: BookA, zernio: Send, storage: HardDrive, diagnostics: Activity, help: Info,
 };

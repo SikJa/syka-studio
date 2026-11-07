@@ -7,11 +7,13 @@
 // enough to run per delta — item lookups are by id from the end, where
 // the open items are.
 
-import type { ChatEvent, ChatSummary, ContextUsage, Item, PendingRequest, MessageQueue } from "./protocol";
+import type { ChatEvent, ChatSummary, ContextUsage, Item, PendingRequest, MessageQueue, UsageLimits } from "./protocol";
 
 export type Transcript = {
   queue?: MessageQueue;
   contextUsage?: ContextUsage;
+  /** Last plan usage the provider reported; it survives turns. */
+  usageLimits?: UsageLimits;
   items: Item[];
   /** The question the harness is waiting on, if any. */
   pending: PendingRequest | null;
@@ -56,6 +58,8 @@ export function reduce(state: Transcript, event: ChatEvent): Transcript {
       return { ...state, queue: event.queue };
     case "context.updated":
       return { ...state, contextUsage: event.usage };
+    case "limits.updated":
+      return { ...state, usageLimits: event.limits };
     case "turn.started":
       return { ...state, contextUsage: undefined, items: upsert(state.items, event.user), turnId: event.turnId, pending: null };
 
@@ -119,6 +123,7 @@ export function foldEvents(events: Iterable<ChatEvent>, initial: Transcript = em
       case "usage.reported": break;
       case "queue.updated": state.queue = event.queue; break;
       case "context.updated": state.contextUsage = event.usage; break;
+      case "limits.updated": state.usageLimits = event.limits; break;
       case "turn.started": state.contextUsage = undefined; put(event.user); state.turnId = event.turnId; state.pending = null; break;
       case "item.started": case "item.completed": put(event.item); break;
       case "item.delta": {

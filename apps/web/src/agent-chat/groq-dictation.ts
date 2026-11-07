@@ -2,10 +2,13 @@ import { createEffect, createSignal, onCleanup } from 'solid-js';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
 import { mainBridge } from '@/lib/ipc';
 import { requireGroqTranscription, transcribeWithGroq } from '@/lib/syka-transcription';
+import { setDictating } from './mascot-signals';
 
 /** Microphone -> existing local Groq pipeline. No key enters the renderer. */
 export function createGroqDictation(chatKey: () => string, append: (text: string) => void) {
-  const [available,setAvailable]=createSignal(false),[recording,setRecording]=createSignal(false),[transcribing,setTranscribing]=createSignal(false),[error,setError]=createSignal<string|null>(null);
+  const [available,setAvailable]=createSignal(false),[recording,setRecordingState]=createSignal(false),[transcribing,setTranscribing]=createSignal(false),[error,setError]=createSignal<string|null>(null);
+  /** The mascot listens while the microphone is open. */
+  const setRecording=(value:boolean)=>{setRecordingState(value);setDictating(value);};
   let recorder:MediaRecorder|undefined,stream:MediaStream|undefined,timer:ReturnType<typeof setTimeout>|undefined;
   let generation=0,alive=true,abort:AbortController|undefined;
   const release=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=undefined;};
@@ -33,6 +36,6 @@ export function createGroqDictation(chatKey: () => string, append: (text: string
       recorder.start();setRecording(true);timer=setTimeout(()=>recorder?.state==='recording'&&recorder.stop(),120000);
     }catch(reason){release();if(alive&&generation===current){setRecording(false);setError(reason instanceof Error?reason.message:String(reason));}}
   };
-  onCleanup(()=>{alive=false;cancel();});
+  onCleanup(()=>{alive=false;cancel();setDictating(false);});
   return {available,recording,transcribing,error,toggle};
 }

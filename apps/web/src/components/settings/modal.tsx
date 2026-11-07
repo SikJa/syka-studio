@@ -27,6 +27,7 @@ import { SETTINGS_GROUPS, filterSettings, sectionInfo } from './sections';
 import { SettingsNavIcon } from './nav-icon';
 import { GeneralOptions } from './general';
 import { NotificationSettings } from './notifications';
+import { MascotSettings } from './mascot';
 import { ProvidersSettings } from './providers';
 import './syka-code-settings.css';
 import './settings.css';
@@ -107,6 +108,7 @@ export function SettingsModal(props: { isOpen: boolean; onClose(): void; default
                 <Match when={page() === 'providers'}><ProvidersSettings /></Match>
                 <Match when={page() === 'profile'}><DashboardAccountView /></Match>
                 <Match when={page() === 'appearance'}><AppearanceSettings /></Match>
+                <Match when={page() === 'mascot'}><MascotSettings /></Match>
                 <Match when={page() === 'chat'}><ChatSettings /></Match>
                 <Match when={page() === 'brand-kit'}><DashboardScrollView><SykaOnboardingSettings /></DashboardScrollView></Match>
                 <Match when={page() === 'zernio'}><ZernioSettingsView /></Match>

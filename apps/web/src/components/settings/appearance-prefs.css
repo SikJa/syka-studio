@@ -12,3 +12,13 @@ html[data-syka-pointer="false"]
 html[data-syka-paused="true"] :is(.syka-shared-chat-orb, .syka-shared-chat-orb *, .syka-brand-orb, .syka-brand-orb *, .syka-wn-glow *) {
   animation-play-state: paused !important;
 }
+
+/* Ajustes › Mascota: la vista previa en vivo, sobre la tarjeta de Syka. */
+.syka-mascot-stage { display: grid; justify-items: center; gap: 8px; padding: 18px 16px 6px; }
+.syka-mascot-stage p { margin: 0; color: var(--z-muted); font-size: 12.5px; text-align: center; }
+.syka-mascot-stage[data-alive="false"] .syka-mascot-preview { opacity: .9; }
+.syka-mascot-preview { width: 176px; height: 176px; display: grid; place-items: center; }
+.syka-mascot-faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px 4px; margin-top: 10px; }
+.syka-mascot-faces figure { margin: 0; display: grid; justify-items: center; gap: 2px; }
+.syka-mascot-faces figcaption { color: var(--z-muted); font-size: 11.5px; }
+.syka-mascot-preview canvas { display: block; }

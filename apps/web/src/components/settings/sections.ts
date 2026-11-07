@@ -20,6 +20,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupInfo[] = [
     { id: 'general', label: 'General', description: 'El espacio de trabajo, los chats y los permisos de Syka.', icon: 'settings', keywords: ['títulos', 'chat', 'steer', 'archivar', 'contexto', 'densidad', 'bandeja', 'enviar'] },
     { id: 'profile', label: 'Perfil', description: 'Tu nombre, tu foto y tu avatar, guardados en este equipo.', icon: 'user', keywords: ['nombre', 'foto', 'avatar'] },
     { id: 'appearance', label: 'Apariencia', description: 'Color de acento, tema, movimiento y escala de la interfaz.', icon: 'theme', keywords: ['tema', 'acento', 'movimiento', 'escala', 'cursor', 'densidad', 'oscuro', 'claro'] },
+    { id: 'mascot', label: 'Mascota', description: 'La cara, el movimiento y los viajes de la mascota de Syka.', icon: 'sparkles', keywords: ['orbe', 'cara', 'ojos', 'boca', 'estela', 'movimiento', 'viajes', 'sonido', 'robot', 'avatar', 'matar', 'revivir', 'puntos'] },
     { id: 'chat', label: 'Chat', description: 'Selector de modelos y material del cuadro de mensaje.', icon: 'settings', keywords: ['modelo', 'esfuerzo', 'composer'] },
     { id: 'notifications', label: 'Notificaciones', description: 'Avisos cuando un chat termina, pregunta o necesita tu atención.', icon: 'bell', keywords: ['avisos', 'sonido', 'escritorio'] },
     { id: 'shortcuts', label: 'Atajos', description: 'Accesos rápidos para configurar, editar y revisar.', icon: 'keyboard-shortcut', keywords: ['Ctrl', 'teclado'] },

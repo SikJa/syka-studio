@@ -6,6 +6,7 @@ import {MASCOT_LABELS, type MascotActivity} from '@/lib/syka-mascot';
 const states: Record<MascotActivity, RobotHeadState> = {
   idle:'idle', thinking:'thinking', editing:'searching', captions:'speaking', audio:'listening',
   review:'searching', question:'listening', notification:'happy', reference:'searching', ready:'happy', error:'error',
+  searching:'searching', listening:'listening', usage:'error', waiting:'listening', impatient:'working', blocked:'error', frustrated:'error', sleeping:'sleeping', confused:'thinking', surprised:'happy',
 };
 
 /** Actual Robot Heads renderer. Avoid its decorative progress bar: no fake percentage.

@@ -1,25 +1,33 @@
-import {drawSykaMascot,type MascotActivity,type MascotPointer} from '@/lib/syka-mascot';
+import {drawSykaOrbBody,mascotState,type MascotActivity,type MascotPointer} from '@/lib/syka-mascot';
+import {createMascotRenderer,type MascotRenderer} from '@/lib/mascot/renderer';
+import {mascotPrefs} from '@/lib/mascot/prefs';
+import {DEFAULT_ACCENT,parseColor} from '@/lib/appearance/color';
 
-type Actor={activity:MascotActivity;pointer:MascotPointer;accent:string;visible:boolean};
+type Actor={activity:MascotActivity;pointer:MascotPointer;accent:string;visible:boolean;renderer?:MascotRenderer};
 const canvases=new Map<HTMLCanvasElement,Actor>();
 let frame=0,last=0,painted=0,time=.6;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const staticMotion=()=>reduced.matches||(document.documentElement.dataset.motion==='reduced'||document.documentElement.dataset.sykaMotion==='reduced');
 const visible=()=>[...canvases.values()].some(actor=>actor.visible);
-function paint(canvas:HTMLCanvasElement){
+function paint(canvas:HTMLCanvasElement,now=performance.now()){
   const actor=canvases.get(canvas);if(!actor)return;
   const size=canvas.clientWidth||61,ratio=Math.max(2,Math.min(3,devicePixelRatio||1));
-  const px=Math.ceil(size*ratio);
+  const px=Math.min(360,Math.ceil(size*ratio));
   if(canvas.width!==px)canvas.width=canvas.height=px;
   const context=canvas.getContext('2d');if(!context)return;
-  context.setTransform(1,0,0,1,0,0);context.clearRect(0,0,px,px);
-  drawSykaMascot(context,px,time,actor.activity,true,staticMotion(),true,'accent',actor.accent,actor.pointer);
+  const dark=(document.documentElement.getAttribute('data-kb-theme')??'dark')!=='light';
+  const prefs=mascotPrefs();
+  if(!prefs.enabled){context.setTransform(1,0,0,1,0,0);context.clearRect(0,0,px,px);drawSykaOrbBody(context,px,time,dark);return;}
+  const renderer=actor.renderer??=createMascotRenderer(canvas);
+  renderer.setAppearance({style:prefs.faceStyle,dot:prefs.dotSize,eyeColor:prefs.eyeColor,accent:parseColor(actor.accent)??DEFAULT_ACCENT,dark});
+  renderer.setDisplaySize(size);renderer.setReduced(staticMotion());renderer.setPointer(actor.pointer);
+  renderer.setState(mascotState(actor.activity));renderer.draw(now);
 }
 function tick(now:number){
   frame=0;
   if(document.hidden||staticMotion()||!visible()){last=0;return;}
   if(last)time+=Math.min(.1,(now-last)/1000);last=now;
-  if(now-painted>=1000/24){for(const [canvas,actor]of canvases)if(actor.visible)paint(canvas);painted=now;}
+  if(now-painted>=1000/24){for(const [canvas,actor]of canvases)if(actor.visible)paint(canvas,now);painted=now;}
   frame=requestAnimationFrame(tick);
 }
 export function wakeOrbs(){if(!frame&&!document.hidden&&!staticMotion()&&visible())frame=requestAnimationFrame(tick);}

@@ -10,6 +10,7 @@
 import { CODEX_OWN_PROVIDER, codexModelTarget, codexProviderModels, codexProviderSetup } from "./providers";
 import { configuredServers } from "./agent-config";
 import { tokenCounts } from './token-usage';
+import { codexLimits } from './usage-limits';
 import { CODEX_EDITING_CORE, deferTaskTools } from "./task-guidance";
 export { TRANSCRIPTION_INSTRUCTIONS } from "./task-guidance";
 import { AUDIO_TOOLS, enhanceAudio } from "./audio-tools";
@@ -511,6 +512,11 @@ class CodexSession implements HarnessSession {
     if (origin && origin !== this.threadId) return;
     const turn = this.turn;
     switch (method) {
+      case "account/rateLimits/updated": {
+        const limits = codexLimits((params as { rateLimits?: unknown } | null)?.rateLimits);
+        if (turn && limits) turn.emit({ type: "limits.updated", limits });
+        return;
+      }
       case "thread/tokenUsage/updated": {
         const data = params as { threadId?: string; tokenUsage?: { last?: { totalTokens?: number }; modelContextWindow?: number } };
         const usedTokens = data?.tokenUsage?.last?.totalTokens, maxTokens = data?.tokenUsage?.modelContextWindow;

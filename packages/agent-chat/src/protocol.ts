@@ -79,6 +79,9 @@ export type ProjectTokenUsage = {
   coverage: "partial";
 };
 
+/** How much of the plan's usage is spent, per window (a 5-hour and a 7-day window for Claude). `resetsAt` is in seconds since the epoch. */
+export type UsageLimits = { windows: { id: string; usedPercent: number; resetsAt?: number }[] };
+
 /** Current context occupancy, separate from cumulative token accounting. */
 export type ContextUsage = {
   usedTokens: number;
@@ -127,6 +130,8 @@ export type ChatEvent =
   | { type: "usage.reported"; usage: TokenUsageReport }
   | { type: "queue.updated"; queue: MessageQueue }
   | { type: "context.updated"; usage: ContextUsage }
+  /** The provider says how much of the plan is spent; it arrives while a turn runs. */
+  | { type: "limits.updated"; limits: UsageLimits }
   | { type: "turn.started"; turnId: string; model: string; user: Item }
   | { type: "item.started"; item: Item }
   /** Appends to an open assistant / reasoning item. */
@@ -174,6 +179,7 @@ export type HostDiagnostics = {
 export type ChatSnapshot = {
   queue?: MessageQueue;
   contextUsage?: ContextUsage;
+  usageLimits?: UsageLimits;
   chat: ChatSummary;
   items: Item[];
   /** Events with `seq` at or below this are already in `items`. */

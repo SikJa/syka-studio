@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { DictationWaveform } from "./dictation-waveform.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Mic, Play, Check, X, Copy, History, Keyboard, Trash2, LoaderCircle } from "lucide-react";
+import {setDictating} from "@/agent-chat/mascot-signals";
 import "./dictation-control.css";
 
 type Entry = { id: string; text: string; at: string };
@@ -70,6 +71,8 @@ export function DictationControl({ onText, disabled = false }: { onText: (text: 
   };
   useEffect(() => { if (status !== "recording") return; const timer = setInterval(() => setSeconds(value => value + 1), 1000); return () => clearInterval(timer); }, [status]);
   useEffect(() => { if (seconds >= 300 && status === "recording") stop(); }, [seconds, status]);
+  // The mascot listens while the microphone records.
+  useEffect(() => { setDictating(status === "recording"); return () => { setDictating(false); }; }, [status]);
   const toggleRef = useRef(() => {}); toggleRef.current = () => { if (statusRef.current === "recording" || statusRef.current === "paused") stop(); else if (statusRef.current === "idle") void start(); };
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {

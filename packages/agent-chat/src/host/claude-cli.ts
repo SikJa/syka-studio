@@ -13,6 +13,7 @@ import type { HarnessInfo, RequestResponse, Question } from "../protocol";
 import { startEditorToolBridge } from "./editor-tool-bridge";
 import { profileScope, advanceProfileScope } from "./harness-profile";
 import { ClaudeUsageTracker, claudeCumulativeUsage } from './claude-usage';
+import { claudeLimits } from './usage-limits';
 import { runCliLogin } from './cli-login';
 import { harnessTraceFor } from './harness-telemetry';
 
@@ -253,6 +254,7 @@ class ClaudeCliSession implements HarnessSession {
             try {
               const message = JSON.parse(line);
               usage.observe(message);
+              if (message.type === 'rate_limit_event') { const limits = claudeLimits(message.rate_limit_info); if (limits) this.emit({ type: 'limits.updated', limits }); }
               if (typeof message.session_id === 'string' && message.session_id && (message.type === 'result' || message.type === 'system' && message.subtype === 'init')) {
                 this.sessionId = message.session_id;
                 if ('claude' in this.resume) this.resume.claude.sessionId = this.sessionId;
