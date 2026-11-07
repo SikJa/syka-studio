@@ -24,6 +24,7 @@ import { isHeadless } from "./headless";
 import { mainBridge } from "./main-manager";
 import { MAIN_CHANNELS } from "./main-channels";
 import { canonicalizeTagsPlugin, inspectPlugin, sourcePlugin } from "./source";
+import { universalTextPlugin } from "./universal-text";
 import { commitSourceEdit, commitSourceEdits, getSourceHistoryStatus, undoSourceEdit, redoSourceEdit, SourceHistoryConflictError } from "../../../packages/agent-chat/src/host/edit-journal";
 import type { CompileResult, FsEntry, FsStat, ProjectInfo, SourceEdit, WriteResult, SykaEditHistoryResult } from "./main-channels";
 import type { SourceContext } from "./edit";
@@ -900,7 +901,13 @@ const babelOptions = (file: string, filename: string, projectPlugins: PluginItem
   filename,
   babelrc: false,
   configFile: false,
-  plugins: [[sourcePlugin, { file }], canonicalizeTagsPlugin, [inspectPlugin, { file }], ...projectPlugins],
+  plugins: [
+    [sourcePlugin, { file }],
+    canonicalizeTagsPlugin,
+    [inspectPlugin, { file }],
+    [universalTextPlugin, { moduleName: RUNTIME_MODULE }],
+    ...projectPlugins,
+  ],
   presets: [
     [preset("babel-preset-solid"), { generate: "universal", moduleName: RUNTIME_MODULE }],
     [preset("@babel/preset-typescript"), { onlyRemoveTypeImports: true }],
