@@ -6,6 +6,10 @@ import { setSidebarTab } from './store';
 export const [fullscreenChatMount, setFullscreenChatMount] = createSignal<HTMLElement | null>(null);
 export const [floatingChatMount, setFloatingChatMount] = createSignal<HTMLElement | null>(null);
 export const [chatDockReady, setChatDockReady] = createSignal(false);
+// Â«Chat en grandeÂ»: the same chat over the whole window, with the reading width of
+// Syka Code; Escape or the header button puts it back where it was.
+export const [expandedChatMount, setExpandedChatMount] = createSignal<HTMLElement | null>(null);
+export const [chatExpanded, setChatExpanded] = createSignal(false);
 const FLOATING_KEY='syka:chat-floating:v1';
 export const [chatFloating, updateFloating] = createSignal(localStorage.getItem(FLOATING_KEY)==='true');
 

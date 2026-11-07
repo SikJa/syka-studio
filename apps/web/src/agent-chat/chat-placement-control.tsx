@@ -1,6 +1,6 @@
 import { Show } from 'solid-js';
 import { PreviewIcon } from '@/components/canvas/preview-icon';
-import { chatDockReady, chatFloating, fullscreenChatMount, setChatFloating } from './chat-presentation';
+import { chatDockReady, chatExpanded, chatFloating, fullscreenChatMount, setChatExpanded, setChatFloating } from './chat-presentation';
 import './chat-placement-control.css';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
@@ -18,6 +18,22 @@ export function ChatPlacementButton() {
       </Show>
     </svg>
   </TooltipTrigger><TooltipContent>{chatFloating()?'Acoplar chat':'Desacoplar chat'}</TooltipContent></Tooltip>;
+}
+
+/** Â«Chat en grandeÂ»: the same chat over the whole window, and back. */
+export function ChatExpandButton() {
+  const label = () => chatExpanded() ? 'Volver al panel' : 'Chat en grande';
+  return <Tooltip><TooltipTrigger type="button" class="syka-chat-placement-action"
+    aria-label={label()} aria-pressed={chatExpanded()}
+    disabled={!!fullscreenChatMount()}
+    onClick={() => setChatExpanded(!chatExpanded())}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <Show when={chatExpanded()} fallback={<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />}>
+        <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+      </Show>
+    </svg>
+  </TooltipTrigger><TooltipContent>{label()}</TooltipContent></Tooltip>;
 }
 
 /** The drag cue owns a temporary row, never an overlay on the conversation. */

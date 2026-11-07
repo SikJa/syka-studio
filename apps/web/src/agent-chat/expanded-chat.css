@@ -1,0 +1,37 @@
+/* The chat in large: over the editor, below the 40 px title bar (whose window
+   buttons stay usable), with the sidebar's own background. */
+.syka-chat-expanded {
+  position: fixed;
+  inset: 40px 0 0 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar, var(--background));
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+  animation: syka-chat-expand 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes syka-chat-expand {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syka-chat-expanded { animation: none; }
+}
+
+/* Same structure, wider: the messages already stop at 48rem centered; the
+   composer and the question cards follow that column. */
+.syka-chat-expanded .syka-agent-chat { flex: 1; min-height: 0; margin: 0; border-radius: 0; }
+.syka-chat-expanded .syka-mirel-composer,
+.syka-chat-expanded .syka-chat-placement-row {
+  width: 100%;
+  max-width: calc(48rem + 40px);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.syka-chat-expanded .syka-chat-transcript-content { padding-top: 24px; }
+
+/* The message rail stays next to the text column, not at the window's edge. */
+.syka-chat-expanded .syka-chat-rail > div { left: max(8px, calc(50% - 24rem - 48px)); }
+
+/* Already in large: the «Leer en grande» button under long answers has nothing to do. */
+.syka-chat-expanded .syka-document-open { display: none; }

@@ -8,7 +8,8 @@ import { useLayout } from "@/context/layout";
 import { useEditorApi } from "@/dapi";
 import { createSignal, Show } from "solid-js";
 import { Portal } from 'solid-js/web';
-import { fullscreenChatMount, floatingChatMount, chatFloating, chatDockReady } from '@/agent-chat/chat-presentation';
+import { fullscreenChatMount, floatingChatMount, chatFloating, chatDockReady, chatExpanded, expandedChatMount } from '@/agent-chat/chat-presentation';
+import { ExpandedChat } from '@/agent-chat/expanded-chat';
 import { FloatingChat } from '@/agent-chat/floating-chat';
 import { toast } from "somoto";
 import { Button } from "../ui/button";
@@ -36,8 +37,9 @@ export function SidebarLeft() {
       </div>
       <div ref={chatMount} class="flex min-h-0 flex-1 flex-col" classList={{hidden: sidebarTab() !== 'chat'}} />
       <FloatingChat/>
-      <Show when={sidebarTab() === "chat" || chatFloating() || fullscreenChatMount()}>
-        <Portal mount={fullscreenChatMount() ?? (chatFloating()?floatingChatMount():null) ?? chatMount} ref={node => { node.style.display = 'contents'; }}><ChatPanel /></Portal>
+      <ExpandedChat/>
+      <Show when={sidebarTab() === "chat" || chatFloating() || fullscreenChatMount() || chatExpanded()}>
+        <Portal mount={fullscreenChatMount() ?? (chatExpanded()?expandedChatMount():null) ?? (chatFloating()?floatingChatMount():null) ?? chatMount} ref={node => { node.style.display = 'contents'; }}><ChatPanel /></Portal>
       </Show>
     </div>
   );

@@ -12,14 +12,22 @@ import { ASSET_DRAG_TYPE } from '@/components/sidebar-left/folder-item';
 import { ImageGenerationCard } from './image-generation-card';
 import { projectArtifactKind, projectArtifactSource } from './agent-local-media';
 import './agent-document-reader.css';
+import { chatExpanded } from '@/agent-chat/chat-presentation';
+import { expandChatAt } from '@/agent-chat/expanded-chat';
 
 const DocumentReader = lazy(() => import('./agent-document-reader'));
 const titleOf = (body: string, fallback: string) => body.match(/^#\s+(.+)$/mu)?.[1]?.replace(/[*_`]/g, '') || fallback;
 
-/** A long response is readable without copying it out of the narrow transcript. */
+/**
+ * A long response is read in the chat in large (Sikora, 2026-11-06): the same chat
+ * over the whole window, at this message, instead of a separate document. In the
+ * chat window, which has no panel to grow from, it still opens the reader.
+ */
 export function AgentTextDocumentButton({ body }: { body: string }) {
   const [open, setOpen] = useState(false);
-  return <><button type="button" className="syka-document-open" onClick={() => setOpen(true)}><Expand size={12}/>Leer en pantalla completa</button>
+  const inChatWindow = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('chatWindow') === '1';
+  if (chatExpanded() && !inChatWindow) return null;
+  return <><button type="button" className="syka-document-open" onClick={event => inChatWindow ? setOpen(true) : expandChatAt(event.currentTarget)}><Expand size={12}/>Leer en grande</button>
     {open ? <Suspense fallback={<p role="status">Abriendo documento…</p>}><DocumentReader body={body} title={titleOf(body, 'Respuesta de Syka')} onClose={() => setOpen(false)}/></Suspense> : null}</>;
 }
 
