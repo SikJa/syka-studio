@@ -68,6 +68,7 @@ export function StudioModelMenu({ id, panelRef, models, providers: suppliedProvi
               <button type="button" role="option" aria-selected={model.id === selectedModelId} disabled={!onModelChange || model.disabled} title={model.disabledReason ?? model.description ?? model.label} onClick={() => onModelChange?.(model.id)}>
                 {model.logoSvg ? <span className="syka-studio-model-logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:model.logoSvg}}/> : null}
                 <span className="syka-studio-model-name"><span>{splitDefaultLabel(model.label).name}</span>{splitDefaultLabel(model.label).detail ? <small>{splitDefaultLabel(model.label).detail}</small> : null}{model.routeLabel ? <small>{model.routeLabel}</small> : null}</span>
+                {model.supportsFast ? <span className="syka-studio-model-fast" title="Admite modo rápido" aria-label="Admite modo rápido"><Zap size={11} aria-hidden="true"/></span> : null}
                 {model.id === selectedModelId ? <Check size={13} aria-hidden="true"/> : null}
               </button>
             </div>)}

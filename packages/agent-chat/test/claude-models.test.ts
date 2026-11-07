@@ -95,3 +95,10 @@ describe('Claude native model discovery', () => {
     } finally {await session?.close();await rm(root,{recursive:true,force:true});}
   });
 });
+
+describe('Claude fast mode', () => {
+  it('reads supportsFastMode from the CLI catalog', () => {
+    expect(claudeModels([{ value: 'opus', displayName: 'Opus 5.5', supportsFastMode: true }, { value: 'haiku', displayName: 'Haiku 4.5' }]))
+      .toEqual([{ id: 'opus', label: 'Opus 5.5', supportsFast: true }, { id: 'haiku', label: 'Haiku 4.5' }]);
+  });
+});

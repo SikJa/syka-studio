@@ -37,7 +37,8 @@ export function claudeModels(raw: unknown): HarnessInfo['models'] {
     const label = item.value === 'default' ? `Predeterminado · ${item.resolvedModel || item.displayName}` : item.displayName;
     const efforts: string[] = item.supportsEffort === true && Array.isArray(item.supportedEffortLevels)
       ? [...new Set<string>(item.supportedEffortLevels.filter((level: unknown): level is string => typeof level === 'string' && /^[a-z][a-z0-9_-]{0,31}$/.test(level)))] : [];
-    return [{ id: item.value, label, ...(efforts.length ? { efforts } : {}) }];
+    // Claude Code says which models have fast mode (`supportsFastMode`); Syka opts in per turn.
+    return [{ id: item.value, label, ...(efforts.length ? { efforts } : {}), ...(item.supportsFastMode === true ? { supportsFast: true } : {}) }];
   });
 }
 
@@ -197,7 +198,7 @@ class ClaudeCliSession implements HarnessSession {
     return this.active;
   }
   private async validateAndRun(text:string,model:string,effort?:string,fast?:boolean):Promise<TurnOutcome> {
-    if(fast)return {status:'failed',error:'Claude Code no tiene modo rápido habilitado por esta integración.'};
+    if(fast&&model.startsWith('p:'))return {status:'failed',error:'El modo rápido es de Claude Code; un modelo de proveedor no lo tiene.'};
     // A provider model is not in Claude Code's own catalog: its provider answers for it.
     if(model.startsWith('p:'))return parseProviderModel(model)?this.run(text,model,undefined):{status:'failed',error:'Ese proveedor ya no está configurado o está apagado. Revisá Configuración › Proveedores.'};
     const supported=()=>{const selected=this.models().find(item=>item.id===model);return (model==='__cli_default__'||!!selected)&&(effort===undefined||!!selected?.efforts?.includes(effort));};
@@ -206,9 +207,10 @@ class ClaudeCliSession implements HarnessSession {
     const selected=this.models().find(item=>item.id===model);
     if(model!=='__cli_default__'&&!selected)return {status:'failed',error:`Claude Code no confirmó el modelo «${model}» al actualizar su catálogo. Volvé a comprobar la conexión; no se cambió de modelo.`};
     if(effort!==undefined&&!selected?.efforts?.includes(effort))return {status:'failed',error:`Claude Code no anunció el esfuerzo «${effort}» para «${model}». Elegí uno de los esfuerzos disponibles; no se redujo automáticamente.`};
-    return this.run(text,model,effort);
+    if(fast&&!selected?.supportsFast)return {status:'failed',error:`Claude Code no ofrece modo rápido para «${model}». No se cambió la velocidad automáticamente.`};
+    return this.run(text,model,effort,fast);
   }
-  private async run(text: string, model: string, effort?: string): Promise<TurnOutcome> {
+  private async run(text: string, model: string, effort?: string, fast = false): Promise<TurnOutcome> {
     const bridge = await startEditorToolBridge(this.options, async raw => {
       const args = raw as { tool_name?: string; input?: Record<string, unknown> };
       if (this.cancelled) return { behavior: "deny", message: "Turno cancelado." };
@@ -248,6 +250,8 @@ class ClaudeCliSession implements HarnessSession {
       if (launch) args.push('--model', launch.model);
       else if (model !== '__cli_default__') args.push('--model', model);
       if (effort !== undefined) args.push('--effort', effort);
+      // The Agent SDK opt-in for fast mode (Claude Code reports `sdk_opt_in_required` without it).
+      if (fast) args.push('--settings', JSON.stringify({ fastMode: true }));
       const trace = harnessTraceFor(this.options);
       if (this.options.instructions) trace?.payload('claude_cli', 'instructions', this.options.instructions);
       trace?.payload('claude_cli', 'user', text);

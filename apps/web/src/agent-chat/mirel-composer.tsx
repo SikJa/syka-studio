@@ -200,7 +200,7 @@ export function Composer(props: ComposerProps) {
         modelFallbackLabel: t(props.blocked ?? 'Cargando modelos…'), fastAvailable: model?.supportsFast === true,
         fast: ref?.fast === true && model?.supportsFast === true,
         onFastChange: props.answering ? undefined : fast => {if(ref) props.onModel({...ref,fast});},
-        fastUnavailableReason: t(!model ? 'Elegí un modelo conectado.' : ref?.harness !== 'codex' ? 'Este proveedor no ofrece modo rápido.' : 'Codex no ofrece modo rápido para este modelo en tu cuenta.'),
+        fastUnavailableReason: t(!model ? 'Elegí un modelo conectado.' : ref?.harness !== 'codex' && ref?.harness !== 'claude' ? 'Este proveedor no ofrece modo rápido.' : 'Este modelo no ofrece modo rápido en tu cuenta.'),
         dictationContext: props.chatKey, contextUsage:props.contextUsage,
         notice: attachmentError() ?? (preparing() ? t('Guardando adjuntos en el proyecto…') : null), accept: '*',
         menuActions: menuActions(),
