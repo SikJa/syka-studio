@@ -9,6 +9,7 @@ import { answerAgentNotice } from './agent-chat';
 import { notificationShape } from './notification-shape';
 import { NotificationImages } from './notification-images';
 import { cleanNoticeText, isAuthenticationError, NOTICE_TITLES, NoticeStore } from '../../../packages/agent-chat/src/notifications';
+import { HARNESS_LABELS } from '../../../packages/agent-chat/src/protocol';
 import type { AgentNoticeEvent, NoticeCommand, NoticeNavigation, NoticeReport, NoticeSnapshot, StudioNotice } from '../../../packages/agent-chat/src/notifications';
 
 const DEV_URL = process.env.SYKA_DEV_URL || 'http://localhost:5188';
@@ -185,8 +186,9 @@ export function agentNotice(payload: AgentNoticeEvent): void {
     if (event.type === 'request.opened') {
       resolvedWhileSubmitting.delete(id);
       const secret = event.request.questions.some(q => q.secret);
+      const permission = event.request.questions.length > 0 && event.request.questions.every(q => q.id === 'permission');
       // Secret prompts stay exclusively in the trusted editor; no credential preview.
-      await insert({ ...base, id, kind: 'question', title: NOTICE_TITLES.question,
+      await insert({ ...base, id, kind: 'question', title: permission ? `${HARNESS_LABELS[chat.harness] ?? 'El agente'} pide permiso` : NOTICE_TITLES.question,
         message: secret ? 'Hay una pregunta privada. Respondela desde Syka.' : event.request.questions[0]?.question || 'Abrí Syka para responder.',
         request: secret ? undefined : event.request });
     } else if (event.type === 'project.notice') {
@@ -234,11 +236,13 @@ export function registerNotifications(getEditor: () => BrowserWindow | null): vo
     const native = isNoticeWindow(event.sender);
     if (request.action === 'layout') {
       if (!native || !Number.isFinite(request.width) || !Number.isFinite(request.height)) throw Error('Dimensiones inválidas.');
-      layout = { width: Math.min(390, Math.max(120, request.width)), height: Math.min(900, Math.max(76, request.height)) };
+      // The page reports CSS pixels; the window is sized in DIPs at the page's zoom.
+      const zoom = overlay && !overlay.isDestroyed() ? overlay.webContents.getZoomFactor() || 1 : 1;
+      layout = { width: Math.min(390 * zoom, Math.max(120, request.width * zoom)), height: Math.min(900 * zoom, Math.max(76, request.height * zoom)) };
       overlay?.setBounds(bounds());
       if (nativeRegions && overlay && request.regions) {
         const size = overlay.getBounds();
-        const rects = notificationShape(request.regions, size.width, size.height);
+        const rects = notificationShape(request.regions, size.width, size.height, zoom);
         regionsReady = rects.length > 0;
         regionRectangles = rects.length;
         overlay.setShape(rects.length ? rects : [{ x: -2, y: -2, width: 1, height: 1 }]);

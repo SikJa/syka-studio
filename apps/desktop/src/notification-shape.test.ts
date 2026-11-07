@@ -26,3 +26,10 @@ describe('native notification input region', () => {
     expect(() => notificationShape(Array(302).fill({x:0,y:0,width:1,height:1,radius:0}), 370,460)).toThrow();
   });
 });
+
+describe('notification shape at a UI scale', () => {
+  it('maps CSS pixels to window pixels with the page zoom', () => {
+    const rects = notificationShape([{ x: 100, y: 200, width: 100, height: 50, radius: 0 }], 370, 460, 0.9);
+    expect(rects).toEqual([{ x: 90, y: 180, width: 90, height: 45 }]);
+  });
+});

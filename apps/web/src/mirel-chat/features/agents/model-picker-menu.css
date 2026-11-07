@@ -41,9 +41,9 @@
 .syka-studio-picker-row>[role="option"]{display:flex;align-items:center;gap:9px;flex:1;min-width:0;min-height:35px;text-align:left;padding:6px 9px 6px 2px;font-size:13px}
 .syka-studio-picker-row>[role="option"]>svg:last-child{margin-left:auto;flex-shrink:0}
 .syka-studio-model-logo,.syka-studio-model-logo svg{display:block;width:18px;height:18px;flex-shrink:0;opacity:.8}
-.syka-studio-model-name{display:flex;flex-direction:column;gap:1px;min-width:0}
+.syka-studio-model-name{display:flex;align-items:baseline;gap:7px;min-width:0}
 .syka-studio-model-name>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.syka-studio-model-name>small{font-size:9px;color:var(--color-muted-foreground,var(--text-soft))}
+.syka-studio-model-name>small{flex-shrink:0;font-size:12px;color:var(--color-muted-foreground,var(--text-soft))}
 .syka-studio-picker-empty{font-size:12px;line-height:1.5;padding:10px 3px;color:var(--color-muted-foreground,var(--text-soft))}
 .syka-studio-picker-effort{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 4px;box-sizing:border-box;min-height:0}
 .syka-studio-picker-fast{display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:6px;padding:6px 8px;margin-top:4px;background:var(--syka-composer-row-hover);color:var(--color-muted-foreground,var(--text-soft));font-size:11px!important;line-height:14px}
@@ -60,3 +60,6 @@
 /* The exact same material feeds the live composer and its portalled picker. */
 :root[data-syka-chat-material="glass"] .syka-mirel-composer .agent-composer-surface{background:color-mix(in srgb,var(--agent-composer-fill) 78%,transparent);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){:root[data-syka-chat-material="glass"] .syka-mirel-composer .agent-composer-surface{background:var(--agent-composer-fill);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+.syka-studio-picker-more{display:flex;align-items:center;gap:4px;width:100%;min-height:30px;margin-top:2px;padding:0 9px 0 34px;border:0;border-radius:7px;background:transparent;color:var(--color-muted-foreground);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.syka-studio-picker-more:hover{background:var(--syka-composer-row-hover);color:var(--color-foreground)}

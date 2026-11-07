@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
 import { useEffect, useMemo, useState, type RefObject } from 'react';
-import { Check, Globe2, Search, Settings2, Star, Zap } from 'lucide-react';
+import { Check, ChevronRight, Globe2, Search, Settings2, Star, Zap } from 'lucide-react';
 import { EffortSlider } from './effort-slider';
-import { filterPickerModels, modelProviderId } from './model-picker-options';
+import { filterPickerModels, modelProviderId, NO_EFFORT_LEVELS, splitDefaultLabel, splitModelGenerations } from './model-picker-options';
 import { toggleModelFavorite, useModelPickerPreferences } from './model-picker-preferences';
 import type { AgentComposerEffortOption, AgentComposerModelOption } from './agent-composer';
 import './model-picker-menu.css';
@@ -27,9 +27,17 @@ export function StudioModelMenu({ id, panelRef, models, providers: suppliedProvi
   const hasFree = models.some(model => model.free === true && modelProviderId(model) === providerId);
   const visible = filterPickerModels(models, providerId, search, favoritesOnly, favorites, freeOnly && hasFree);
   const showingSelectedProvider = provider?.ready === true && selectedModel !== undefined && modelProviderId(selectedModel) === providerId;
-  const showEffort = showingSelectedProvider && efforts.length > 1;
-  const showFast = showingSelectedProvider && fastAvailable;
-  const chooseProvider = (id: string) => { setProviderId(id); setSearch(''); setFreeOnly(false); };
+  // Like Syka Code: the selected model's effort stays in its column whatever tab is open, and a
+  // model without levels (Claude Code's Haiku 4.5) shows the control disabled, not nothing.
+  const showEffort = selectedModel !== undefined;
+  const effortLevels = efforts.length > 1;
+  const showFast = selectedModel !== undefined && fastAvailable;
+  const [moreOpen, setMoreOpen] = useState(false);
+  const searching = search.trim() !== '' || favoritesOnly || (freeOnly && hasFree);
+  const { latest, older } = searching ? { latest: visible, older: [] } : splitModelGenerations(visible);
+  const rows = moreOpen || older.some(model => model.id === selectedModelId) ? [...latest, ...older] : latest;
+  const hiddenOlder = rows.length < visible.length ? older : [];
+  const chooseProvider = (id: string) => { setProviderId(id); setSearch(''); setFreeOnly(false); setMoreOpen(false); };
   const firstModel = () => panelRef.current?.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)')?.focus();
   return <div ref={panelRef} id={id} className="syka-studio-model-picker" data-effort-layout={orientation} role="dialog" aria-label="Ajustes de modelo"
     onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); } }}>
@@ -55,19 +63,21 @@ export function StudioModelMenu({ id, panelRef, models, providers: suppliedProvi
               const current = buttons.indexOf(event.target as HTMLButtonElement), next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (current + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
               event.preventDefault();buttons[next]?.focus();
             }}>
-            {visible.map(model => <div className="syka-studio-picker-row" key={model.id} data-selected={model.id === selectedModelId}>
+            {rows.map(model => <div className="syka-studio-picker-row" key={model.id} data-selected={model.id === selectedModelId}>
               <button type="button" className="syka-studio-picker-favorite" aria-label={`Favorito: ${model.label}`} aria-pressed={favorites.includes(model.id)} onClick={() => toggleModelFavorite(model.id)}><Star size={14}/></button>
               <button type="button" role="option" aria-selected={model.id === selectedModelId} disabled={!onModelChange || model.disabled} title={model.disabledReason ?? model.description ?? model.label} onClick={() => onModelChange?.(model.id)}>
                 {model.logoSvg ? <span className="syka-studio-model-logo" aria-hidden="true" dangerouslySetInnerHTML={{__html:model.logoSvg}}/> : null}
-                <span className="syka-studio-model-name"><span>{model.label}</span>{model.routeLabel ? <small>{model.routeLabel}</small> : null}</span>
+                <span className="syka-studio-model-name"><span>{splitDefaultLabel(model.label).name}</span>{splitDefaultLabel(model.label).detail ? <small>{splitDefaultLabel(model.label).detail}</small> : null}{model.routeLabel ? <small>{model.routeLabel}</small> : null}</span>
                 {model.id === selectedModelId ? <Check size={13} aria-hidden="true"/> : null}
               </button>
             </div>)}
+            {hiddenOlder.length ? <button type="button" className="syka-studio-picker-more" onClick={() => setMoreOpen(true)}>Más modelos <ChevronRight size={13} aria-hidden="true"/></button> : null}
             {!visible.length ? <p className="syka-studio-picker-empty" role="status">{!provider?.ready ? provider?.detail ?? 'Conectá un proveedor para ver sus modelos.' : search ? 'No hay modelos que coincidan.' : freeOnly && hasFree ? 'No hay modelos gratis que coincidan.' : favoritesOnly ? 'No hay favoritos en este motor.' : 'No hay modelos visibles. Revisá la configuración.'}</p> : null}
           </div>
         </div>
         {showEffort || showFast ? <div className="syka-studio-picker-effort">
-          {showEffort ? <EffortSlider efforts={efforts} value={selectedEffortId} defaultValue={defaultEffortId} orientation={orientation} fast={fast && fastAvailable} onChange={onEffortChange}/> : <span className="syka-studio-no-effort">Sin ajuste de esfuerzo</span>}
+          {effortLevels ? <EffortSlider efforts={efforts} value={selectedEffortId} defaultValue={defaultEffortId} orientation={orientation} fast={fast && fastAvailable} onChange={onEffortChange}/>
+            : <EffortSlider efforts={NO_EFFORT_LEVELS} orientation={orientation} note="No disponible" title={`${selectedModel?.label ?? 'Este modelo'} no tiene niveles de esfuerzo en este motor.`}/>}
           {showFast ? <button type="button" className="syka-studio-picker-fast" role="switch" aria-label="Modo rápido" aria-checked={fast && fastAvailable} disabled={!onFastChange} title={fastAvailable ? 'Aplica al próximo envío y puede consumir más cuota del proveedor.' : fastUnavailableReason} onClick={() => onFastChange?.(!fast)}><Zap size={12}/>Fast</button> : null}
         </div> : null}
       </div>

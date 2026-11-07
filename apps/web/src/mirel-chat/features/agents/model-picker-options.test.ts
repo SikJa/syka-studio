@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterPickerModels, declaredEffortDefault, isFreeModel, isFreeTierBaseUrl } from './model-picker-options';
+import { filterPickerModels, declaredEffortDefault, isFreeModel, isFreeTierBaseUrl, splitModelGenerations } from './model-picker-options';
 import { readModelPickerPreferences } from './model-picker-preferences';
 describe('Studio picker catalog and presentation', () => {
   const models=[{id:'codex:same',label:'Modelo Ágil'},{id:'opencode:same',label:'Modelo Ágil'}];
@@ -35,5 +35,14 @@ describe('Studio picker catalog and presentation', () => {
     expect(isFreeTierBaseUrl('https://api.openai.com/v1')).toBe(false);
     const list=[{id:'opencode:a-free',label:'A Free',free:true},{id:'opencode:b',label:'B'}];
     expect(filterPickerModels(list,'opencode','',false,[],true)).toEqual([list[0]]);
+  });
+});
+
+describe('model generations', () => {
+  it('keeps aliases on top and pinned older versions apart', () => {
+    const ids = ['claude:default', 'claude:opus', 'claude:haiku', 'claude:claude-opus-5', 'claude:claude-haiku-4-5', 'codex:gpt-6'].map(id => ({ id }));
+    const { latest, older } = splitModelGenerations(ids);
+    expect(latest.map(m => m.id)).toEqual(['claude:default', 'claude:opus', 'claude:haiku', 'codex:gpt-6']);
+    expect(older.map(m => m.id)).toEqual(['claude:claude-opus-5', 'claude:claude-haiku-4-5']);
   });
 });

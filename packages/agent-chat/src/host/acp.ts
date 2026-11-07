@@ -20,7 +20,7 @@ import { providerProbeFailure } from './provider-probe';
 import { authenticateHermes, hermesAuthMethods, HERMES_LOGIN_METHODS } from './hermes-login';
 import { newItemId, QuestionBox, truncateDetail, type AuthHooks, type Emit, type Harness, type HarnessSession, type OpenOptions, type ResumeCursor, type TurnOutcome } from "./harness";
 import { harnessTraceFor, traceFailure, type HarnessTurnTrace } from './harness-telemetry';
-import { approvalNeed } from './approval-policy';
+import { approvalNeed, permissionQuestion } from './approval-policy';
 import type { ApprovalPolicy } from '../protocol';
 
 export type AcpHarnessConfig = {
@@ -435,10 +435,13 @@ class AcpSession implements HarnessSession {
       const allow = options.find(option => option.kind === 'allow_always') ?? options.find(option => option.kind === 'allow_once');
       return allow ? { outcome: { outcome: 'selected', optionId: allow.optionId } } : { outcome: { outcome: 'cancelled' } };
     }
-    const answer = await this.box.ask([{ id: "permission", header: "Permiso", question: text(params.toolCall?.title) || "El agente solicita permiso", multiSelect: false, allowOther: false, secret: false,
-      options: options.map(o => ({ label: o.optionId, description: o.name })) }]);
+    const asked = permissionQuestion(HARNESS_LABELS[this.harness], tool, raw);
+    const answer = await this.box.ask([{ id: "permission", ...asked, context: asked.context ?? (text(call.title) || undefined), multiSelect: false, allowOther: false, secret: false,
+      // The card shows the provider's own wording, allow options first; the answer maps back to its optionId.
+      options: [...options].sort((a, b) => Number(!/^allow/.test(text(a.kind))) - Number(!/^allow/.test(text(b.kind)))).map(o => ({ label: o.name, description: o.optionId })) }]);
     const selected = typeof answer === "object" ? answer.answers.permission?.[0] : undefined;
-    return selected && options.some(o => o.optionId === selected) ? { outcome: { outcome: "selected", optionId: selected } } : { outcome: { outcome: "cancelled" } };
+    const chosen = options.find(o => o.optionId === selected) ?? options.find(o => o.name === selected);
+    return chosen ? { outcome: { outcome: "selected", optionId: chosen.optionId } } : { outcome: { outcome: "cancelled" } };
   }
   respond(id: string, response: RequestResponse) { this.box.settle(id, response); }
   async interrupt() {

@@ -1,0 +1,77 @@
+/* Permission card: Syka Code's approval card in Studio's chat colors. It sits on the
+   composer's edge and leaves the conversation visible above it. */
+.syka-approval {
+  --approval-line: color-mix(in srgb, var(--color-foreground, #e8e8e8) 9%, transparent);
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 12px -4px;
+  overflow: hidden;
+  border: 1px solid var(--approval-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, #1c1c1c 94%, transparent);
+  box-shadow: 0 10px 28px rgb(0 0 0 / .38);
+  color: var(--color-foreground, #e8e8e8);
+  font-family: inherit;
+  animation: syka-approval-in 240ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.is-compact .syka-approval { margin: 0 0 8px; }
+
+.syka-approval-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 0; }
+.syka-approval-icon {
+  display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 7px;
+  background: rgb(224 178 92 / .12); color: #e0b25c;
+}
+.syka-approval-head h4 {
+  margin: 0; padding-top: 4px; min-width: 0;
+  font-size: 12.5px; font-weight: 500; line-height: 1.45; letter-spacing: normal;
+  text-wrap: pretty; overflow-wrap: anywhere;
+}
+
+.syka-approval-detail {
+  margin: 10px 12px 12px; padding: 8px 10px; max-height: 112px; overflow: auto;
+  border-radius: 8px; background: #111112; box-shadow: inset 0 0 0 1px var(--approval-line);
+  font: 11.5px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: color-mix(in srgb, var(--color-foreground, #e8e8e8) 92%, transparent);
+  white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin;
+}
+.syka-approval-head + .syka-approval-actions { margin-top: 12px; }
+.syka-approval-dim { color: var(--color-muted-foreground, #8b8b90); user-select: none; }
+.syka-approval-detail[data-kind="path"] .syka-approval-dim { user-select: text; }
+
+.syka-approval-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px;
+  border-top: 1px solid var(--approval-line);
+  background: color-mix(in srgb, var(--color-foreground, #e8e8e8) 2.5%, transparent);
+}
+.syka-approval-button {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 7px;
+  border: 1px solid transparent; background: transparent; color: var(--color-foreground, #e8e8e8);
+  font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+.syka-approval-button kbd {
+  font: inherit; font-size: 10.5px; font-weight: 450; opacity: .55;
+}
+.syka-approval-button[data-tone="primary"] { background: #ececec; color: #141414; }
+.syka-approval-button[data-tone="primary"]:hover:not(:disabled) { background: #ffffff; }
+.syka-approval-button[data-tone="secondary"] { background: color-mix(in srgb, var(--color-foreground, #e8e8e8) 8%, transparent); }
+.syka-approval-button[data-tone="secondary"]:hover:not(:disabled) { background: color-mix(in srgb, var(--color-foreground, #e8e8e8) 13%, transparent); }
+.syka-approval-button[data-tone="ghost"] { color: var(--color-muted-foreground, #a1a1a6); }
+.syka-approval-button[data-tone="ghost"]:hover:not(:disabled) { background: color-mix(in srgb, var(--color-foreground, #e8e8e8) 7%, transparent); color: var(--color-foreground, #e8e8e8); }
+.syka-approval-button[data-tone="ghost"] kbd {
+  padding: 1px 4px; border-radius: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground, #e8e8e8) 16%, transparent);
+}
+.syka-approval-button:focus-visible { outline: 2px solid color-mix(in srgb, var(--color-foreground, #e8e8e8) 45%, transparent); outline-offset: 2px; }
+.syka-approval-button:disabled { opacity: .5; cursor: default; }
+
+@keyframes syka-approval-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+:root[data-theme="light"] .syka-approval { background: color-mix(in srgb, #ffffff 96%, transparent); box-shadow: 0 10px 28px rgb(40 30 20 / .12); }
+:root[data-theme="light"] .syka-approval-detail { background: #f3f2f0; }
+:root[data-theme="light"] .syka-approval-button[data-tone="primary"] { background: #1b1b1b; color: #fafafa; }
+@media (prefers-reduced-motion: reduce) { .syka-approval { animation: none; } }

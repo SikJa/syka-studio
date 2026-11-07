@@ -13,3 +13,7 @@
 .syka-studio-model-picker[data-effort-layout="horizontal"] .syka-effort-head{display:flex;padding-right:64px;gap:5px;box-sizing:border-box}
 .syka-studio-model-picker[data-effort-layout="horizontal"] .syka-effort-value{width:auto;margin:0 0 0 auto;order:3;font-size:11px}
 .syka-studio-model-picker[data-effort-layout="horizontal"] .syka-effort-control{width:184px;height:52px;margin:0}
+
+/* A model without effort levels: the control stays visible and disabled (Sikora, 2026-11-07). */
+.syka-effort[data-unavailable] .syka-effort-control,.syka-effort[data-unavailable] .syka-effort-endpoint{opacity:.38;filter:grayscale(1);pointer-events:none}
+.syka-effort[data-unavailable] .syka-effort-value{color:var(--color-muted-foreground);font-weight:450}

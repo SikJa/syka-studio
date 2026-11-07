@@ -218,7 +218,8 @@ export function ChatItem(props: { item: Item }) {
       <Show when={item().kind === "tool"}>
         <Show when={(item() as Of<'tool'>).name === 'imageGeneration'} fallback={<Show when={(item() as Of<'tool'>).name === 'webSearch'} fallback={<ToolItem item={item() as Of<'tool'>}/>}><WebSearchItem item={item() as Of<'tool'>}/></Show>}><ImageGenerationItem item={item() as Of<'tool'>}/></Show>
       </Show>
-      <Show when={item().kind === "question"}>
+      {/* A permission already answered says nothing new: it stays in the log, not in the chat. */}
+      <Show when={item().kind === "question" && !(item() as Of<"question">).questions.every(question => question.id === 'permission')}>
         <QuestionItem item={item() as Of<"question">} />
       </Show>
       <Show when={item().kind === "notice"}>

@@ -34,6 +34,23 @@ export function approvalNeed(policy: ApprovalPolicy, toolName: string, input: Re
   return 'ask';
 }
 
+/**
+ * The permission card's question, after Syka Code's approval card: a title that says what
+ * the engine wants to do (`question`), the kind as `header` (the card picks its icon by it)
+ * and the exact command, file or address as `context`, shown in a mono block.
+ */
+export function permissionQuestion(actor: string, toolName: string, input: Record<string, unknown> = {}): { header: string; question: string; context?: string } {
+  const text = (key: string) => (typeof input[key] === 'string' ? (input[key] as string).trim() : '');
+  const clip = (value: string) => (value.length > 600 ? `${value.slice(0, 599)}…` : value);
+  const with_ = (header: string, question: string, detail: string) => (detail ? { header, question, context: clip(detail) } : { header, question });
+  if (COMMANDS.test(toolName)) return with_('Comando', `¿Querés que ${actor} ejecute este comando?`, text('command'));
+  if (EDITS.test(toolName)) return with_('Edición', `¿Permitir que ${actor} edite este archivo?`, text('file_path') || text('notebook_path') || text('path'));
+  if (WEB.test(toolName)) return with_('Internet', `¿Permitir que ${actor} use internet?`, text('url') || text('query'));
+  if (READS.test(toolName)) return with_('Lectura', `¿Permitir que ${actor} lea este archivo?`, text('file_path') || text('path') || text('pattern'));
+  const name = toolName.replace(/^mcp__([^_]+(?:_[^_]+)*?)__/, '$1 · ');
+  return with_('Herramienta', `¿Permitir que ${actor} use ${name}?`, text('command') || text('file_path') || text('path') || text('url') || text('query'));
+}
+
 /** One readable line for the card: what it wants to do and on what. */
 export function approvalSummary(toolName: string, input: Record<string, unknown> = {}): string {
   const text = (key: string) => (typeof input[key] === 'string' ? (input[key] as string) : '');

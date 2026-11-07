@@ -16,7 +16,7 @@ import { ClaudeUsageTracker, claudeCumulativeUsage } from './claude-usage';
 import { claudeLimits } from './usage-limits';
 import { runCliLogin } from './cli-login';
 import { harnessTraceFor } from './harness-telemetry';
-import { approvalNeed, approvalSummary } from './approval-policy';
+import { approvalNeed, permissionQuestion } from './approval-policy';
 import type { ApprovalPolicy } from '../protocol';
 
 /** Full access skips Claude Code's checks; the engine's own settings use its configured mode; the rest route every check to Syka's permission tool. */
@@ -226,7 +226,7 @@ class ClaudeCliSession implements HarnessSession {
       // AskUserQuestion stays interactive above; it is not a tool permission request.
       const toolName = typeof args.tool_name === 'string' ? args.tool_name : '';
       if (approvalNeed(this.approval, toolName, args.input ?? {}) === 'allow') return { behavior: "allow", updatedInput: args.input ?? {} };
-      const response = await this.box.ask([{ id: 'permission', header: 'Permiso', question: `¿Permitís esta acción? ${approvalSummary(toolName, args.input ?? {})}`, multiSelect: false, allowOther: false, secret: false,
+      const response = await this.box.ask([{ id: 'permission', ...permissionQuestion('Claude', toolName, args.input ?? {}), multiSelect: false, allowOther: false, secret: false,
         options: [{ label: 'Permitir', description: 'Hacerlo esta vez' }, { label: 'Rechazar', description: 'No hacerlo y seguir sin esto' }] }]);
       const choice = typeof response === 'object' ? response.answers.permission?.[0] : undefined;
       return choice === 'Permitir' && !this.cancelled ? { behavior: "allow", updatedInput: args.input ?? {} } : { behavior: "deny", message: 'La persona no permitió esta acción.' };

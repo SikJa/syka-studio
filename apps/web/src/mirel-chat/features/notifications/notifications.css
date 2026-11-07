@@ -50,3 +50,12 @@
 .quick-choices button[aria-pressed="true"]{background:#ffffff0c;border-color:#ffffff2b;color:#eeeeef}
 .quick-choices button:focus-visible{outline:1px solid #c9c9cf;outline-offset:2px}
 .quick-choices button:disabled{opacity:.6}
+/* Permission notice (Sikora, 2026-11-07): the exact action in a mono block and two buttons, answered with one click. */
+.quick-detail{margin:0 0 10px;padding:7px 9px;max-height:96px;overflow:auto;border-radius:8px;background:#121213;box-shadow:inset 0 0 0 1px #ffffff12;font:10.5px/1.5 ui-monospace,'Cascadia Mono',Consolas,monospace;color:#dcdce0;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin}
+.quick-detail>span{color:#7d7d84}
+.quick-approval{display:flex;flex-wrap:wrap;gap:6px}
+.quick-approval button{height:26px;padding:0 11px;border-radius:7px;border:1px solid transparent;background:transparent;color:#e4e4e8;font-size:11px;font-weight:500;transition:background-color 150ms ease}
+.quick-approval button[data-tone=primary]{background:#ececec;color:#141414}.quick-approval button[data-tone=primary]:hover:not(:disabled){background:#fff}
+.quick-approval button[data-tone=secondary]{background:#ffffff12}.quick-approval button[data-tone=secondary]:hover:not(:disabled){background:#ffffff1c}
+.quick-approval button[data-tone=ghost]{color:#a6a6ad}.quick-approval button[data-tone=ghost]:hover:not(:disabled){background:#ffffff0c;color:#e4e4e8}
+.quick-approval button:focus-visible{outline:1px solid #c9c9cf;outline-offset:2px}.quick-approval button:disabled{opacity:.55}

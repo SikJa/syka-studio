@@ -33,6 +33,7 @@ import {emitMascotCue} from './mascot-journey';
 import { ChatPlacementControl } from './chat-placement-control';
 import { QuestionCard } from "./question-card";
 import {QuestionNotice} from './question-notice';
+import {ApprovalNotice} from './approval-notice';
 import {questionResponse} from './question-response';
 import {installQuestionAudio,playQuestionNotice} from './question-notice-audio';
 import type {QuestionNoticePhase} from '@/mirel-chat/features/agents/agent-question-notice';
@@ -133,7 +134,19 @@ export function ChatPanel() {
     onCleanup(()=>chatElement.removeEventListener('keydown',trapQuestionFocus,true));
   });
   onCleanup(clearNoticeTimers);
+  // A permission request is its own card above the composer, with the conversation visible
+  // (Sikora, 2026-11-07); every other question takes the panel as before.
+  const isPermission=(request:PendingRequest|null|undefined)=>!!request&&request.questions.length>0&&request.questions.every(question=>question.id==='permission');
+  const permissionRequest=createMemo(()=>{const request=transcript().pending;return isPermission(request)?request:null;});
+  const [permissionBusy,setPermissionBusy]=createSignal<string|null>(null);
+  createEffect(on(()=>permissionRequest()?.id,id=>{if(id){setPermissionBusy(null);playQuestionNotice();}}));
+  const answerPermission=(label:string)=>{
+    const id=chatId(),request=permissionRequest();if(!id||!request||permissionBusy()===request.id)return;
+    setPermissionBusy(request.id);
+    void respond(id,request.id,{answers:{permission:[label]}}).catch(error=>{setPermissionBusy(null);toast.error('No se pudo responder',{description:(error as Error).message});});
+  };
   createEffect(on(()=>transcript().pending,request=>{
+    if(isPermission(request))request=null;
     // Reconnecting replaces the snapshot object, not the user's question.
     // Preserve choices and the current step while that request is still open.
     if(request?.id===questionView()?.id && request && questionPhase()!=='closing') {
@@ -327,6 +340,7 @@ export function ChatPanel() {
 
   const selectQuestion=(label:string)=>{
     const question=questionView()?.questions[questionIndex()];if(!question||questionPhase()!=='question')return;
+    // A permission is answered with one click: «Permitir» or «Rechazar» go to the agent at once (Sikora, 2026-11-07).
     const selected=question.multiSelect?(questionSelected().includes(label)?questionSelected().filter(value=>value!==label):[...questionSelected(),label]):[label];
     setQuestionSelected(selected);setDraftText(questionDraftKey(),selected.join(', '));
     queueMicrotask(()=>chatElement.querySelector<HTMLTextAreaElement>('.syka-mirel-composer textarea')?.focus());
@@ -414,6 +428,7 @@ export function ChatPanel() {
       </Show>
       </div>
 
+      <Show when={permissionRequest()?.questions[0]}>{question=><ApprovalNotice question={question()} busy={permissionBusy()===permissionRequest()?.id} onAnswer={answerPermission}/>}</Show>
       <ChatPlacementControl />
       <Composer
         projectDir={project.dir()}

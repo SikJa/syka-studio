@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approvalNeed, approvalSummary } from '../src/host/approval-policy';
+import { approvalNeed, approvalSummary, permissionQuestion } from '../src/host/approval-policy';
 import { permissionFlags } from '../src/host/claude-cli';
 
 describe('approval modes', () => {
@@ -43,5 +43,16 @@ describe('Codex approval mapping', () => {
     expect(codexApproval('full', 'E:/p')).toEqual({ approvalPolicy: 'never', sandboxPolicy: { type: 'dangerFullAccess' } });
     expect(codexApproval('ask', 'E:/p')).toEqual({ approvalPolicy: 'untrusted', sandboxPolicy: { type: 'workspaceWrite', writableRoots: ['E:/p'], networkAccess: false } });
     expect(codexApproval('autoReview', 'E:/p').sandboxPolicy).toMatchObject({ networkAccess: true });
+  });
+});
+
+describe('permission card question', () => {
+  it('says what the engine wants and keeps the exact detail apart', () => {
+    expect(permissionQuestion('Claude', 'Write', { file_path: 'E:/p/prueba.txt', content: 'hola' }))
+      .toEqual({ header: 'Edición', question: '¿Permitir que Claude edite este archivo?', context: 'E:/p/prueba.txt' });
+    expect(permissionQuestion('Codex', 'Bash', { command: 'npm test' }))
+      .toEqual({ header: 'Comando', question: '¿Querés que Codex ejecute este comando?', context: 'npm test' });
+    expect(permissionQuestion('OpenCode', 'mcp__github__create_issue', {}))
+      .toEqual({ header: 'Herramienta', question: '¿Permitir que OpenCode use github · create_issue?' });
   });
 });

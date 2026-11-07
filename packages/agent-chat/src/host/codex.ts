@@ -38,7 +38,7 @@ import type { HarnessInfo, Item, Question, RequestResponse } from "../protocol";
 import type { HostEnv } from "./env";
 import type { Emit, Harness, HarnessSession, OpenOptions, ResumeCursor, TurnOutcome } from "./harness";
 import type { ApprovalPolicy } from "../protocol";
-import { approvalNeed } from "./approval-policy";
+import { approvalNeed, permissionQuestion } from "./approval-policy";
 
 const MIN_VERSION = "0.159.0";
 // CLI startup may wait up to 30s for its existing profile's state migration.
@@ -696,8 +696,8 @@ class CodexSession implements HarnessSession {
         if (approvalNeed(this.approval, tool, { command }) === 'allow') return { decision: "accept" };
         const box = this.questions;
         if (!box) return { decision: "decline" };
-        const what = tool === 'Bash' ? `ejecutar: ${command || 'un comando'}` : tool === 'Edit' ? 'editar archivos del proyecto' : 'leer un archivo';
-        const answer = await box.ask([{ id: 'permission', header: 'Permiso', question: `¿Permitís que Codex pueda ${what}?${request.reason ? ` ${request.reason}` : ''}`, multiSelect: false, allowOther: false, secret: false,
+        const asked = permissionQuestion('Codex', tool, { command, path: request.cwd ?? '' });
+        const answer = await box.ask([{ id: 'permission', ...asked, ...(request.reason ? { context: [asked.context, request.reason].filter(Boolean).join('\n\n') } : {}), multiSelect: false, allowOther: false, secret: false,
           options: [{ label: 'Permitir', description: 'Hacerlo esta vez' }, { label: 'Rechazar', description: 'No hacerlo y seguir sin esto' }] }]);
         return { decision: typeof answer === 'object' && answer.answers.permission?.[0] === 'Permitir' ? "accept" : "decline" };
       }
