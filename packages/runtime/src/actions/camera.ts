@@ -101,12 +101,10 @@ export function resetCameraZoom(world: World): void {
 
 /**
  * Frame a document-space rect: centered, scaled to fit inside the viewport
- * with `padding` CSS pixels to spare. Never zooms past `maxScale` (100% by
- * default) — framing a small selection should bring it into view, not magnify
- * it. Fitting a whole scene to the preview passes `MAX_CAMERA_ZOOM` so the video
- * fills a large screen instead of sitting at its pixel size in the middle.
+ * with `padding` CSS pixels to spare. Never zooms past 100% — framing a small
+ * rect should bring it into view, not magnify it.
  */
-export function focusRect(world: World, rect: Rect, padding = FOCUS_PADDING, maxScale = 1): void {
+export function focusRect(world: World, rect: Rect, padding = FOCUS_PADDING): void {
 	const viewport = getViewport(world);
 	if (!viewport || rect.width <= 0 || rect.height <= 0) return;
 
@@ -114,8 +112,7 @@ export function focusRect(world: World, rect: Rect, padding = FOCUS_PADDING, max
 	const height = viewport.height - padding * 2;
 	if (width <= 0 || height <= 0) return;
 
-	const limit = clamp(maxScale, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM);
-	const scale = clamp(Math.min(width / rect.width, height / rect.height), MIN_CAMERA_ZOOM, limit);
+	const scale = clamp(Math.min(width / rect.width, height / rect.height), MIN_CAMERA_ZOOM, 1);
 
 	setCamera(world, {
 		a: scale,
@@ -128,13 +125,13 @@ export function focusRect(world: World, rect: Rect, padding = FOCUS_PADDING, max
 }
 
 /** Frame the given entities. No-op if none of them has bounds yet. */
-export function focusEntities(world: World, entities: Iterable<Entity>, padding = FOCUS_PADDING, maxScale = 1): void {
+export function focusEntities(world: World, entities: Iterable<Entity>, padding = FOCUS_PADDING): void {
 	const bounds = getEntityBounds(world, entities);
-	if (bounds) focusRect(world, bounds, padding, maxScale);
+	if (bounds) focusRect(world, bounds, padding);
 }
 
 /** Frame everything visible on the stage. No-op on an empty document. */
-export function focusContent(world: World, padding = FOCUS_PADDING, maxScale = 1): void {
+export function focusContent(world: World, padding = FOCUS_PADDING): void {
 	const bounds = getContentBounds(world);
-	if (bounds) focusRect(world, bounds, padding, maxScale);
+	if (bounds) focusRect(world, bounds, padding);
 }

@@ -206,6 +206,8 @@
 .ago {
   display: inline-flex;
   align-items: center;
+  /* «hace», the rolling number and «min» are flex items: the spaces between them are trimmed. */
+  gap: 0.28em;
   height: 20px;
   margin-left: 4px;
   font-size: 12px;
@@ -215,7 +217,8 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   cursor: default;
-  opacity: 0;
+  /* Syka Studio: «hace 25 minutos» stays visible, not only on hover (Sikora, 2026-11-07). */
+  opacity: 1;
   transition: opacity 200ms ease;
 }
 

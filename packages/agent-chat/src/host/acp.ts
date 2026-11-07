@@ -20,6 +20,8 @@ import { providerProbeFailure } from './provider-probe';
 import { authenticateHermes, hermesAuthMethods, HERMES_LOGIN_METHODS } from './hermes-login';
 import { newItemId, QuestionBox, truncateDetail, type AuthHooks, type Emit, type Harness, type HarnessSession, type OpenOptions, type ResumeCursor, type TurnOutcome } from "./harness";
 import { harnessTraceFor, traceFailure, type HarnessTurnTrace } from './harness-telemetry';
+import { approvalNeed } from './approval-policy';
+import type { ApprovalPolicy } from '../protocol';
 
 export type AcpHarnessConfig = {
   id: Exclude<HarnessId, "codex" | "claude">;
@@ -266,10 +268,12 @@ class AcpSession implements HarnessSession {
     this.pendingContext.clear();
     if (usage) this.publishContext(usage);
   }
-  send(input: string, model: string, emit: Emit, effort?: string, fast?: boolean): Promise<TurnOutcome> {
+  /** This turn's approval mode (Syka Code's composer); full access unless the composer says otherwise. */
+  private approval: ApprovalPolicy = 'full';
+  send(input: string, model: string, emit: Emit, effort?: string, fast?: boolean, approval?: ApprovalPolicy): Promise<TurnOutcome> {
     if (this.active || this.isClosed) return Promise.resolve({ status: "failed", error: "Sesión ocupada o cerrada." });
     if (fast) return Promise.resolve({ status: "failed", error: "Modo rápido no está negociado para esta ruta ACP." });
-    this.emit = emit; this.cancelled = false; this.chunks.clear(); this.receivedOutput = false;
+    this.emit = emit; this.cancelled = false; this.chunks.clear(); this.receivedOutput = false; this.approval = approval ?? 'full';
     this.active = this.run(input, model, effort).finally(() => { this.active = null; });
     return this.active;
   }
@@ -413,7 +417,18 @@ class AcpSession implements HarnessSession {
     if (!this.active || this.cancelled || params.sessionId !== this.sessionId) return { outcome: { outcome: "cancelled" } };
     const options = (Array.isArray(params.options) ? params.options : []).filter(o => typeof o?.optionId === "string" && typeof o?.name === "string");
     if (!options.length) return { outcome: { outcome: "cancelled" } };
-    if (this.harness === 'opencode') {
+    // The approval mode decides, with the same rule as Claude and Codex: an allowed call takes the
+    // agent's own allow option; one that needs the person shows the «Permiso» card with its options.
+    const call = (params.toolCall ?? {}) as { kind?: unknown; title?: unknown; rawInput?: unknown };
+    const raw = (call.rawInput && typeof call.rawInput === 'object' ? call.rawInput : {}) as Record<string, unknown>;
+    const kind = text(call.kind);
+    const tool = kind === 'execute' ? 'Bash' : kind === 'edit' || kind === 'delete' || kind === 'move' ? 'Edit' : kind === 'fetch' ? 'WebFetch' : kind === 'read' || kind === 'search' || kind === 'think' ? 'Read' : `mcp__${this.harness}__${kind || 'tool'}`;
+    // OpenCode keeps preferring «always» (its repeated requests then stop), as it did in full access.
+    const allowOption = this.harness === 'opencode'
+      ? options.find(option => option.kind === 'allow_always') ?? options.find(option => option.kind === 'allow_once')
+      : options.find(option => option.kind === 'allow_once') ?? options.find(option => option.kind === 'allow_always');
+    if (allowOption && approvalNeed(this.approval, tool, { command: typeof raw.command === 'string' ? raw.command : '' }) === 'allow') return { outcome: { outcome: 'selected', optionId: allowOption.optionId } };
+    if (this.harness === 'opencode' && this.approval === 'full') {
       // ACP can still ask for an agent-specific permission (or a permission in
       // a resumed session). Select its protocol allow option, not its label.
       // Questions from Syka tools keep their separate interactive bridge.

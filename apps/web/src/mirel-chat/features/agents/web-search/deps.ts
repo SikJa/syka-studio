@@ -1,7 +1,8 @@
 /* What WebSearch.tsx takes from Syka Code's design system and thread helpers,
  * resolved for Syka Studio. `siteOf` is copied from Syka Code's
  * features/thread/sources.ts. Studio has no favicon service in its main
- * process, so every site shows the component's own globe fallback. */
+ * process: each site's own /favicon.ico is asked to that same site (no third
+ * party in between); if it does not load, the card shows its lettered circle. */
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { MAIN_CHANNELS } from "@desktop/main-channels";
@@ -31,8 +32,12 @@ export function siteOf(domain: string): string {
   return labels.slice(-keep).join(".");
 }
 
-/** A site's icon: null means «none», and the component draws its globe. */
-export function useFavicon(_domain: string): string | null | undefined {
-  const [icon] = useState<string | null>(null);
+/** A site's own icon; null for anything that is not a plain host name. */
+export function faviconUrl(domain: string): string | null {
+  return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain) ? `https://${domain}/favicon.ico` : null;
+}
+
+export function useFavicon(domain: string): string | null | undefined {
+  const [icon] = useState<string | null>(() => faviconUrl(domain));
   return icon;
 }

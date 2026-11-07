@@ -7,11 +7,15 @@
 // 1.1 s of frozen window on launch. This stand-in shows the control at once
 // with a flat surface and mounts the real effect when the window is idle,
 // one effect per idle slot so several buttons never block together.
+// It stays still (its frozen frame) until the pointer is on it or it has focus.
 
 import { useEffect, useState, type ComponentProps } from "react";
 import { MetalFx as RealMetalFx } from "metal-fx";
 
-type Props = ComponentProps<typeof RealMetalFx>;
+type Props = ComponentProps<typeof RealMetalFx> & {
+  /** Keeps moving without the pointer (the send button: Sikora wants it always alive). */
+  alwaysOn?: boolean;
+};
 
 const queue: Array<() => void> = [];
 let draining = false;
@@ -41,10 +45,26 @@ export function whenIdleTurn(run: () => void): () => void {
   return () => { live = false; const at = queue.indexOf(job); if (at >= 0) queue.splice(at, 1); };
 }
 
-export function MetalFx(props: Props) {
+export function MetalFx({ alwaysOn = false, ...props }: Props) {
   const [ready, setReady] = useState(false);
+  // The metal only moves while the pointer is on the control or it has focus: every
+  // instance animating all the time is what made it feel laggy (Sikora, 2026-11-07).
+  const [active, setActive] = useState(false);
   useEffect(() => whenIdleTurn(() => setReady(true)), []);
-  if (ready) return <RealMetalFx {...props} />;
+  if (ready) {
+    return (
+      <span
+        className="syka-metal-hover"
+        style={{ display: "contents" }}
+        onPointerEnter={() => setActive(true)}
+        onPointerLeave={() => setActive(false)}
+        onFocus={() => setActive(true)}
+        onBlur={() => setActive(false)}
+      >
+        <RealMetalFx {...props} paused={props.paused || (!alwaysOn && !active)} />
+      </span>
+    );
+  }
   const { className, variant, theme, borderRadius, children, style } = props;
   return (
     <div

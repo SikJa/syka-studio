@@ -5,6 +5,8 @@
  * de ./deps): los enlaces se abren con el canal del navegador del sistema de Studio.
  * Y las columnas de fuentes siguen el ancho del chat (container query), no el de la
  * ventana: en el panel angosto van 2, con el chat ancho 4.
+ * Estilo del editor de Syka Studio (Sikora, 2026-11-07): píldora rectangular de 8 px,
+ * globo cuadrado, tarjetas de 8 px y logos cuadrados, en vez de las formas redondas.
  *
  * Web Search de Rare UI (https://www.rareui.com/components/websearch), copiado
  * de su registro (github.com/swamimalode07/rare-ui, components/ui/web-search.tsx).
@@ -243,7 +245,7 @@ function WebSearch({
         data-slot="web-search-trigger"
         onClick={toggle}
         aria-expanded={isOpen}
-        className="group flex h-10 w-fit max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-subtle shadow-stroke pl-1.5 pr-3.5 text-left outline-none transition-[background-color,box-shadow] hover:bg-fill-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-tertiary"
+        className="group flex h-8 w-fit max-w-full cursor-pointer items-center gap-2 rounded-[8px] bg-subtle shadow-stroke pl-1 pr-3 text-left outline-none transition-[background-color,box-shadow] hover:bg-fill-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-tertiary"
       >
         <GlobeTile searching={searching} progress={ring} reduced={reduced} />
 
@@ -403,7 +405,7 @@ function Collapse({
 // the li takes the hover and the card inside lifts, so the lift can't slide the card out from under the pointer
 // the hover shadow stays inside the 4px the collapse leaves around the cards, or its clip shows as a hard edge
 const CARD_SHELL =
-  "flex h-[84px] w-full cursor-pointer flex-col rounded-[14px] bg-subtle shadow-stroke p-2.5 text-left outline-none transition-[background-color,box-shadow,translate] duration-200 group-hover/card:-translate-y-0.5 hover:bg-fill-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-tertiary";
+  "flex h-[72px] w-full cursor-pointer flex-col rounded-[8px] bg-subtle shadow-stroke p-2.5 text-left outline-none transition-[background-color,box-shadow,translate] duration-200 group-hover/card:-translate-y-0.5 hover:bg-fill-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-tertiary";
 
 function SourceCard({
   source,
@@ -481,7 +483,7 @@ function MoreCard({
 function SkeletonCard({ reduced, delay }: { reduced: boolean; delay: number }) {
   const bar = "rounded-full bg-fg/[0.06]";
   return (
-    <div className="relative flex h-[84px] flex-col justify-between overflow-hidden rounded-[14px] bg-subtle shadow-stroke p-2.5">
+    <div className="relative flex h-[72px] flex-col justify-between overflow-hidden rounded-[8px] bg-subtle shadow-stroke p-2.5">
       <span className="flex flex-col gap-1.5 pt-0.5">
         <span className={cn(bar, "h-2.5 w-[88%]")} />
         <span className={cn(bar, "h-2.5 w-[60%]")} />
@@ -574,7 +576,7 @@ function FaviconStack({
           <motion.span
             key={source.id}
             // the separator is a plate in the surface color, so the icon's soft edge blends into it instead of leaving a seam
-            className="relative rounded-full p-[2px]"
+            className="relative rounded-[5px] p-[2px]"
             style={{ zIndex: STACK - i, marginLeft: i === 0 ? 0 : -overlap }}
             initial={{ scale: 0, opacity: 0, x: shift * i }}
             animate={{ scale: 1, opacity: 1, x: shift * i }}
@@ -600,7 +602,7 @@ function Favicon({ source, size }: { source: WebSource; size: number }) {
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold uppercase leading-none text-white"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[4px] font-bold uppercase leading-none text-white"
       style={{
         width: size,
         height: size,
@@ -663,7 +665,7 @@ function GlobeTile({
   }, [searching, progress, reduced, fill]);
 
   return (
-    <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-fill-hover text-fg-tertiary transition-colors group-hover:text-fg">
+    <span className="relative flex size-6 shrink-0 items-center justify-center rounded-[6px] bg-fill-hover text-fg-tertiary transition-colors group-hover:text-fg">
       {icon ?? <svg
         aria-hidden
         viewBox="0 0 24 24"

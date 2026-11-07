@@ -687,3 +687,76 @@
 .agent-composer-toolbar .agent-composer-add-metal { flex:0 0 auto; }
 .agent-composer-add-metal .agent-composer-add-trigger { background:transparent; }
 .agent-composer-add-metal .agent-composer-add-trigger[aria-expanded="true"] { background:transparent; }
+
+/* Syka Code's composer glass (styles/index.css, --syka-composer-*): the card at 80 %
+   over what is behind it, blurred, with a thin edge, a sheen on top and a long shadow
+   (Sikora, 2026-11-07). Its #2b2b2b is --at-composer-menu in Syka Code's dark theme. */
+.agent-composer-surface {
+  /* Darker than #2b2b2b, which read as gray in Studio (Sikora, 2026-11-07). */
+  --syka-composer-glass: color-mix(in srgb, #1c1c1c 86%, transparent);
+  --syka-composer-edge: color-mix(in srgb, var(--foreground, #dfdfdf) 11%, transparent);
+  border: 1px solid var(--syka-composer-edge);
+  border-radius: 12px;
+  background: var(--syka-composer-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.25);
+  backdrop-filter: blur(24px) saturate(1.25);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground, #dfdfdf) 6%, transparent), 0 24px 60px -28px rgb(0 0 0 / 60%);
+}
+.agent-composer-surface[data-has-attachments="true"] { border-radius: 12px; }
+.agent-composer-surface:focus-within {
+  border-color: color-mix(in srgb, var(--foreground, #dfdfdf) 18%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground, #dfdfdf) 8%, transparent), 0 24px 60px -28px rgb(0 0 0 / 60%);
+}
+.agent-composer[data-working="true"] .agent-composer-surface { border-color: var(--syka-composer-edge); background: var(--syka-composer-glass); }
+:root[data-theme="light"] .agent-composer-surface { --syka-composer-glass: color-mix(in srgb, #ffffff 80%, transparent); }
+
+/* Syka Code's permission picker: the pill (warning colour in full access) and its menu,
+   in the composer's glass, opening upward from the pill (w-[26rem] p-1.5). */
+.agent-permission-picker { position: relative; display: inline-flex; }
+.agent-composer-access {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px;
+  border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 12px; font-weight: 400;
+  white-space: nowrap; color: var(--text-soft, #bbb); cursor: pointer;
+}
+.agent-composer-access:hover, .agent-composer-access[aria-expanded="true"] { background: color-mix(in srgb, var(--foreground, #dfdfdf) 8%, transparent); }
+.agent-composer-access[data-risky="true"] { color: #f0883e; }
+.agent-composer-access svg { flex: 0 0 auto; }
+@container (max-width: 360px) { .agent-composer-access > span { display: none; } }
+.agent-permission-menu {
+  position: fixed; z-index: 200;
+  width: min(26rem, calc(100vw - 32px)); padding: 6px; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--foreground, #dfdfdf) 11%, transparent); border-radius: 14px;
+  /* Inside the composer's own blur a second backdrop blur does nothing: nearly opaque instead. */
+  background: color-mix(in srgb, #2b2b2b 97%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground, #dfdfdf) 6%, transparent), 0 24px 60px -28px rgb(0 0 0 / 60%);
+  animation: agent-permission-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes agent-permission-in { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .agent-permission-menu { animation: none; } }
+.agent-permission-menu-title { margin: 0; padding: 4px 8px 6px; font-size: 13px; color: color-mix(in srgb, var(--foreground, #dfdfdf) 65%, transparent); }
+.agent-permission-menu-note { margin: 0 8px 6px; font-size: 12px; line-height: 1.4; color: color-mix(in srgb, var(--foreground, #dfdfdf) 50%, transparent); }
+.agent-permission-option {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 9px;
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.agent-permission-option:hover:not(:disabled), .agent-permission-option:focus-visible { background: color-mix(in srgb, var(--foreground, #dfdfdf) 7%, transparent); outline: none; }
+.agent-permission-option:disabled { opacity: .45; cursor: default; }
+.agent-permission-option-icon { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: color-mix(in srgb, var(--foreground, #dfdfdf) 70%, transparent); }
+.agent-permission-option[data-risky="true"] .agent-permission-option-icon { color: #f0883e; }
+.agent-permission-option-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.agent-permission-option-text > span { font-size: 13.5px; font-weight: 500; color: var(--foreground, #dfdfdf); }
+.agent-permission-option-text > small { font-size: 12.5px; line-height: 1.4; color: color-mix(in srgb, var(--foreground, #dfdfdf) 50%, transparent); }
+.agent-permission-option-check { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: var(--foreground, #dfdfdf); }
+.agent-composer-toolbar { container-type: inline-size; }
+
+
+/* Syka Code's «+»: a quiet round icon button without a fill, no metal. */
+.agent-composer-toolbar .agent-composer-add-trigger { width: 28px; height: 28px; border-radius: 999px; background: transparent; color: color-mix(in srgb, var(--foreground, #dfdfdf) 70%, transparent); }
+.agent-composer-toolbar .agent-composer-add-trigger:hover:not(:disabled), .agent-composer-toolbar .agent-composer-add-trigger[aria-expanded="true"] { background: color-mix(in srgb, var(--foreground, #dfdfdf) 9%, transparent); color: var(--foreground, #dfdfdf); }
+
+/* A narrow composer keeps only the context ring; the number returns when there is room. */
+@container (max-width: 420px) { .agent-composer-context > strong { display: none; } }
+
+/* The context card opens to the left of the meter, inside the chat, never clipped by its edge. */
+.agent-composer-context-popover { left: auto !important; right: 0 !important; width: min(210px, calc(100vw - 32px)); }

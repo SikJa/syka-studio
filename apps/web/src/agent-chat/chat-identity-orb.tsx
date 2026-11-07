@@ -95,7 +95,7 @@ export function ChatIdentityOrb(props: { working: boolean; paused?: boolean; act
     // to that slot rather than leaving a 28px orb inside a hero-sized space.
     const size = target.matches('[data-chat-orb-anchor="question"], [data-chat-orb-anchor="header"]')
       ? (target as HTMLElement).clientWidth || rect.width
-      : target.matches('[data-chat-orb-anchor="activity"]') ? 44 : 40;
+      : target.matches('[data-chat-orb-anchor="activity"]') ? 28 : 40;
     home={ x: rect.left + rect.width / 2 - size / 2, y: rect.top + rect.height / 2 - size / 2, size, visible:visible&&!document.hidden, zIndex };
     if(!journeyFrame)setPosition(home);
   };

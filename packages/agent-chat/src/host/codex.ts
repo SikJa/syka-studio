@@ -37,6 +37,8 @@ import type { ChildProcess } from "node:child_process";
 import type { HarnessInfo, Item, Question, RequestResponse } from "../protocol";
 import type { HostEnv } from "./env";
 import type { Emit, Harness, HarnessSession, OpenOptions, ResumeCursor, TurnOutcome } from "./harness";
+import type { ApprovalPolicy } from "../protocol";
+import { approvalNeed } from "./approval-policy";
 
 const MIN_VERSION = "0.159.0";
 // CLI startup may wait up to 30s for its existing profile's state migration.
@@ -101,6 +103,19 @@ const errorText = (error: { message?: string } | string | null | undefined): str
   typeof error === "string" ? error : error?.message;
 
 /** Local trusted agent execution, explicitly enabled by the user. Project tools retain their own scoped paths. */
+/**
+ * A turn's approval mode in Codex's terms. Full access (and the engine's own settings, which
+ * Syka's launch config sets to full access) never ask; the others keep the work inside the
+ * project folder so Codex asks before stepping out of it: «untrusted» asks for anything but
+ * plain reads, «on-request» lets Codex ask when it needs to; network only in «Aprobar por mí».
+ */
+export function codexApproval(policy: ApprovalPolicy, cwd: string): { approvalPolicy: string; sandboxPolicy: Record<string, unknown> } {
+  if (policy === 'full' || policy === 'engineDefault') return { approvalPolicy: 'never', sandboxPolicy: projectSandbox(cwd) };
+  const workspace = (networkAccess: boolean) => ({ type: 'workspaceWrite', writableRoots: [cwd], networkAccess });
+  if (policy === 'ask') return { approvalPolicy: 'untrusted', sandboxPolicy: workspace(false) };
+  return { approvalPolicy: 'on-request', sandboxPolicy: workspace(policy === 'autoReview') };
+}
+
 export function projectSandbox(cwd: string) {
   if (!isAbsolute(cwd)) throw new Error("Syka requires an absolute project folder");
   return { type: "dangerFullAccess" };
@@ -318,7 +333,10 @@ class CodexSession implements HarnessSession {
   provider = CODEX_OWN_PROVIDER;
   canRun(model: string): boolean { return codexModelTarget(model)?.provider === this.provider; }
 
-  async send(text: string, model: string, emit: Emit, effort?: string, fast = false): Promise<TurnOutcome> {
+  /** This turn's approval mode (Syka Code's composer); full access unless the composer says otherwise. */
+  private approval: ApprovalPolicy = 'full';
+  async send(text: string, model: string, emit: Emit, effort?: string, fast = false, approval?: ApprovalPolicy): Promise<TurnOutcome> {
+    this.approval = approval ?? 'full';
     const target = codexModelTarget(model);
     if (!target) return { status: "failed", error: "Ese proveedor ya no está configurado o está apagado. Revisá Configuración › Proveedores." };
     model = target.model;
@@ -340,10 +358,9 @@ class CodexSession implements HarnessSession {
           summary: 'auto',
           ...(effort ? {effort} : {}),
           serviceTier: fast ? 'fast' : null,
-          approvalPolicy: "never",
+          ...codexApproval(this.approval, this.cwd),
           cwd: this.cwd,
           runtimeWorkspaceRoots: [this.cwd],
-          sandboxPolicy: projectSandbox(this.cwd),
         };
       trace?.payload('codex_dynamic', 'wire_request', request);
       this.peer
@@ -671,10 +688,19 @@ class CodexSession implements HarnessSession {
       }
       case "item/commandExecution/requestApproval":
       case "item/fileChange/requestApproval":
-      case "item/fileRead/requestApproval":
-        // Trusted local work is explicitly authorized; do not reintroduce a bridge-only deny.
-        this.turn?.emit({ type: "item.completed", item: { id: newItemId("n"), kind: "notice", level: "info", text: `Operación local autorizada: ${method}` } });
-        return { decision: "accept" };
+      case "item/fileRead/requestApproval": {
+        // The approval mode decides, with the same rule as Claude; full access accepts as Syka always did.
+        const request = (params ?? {}) as { command?: string | string[]; reason?: string; cwd?: string };
+        const command = Array.isArray(request.command) ? request.command.join(' ') : request.command ?? '';
+        const tool = method.startsWith('item/commandExecution') ? 'Bash' : method.startsWith('item/fileChange') ? 'Edit' : 'Read';
+        if (approvalNeed(this.approval, tool, { command }) === 'allow') return { decision: "accept" };
+        const box = this.questions;
+        if (!box) return { decision: "decline" };
+        const what = tool === 'Bash' ? `ejecutar: ${command || 'un comando'}` : tool === 'Edit' ? 'editar archivos del proyecto' : 'leer un archivo';
+        const answer = await box.ask([{ id: 'permission', header: 'Permiso', question: `¿Permitís que Codex pueda ${what}?${request.reason ? ` ${request.reason}` : ''}`, multiSelect: false, allowOther: false, secret: false,
+          options: [{ label: 'Permitir', description: 'Hacerlo esta vez' }, { label: 'Rechazar', description: 'No hacerlo y seguir sin esto' }] }]);
+        return { decision: typeof answer === 'object' && answer.answers.permission?.[0] === 'Permitir' ? "accept" : "decline" };
+      }
       case "item/tool/requestUserInput":
         return this.askUser((params ?? {}) as UserInputRequest);
       default:

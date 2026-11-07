@@ -25,6 +25,8 @@ import {
   type HarnessId,
   type Item,
   type ModelRef,
+  type ApprovalPolicy,
+  APPROVAL_HARNESSES,
   type RequestResponse,
   type ConnectionState,
 } from "@diffusionstudio/agent-chat";
@@ -82,7 +84,9 @@ const root = createRoot(() => {
   const [chatModels, setChatModels] = createStoredSignal(settings.define<Record<string, ChatModelSelection>>('agentChat.modelsByChat', {}));
   const [active, setActive] = createStoredSignal(settings.define<Record<string, string>>("agentChat.active", {}));
   const [visibility, setVisibility] = createStoredSignal(settings.define<ModelVisibility>('agentChat.modelVisibility', DEFAULT_MODEL_VISIBILITY, parseModelVisibility));
-  return { tab, setTab, model, setModel, chatModels, setChatModels, active, setActive, visibility, setVisibility };
+  // How the agent's actions are approved (Syka Code's composer). Full access, as Syka always worked, until changed.
+  const [approval, setApproval] = createStoredSignal(settings.define<ApprovalPolicy>('agentChat.approval', 'full'));
+  return { tab, setTab, model, setModel, chatModels, setChatModels, active, setActive, visibility, setVisibility, approval, setApproval };
 });
 
 export const modelVisibility = root.visibility;
@@ -106,6 +110,12 @@ export function setModelsVisible(harness: HarnessId, ids: readonly string[], vis
 /** Which tab the left sidebar shows; persists across sessions. */
 export const sidebarTab = root.tab;
 export const setSidebarTab = root.setTab;
+
+/** The approval mode chosen in the composer, and the engines that can honour one other than full access. */
+export const approvalPolicy = root.approval;
+export const setApprovalPolicy = root.setApproval;
+export const approvalSupported = (harness: HarnessId) => APPROVAL_HARNESSES.includes(harness);
+const withApproval = (model: ModelRef): ModelRef => approvalSupported(model.harness) && root.approval() !== 'full' ? { ...model, approval: root.approval() } : model;
 
 /** The remembered model, whether or not its harness is currently ready. */
 export const storedModel = root.model;
@@ -454,7 +464,7 @@ export async function send(options: SendOptions): Promise<string> {
       cwd: options.cwd,
       text: options.text,
       ...(options.attachments.length ? { attachments: options.attachments } : {}),
-      model: options.model,
+      model: withApproval(options.model),
       ...(generalPrefs().autoTitles ? {} : { autoTitle: false }),
     });
     if (!options.chatId) {

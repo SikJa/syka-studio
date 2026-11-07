@@ -122,12 +122,13 @@ describe('ACP real subprocess with fake provider', () => {
   it('forwards a permission choice exactly and cancels it safely', async () => {
     const root = await setup(); const session = await acp(root).open(opts(root)); sessions.push(session);
     let answer = '';
+    // «Solicitar aprobación»: the provider's permission request reaches the person (full access would allow it).
     await session.send('permission', 'model-one', event => {
       if (event.type === 'request.opened') session.respond(event.request.id, { answers: { permission: ['reject_once'] } });
       if (event.type === 'item.delta') answer += event.text;
-    });
+    }, undefined, false, 'ask');
     expect(answer).toContain('reject_once');
-    const pending = session.send('permission', 'model-one', event => { if (event.type === 'request.opened') void session.interrupt(); });
+    const pending = session.send('permission', 'model-one', event => { if (event.type === 'request.opened') void session.interrupt(); }, undefined, false, 'ask');
     expect((await pending).status).toBe('interrupted');
   });
   it('uses stdio MCP when HTTP is not advertised and rejects unknown models', async () => {

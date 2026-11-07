@@ -64,11 +64,11 @@ export function SykaChatOrb(props:{working:boolean;variant?:'header'|'hero';paus
 }
 
 /** Thinking + Reasoning (AICSS, via Syka Code): live while the turn thinks, folded once it is done. */
-export function MirelThinking(props:{items:Item[];thinking:boolean}) {
+export function MirelThinking(props:{items:Item[];thinking:boolean;orb?:boolean}) {
  let el!:HTMLDivElement;let root:ReturnType<typeof createRoot>;
  onMount(()=>{root=createRoot(el);createEffect(()=>{
    const items=props.items;
-   root.render(createElement(TurnSteps,{items,running:props.thinking}));
+   root.render(createElement(TurnSteps,{items,running:props.thinking,orb:props.orb!==false}));
  });});
  onCleanup(()=>root?.unmount());
  return <div ref={el} class="syka-mirel-visuals syka-thinking" data-chat-thinking/>;

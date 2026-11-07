@@ -1,6 +1,9 @@
 /** @jsxImportSource react */
 import { ModelMenuPortal } from './model-menu-portal';
 import { ComposerAddMenu } from './composer-add-menu';
+import { PermissionPicker } from './permission-picker';
+import { approvalSupported } from '@/agent-chat/store';
+import type { HarnessId } from '@diffusionstudio/agent-chat';
 import {AgentExternalUrl} from './agent-rich-text';
 import {composeWebDraft,splitWebDraft,mergeWebDraft} from '@/lib/web-links';
 import { DictationControl } from "./dictation-control.js";
@@ -526,8 +529,7 @@ export function AgentComposer({
 
             <div className="agent-composer-toolbar">
               {variant !== "reference" ? <div className="agent-composer-toolbar-start">
-                {/* The «+» in the same metal as the send button (Sikora, 2026-11-07). */}
-                <MetalFx className="agent-composer-add-metal" variant="button" preset="chromatic" strength={0.85} theme={appearance.theme} paused={appearance.paused} borderRadius={8} ringCssPx={1.4}>
+                {/* The «+» as in Syka Code: a quiet round icon button, no metal (Sikora, 2026-11-07). */}
                 <button
                   type="button"
                   className="agent-composer-icon-button agent-composer-add-trigger"
@@ -542,7 +544,20 @@ export function AgentComposer({
                 >
                   <Plus size={17} />
                 </button>
-                </MetalFx>
+                {/* Syka Code's permission picker: how the agent's actions are approved. */}
+                <PermissionPicker supported={approvalSupported((selectedModel?.id.split(':')[0] ?? '') as HarnessId)} disabled={disabled} />
+                {suggestions.length > 0 ? <button
+                  type="button"
+                  className="agent-composer-suggestions-trigger"
+                  aria-label="Abrir ideas para continuar"
+                  aria-expanded={suggestionsMenuOpen}
+                  aria-controls={suggestionsMenuId}
+                  disabled={disabled}
+                  onClick={() => { setAddMenuOpen(false); setModelMenuOpen(false); setSuggestionsMenuOpen((open) => !open); }}
+                ><MessageCircleQuestion size={14} /><span>Ideas</span></button> : null}
+              </div> : null}
+
+              <div className="agent-composer-toolbar-controls">
         {showContextUsage ? <button type="button" className="agent-composer-context" data-context-known={contextPercent !== null} data-context-dismissed={contextDetailsDismissed} aria-expanded={contextDetailsOpen} onMouseEnter={()=>setContextDetailsDismissed(false)} onFocus={()=>setContextDetailsDismissed(false)} onClick={()=>{setContextDetailsDismissed(contextDetailsOpen);setContextDetailsOpen(!contextDetailsOpen);}} onBlur={()=>{setContextDetailsOpen(false);setContextDetailsDismissed(false);}} onKeyDown={event=>{if(event.key==="Escape"){event.stopPropagation();setContextDetailsOpen(false);setContextDetailsDismissed(true);}}} aria-label={contextPercent === null ? "Uso de contexto no disponible" : `${contextUsage?.approximate ? 'Aproximadamente ' : ''}${contextPercent}% del contexto utilizado`}>
           <svg viewBox="0 0 22 22" aria-hidden="true">
             <circle cx="11" cy="11" r="8.5" pathLength="100" />
@@ -559,18 +574,6 @@ export function AgentComposer({
             </> : <span><em>El proveedor todavía no publicó la ventana de contexto.</em></span>}
           </span>
         </button> : null}
-                {suggestions.length > 0 ? <button
-                  type="button"
-                  className="agent-composer-suggestions-trigger"
-                  aria-label="Abrir ideas para continuar"
-                  aria-expanded={suggestionsMenuOpen}
-                  aria-controls={suggestionsMenuId}
-                  disabled={disabled}
-                  onClick={() => { setAddMenuOpen(false); setModelMenuOpen(false); setSuggestionsMenuOpen((open) => !open); }}
-                ><MessageCircleQuestion size={14} /><span>Ideas</span></button> : null}
-              </div> : null}
-
-              <div className="agent-composer-toolbar-controls">
                 {variant === 'reference' && onFiles ? <button type="button" className="agent-composer-icon-button agent-composer-add-trigger"
                   aria-label="Adjuntar archivos" title="Adjuntar archivos" disabled={disabled} onClick={() => fileInputRef.current?.click()}><Plus size={16}/></button> : null}
                 {variant !== "reference" ? <button
@@ -617,6 +620,7 @@ export function AgentComposer({
                 {primaryAction === "send" ? (
                   <MetalFx
                     className="agent-composer-primary-metal"
+                    alwaysOn
                     data-disabled={primaryDisabled ? "true" : "false"}
                     variant="button"
                     preset="chromatic"

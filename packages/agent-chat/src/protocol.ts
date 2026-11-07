@@ -12,7 +12,12 @@ export type HarnessPathConfig = { id: Exclude<HarnessId, "codex" | "gemini-web">
 export type HarnessSettings = { configFile: string; profilesRoot: string; entries: HarnessPathConfig[] };
 
 /** The single dropdown's value: which harness, and which of its models. */
-export type ModelRef = { harness: HarnessId; model: string; effort?: string; fast?: boolean };
+/** How tool calls are approved, as Syka Code's composer: ask, approve the safe ones, accept edits, full access, the engine's own settings. */
+export type ApprovalPolicy = 'ask' | 'autoReview' | 'acceptEdits' | 'full' | 'engineDefault';
+/** Engines that can ask before acting: Claude's permission tool, Codex's approval requests, ACP's request_permission. */
+export const APPROVAL_HARNESSES: readonly string[] = ['claude', 'codex', 'opencode', 'hermes', 'cursor', 'grok', 'deepseek'];
+
+export type ModelRef = { harness: HarnessId; model: string; effort?: string; fast?: boolean; approval?: ApprovalPolicy };
 
 export type HarnessStatus = "ready" | "not-installed" | "signed-out" | "error" | "checking";
 

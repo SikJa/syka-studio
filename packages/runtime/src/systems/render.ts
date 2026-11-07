@@ -24,7 +24,7 @@ import {
 	Host,
 	Mode, FrameRate, Camera, Background, RenderSurface,
 	HitRegions,
-	Root, Active, SceneView,
+	Root, Active, SceneView, Scene, WorldBounds,
 } from '../traits';
 import { getParentNode } from '../queries/hierarchy';
 import { getViewMatrix } from '../queries/camera';
@@ -1138,6 +1138,9 @@ function drawMaskRemoval(world: World, entity: Entity, mask: Entity, layer: Laye
  * DPR * Camera as the base canvas transform before drawing top-level nodes.
  * Without a render surface (headless world) this is a no-op.
  */
+/** The stage around the scenes in the preview: the editor's gray. */
+const STAGE_BACKDROP = '#161616';
+
 export function renderSystem(world: World): void {
 	const surface = world.get(RenderSurface);
 	const ctx = surface?.ctx;
@@ -1153,10 +1156,21 @@ export function renderSystem(world: World): void {
 
 	// The stage background is a preview-only affordance; offline encoding
 	// renders just the scene onto a transparent canvas (the scene paints its
-	// own fill if it has one).
+	// own fill if it has one). Around the scenes the stage stays the editor's
+	// gray; the project's background colour shows only behind each scene, so
+	// the video reads as a frame on the stage (Sikora, 2026-11-07).
 	if (world.get(Mode)?.value === 'realtime') {
-		ctx.fillStyle = colorToHex(world.get(Root)!.get(Background)?.value ?? 0);
+		ctx.fillStyle = STAGE_BACKDROP;
 		ctx.fillRect(0, 0, cw, ch);
+		const soloView = world.has(SceneView) && !world.get(SceneView)?.overview;
+		const bounds = store(world, WorldBounds);
+		ctx.fillStyle = colorToHex(world.get(Root)!.get(Background)?.value ?? 0);
+		for (const scene of world.query(Scene, ChildOf(world.get(Root)!), Not(Culled))) {
+			if (soloView && !scene.has(Active)) continue;
+			const id = scene.id();
+			if (bounds.minX[id] === undefined) continue;
+			ctx.fillRect(bounds.minX[id], bounds.minY[id], bounds.maxX[id] - bounds.minX[id], bounds.maxY[id] - bounds.minY[id]);
+		}
 		world.get(HitRegions)?.list.push({
 			target: { kind: 'hud', id: 'canvas', quad: getCanvasQuad(cw, ch) },
 		});

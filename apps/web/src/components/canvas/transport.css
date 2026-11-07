@@ -40,7 +40,7 @@
   .syka-canvas-transport { display: contents; }
   .syka-canvas-tools { border-left: 0; padding-left: 0; }
 }
-.syka-preview-caption { position: absolute; top: 10px; left: 16px; z-index: 5; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 9px; font-size: 11px; }
+.syka-preview-caption { position: absolute; top: 6px; left: 16px; z-index: 5; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 9px; font-size: 11px; }
 .syka-preview-caption > span { font-size: 10px; color: var(--color-muted-foreground); }
 .syka-preview-caption strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .syka-preview-volume { width: 210px; padding: 12px; }

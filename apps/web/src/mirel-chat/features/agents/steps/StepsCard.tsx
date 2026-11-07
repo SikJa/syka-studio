@@ -58,10 +58,12 @@ function Line({ line, reduced }: { line: StreamLine; reduced: boolean }): JSX.El
   );
 }
 
-export function StepsCard({ items, running }: {
+export function StepsCard({ items, running, orb = true }: {
   /** Los pasos del turno (herramientas, resúmenes públicos y lo que dijo entre medio). */
   items: readonly Item[];
   running: boolean;
+  /** Sin orbe propio: en vivo lo pone la mascota de Syka, que viaja a esa fila. */
+  orb?: boolean;
 }): JSX.Element {
   const reduced = useReducedMotion() === true;
   const [open, setOpen] = useState(false);
@@ -114,9 +116,11 @@ export function StepsCard({ items, running }: {
         )}
       >
         {/* El orbe compone mientras trabaja y queda quieto al terminar. */}
-        <span className="flex size-7 shrink-0 items-center justify-center">
-          <AgentIdentityOrb agent={SYKA} variant="message" state={SYKA_ORB_STATE} working={running} paused={!running || reduced} />
-        </span>
+        {orb ? (
+          <span className="flex size-7 shrink-0 items-center justify-center">
+            <AgentIdentityOrb agent={SYKA} variant="message" state={SYKA_ORB_STATE} working={running} paused={!running || reduced} />
+          </span>
+        ) : null}
         <motion.span aria-live="polite" className="relative grid min-w-0 overflow-x-clip" initial={false} animate={{ width: labelWidth ?? "auto" }} transition={swap}>
           <span ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 max-w-[min(520px,60vw)] truncate text-[13.5px] font-medium whitespace-nowrap">
             {text}
@@ -132,7 +136,7 @@ export function StepsCard({ items, running }: {
 
       {/* Se pliega con grid-rows (0fr ↔ 1fr), como la referencia. */}
       <div
-        className="grid pl-9"
+        className={cn("grid", orb ? "pl-9" : "pl-0")}
         style={{
           gridTemplateRows: expanded ? "1fr" : "0fr",
           opacity: expanded ? 1 : 0,

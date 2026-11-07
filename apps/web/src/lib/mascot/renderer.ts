@@ -342,9 +342,10 @@ export function createMascotRenderer(canvas: HTMLCanvasElement) {
     const small = dispPx < 70;
     if (small !== coreSmall) { coreSmall = small; bodyDirty = true; }
     if (!!opts.refined !== refinedBody) { refinedBody = !!opts.refined; bodyDirty = true; }
-    // Refined and small: a dark core inside the ribbon's own ring (the Syka orb), without measuring the ribbon's outline. It moves slowly, so it is painted three times a second.
+    // Refined and small: a dark core inside the ribbon's own ring (the Syka orb), without measuring the ribbon's outline.
+    // Three paints a second read as a 2 fps stutter (Sikora, 2026-11-07); this path reads no pixels, so 12 a second is cheap.
     if (opts.refined && dispPx < 110) {
-      if (!bodyDirty && bodyAt >= 0 && Math.abs(t - bodyAt) < 1 / 3) return false;
+      if (!bodyDirty && bodyAt >= 0 && Math.abs(t - bodyAt) < 1 / 12) return false;
       rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.clearRect(0, 0, S, S); ribbonAt(rctx, S, t);
       dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, S, S);
       dctx.fillStyle = BG(); dctx.beginPath(); dctx.arc(S * .5, S * .5, S * .37, 0, TAU); dctx.fill();

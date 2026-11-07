@@ -1,21 +1,35 @@
-/* The chat in large: over the editor, below the 40 px title bar (whose window
-   buttons stay usable), with the sidebar's own background. */
+/* The chat in large, framed as the document reader (Rare UI): the editor dims and
+   blurs, and the chat sits in a centered rounded panel a little larger than the
+   reader. The 40 px title bar stays usable. */
 .syka-chat-expanded {
   position: fixed;
   inset: 40px 0 0 0;
   z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / .55);
+  backdrop-filter: blur(8px);
+  animation: syka-chat-backdrop 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.syka-chat-expanded-panel {
   display: flex;
   flex-direction: column;
-  background: var(--sidebar, var(--background));
-  border-top: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-  animation: syka-chat-expand 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: min(1180px, calc(100vw - 48px));
+  height: min(880px, calc(100dvh - 40px - 48px));
+  overflow: hidden;
+  border: 1px solid #ffffff0d;
+  border-radius: 26px;
+  background: var(--sidebar, #111);
+  box-shadow: 0 28px 110px #0008;
+  animation: syka-chat-expand 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+@keyframes syka-chat-backdrop { from { opacity: 0; } to { opacity: 1; } }
 @keyframes syka-chat-expand {
-  from { opacity: 0; transform: scale(0.985); }
+  from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .syka-chat-expanded { animation: none; }
+  .syka-chat-expanded, .syka-chat-expanded-panel { animation: none; }
 }
 
 /* Same structure, wider: the messages already stop at 48rem centered; the
@@ -35,3 +49,16 @@
 
 /* Already in large: the «Leer en grande» button under long answers has nothing to do. */
 .syka-chat-expanded .syka-document-open { display: none; }
+
+/* The conversations list in the chat in large: a column of the panel, not a layer over
+   the messages; it follows the panel's rounded corner and the rest makes room. */
+.syka-chat-expanded .syka-session-overlay { border-bottom-left-radius: 25px; overflow: hidden; }
+.syka-chat-expanded .syka-agent-chat:has(.syka-session-overlay[data-open="true"]) .syka-chat-rail-host {
+  margin-left: 224px;
+}
+/* The composer keeps its reading width, centered on what is left beside the list. */
+.syka-chat-expanded .syka-agent-chat:has(.syka-session-overlay[data-open="true"]) .syka-mirel-composer {
+  width: min(48rem + 40px, calc(100% - 224px - 40px));
+  margin-left: max(244px, calc(112px + (100% - min(48rem + 40px, 100% - 264px)) / 2));
+  margin-right: 0;
+}

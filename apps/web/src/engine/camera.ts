@@ -9,7 +9,6 @@
  */
 
 import {
-	MAX_CAMERA_ZOOM,
 	Root,
 	focusContent,
 	focusEntities,
@@ -24,13 +23,6 @@ import { getDocumentEditor } from './editor';
 import { CameraNavigation } from './traits';
 
 import type { World } from 'koota';
-
-/**
- * Fitting a scene or the stage to the preview fills the available space, even
- * above 100%: on a large screen the video must not stay at its pixel size.
- */
-export const PREVIEW_FIT_PADDING = 28;
-export const PREVIEW_FIT_MAX_SCALE = MAX_CAMERA_ZOOM;
 
 function reportCamera(world: World): void {
 	getDocumentEditor(world).reportEdit(world.get(Root)!, 'camera', getCameraMatrix(world));
@@ -54,15 +46,15 @@ export function zoomTo(world: World, scale: number): void {
 export function zoomToFit(world: World): void {
 	if (isCameraLocked(world)) return;
 	const active = getActiveEntity(world);
-	if (active) focusEntities(world, [active], PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE);
-	else focusContent(world, PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE);
+	if (active) focusEntities(world, [active]);
+	else focusContent(world);
 	reportCamera(world);
 }
 
 /** Explicit overview of all scenes and loose stage objects. */
 export function zoomToStageContent(world: World): void {
 	if (isCameraLocked(world)) return;
-	focusContent(world, PREVIEW_FIT_PADDING, PREVIEW_FIT_MAX_SCALE);
+	focusContent(world);
 	reportCamera(world);
 }
 

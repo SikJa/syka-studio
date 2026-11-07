@@ -10,7 +10,7 @@
 // icons Syka Code does not have: skills and MCP tools.
 
 import type { Item } from "@diffusionstudio/agent-chat";
-import { toolSubject, toolVerb } from "@/agent-chat/thinking-entries";
+import { isPlumbingTool, toolSubject, toolVerb } from "@/agent-chat/thinking-entries";
 
 type Tool = Extract<Item, { kind: "tool" }>;
 
@@ -66,7 +66,7 @@ export function stepText(item: Tool): string {
 
 /** Steps that belong in the card: tools, except image generation (it has its own card). */
 export function isStep(item: Item): item is Tool {
-  return item.kind === "tool" && item.name !== "imageGeneration";
+  return item.kind === "tool" && item.name !== "imageGeneration" && !isPlumbingTool(item);
 }
 
 function plainText(text: string): string {

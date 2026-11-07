@@ -30,7 +30,7 @@ function ExpandedSurface() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       // Only menus and dialogs actually on screen count (some lists stay mounted while hidden).
-      const open = [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="menu"], [role="listbox"]')].some(element => element.getClientRects().length > 0 && !element.closest('[aria-hidden="true"], [inert]') && !element.closest('.syka-chat-expanded .syka-chat-transcript'));
+      const open = [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="menu"], [role="listbox"]')].some(element => !element.classList.contains('syka-chat-expanded-panel') && element.getClientRects().length > 0 && !element.closest('[aria-hidden="true"], [inert]') && !element.closest('.syka-chat-expanded .syka-chat-transcript'));
       if (open) return;
       setChatExpanded(false);
     };
@@ -40,7 +40,11 @@ function ExpandedSurface() {
       setExpandedChatMount(null);
     });
   });
-  return <div ref={surface} class="syka-chat-expanded" role="region" aria-label="Chat en grande" />;
+  // As the document reader (Rare UI): the editor dims and blurs behind a centered panel,
+  // a little larger than the reader; a click outside the panel puts the chat back.
+  return <div class="syka-chat-expanded" onPointerDown={event => { if (event.target === event.currentTarget) setChatExpanded(false); }}>
+    <div ref={surface} class="syka-chat-expanded-panel" role="dialog" aria-modal="true" aria-label="Chat en grande" />
+  </div>;
 }
 
 /** Puts the chat in large and brings a message into view once it is there. */

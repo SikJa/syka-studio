@@ -261,7 +261,11 @@
 .syka-agent-chat .agent-rich-text ul,.syka-agent-chat .agent-rich-text ol {gap:4px;padding-left:17px;}
 .syka-agent-chat [data-chat-message=user] {margin:3px 0;}
 .syka-agent-chat [data-chat-message=user] > .whitespace-pre-wrap {padding:8px 10px;font-size:12px;line-height:1.55;}
-.syka-agent-chat .syka-turn-activity {display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-width:0;padding:12px 4px;text-align:center;color:var(--color-muted-foreground);}
+/* The live turn: one left-aligned row, the mascot then the steps (Sikora, 2026-11-07: nothing centered). */
+.syka-agent-chat .syka-turn-activity {display:flex;flex-direction:row;align-items:flex-start;gap:8px;width:100%;min-width:0;padding:6px 0;text-align:left;color:var(--color-muted-foreground);}
+.syka-agent-chat .syka-turn-activity > .syka-orb-anchor {width:28px;height:28px;flex:0 0 28px;}
+.syka-agent-chat .syka-turn-activity-body {flex:1;min-width:0;display:flex;align-items:center;min-height:28px;}
+.syka-agent-chat .syka-turn-activity-body > .syka-thinking {width:100%;}
 .syka-turn-label {position:relative;font-size:11px;line-height:1.5;}
 .syka-turn-label::before {content:attr(data-text);position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 40%,var(--color-foreground) 50%,transparent 60%);background-size:400% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:syka-status-shimmer 2000ms linear infinite;}
 @keyframes syka-status-shimmer {from{background-position:100% 0;}to{background-position:0 0;}}
@@ -327,3 +331,6 @@
 /* The actions keep one line each: in the narrow panel «Bifurcar» broke into three. */
 .agent-message-actions-row button, .agent-message-actions-row [role=button] {white-space:nowrap;}
 .agent-message-actions-row > * {flex-wrap:wrap;row-gap:2px;}
+/* One sidebar button only: the header's toggle opens and closes the conversations list,
+   so the list's own «Cerrar sidebar» repeated it (Sikora, 2026-11-07). */
+.syka-session-overlay .agent-thread-header button[aria-label="Cerrar sidebar"] {display:none;}

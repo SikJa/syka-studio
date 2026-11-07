@@ -48,3 +48,11 @@ describe("steps model", () => {
     expect(turnDuration([tool("a", "Read", "x")])).toBeNull();
   });
 });
+
+describe("plumbing", () => {
+  it("leaves Claude's tool loading out of the steps", async () => {
+    const { isStep } = await import("./steps-model");
+    expect(isStep(tool("ts", "ToolSearch", "ToolSearch", "done", { detail: "select:WebSearch" }))).toBe(false);
+    expect(isStep(tool("w", "WebSearch", "Buscar referencias"))).toBe(true);
+  });
+});

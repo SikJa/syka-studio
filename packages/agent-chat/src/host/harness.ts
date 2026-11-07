@@ -62,7 +62,8 @@ export interface HarnessSession {
   /** False when this session cannot run that model (another provider): the host reopens it from its cursor. */
   canRun?(model: string): boolean;
   /** Runs one turn. Resolves when the turn has ended, whatever the outcome. */
-  send(text: string, model: string, emit: Emit, effort?: string, fast?: boolean): Promise<TurnOutcome>;
+  /** `approval`: how tool calls are approved this turn (only Claude asks today; the rest run with full access). */
+  send(text: string, model: string, emit: Emit, effort?: string, fast?: boolean, approval?: import('../protocol').ApprovalPolicy): Promise<TurnOutcome>;
   /** Insert guidance into the current turn; reject if no active turn accepts it. */
   steer?(text: string): Promise<void>;
   /** Answers (or skips, or cancels) a pending question. */

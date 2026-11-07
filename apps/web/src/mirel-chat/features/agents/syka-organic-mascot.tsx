@@ -51,9 +51,7 @@ export function SykaOrganicMascot({activity, size=36, paused=false, face=true, a
     };
     // It only draws as often as the face needs: asleep it barely moves, idle it breathes, working it is lively.
     // Offscreen, in a hidden window, or in the background (when Settings says to pause there) it does not draw at all.
-    // 10 and 20 fps looked laggy (Sikora, 2026-11-07). The canvas is ~100 px, so 30–40 fps costs little;
-    // asleep, offscreen or in a hidden window it still draws rarely or not at all.
-    const interval=()=>pointer.current?1000/48:({sleeping:1000/10,idle:1000/30,waiting:1000/30,usage:1000/24} as Partial<Record<MascotActivity,number>>)[activityRef.current]??1000/40;
+    const interval=()=>pointer.current?1000/24:({sleeping:1000/6,idle:1000/10,waiting:1000/14,usage:1000/12} as Partial<Record<MascotActivity,number>>)[activityRef.current]??1000/20;
     const running=()=>!staticMotion()&&!document.hidden&&visible&&document.documentElement.dataset.sykaPaused!=='true';
     // All mascots share one loop (see scheduler.ts): it only runs while this one is on screen and awake.
     let stop:(()=>void)|null=null;

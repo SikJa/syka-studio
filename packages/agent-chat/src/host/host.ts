@@ -48,6 +48,8 @@ import type {
 import type { Transcript } from "../reduce";
 import type { HostEnv } from "./env";
 import type { Emit, Harness, HarnessSession, McpConfig, TurnOutcome } from "./harness";
+import { isApprovalPolicy } from "./approval-policy";
+import { APPROVAL_HARNESSES } from "../protocol";
 import type { ChatMeta, ChatStore } from "./store";
 import type { HarnessPathConfig, HarnessSettings, HostDiagnostics } from "../protocol";
 
@@ -1133,7 +1135,7 @@ export class AgentHost {
       const snapshot = firstTurn ? await projectSnapshot(chat.meta.cwd).catch(() => '') : '';
       const prompt = snapshot ? `${text}\n\n<app_context>\n${snapshot.replaceAll('</', '<\\/')}\n</app_context>` : text;
       if (snapshot) trace?.payload('host', 'instructions', snapshot);
-      outcome = (await session.send(prompt, model.model, observe, model.effort, model.fast ?? false)) ?? { status: "completed" };
+      outcome = (await session.send(prompt, model.model, observe, model.effort, model.fast ?? false, model.approval)) ?? { status: "completed" };
     } catch (error) {
       const message = (error as Error)?.message ?? String(error);
       outcome = chat.turn?.interrupted ? { status: "interrupted" } : { status: "failed", error: message };
@@ -1335,7 +1337,10 @@ function validateModel(value: unknown): ModelRef {
   if (model.effort !== undefined && !['none','minimal','low','medium','high','xhigh','max','ultra'].includes(model.effort)) throw new HostError('bad-request','Invalid reasoning effort');
   if (model.fast !== undefined && typeof model.fast !== 'boolean') throw new HostError('bad-request','Invalid fast mode');
   if (model.fast && model.harness !== 'codex') throw new HostError('bad-request','Este proveedor no ofrece modo rápido.');
-  return { harness: model.harness, model: model.model, ...(model.effort ? {effort:model.effort} : {}), ...(model.fast !== undefined ? {fast:model.fast} : {}) };
+  if (model.approval !== undefined && !isApprovalPolicy(model.approval)) throw new HostError('bad-request','Modo de aprobación inválido.');
+  // Engines without an approval channel (Pi, Antigravity's CLI, Gemini Web) run with full access.
+  if (model.approval && model.approval !== 'full' && !APPROVAL_HARNESSES.includes(model.harness)) throw new HostError('bad-request','Este proveedor no puede pedir aprobación: trabaja con acceso completo.');
+  return { harness: model.harness, model: model.model, ...(model.effort ? {effort:model.effort} : {}), ...(model.fast !== undefined ? {fast:model.fast} : {}), ...(model.approval ? {approval:model.approval} : {}) };
 }
 
 function baseName(path: string): string {

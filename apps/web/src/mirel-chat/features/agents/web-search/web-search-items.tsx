@@ -91,6 +91,8 @@ export function WebSearchBlock({ items }: { items: readonly Item[] }): JSX.Eleme
   return (
     <WebSearch
       className="w-full"
+      // Folded at first: «Buscó en N sitios»; the sources open with a click (Sikora, 2026-11-07).
+      defaultOpen={false}
       still={!searching && settled}
       sources={sources}
       status={searching ? "searching" : "done"}

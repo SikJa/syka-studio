@@ -16,6 +16,8 @@ import { createStickToBottom } from "./stick-to-bottom";
 import { transcriptPresentation } from './transcript-visibility';
 import { turnTraces } from './thinking-entries';
 import { MirelThinking } from './mirel-messages';
+import { answerView } from './answer-sources';
+import { isWebItem } from '@/mirel-chat/features/agents/web-search/web-search-items';
 import { createElement } from 'react';
 import { createRoot } from '@/lib/react-root';
 import { MessageRail, RailWindow, messageAnchorId } from '@/mirel-chat/features/agents/proximity/MessageRail';
@@ -89,7 +91,7 @@ export function Transcript(props: TranscriptProps) {
         <For each={visibleIds()}>
           {(id) => <div id={messageAnchorId(id)} class="flex flex-col gap-2">
             <Show when={traces().get(id)}>{trace => <MirelThinking items={trace()} thinking={false} />}</Show>
-            <ChatItem item={byId().get(id)!} />
+            <ChatItem item={answerView(byId().get(id)!, !!traces().get(id)?.some(isWebItem))} />
           </div>}
         </For>
         <Show when={props.waiting || (props.running && !responding())}>

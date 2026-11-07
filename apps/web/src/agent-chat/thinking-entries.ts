@@ -59,9 +59,14 @@ export function toolSubject(item: Tool): string {
 }
 
 /** Whether an item belongs in the block. */
+/** Claude loading its own tools («select:WebSearch») is plumbing, not a step anyone did. */
+export function isPlumbingTool(item: Extract<Item, { kind: 'tool' }>): boolean {
+  return /^(ToolSearch|tool_search)$/i.test(item.name) || /^select:/i.test(item.title) || /^select:/i.test(item.detail ?? '');
+}
+
 export function isThinkingItem(item: Item): boolean {
   if (item.kind === 'reasoning') return item.summary === true && item.text.trim() !== '';
-  return item.kind === 'tool' && item.name !== 'imageGeneration';
+  return item.kind === 'tool' && item.name !== 'imageGeneration' && !isPlumbingTool(item);
 }
 
 export function thinkingEntries(items: readonly Item[]): ThinkingEntry[] {

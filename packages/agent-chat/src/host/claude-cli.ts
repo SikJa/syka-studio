@@ -16,6 +16,15 @@ import { ClaudeUsageTracker, claudeCumulativeUsage } from './claude-usage';
 import { claudeLimits } from './usage-limits';
 import { runCliLogin } from './cli-login';
 import { harnessTraceFor } from './harness-telemetry';
+import { approvalNeed, approvalSummary } from './approval-policy';
+import type { ApprovalPolicy } from '../protocol';
+
+/** Full access skips Claude Code's checks; the engine's own settings use its configured mode; the rest route every check to Syka's permission tool. */
+export function permissionFlags(policy: ApprovalPolicy): string[] {
+  if (policy === 'full') return ['--dangerously-skip-permissions'];
+  if (policy === 'engineDefault') return [];
+  return ['--permission-mode', 'default'];
+}
 
 export type ClaudeCliConfig = { id: "claude"; command: string; args?: string[]; profileDir: string };
 export function claudeModels(raw: unknown): HarnessInfo['models'] {
@@ -178,9 +187,11 @@ class ClaudeCliSession implements HarnessSession {
     this.resume = { claude: { sessionId: this.sessionId, profile } };
     this.box = new QuestionBox(e => this.emit(e));
   }
-  send(text: string, model: string, emit: Emit, effort?: string, fast?: boolean): Promise<TurnOutcome> {
+  /** How this turn's tool calls are approved (Syka Code's modes); full access unless the composer says otherwise. */
+  private approval: ApprovalPolicy = 'full';
+  send(text: string, model: string, emit: Emit, effort?: string, fast?: boolean, approval?: ApprovalPolicy): Promise<TurnOutcome> {
     if (this.closed || this.active) return Promise.resolve({ status: "failed", error: "Sesión cerrada u ocupada." });
-    this.emit = emit; this.cancelled = false;
+    this.emit = emit; this.cancelled = false; this.approval = approval ?? 'full';
     this.catalogAbort=new AbortController();
     this.active = this.validateAndRun(text,model,effort,fast).finally(() => { this.active = null;this.catalogAbort=undefined; });
     return this.active;
@@ -211,9 +222,14 @@ class ClaudeCliSession implements HarnessSession {
         return typeof response === "object" && !this.cancelled ? { behavior: "allow", updatedInput: { ...args.input, answers: Object.fromEntries(Object.entries(response.answers).map(([key, values]) => [key, values.join(", ")])) } }
           : { behavior: "deny", message: "Pregunta cancelada u omitida." };
       }
-      // Syka runs trusted local agents with full access, as its Codex adapter does.
-      // Keep AskUserQuestion interactive; it is not a tool permission request.
-      return { behavior: "allow", updatedInput: args.input ?? {} };
+      // The approval mode decides; full access allows everything, as Syka always did.
+      // AskUserQuestion stays interactive above; it is not a tool permission request.
+      const toolName = typeof args.tool_name === 'string' ? args.tool_name : '';
+      if (approvalNeed(this.approval, toolName, args.input ?? {}) === 'allow') return { behavior: "allow", updatedInput: args.input ?? {} };
+      const response = await this.box.ask([{ id: 'permission', header: 'Permiso', question: `¿Permitís esta acción? ${approvalSummary(toolName, args.input ?? {})}`, multiSelect: false, allowOther: false, secret: false,
+        options: [{ label: 'Permitir', description: 'Hacerlo esta vez' }, { label: 'Rechazar', description: 'No hacerlo y seguir sin esto' }] }]);
+      const choice = typeof response === 'object' ? response.answers.permission?.[0] : undefined;
+      return choice === 'Permitir' && !this.cancelled ? { behavior: "allow", updatedInput: args.input ?? {} } : { behavior: "deny", message: 'La persona no permitió esta acción.' };
     });
     try {
       if (this.cancelled) return { status: "interrupted" };
@@ -224,7 +240,7 @@ class ClaudeCliSession implements HarnessSession {
       // stream-json input keeps stdin open for the turn, so a message steered in
       // mid-turn reaches the model in the same turn; the turn ends at its result.
       const args = ["--print", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--mcp-config", JSON.stringify({ mcpServers }),
-        "--dangerously-skip-permissions", "--permission-prompt-tool", "mcp__syka_workspace__permission", this.hasSession ? "--resume" : "--session-id", this.sessionId];
+        ...permissionFlags(this.approval), "--permission-prompt-tool", "mcp__syka_workspace__permission", this.hasSession ? "--resume" : "--session-id", this.sessionId];
       const provider = parseProviderModel(model);
       const launch = provider ? claudeProviderLaunch(provider.provider, provider.model) : null;
       const instructions = [this.options.instructions, launch?.identity].filter(Boolean).join("\n\n");

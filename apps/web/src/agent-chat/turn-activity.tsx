@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal, on, onCleanup, Show } from 'solid-js';
 import type { Item } from '@diffusionstudio/agent-chat';
 import { currentActivity } from './transcript-visibility';
-import { MirelThinking, MirelToolMark } from './mirel-messages';
+import { MirelThinking } from './mirel-messages';
 import { isThinkingItem } from './thinking-entries';
 import { resolveToolBrand } from '@/mirel-chat/features/agents/thinking-logos/catalog';
 
@@ -39,15 +39,16 @@ export function TurnActivity(props: { items: Item[]; waiting: boolean; respondin
     }, 150);
   }));
   onCleanup(() => { clearTimeout(timer); if (frame !== undefined) cancelAnimationFrame(frame); });
+  // One row aligned with the answers, as in Syka Code: the travelling Syka mascot (it shows
+  // what it is doing, a search included) and, beside it, the live steps or a short status.
   return <section class="syka-turn-activity" data-turn-activity aria-label="Actividad de Syka" aria-busy={!props.waiting}>
-    <Show when={tool()} fallback={<span class="syka-orb-anchor" data-chat-orb-anchor="activity" aria-hidden="true" />}>
-      {item=><MirelToolMark item={item()} size={48}/>}
-    </Show>
-    <Show when={!props.waiting && thinkingItems().length} fallback={<>
-      <span class={'syka-turn-label t-text-swap ' + phase()} data-text={label()} role="status">{label()}</span>
-      <Show when={activity().text}><p class="syka-turn-summary">{activity().text}</p></Show>
-    </>}>
-      <MirelThinking items={thinkingItems()} thinking={!props.responding} />
-    </Show>
+    <span class="syka-orb-anchor" data-chat-orb-anchor="activity" aria-hidden="true" />
+    <div class="syka-turn-activity-body">
+      <Show when={!props.waiting && thinkingItems().length} fallback={
+        <span class={'syka-turn-label t-text-swap ' + phase()} data-text={label()} role="status">{label()}</span>
+      }>
+        <MirelThinking items={thinkingItems()} thinking={!props.responding} orb={false} />
+      </Show>
+    </div>
   </section>;
 }
