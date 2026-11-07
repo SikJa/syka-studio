@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import {useEffect,useState} from 'react';
 import {Plus,ChevronRight,Search,LoaderCircle,MessageSquare,Folder,MoreHorizontal,Copy,Download,ExternalLink,PanelLeftClose} from 'lucide-react';
-import {MetalFx} from 'metal-fx';
+import {MetalFx} from '@/mirel-chat/shared/deferred-metal-fx';
 import {useComposerMetalAppearance} from '../../shared/use-metal-appearance';
 import {AgentIdentityOrb} from './agent-identity-orb';
 import { SYKA_ORB_STATE } from '@/lib/syka-brand';

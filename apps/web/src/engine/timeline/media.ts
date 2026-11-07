@@ -413,7 +413,10 @@ function tileRange(request: FrameRequest) {
 
 function createSink(track: InputVideoTrack, request: FrameRequest): CanvasSink {
 	const dpr = window.devicePixelRatio;
-	return new CanvasSink(track, { width: request.width * dpr, height: request.height * dpr, fit: 'cover' });
+	// The decoder takes whole pixels only: at 125 % or 150 % Windows scaling the
+	// product has decimals and every thumbnail of the clip failed to decode.
+	const px = (value: number) => Math.max(1, Math.round(value * dpr));
+	return new CanvasSink(track, { width: px(request.width), height: px(request.height), fit: 'cover' });
 }
 
 /** The strip without what has been superseded, in the order it is drawn. */

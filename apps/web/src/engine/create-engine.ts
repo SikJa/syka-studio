@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { SceneView, Scene, Source, Selected, Culled, Playback, Tickers, getEntityTree, getEntityChildren, Group, Root, setActive, getActiveEntity, assetSystem, renderSystem, transformSystem, playbackSystem, motionSystem, AudioEngine, createRuntimeWorld, Geometry, Mode, RenderSurface, Time, ChildOf, syncInteractiveState } from '@diffusionstudio/runtime';
+import { SceneView, Scene, Source, Selected, Culled, Playback, getEntityTree, getEntityChildren, Group, Root, setActive, getActiveEntity, assetSystem, renderSystem, transformSystem, playbackSystem, motionSystem, AudioEngine, createRuntimeWorld, Geometry, Mode, RenderSurface, Time, ChildOf, syncInteractiveState } from '@diffusionstudio/runtime';
 import { hudSystem } from './hud';
 import { createSignal, type Accessor, type Setter } from 'solid-js';
 import { AssetSelection, CameraNavigation, Hud, Keys, MODIFIER_KEYS, ObjectMaskTool, Pointer, PointerEvents, ProjectConfig, SnapLines } from './traits';
@@ -185,8 +185,9 @@ class Engine {
 		const continuous = this.interactiveDirty || this.canvasPointerId !== null
 			|| !!this.world.get(Keys)?.held.size || !!this.world.get(PointerEvents)?.queue.length
 			|| (this.world.get(Mode)?.value ?? 'realtime') !== 'realtime'
-			|| !!this.world.get(Tickers)?.size
-			|| this.world.query(Scene, Playback).some(scene => scene.get(Playback)?.playing);
+			// A mounted project always registers a ticker, but while paused it only
+			// re-reads the same playhead: it runs on the idle pace, not at display Hz.
+			|| this.world.query(Playback).some(entity => entity.get(Playback)?.playing);
 		if (!this.framePacer.shouldTick(timestamp, continuous)) {
 			this.rafId = requestAnimationFrame(this.loop);
 			return;

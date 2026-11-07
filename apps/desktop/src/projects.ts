@@ -23,11 +23,13 @@ import { windowsCloudSyncKind } from "./cloud-sync-windows";
 import { isHeadless } from "./headless";
 import { mainBridge } from "./main-manager";
 import { MAIN_CHANNELS } from "./main-channels";
-import { applyEdits, editLabel, stampProject } from "./edit";
 import { canonicalizeTagsPlugin, inspectPlugin, sourcePlugin } from "./source";
 import { commitSourceEdit, commitSourceEdits, getSourceHistoryStatus, undoSourceEdit, redoSourceEdit, SourceHistoryConflictError } from "../../../packages/agent-chat/src/host/edit-journal";
 import type { CompileResult, FsEntry, FsStat, ProjectInfo, SourceEdit, WriteResult, SykaEditHistoryResult } from "./main-channels";
 import type { SourceContext } from "./edit";
+// The editor loads ts-morph (the whole TypeScript compiler, ~13 MB) only when
+// a project is first edited, not on every app launch.
+const loadEdit = () => import("./edit");
 
 /** Entry points looked up in a project folder, in order of preference. */
 export const ENTRY_FILES = ["index.tsx", "index.ts", "index.jsx", "index.js"];
@@ -959,7 +961,7 @@ export async function compileProject(dir: string): Promise<CompileResult> {
   // Names every element before it is numbered, so the ids this compile hands
   // the canvas are durable ones. A fully keyed project is not written to.
   let warning: string | undefined;
-  try { await stampProject(sourceContext(dir)); }
+  try { await (await loadEdit()).stampProject(sourceContext(dir)); }
   catch (error) {
     if (!(error instanceof SourceHistoryConflictError)) throw error;
     // The external source is still readable. Show it using ephemeral source
@@ -1009,6 +1011,7 @@ export async function writeProject(dir: string, edits: SourceEdit[], historyGrou
   try {
     // Parse/transform the complete batch before the journal changes disk.
     const changes: Array<{ file: string; before: string; after: string }> = [];
+    const { applyEdits } = await loadEdit();
     const result = await applyEdits({ dir, write: async (file, before, after) => { changes.push({ file, before, after }); } }, edits);
     if (changes.length) {
       const viewOnly = edits.every(edit => edit.kind === "set" && edit.text === undefined && Object.keys(edit.props).every(name => VIEW_PROPS.has(name)));
@@ -1020,7 +1023,7 @@ export async function writeProject(dir: string, edits: SourceEdit[], historyGrou
     }
     return result;
   } catch (error) {
-    return { skipped: edits.map(editLabel), error: error instanceof Error ? error.message : String(error) };
+    return { skipped: edits.map((await loadEdit()).editLabel), error: error instanceof Error ? error.message : String(error) };
   }
 }
 

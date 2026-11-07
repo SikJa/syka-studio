@@ -30,4 +30,15 @@ describe('durable UI preferences', () => {
       expect(readFileSync(file, 'utf8')).toBe('{damaged');
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
+  it('groups a burst of changes into one write and keeps them on flush', () => {
+    const root = mkdtempSync(join(tmpdir(), 'syka-prefs-'));
+    try {
+      const file = join(root, 'prefs.json'), prefs = new UiPreferences(file, 60_000);
+      for (let i = 0; i < 20; i++) prefs.set('dspro.ui.panel.width', String(200 + i));
+      expect(prefs.get('dspro.ui.panel.width')).toBe('219');
+      expect(new UiPreferences(file).get('dspro.ui.panel.width')).toBeNull();
+      prefs.flush();
+      expect(new UiPreferences(file).get('dspro.ui.panel.width')).toBe('219');
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
 });

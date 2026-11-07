@@ -124,7 +124,7 @@ let uiPreferences: UiPreferences | undefined;
 /** Ctrl + / Ctrl − / Ctrl 0 from the View menu: step the saved interface scale. */
 export function stepInterfaceScale(direction: -1 | 0 | 1): void {
   try {
-    uiPreferences ??= new UiPreferences(join(runtimeRoot, 'ui-preferences.json'));
+    uiPreferences ??= new UiPreferences(join(runtimeRoot, 'ui-preferences.json'), 300);
     const next = stepUiScale(parseUiScale(uiPreferences.get(UI_SCALE_KEY)), direction);
     uiPreferences.set(UI_SCALE_KEY, String(next));
     applyUiScale(mainWindow, next);
@@ -141,8 +141,9 @@ ipcMain.on('syka:ui-preferences', (event, request) => {
     const sameEditor = !!owner && !!mainUrl && event.sender.getURL().split('#')[0] === mainUrl;
     const notice = isNoticeWindow(event.sender) && trustedNoticeUrl(event.sender.getURL());
     if ((!mainWindow || event.sender !== mainWindow.webContents) && !sameEditor && !notice || event.senderFrame !== event.sender.mainFrame) throw Error('Ventana no autorizada.');
-    uiPreferences ??= new UiPreferences(join(runtimeRoot, 'ui-preferences.json'));
+    uiPreferences ??= new UiPreferences(join(runtimeRoot, 'ui-preferences.json'), 300);
     if (request?.action === 'get') event.returnValue = { ok: true, value: uiPreferences.get(request.key) };
+    else if (request?.action === 'all') event.returnValue = { ok: true, values: uiPreferences.all() };
     else if (request?.action === 'set') {
       uiPreferences.set(request.key, request.value);
       if (request.key === GENERAL_PREFS_KEY) setCloseToTray(closeToTrayFrom(request.value));
@@ -436,7 +437,7 @@ function createWindow(show = true) {
   // «Pruebas» keeps its own title in the taskbar and Alt+Tab, whatever the page calls itself.
   if (sykaInstance() === "pruebas") mainWindow.on("page-title-updated", event => event.preventDefault());
   try {
-    uiPreferences ??= new UiPreferences(join(runtimeRoot, 'ui-preferences.json'));
+    uiPreferences ??= new UiPreferences(join(runtimeRoot, 'ui-preferences.json'), 300);
     setCloseToTray(closeToTrayFrom(uiPreferences.get(GENERAL_PREFS_KEY)));
     setNoticePreferences(uiPreferences.get(NOTICE_PREFS_KEY));
   } catch { /* Unreadable preferences keep the default: closing quits. */ }
@@ -749,6 +750,7 @@ Carpeta recomendada: ${defaultFolder}`,
   });
 
   app.on("before-quit", () => {
+    uiPreferences?.flush();
     localVoice.dispose();
     parakeet.stop();
     markQuitting();

@@ -1,7 +1,7 @@
 import { createEffect, onCleanup, onMount } from 'solid-js';
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Sparkles, ChevronRight } from 'lucide-react';
-import { MetalFx } from 'metal-fx';
+import { MetalFx } from '@/mirel-chat/shared/deferred-metal-fx';
 import { createRoot, type Root } from '@/lib/react-root';
 import { useComposerMetalAppearance } from '@/mirel-chat/shared/use-metal-appearance';
 

@@ -41,7 +41,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { MetalFx } from "metal-fx";
+import { MetalFx } from "@/mirel-chat/shared/deferred-metal-fx";
 import { AGENT_ATTACHMENT_ACCEPT } from "./agent-attachment-policy.js";
 import { AgentMediaCarousel } from "./agent-media-carousel.js";
 import { AgentImageLightbox, type AgentLightboxImage } from "./agent-image-lightbox.js";
