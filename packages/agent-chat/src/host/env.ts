@@ -13,6 +13,7 @@ import { homedir, userInfo } from "node:os";
 import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 
 import type { ChildProcess } from "node:child_process";
+import { refreshWindowsPath } from "./windows-path";
 
 export type HostEnv = {
   /** Hydrated environment for children: login-shell PATH, no ELECTRON_* / NODE_OPTIONS. */
@@ -83,6 +84,12 @@ export function knownDirs(): string[] {
       local ? join(local, "agy", "bin") : null,
       local ? join(local, "cursor-agent") : null,
       join(home, ".local", "bin"),
+      // Where other installers leave their CLIs: winget links, pnpm, bun, scoop and Chocolatey.
+      local ? join(local, "Microsoft", "WinGet", "Links") : null,
+      local ? join(local, "pnpm") : null,
+      join(home, ".bun", "bin"),
+      join(home, "scoop", "shims"),
+      process.env.ProgramData ? join(process.env.ProgramData, "chocolatey", "bin") : null,
     ];
     return dirs.filter((dir): dir is string => !!dir);
   }
@@ -119,6 +126,8 @@ export async function hydrateEnv(): Promise<HostEnv> {
       }
     }
     if (!env.PATH) env.PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
+  } else {
+    await refreshWindowsPath(env);
   }
   return { env, extraDirs: knownDirs() };
 }

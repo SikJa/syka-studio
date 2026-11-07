@@ -86,6 +86,8 @@ export type AgentHostOptions = {
   catalogCacheFile?: string;
   /** How many provider checks run at once. */
   probeConcurrency?: number;
+  /** How long one provider check may take before it is reported as not answering. */
+  probeTimeoutMs?: number;
   providerSettings?: {
     read(): Promise<HarnessSettings>;
     save(entry: HarnessPathConfig): Promise<{ settings: HarnessSettings; harness: Harness }>;
@@ -121,6 +123,12 @@ const PROBE_MAX_AGE_MS = 60 * 1000;
 // Each full check relaunches every provider CLI (Hermes alone takes ~40 s).
 const READY_PROBE_MAX_AGE_MS = 15 * 60 * 1000;
 const PROBE_CONCURRENCY = 2;
+/**
+ * A provider that never answers (a first run downloading, a CLI waiting on the
+ * network) must not stay «Comprobando…» forever nor hold one of the two slots
+ * the other providers wait for.
+ */
+const PROBE_TIMEOUT_MS = 45_000;
 const AUTH_METHODS_TIMEOUT_MS = 30_000;
 
 function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -532,8 +540,14 @@ export class AgentHost {
           if (this.authenticating.has(harness.id) || this.configuring === harness.id || (this.probeGenerations.get(harness.id) ?? 0) !== generation) return;
           let info: HarnessInfo;
           const started = Date.now();
+          const limit = new AbortController();
+          const timer = setTimeout(() => limit.abort(), this.options.probeTimeoutMs ?? PROBE_TIMEOUT_MS);
           try {
-            info = await harness.probe(env, abort.signal);
+            const signal = AbortSignal.any([abort.signal, limit.signal]);
+            info = await Promise.race([
+              harness.probe(env, signal),
+              new Promise<never>((_, reject) => limit.signal.addEventListener('abort', () => reject(new Error(`${HARNESS_LABELS[harness.id]} no respondió en ${Math.round((this.options.probeTimeoutMs ?? PROBE_TIMEOUT_MS) / 1000)} s. Puede estar instalándose o esperando la red: probá «Comprobar» de nuevo en un rato.`)), { once: true })),
+            ]);
           } catch (error) {
             info = {
               id: harness.id,
@@ -543,7 +557,7 @@ export class AgentHost {
               probeFailure: providerProbeFailure(error),
               models: [],
             };
-          }
+          } finally { clearTimeout(timer); }
           if (!this.stopping && !this.authenticating.has(harness.id) && this.configuring !== harness.id && this.harnessById.get(harness.id) === harness && (this.probeGenerations.get(harness.id) ?? 0) === generation) {
             const flow = this.authFlows.get(harness.id);
             info = retainDisplayCatalog(this.probes.get(harness.id)?.info, info);

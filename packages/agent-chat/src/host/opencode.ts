@@ -6,6 +6,7 @@ import { AcpHarness } from './acp';
 import { compareVersions, parseVersion, runOnce, type HostEnv } from './env';
 import type { Harness, HarnessSession, OpenOptions } from './harness';
 import { openCodeAuthMethods, authenticateOpenCode } from './opencode-login';
+import { currentWindowsPathDirs } from './windows-path';
 
 export type OpenCodeRoute = { command: string; args?: string[]; accountMode?: 'installed' | 'syka' };
 const file = (path: string) => stat(path).then(value => value.isFile()).catch(() => false);
@@ -17,7 +18,7 @@ export async function findOpenCode(env: HostEnv, profilesRoot: string): Promise<
   const suffix = process.platform === 'win32' ? '.exe' : '';
   const candidates = [source.SYKA_OPENCODE_PATH,
     join(profilesRoot, '..', 'providers', 'opencode', 'node_modules', 'opencode-ai', 'bin', 'opencode' + suffix),
-    ...[...(source.PATH ?? '').split(delimiter), ...env.extraDirs,
+    ...[...(source.PATH ?? '').split(delimiter), ...env.extraDirs, ...await currentWindowsPathDirs(),
       ...(source.APPDATA ? [join(source.APPDATA, 'npm')] : []), join(home, '.local', 'bin'), join(home, '.opencode', 'bin')]
       .filter(Boolean).flatMap(dir => [join(dir, 'opencode' + suffix),
         join(dir, 'node_modules', 'opencode-ai', 'bin', 'opencode' + suffix),

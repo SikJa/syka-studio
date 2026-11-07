@@ -56,6 +56,19 @@ export function visibleModelCatalog(harnesses: HarnessInfo[], visibility: ModelV
     ...h, models: h.models.filter(m => modelVisible(h.id, m, visibility)),
   }));
 }
+/**
+ * Providers that just got connected: from «Conectá tu cuenta» or «Sin conectar» to
+ * ready. They are shown in the picker on their own (Sikora, 2026-11-07); a provider
+ * that was already connected and hidden on purpose stays hidden, and a check that
+ * only failed for a moment («Conexión pendiente») does not count as connecting.
+ */
+export function newlyConnected(settled: Map<HarnessId, HarnessInfo['status']>, next: readonly HarnessInfo[]): HarnessInfo[] {
+  const connected = next.filter(info => info.status === 'ready' && (settled.get(info.id) === 'signed-out' || settled.get(info.id) === 'not-installed'));
+  // «Comprobando…» sits between the two states: the last settled one is what counts.
+  for (const info of next) if (info.status !== 'checking') settled.set(info.id, info.status);
+  return connected;
+}
+
 /** Ignore malformed stored preferences without dropping future provider names. */
 export function parseModelVisibility(value: unknown): ModelVisibility {
   const booleans = (v: unknown) => v && typeof v === 'object' && !Array.isArray(v)

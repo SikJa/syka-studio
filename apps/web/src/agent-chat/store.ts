@@ -38,7 +38,7 @@ import { drainProjectEdits } from '@/projects/edits';
 
 import { attachmentFromPath, attachmentPaths, type Attachment } from "./attachments";
 import { client, hasHost } from "./connection";
-import { DEFAULT_MODEL_VISIBILITY, parseModelVisibility, visibleModelCatalog, type ModelVisibility } from './model-visibility';
+import { DEFAULT_MODEL_VISIBILITY, newlyConnected, parseModelVisibility, routedProviderGroups, visibleModelCatalog, type ModelVisibility } from './model-visibility';
 
 export type SidebarTab = "assets" | "chat";
 
@@ -170,6 +170,8 @@ export function setActiveChat(projectId: string, chatId: string | null): void {
 
 let connected = false;
 let harnessesAt = 0;
+/** Each provider's last status other than «Comprobando…», to notice when it gets connected. */
+const settledStatus = new Map<HarnessId, HarnessInfo['status']>();
 
 /** Connects once; safe to call from anywhere the chat is about to be used. */
 export function ensureConnected(): void {
@@ -178,7 +180,16 @@ export function ensureConnected(): void {
   client.onState((connection) => setState("connection", connection));
   client.onHarnesses((harnesses) => {
     harnessesAt = Date.now();
+    const connectedNow = newlyConnected(settledStatus, harnesses);
     setState("harnesses", harnesses);
+    // A provider that was just connected shows up in the picker with its routes.
+    for (const info of connectedNow) {
+      setHarnessVisible(info.id, true);
+      for (const group of routedProviderGroups(info.id, info.models)) {
+        if (info.id === 'hermes') setHermesProviderVisible(group.id, true);
+        else if (info.id === 'opencode') setOpenCodeProviderVisible(group.id, true);
+      }
+    }
   });
   setState("connection", hasHost() ? "connecting" : "unavailable");
   if (hasHost()) client.connect();
