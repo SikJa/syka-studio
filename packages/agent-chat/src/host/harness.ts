@@ -231,7 +231,7 @@ export class QuestionBox {
 }
 
 /** The method every new video follows, whatever the harness. */
-export const RECIPE_RULE = 'A NEW video starts from a recipe: syka_receta listar/usar (a recipe the person dragged in wins), then syka_plan phase by phase; build only in phase construir; it is ready only with the plan done and a passing gate on the final source. A small correction of an existing piece delivers with correccion:true.';
+export const RECIPE_RULE = 'A NEW video starts from a recipe: syka_receta listar/usar (a recipe the person dragged in wins), then syka_plan phase by phase; build only in phase construir; it is ready only with the plan done and a passing gate on the final source. A small correction of an existing piece delivers with correccion:true. Editing a recording (youtube, vertical) and cutting shorts from a long video (clips, one plan each) are different jobs.';
 
 /** Project, app and data folders here contain spaces; unquoted shell paths split on them. */
 export const SHELL_PATH_RULE ='Paths here contain spaces: double-quote every shell path ("a b"/*.md). Read bundled docs with syka_read_reference/syka_skills, not the shell; Python PIL may be missing.';

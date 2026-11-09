@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 export const RECETA_FILE = 'receta.json';
 export const CONFIANZAS = ['medida', 'aprobada', 'propuesta'] as const;
-export const TIPOS = ['lanzamiento', 'youtube', 'vertical', 'general'] as const;
+export const TIPOS = ['lanzamiento', 'youtube', 'vertical', 'clips', 'general'] as const;
 export const ORIGENES = ['fabrica', 'referencias', 'videos', 'video-aprobado', 'entrevista'] as const;
 
 /** A rule with where it came from: measured from a video, approved by the person, or proposed by the agent. */
