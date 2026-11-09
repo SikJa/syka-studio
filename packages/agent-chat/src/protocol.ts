@@ -122,7 +122,7 @@ export type Item = { createdAt?:number; completedAt?:number } & (
   | { id: string; kind: "question"; questions: Question[]; answers: Record<string, string[]> | null }
   | { id: string; kind: "notice"; level: "info" | "error"; text: string }
   /** The app's own offer, after a delivered video, to turn it into a recipe or feed its corrections back. */
-  | { id: string; kind: "recipe"; mode: "crear" | "mejorar"; receta: { slug: string; nombre: string }; mejoras: string[] });
+  | { id: string; kind: "recipe"; mode: "crear" | "mejorar"; receta: { slug: string; nombre: string }; mejoras: string[]; ambitos?: ("formato" | "estilo" | "global" | null)[] });
 
 export type ItemKind = Item["kind"];
 

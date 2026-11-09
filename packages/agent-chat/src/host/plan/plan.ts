@@ -12,6 +12,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PLAN_DIR } from './gate-receipt';
 import type { Receta } from './receta';
+import type { Ambito } from './correcciones';
 
 export const PLAN_FILE = 'plan.json';
 /** general: the whole window or a wide shot; panel: one pane, or a person waist up (plano-medio); primer-plano: one control, or a face. */
@@ -43,7 +44,7 @@ export type Plan = {
   sonido: { modo: typeof SONIDOS[number]; tema?: { ruta: string; fuente: string; licencia: string }; bpm?: number; beats?: number[] } | null;
   marca: string | null;
   aprobacion: { palabras: string; at: string } | null;
-  notas: { pedido: string; cambio: string; at: string }[];
+  notas: { pedido: string; cambio: string; at: string; ambito?: Ambito }[];
   /** Recorded footage and its real transcript, for recipes built from a recording. */
   material?: { fuente: string; transcripcion: string } | null;
   /** The notes the app last offered to turn into a recipe, so the same offer is not repeated. */

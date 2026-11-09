@@ -55,7 +55,7 @@ export function deferTaskTools<T extends { name: string; description: string; in
     { name: 'syka_audio', description: 'Analyze, synthesize, enhance, mix and review local music, voice and sound effects.', names: ['syka_audio_analyze','syka_mixkit','syka_music_create','syka_audio_balance','syka_audio_review','syka_launch_audio','syka_earshot_analyze','syka_audio_enhance'] },
     { name: 'syka_motion', description: 'Plan and review native motion, inspect reference video, retime captions and remove backgrounds.', names: ['syka_motion_review','syka_motion_knowledge','syka_motion_plan','syka_reference_video','syka_remove_background','syka_captions_retime'] },
     { name: 'syka_library', description: 'Discover and read skills by phase, search logos/sounds/assets, record creative choices and manage project text files.', names: ['syka_resources','syka_skills','syka_creative_selection','syka_files'] },
-    { name: 'syka_memory', description: 'Retrieve saved project/brand decisions, editing recipes, delivery status and the application code graph.', names: ['syka_onboarding_memory','syka_editing_recipe','syka_delivery','syka_code_graph'] },
+    { name: 'syka_memory', description: 'Retrieve saved project/brand decisions, editing recipes, the person\'s rules for every video, delivery status and the application code graph.', names: ['syka_onboarding_memory','syka_editing_recipe','syka_delivery','syka_code_graph','syka_reglas'] },
     { name: 'syka_browser', description: 'Inspect public web references and retrieve verified generated images; no personal browser accounts.', names: ['syka_browser_open','syka_browser_read','syka_browser_screenshot','syka_generated_images'] },
   ];
   const assigned = new Set(groups.flatMap(group=>group.names));

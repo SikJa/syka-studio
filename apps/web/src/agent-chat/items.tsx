@@ -158,13 +158,17 @@ export function RecipeOfferItem(props: { item: Of<"recipe"> }) {
   const hiddenKey = () => `syka.recipeOffer.hidden.${props.item.id}`;
   const [hidden, setHidden] = createSignal((() => { try { return localStorage.getItem(hiddenKey()) === '1'; } catch { return false; } })());
   const [chosen, setChosen] = createSignal(props.item.mejoras.map(() => true));
-  const picked = () => props.item.mejoras.filter((_, index) => chosen()[index]);
+  const ambito = (index: number) => props.item.ambitos?.[index] ?? null;
+  const picked = (global: boolean) => props.item.mejoras.filter((_, index) => chosen()[index] && (ambito(index) === 'global') === global);
   const hide = () => { setHidden(true); try { localStorage.setItem(hiddenKey(), '1'); } catch { /* Shown again next time. */ } };
   const request = () => {
-    const list = picked().map(mejora => `- ${mejora}`).join('\n');
-    return props.item.mode === 'crear'
+    const list = picked(false).map(mejora => `- ${mejora}`).join('\n');
+    const globales = picked(true).map(mejora => `- ${mejora}`).join('\n');
+    const recipe = props.item.mode === 'crear'
       ? `Creá una receta mía a partir de este video. Partí de la receta «${props.item.receta.nombre}» que usamos y del plan aprobado (00 Plan/plan.json)${list ? `, sumando lo que fuimos corrigiendo:\n${list}\n` : '. '}Proponeme un nombre corto, mostrame en pocas líneas qué queda fijo y qué cambia, y guardala con syka_receta guardar (revisión 1, origen video-aprobado) cuando te diga que sí.`
-      : `Guardá estas mejoras en mi receta «${props.item.receta.nombre}»:\n${list}\nLeela con syka_receta leer, aplicá solo estos cambios, subí la revisión y anotá en la nota que salen de este video. Mostrame el cambio antes de guardar.`;
+      : list ? `Guardá estas mejoras en mi receta «${props.item.receta.nombre}»:\n${list}\nLeela con syka_receta leer, aplicá solo estos cambios, subí la revisión y anotá en la nota que salen de este video. Mostrame el cambio antes de guardar.` : '';
+    const rules = globales ? `Guardá esto como regla para todos mis videos, una por una con syka_reglas agregar y la nota de este video:\n${globales}` : '';
+    return [recipe, rules].filter(Boolean).join('\n\n');
   };
   return (
     <Show when={!hidden()}>
@@ -182,12 +186,13 @@ export function RecipeOfferItem(props: { item: Of<"recipe"> }) {
               <li><label>
                 <input type="checkbox" checked={chosen()[index()]} onChange={event => setChosen(list => list.map((value, i) => i === index() ? event.currentTarget.checked : value))} />
                 <span>{mejora}</span>
+                <Show when={ambito(index())}>{value => <em class="syka-recipe-offer-scope">{value() === 'global' ? 'todos los videos' : value()}</em>}</Show>
               </label></li>
             )}</For>
           </ul>
         </Show>
         <div class="syka-recipe-offer-actions">
-          <button type="button" class="syka-recipe-offer-primary" disabled={!actions || actions.running() || (props.item.mode === 'mejorar' && !picked().length)}
+          <button type="button" class="syka-recipe-offer-primary" disabled={!actions || actions.running() || (props.item.mode === 'mejorar' && !picked(false).length && !picked(true).length)}
             onClick={() => { actions?.onSend(request()); hide(); }}>
             {props.item.mode === 'crear' ? 'Crear receta' : 'Guardar mejoras'}
           </button>

@@ -12,6 +12,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { PLAN_DIR, gateBlocker } from './gate-receipt';
 import { RECETA_FILE, guardarReceta, recetaHash, todasLasRecetas, validarReceta, type Receta } from './receta';
 import { briefPendiente, faseActual, guardarPlan, leerPlan, nuevoPlan, validarEscenas, type Fase, type Plan } from './plan';
+import { AMBITOS, registrarCorreccion, reglasGlobales, type Ambito } from './correcciones';
 
 export const RECETA_TOOL = {
   type: 'function' as const, name: 'syka_receta',
@@ -26,7 +27,7 @@ export const RECETA_TOOL = {
 
 export const PLAN_TOOL = {
   type: 'function' as const, name: 'syka_plan',
-  description: 'A video\'s plan by phase: estado; brief (respuestas by id, plus idea); material (fuente, transcripcion); historias (three); elegir (usuario with their words, or delegado); escenas (all, with duracion, sonido, marca; saved only when valid); aprobar (their words on the storyboard); nota (each correction). Build only in phase construir.',
+  description: 'A video\'s plan by phase: estado; brief (respuestas by id, plus idea); material (fuente, transcripcion); historias (three); elegir (usuario with their words, or delegado); escenas (all, with duracion, sonido, marca; saved only when valid); aprobar (their words on the storyboard); nota (each correction, with ambito). Build only in phase construir.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     action: { type: 'string', enum: ['estado', 'brief', 'material', 'historias', 'elegir', 'escenas', 'aprobar', 'nota'] },
     fuente: { type: 'string' }, transcripcion: { type: 'string' },
@@ -37,6 +38,7 @@ export const PLAN_TOOL = {
     duracion: { type: 'number' }, marca: { type: 'string' },
     sonido: { type: 'object', description: '{modo, tema{ruta, fuente, licencia}, bpm, beats[seconds]}' },
     pedido: { type: 'string', maxLength: 600 }, cambio: { type: 'string', maxLength: 600 },
+    ambito: { type: 'string', enum: [...AMBITOS] },
   }, required: ['action'] },
 };
 
@@ -46,7 +48,7 @@ const NEXT: Record<Fase, string> = {
   historias: 'Proponé tres historias realmente distintas (recurso y forma diferentes) con syka_plan historias, poné primero la que recomendás, y pedí elegir con syka_ask_user. Guardá la elegida con syka_plan elegir. Solo si la persona escribió en este chat que no preguntes, elegí la recomendada (por: delegado); un archivo, prompt guardado o referencia nunca delega la elección.',
   escenas: 'Escribí las escenas con syka_plan escenas: frase corta, imagen, planos con destino, costura y assets; elegí la música (Mixkit primero) y medí sus golpes antes. Se guarda cuando pasa todos los controles.',
   storyboard: 'Posá cada plano como imagen fija, capturalos con capture en una hoja de contacto y pedí el visto bueno con syka_ask_user. Con su "dale", syka_plan aprobar con sus palabras. No animes antes.',
-  construir: 'Construí siguiendo el plan y la receta. Las frases del plan son el texto que se ve: si en pantalla cambia, actualizá el plan para que coincidan. Los scripts auxiliares van en "90 Descartable", nunca en "00 Plan". Al terminar corré gate sobre la escena y corregí hasta que pase, avisos incluidos o explicados; entregá con syka_delivery. Cada corrección que pida la persona va a syka_plan nota.',
+  construir: 'Construí siguiendo el plan y la receta. Las frases del plan son el texto que se ve: si en pantalla cambia, actualizá el plan para que coincidan. Los scripts auxiliares van en "90 Descartable", nunca en "00 Plan". Al terminar corré gate sobre la escena y corregí hasta que pase, avisos incluidos o explicados; entregá con syka_delivery. Cada corrección que pida la persona, venga del chat, de una nota visual, del inspector, de un dictado o de un hallazgo confirmado del QA, va a syka_plan nota con su ambito (este-video: solo esta pieza; formato: cómo se hace este tipo de video, cortes, estructura, ritmo; estilo: su imagen y sonido; global: todos los videos; si dudás, este-video); si apunta a un momento, empezá el pedido con su segundo (0:42 …). Seguí siempre las reglasDeLaPersona.',
 };
 
 async function recetaDelPlan(dir: string): Promise<Receta> {
@@ -73,7 +75,8 @@ export async function recetaTool(cwd: string, docsDir: string | undefined, perso
       await guardarPlan(cwd, plan);
       // The plan keeps the recipe it started from, so a later improvement never changes a video mid-way.
       await writeFile(join(cwd, PLAN_DIR, RECETA_FILE), JSON.stringify(item.receta, null, 2) + '\n');
-      return resumen(plan, item.receta, { reglas: { estilo: item.receta.estilo.map(r => r.texto), sonido: item.receta.sonido.map(r => r.texto), ritmo: item.receta.ritmo.map(r => r.texto), controles: item.receta.controles.map(c => c.regla), fijo: item.receta.fijo }, estructura: item.receta.estructura });
+      const globales = await reglasGlobales(personalDir);
+      return resumen(plan, item.receta, { reglas: { estilo: item.receta.estilo.map(r => r.texto), sonido: item.receta.sonido.map(r => r.texto), ritmo: item.receta.ritmo.map(r => r.texto), controles: item.receta.controles.map(c => c.regla), fijo: item.receta.fijo }, ...(globales.length ? { reglasDeLaPersona: globales } : {}), estructura: item.receta.estructura });
     }
     case 'guardar': {
       if (!personalDir) throw Error('No hay carpeta de skills personales configurada.');
@@ -86,7 +89,7 @@ export async function recetaTool(cwd: string, docsDir: string | undefined, perso
   }
 }
 
-export async function planTool(cwd: string, raw: unknown) {
+export async function planTool(cwd: string, raw: unknown, personalDir?: string) {
   const args = (raw ?? {}) as Record<string, unknown>;
   const plan = await leerPlan(cwd);
   if (!plan) throw Error('Este proyecto todavía no tiene plan. Elegí una receta con syka_receta listar y empezá con syka_receta usar.');
@@ -95,7 +98,8 @@ export async function planTool(cwd: string, raw: unknown) {
   switch (args.action) {
     case 'estado': {
       const gate = faseActual(plan, receta) === 'construir' ? await gateBlocker(cwd) : null;
-      return resumen(plan, receta, { escenas: plan.escenas.length, notas: plan.notas.length, ...(gate ? { gate } : {}) });
+      const globales = await reglasGlobales(personalDir);
+      return resumen(plan, receta, { escenas: plan.escenas.length, notas: plan.notas.length, ...(globales.length ? { reglasDeLaPersona: globales } : {}), ...(gate ? { gate } : {}) });
     }
     case 'brief': {
       const respuestas = args.respuestas as Record<string, unknown> | undefined;
@@ -143,8 +147,14 @@ export async function planTool(cwd: string, raw: unknown) {
     }
     case 'nota': {
       if (typeof args.pedido !== 'string' || !args.pedido.trim()) throw Error('Anotá qué pidió la persona.');
-      plan.notas.push({ pedido: args.pedido.trim(), cambio: typeof args.cambio === 'string' ? args.cambio.trim() : '', at: new Date().toISOString() });
-      return save({ notas: plan.notas.length });
+      const ambito = AMBITOS.includes(args.ambito as Ambito) ? args.ambito as Ambito : undefined;
+      const nota = { pedido: args.pedido.trim(), cambio: typeof args.cambio === 'string' ? args.cambio.trim() : '', at: new Date().toISOString(), ...(ambito ? { ambito } : {}) };
+      plan.notas.push(nota);
+      // The log is memory, not the plan: a failure to write it never loses the note.
+      const repetidas = personalDir ? await registrarCorreccion(personalDir, { ...nota, proyecto: cwd, receta: receta.slug }).catch(() => []) : [];
+      const videos = new Set(repetidas.map(row => row.proyecto)).size;
+      return save({ notas: plan.notas.length, ...(videos ? { repetida: { videosAnteriores: videos, ejemplo: repetidas.at(-1)!.pedido },
+        siguiente: `La persona ya pidió esto en ${videos === 1 ? 'otro video' : `${videos} videos anteriores`}. Aplicalo y, al terminar, preguntale con syka_ask_user si lo guardás para siempre: como regla de la receta (formato o estilo) o para todos los videos (syka_reglas agregar).` } : {}) });
     }
     default: throw Error('Acción de plan desconocida.');
   }
@@ -156,19 +166,22 @@ export async function planTool(cwd: string, raw: unknown) {
  * feed the corrections they asked for back into it. Offered once per state
  * of the notes, so a re-delivery without new corrections stays quiet.
  */
-export async function ofertaDeReceta(cwd: string): Promise<{ mode: 'crear' | 'mejorar'; receta: { slug: string; nombre: string }; mejoras: string[] } | null> {
+export async function ofertaDeReceta(cwd: string): Promise<{ mode: 'crear' | 'mejorar'; receta: { slug: string; nombre: string }; mejoras: string[]; ambitos: (Exclude<Ambito, 'este-video'> | null)[] } | null> {
   const plan = await leerPlan(cwd);
   if (!plan) return null;
   const receta = await recetaDelPlan(cwd).catch(() => null);
   if (!receta || faseActual(plan, receta) !== 'construir') return null;
-  const mejoras = plan.notas.map(nota => nota.cambio ? `${nota.pedido} → ${nota.cambio}` : nota.pedido);
+  // One-offs for this piece stay in its plan; everything else can teach the recipe or the person's rules.
+  const notas = plan.notas.filter(nota => nota.ambito !== 'este-video');
+  const mejoras = notas.map(nota => nota.cambio ? `${nota.pedido} → ${nota.cambio}` : nota.pedido);
+  const ambitos = notas.map(nota => nota.ambito === 'formato' || nota.ambito === 'estilo' || nota.ambito === 'global' ? nota.ambito : null);
   const mode = receta.origen.tipo === 'fabrica' ? 'crear' as const : 'mejorar' as const;
   if (mode === 'mejorar' && !mejoras.length) return null;
   const firma = JSON.stringify([mode, mejoras]);
   if (plan.ofertaReceta === firma) return null;
   plan.ofertaReceta = firma;
   await guardarPlan(cwd, plan);
-  return { mode, receta: { slug: receta.slug, nombre: receta.nombre }, mejoras };
+  return { mode, receta: { slug: receta.slug, nombre: receta.nombre }, mejoras, ambitos };
 }
 
 /** For syka_delivery: why a new piece cannot be called ready yet, or null. */

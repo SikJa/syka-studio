@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { planTool, recetaTool, entregaBloqueada, ofertaDeReceta } from '../src/host/plan/tools';
 import { validarReceta } from '../src/host/plan/receta';
+import { reglasTool } from '../src/host/plan/correcciones';
 import { writeGateReceipt, planLines } from '../src/host/plan/gate-receipt';
 import { projectDelivery } from '../src/host/project-delivery';
 
@@ -39,7 +40,7 @@ describe('recetas y planes', () => {
   it('ships a valid factory launch recipe that lists with personal ones', async () => {
     const receta = validarReceta(JSON.parse(await readFile(join(docs, 'recetas/lanzamiento/receta.json'), 'utf8')));
     expect(receta.fases.historias).toBe(true);
-    for (const slug of ['youtube', 'vertical']) expect(validarReceta(JSON.parse(await readFile(join(docs, `recetas/${slug}/receta.json`), 'utf8'))).slug).toBe(slug);
+    for (const slug of ['youtube', 'vertical', 'clips']) expect(validarReceta(JSON.parse(await readFile(join(docs, `recetas/${slug}/receta.json`), 'utf8'))).slug).toBe(slug);
     const listed = await recetaTool(project, docs, personal, { action: 'listar' }) as { recetas: { slug: string; origen: string }[] };
     expect(listed.recetas).toContainEqual(expect.objectContaining({ slug: 'lanzamiento', origen: 'fábrica' }));
   });
@@ -129,7 +130,7 @@ describe('recetas y planes', () => {
     await planHastaEscenas();
     expect(await ofertaDeReceta(project)).toBeNull();
     await planTool(project, { action: 'escenas', escenas: escenas(), duracion: 24, sonido, marca: 'logo' });
-    expect(await ofertaDeReceta(project)).toEqual({ mode: 'crear', receta: { slug: 'lanzamiento', nombre: 'Lanzamiento de producto' }, mejoras: [] });
+    expect(await ofertaDeReceta(project)).toEqual({ mode: 'crear', receta: { slug: 'lanzamiento', nombre: 'Lanzamiento de producto' }, mejoras: [], ambitos: [] });
     expect(await ofertaDeReceta(project)).toBeNull();
     await planTool(project, { action: 'nota', pedido: 'música más baja', cambio: '-3 dB' });
     expect(await ofertaDeReceta(project)).toMatchObject({ mode: 'crear', mejoras: ['música más baja → -3 dB'] });
@@ -143,14 +144,14 @@ describe('recetas y planes', () => {
     await planTool(project, { action: 'escenas', escenas: escenas(), duracion: 24, sonido, marca: 'logo' });
     expect(await ofertaDeReceta(project)).toBeNull();
     await planTool(project, { action: 'nota', pedido: 'subtítulos más chicos' });
-    expect(await ofertaDeReceta(project)).toEqual({ mode: 'mejorar', receta: { slug: 'mia', nombre: 'Mía' }, mejoras: ['subtítulos más chicos'] });
+    expect(await ofertaDeReceta(project)).toEqual({ mode: 'mejorar', receta: { slug: 'mia', nombre: 'Mía' }, mejoras: ['subtítulos más chicos'], ambitos: [null] });
   });
 
   it('ignores folders in the skills directory that are not recipes', async () => {
     await mkdir(join(personal, 'otra-skill'));
     await writeFile(join(personal, 'otra-skill', 'SKILL.md'), '# skill');
     const listed = await recetaTool(project, docs, personal, { action: 'listar' }) as { recetas: { slug: string }[] };
-    expect(listed.recetas.map(r => r.slug).sort()).toEqual(['lanzamiento', 'vertical', 'youtube']);
+    expect(listed.recetas.map(r => r.slug).sort()).toEqual(['clips', 'lanzamiento', 'vertical', 'youtube']);
   });
 
   it('starts a YouTube edit from the recording and its real transcript, and allows jump cuts', async () => {
@@ -169,6 +170,56 @@ describe('recetas y planes', () => {
       talk('gancho', 0, 15, 'gancho', 'Editá en minutos'), talk('intro', 15, 30, 'intro', ''), talk('bloque-1', 30, 100, 'bloque', 'Primero, el brief'),
       talk('bloque-2', 100, 160, 'bloque', 'Después, el plan'), talk('cierre', 160, 180, 'cierre', 'Probalo hoy') ] }) as unknown as { guardado: boolean; fase: string };
     expect(saved).toMatchObject({ guardado: true, fase: 'construir' });
+  });
+
+  it('keeps one-off corrections out of the recipe offer and tags the rest by scope', async () => {
+    await planHastaEscenas();
+    await planTool(project, { action: 'escenas', escenas: escenas(), duracion: 24, sonido, marca: 'logo' });
+    await planTool(project, { action: 'nota', pedido: 'el logo más arriba en este', ambito: 'este-video' }, personal);
+    await planTool(project, { action: 'nota', pedido: 'cortar los carraspeos', ambito: 'formato' }, personal);
+    await planTool(project, { action: 'nota', pedido: 'nunca música con voz', ambito: 'global' }, personal);
+    expect(await ofertaDeReceta(project)).toMatchObject({ mejoras: ['cortar los carraspeos', 'nunca música con voz'], ambitos: ['formato', 'global'] });
+    const plan = JSON.parse(await readFile(join(project, '00 Plan', 'plan.json'), 'utf8'));
+    expect(plan.notas[1]).toMatchObject({ ambito: 'formato' });
+  });
+
+  it('remembers corrections across projects and flags one asked again', async () => {
+    await recetaTool(project, docs, personal, { action: 'usar', slug: 'youtube' });
+    expect(await planTool(project, { action: 'nota', pedido: 'Cortá los carraspeos entre frases', ambito: 'formato' }, personal)).not.toHaveProperty('repetida');
+    const other = await mkdtemp(join(tmpdir(), 'syka-plan-'));
+    try {
+      await writeFile(join(other, 'index.tsx'), 'export default () => null;\n');
+      await recetaTool(other, docs, personal, { action: 'usar', slug: 'youtube' });
+      const again = await planTool(other, { action: 'nota', pedido: 'cortá también los carraspeos entre las frases', ambito: 'formato' }, personal) as { repetida?: { videosAnteriores: number }; siguiente: string };
+      expect(again.repetida).toMatchObject({ videosAnteriores: 1 });
+      expect(again.siguiente).toMatch(/syka_reglas agregar/);
+      expect(await planTool(other, { action: 'nota', pedido: 'subtítulos en amarillo' }, personal)).not.toHaveProperty('repetida');
+      const log = (await readFile(join(personal, '.syka-memoria', 'correcciones.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+      expect(log).toHaveLength(3);
+      expect(log[0]).toMatchObject({ proyecto: project, receta: 'youtube', ambito: 'formato' });
+    } finally { await rm(other, { recursive: true, force: true }); }
+  });
+
+  it('keeps rules for every video and returns them when a video starts', async () => {
+    await expect(reglasTool(personal, { action: 'agregar', texto: 'Cortar carraspeos' })).rejects.toThrow(/nota/);
+    expect(await reglasTool(personal, { action: 'agregar', texto: 'Cortar carraspeos y respiraciones fuertes (siempre)', nota: 'reel-ia-01' })).toMatchObject({ agregada: true, reglas: 1 });
+    expect(await reglasTool(personal, { action: 'agregar', texto: 'cortar los carraspeos y las respiraciones fuertes', nota: 'otro' })).toMatchObject({ agregada: false, parecida: 'Cortar carraspeos y respiraciones fuertes siempre' });
+    expect(await reglasTool(personal, { action: 'listar' })).toEqual({ reglas: ['Cortar carraspeos y respiraciones fuertes siempre'] });
+    expect(await readFile(join(personal, 'syka-reglas', 'SKILL.md'), 'utf8')).toMatch(/^---\nname: syka-reglas/);
+    const started = await recetaTool(project, docs, personal, { action: 'usar', slug: 'youtube' }) as { reglasDeLaPersona?: string[] };
+    expect(started.reglasDeLaPersona).toEqual(['Cortar carraspeos y respiraciones fuertes siempre']);
+    expect(await planTool(project, { action: 'estado' }, personal)).toMatchObject({ reglasDeLaPersona: ['Cortar carraspeos y respiraciones fuertes siempre'] });
+    const listed = await recetaTool(project, docs, personal, { action: 'listar' }) as { recetas: { slug: string }[] };
+    expect(listed.recetas.map(r => r.slug)).not.toContain('syka-reglas');
+  });
+
+  it('cuts a clip out of a long video: candidates come after the transcript', async () => {
+    await recetaTool(project, docs, personal, { action: 'usar', slug: 'clips' });
+    await planTool(project, { action: 'brief', respuestas: { idea: 'El momento más fuerte', busqueda: 'los más fuertes', red: 'Reels' } });
+    expect((await planTool(project, { action: 'estado' }) as { fase: string }).fase).toBe('material');
+    await writeFile(join(project, 'largo.mp4'), 'video');
+    await writeFile(join(project, 'largo.transcript.json'), '{"segments":[]}');
+    expect(await planTool(project, { action: 'material', fuente: 'largo.mp4', transcripcion: 'largo.transcript.json' })).toMatchObject({ fase: 'historias' });
   });
 
   it('keeps vertical lines clear of the app buttons and opens on a hook', async () => {

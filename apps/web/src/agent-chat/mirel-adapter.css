@@ -319,6 +319,7 @@
 .syka-recipe-offer ul {display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;}
 .syka-recipe-offer label {display:flex;align-items:flex-start;gap:7px;cursor:pointer;color:var(--color-foreground);}
 .syka-recipe-offer input {margin-top:3px;accent-color:var(--color-primary);}
+.syka-recipe-offer-scope {flex:none;margin-left:auto;padding:0 6px;border-radius:6px;background:var(--color-muted);color:var(--color-muted-foreground);font-style:normal;font-size:11px;line-height:18px;}
 .syka-recipe-offer-actions {display:flex;gap:6px;flex-wrap:wrap;}
 .syka-recipe-offer-actions button {height:28px;padding:0 12px;border-radius:8px;font:inherit;font-weight:550;cursor:pointer;transition:background-color 150ms ease-out;}
 .syka-recipe-offer-primary {border:0;background:var(--color-primary);color:var(--color-primary-foreground);}
