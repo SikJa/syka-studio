@@ -8,6 +8,7 @@ import { WORKSPACE_TOOLS, WorkspaceTools } from "./workspace-tools";
 import { motionReviewPreviews, type motionReview } from './motion-review';
 import type {ToolImage} from '../protocol';
 import type { OpenOptions } from "./harness";
+import { personalSkillsDir } from "./env";
 import {USER_QUESTION_TOOL,parseUserQuestions,userQuestionResult} from './user-questions';
 import { harnessTraceFor, registerTraceTools } from './harness-telemetry';
 
@@ -27,7 +28,7 @@ export async function startEditorToolBridge(options: OpenOptions, permission?: (
     if (url.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) || url.username || url.password) throw Error("El MCP del editor debe ser local.");
   }
   const source = new SourceTools(options.cwd, options.env.env.SYKA_REFERENCE_DOCS_DIR);
-  const workspace = new WorkspaceTools(options.cwd, options.env.env.SYKA_REFERENCE_DOCS_DIR, undefined, options.env.env.SYKA_RESOURCE_CONFIG, options.env.env.SYKA_CODE_GRAPH_ROOT, options.env.env, options.notify);
+  const workspace = new WorkspaceTools(options.cwd, options.env.env.SYKA_REFERENCE_DOCS_DIR, personalSkillsDir(options.env.env), options.env.env.SYKA_RESOURCE_CONFIG, options.env.env.SYKA_CODE_GRAPH_ROOT, options.env.env, options.notify);
   const definitions: { name: string; description: string; inputSchema: unknown; _meta?: Record<string, unknown> }[] = [...(options.askUser?[USER_QUESTION_TOOL]:[]), ...SOURCE_TOOLS, ...WORKSPACE_TOOLS]
     .map(({ name, description, inputSchema }) => ({ name, description, inputSchema, ...(ALWAYS_LOADED.has(name) ? { _meta: { 'anthropic/alwaysLoad': true } } : {}) }));
   if (permission) definitions.push({ name: "permission", description: "Ask the user for a native Claude Code permission decision.", inputSchema: { type: "object", properties: { tool_name: { type: "string" }, input: { type: "object" } }, required: ["tool_name", "input"], additionalProperties: true } });

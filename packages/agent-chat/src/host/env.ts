@@ -112,6 +112,14 @@ export function codexEnvironment(runtimeDir: string, source: Record<string, stri
   };
 }
 
+/** The user's personal skills and recetas, shared by every harness. Codex reads
+ * them from its isolated CODEX_HOME; Claude, ACP and Antigravity reach the same
+ * folder through the editor bridge, so a receta saved in one engine is found by all. */
+export function personalSkillsDir(env: Record<string, string | undefined>): string | undefined {
+  if (env.SYKA_CODEX_RUNTIME_DIR) return join(env.SYKA_CODEX_RUNTIME_DIR, "profile", "skills");
+  return env.CODEX_HOME ? join(env.CODEX_HOME, "skills") : undefined;
+}
+
 /** Runs once at host start; probes await it. Never throws. */
 export async function hydrateEnv(): Promise<HostEnv> {
   const env = stripElectron(process.env);

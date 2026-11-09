@@ -18,7 +18,7 @@ import { spawn } from "node:child_process";
 import { isAbsolute, join } from "node:path";
 
 import { HARNESS_LABELS } from "../protocol";
-import { compareVersions, killTree, needsShell, parseVersion, quoteArg, resolveBinary, resolveCodexExecutable } from "./env";
+import { compareVersions, killTree, needsShell, parseVersion, personalSkillsDir, quoteArg, resolveBinary, resolveCodexExecutable } from "./env";
 import { JsonRpcPeer, RpcError } from "./jsonrpc";
 import { QuestionBox, collectResult, newItemId, summarizeInput, truncateDetail } from "./harness";
 import { readOfficialAuth } from "./auth";
@@ -248,7 +248,7 @@ class CodexSession implements HarnessSession {
   constructor(cwd: string, child: ChildProcess, peer: JsonRpcPeer, threadId: string, privateAuthFile?: string, runtimeDir?: string, browserModulesRoot?: string, browserEnv?: Record<string, string>, notify?: OpenOptions['notify']) {
     this.cwd = cwd;
     this.sourceTools = new SourceTools(cwd, browserEnv?.SYKA_REFERENCE_DOCS_DIR);
-    this.workspaceTools = new WorkspaceTools(cwd, browserEnv?.SYKA_REFERENCE_DOCS_DIR, browserEnv?.CODEX_HOME ? join(browserEnv.CODEX_HOME,"skills") : undefined, browserEnv?.SYKA_RESOURCE_CONFIG, browserEnv?.SYKA_CODE_GRAPH_ROOT, browserEnv, notify);
+    this.workspaceTools = new WorkspaceTools(cwd, browserEnv?.SYKA_REFERENCE_DOCS_DIR, browserEnv ? personalSkillsDir(browserEnv) : undefined, browserEnv?.SYKA_RESOURCE_CONFIG, browserEnv?.SYKA_CODE_GRAPH_ROOT, browserEnv, notify);
     this.ffmpegPath=browserEnv?.SYKA_FFMPEG_PATH;
     this.generatedImages = new GeneratedImages(cwd);
     this.browserTools = new BrowserTools(cwd, runtimeDir ?? join(cwd, "90 Descartable", "Trabajo temporal", "browser-runtime"), browserModulesRoot, browserEnv);

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -205,6 +205,20 @@ describe('shared editor MCP bridge', () => {
       expect((await call('tools/list')).result.tools.some((t: { name: string }) => t.name === 'syka_edit_source')).toBe(true);
       expect((await call('tools/call', { name: 'syka_files', arguments: { action: 'create', path: 'sample.txt', content: 'sample' } })).result.isError).toBeUndefined();
       expect((await call('tools/call', { name: 'syka_files', arguments: { action: 'create', path: '../escape.txt', content: 'sample' } })).result.isError).toBe(true);
+    } finally { await bridge.close(); }
+  });
+  it('saves personal recetas from external agents into the folder Codex reads', async () => {
+    const root = await setup(); const runtime = join(root, 'codex-runtime');
+    const docs = resolve(__dirname, '../../../docs');
+    const bridge = await startEditorToolBridge({ ...opts(root), env: { ...env, env: { ...env.env, SYKA_CODEX_RUNTIME_DIR: runtime, SYKA_REFERENCE_DOCS_DIR: docs } } });
+    const call = async (name: string, args: unknown) => (await fetch(bridge.url, { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) })).json();
+    try {
+      const base = JSON.parse(await readFile(join(docs, 'recetas/lanzamiento/receta.json'), 'utf8'));
+      const saved = await call('syka_receta', { action: 'guardar', receta: { ...base, slug: 'mi-lanzamiento', nombre: 'Mi lanzamiento', origen: { tipo: 'video-aprobado', detalle: 'x' } }, nota: 'Desde Claude.' });
+      expect(saved.result.isError).toBeUndefined();
+      expect(await readFile(join(runtime, 'profile', 'skills', 'mi-lanzamiento', 'SKILL.md'), 'utf8')).toMatch(/^---\nname: mi-lanzamiento/);
+      const listed = JSON.parse((await call('syka_receta', { action: 'listar' })).result.content[0].text);
+      expect(listed.recetas).toContainEqual(expect.objectContaining({ slug: 'mi-lanzamiento', origen: 'personal' }));
     } finally { await bridge.close(); }
   });
   it('exposes the same contextual question channel to external agents through MCP',async()=>{
