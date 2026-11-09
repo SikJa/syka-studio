@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "required": [
+    "contract"
+  ],
+  "sections": [
+    {
+      "id": "contract",
+      "heading": "Contract",
+      "description": "Un solo reloj, determinismo, cuándo usar HTML y licencias",
+      "dependencies": []
+    },
+    {
+      "id": "build",
+      "heading": "Build",
+      "description": "Preparar el proyecto, armar bloques y portar bloques de otras librerías",
+      "dependencies": [
+        {
+          "name": "syka-motion-direction",
+          "sectionId": "build",
+          "when": "Sólo si falta decidir el estilo o el ritmo del motion"
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "heading": "Rules",
+      "description": "Límites comprobados del rasterizador HTML de Syka",
+      "dependencies": []
+    },
+    {
+      "id": "review",
+      "heading": "Review",
+      "description": "Verificación con check y capture",
+      "dependencies": []
+    }
+  ]
+}

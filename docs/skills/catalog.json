@@ -1,7 +1,7 @@
 {
   "version": 1,
   "engine": "diffusion",
-  "count": 27,
+  "count": 28,
   "skills": [
     {
       "name": "editor.md",
@@ -91,6 +91,15 @@
       "path": "skills/syka-faceless-explainer/SKILL.md",
       "description": "Crear una explicación sin hablante en pantalla con texto, diagramas y recursos reales en Diffusion. Usar para piezas explicativas narradas o sin voz; una demo grabada usa syka-explainer-edit.",
       "sha256": "eed1e197e74450ab293644dbe8b8c64d804b2f9f8268eabf4e5a240a5fb04e06",
+      "delivery": "bundled"
+    },
+    {
+      "name": "syka-html-motion",
+      "title": "Motion HTML + GSAP en Syka",
+      "category": "Dirección y motion",
+      "path": "skills/syka-html-motion/SKILL.md",
+      "description": "Animar gráficos, títulos, tarjetas, cifras, listas, código o interfaces con HTML y GSAP dentro de una caja <html> de Syka, sincronizados con el playhead para que preview, captura y export coincidan. Usar cuando el motion necesite layout de CSS, texto por letras o palabras (SplitText), SVG dibujado, contadores, clip-path, blur o 3D, o cuando se porte un bloque de HyperFrames u otra librería web.",
+      "sha256": "8e35d368cffa78dc671b46ecfac0ba5e8b2b06923a3d5c77bd4bbaa4791b8fd9",
       "delivery": "bundled"
     },
     {

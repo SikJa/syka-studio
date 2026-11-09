@@ -1,6 +1,6 @@
 # Skills incluidas en Syka Studio
 
-Catálogo generado desde los archivos públicos del producto: **27 skills**. Se incluyen en los recursos de la aplicación y se accede con syka_skills; no se descargan videos ni se requiere la biblioteca personal de su desarrollador. El manifiesto [catalog.json](skills/catalog.json) registra nombre, categoría, ruta relativa y SHA256.
+Catálogo generado desde los archivos públicos del producto: **28 skills**. Se incluyen en los recursos de la aplicación y se accede con syka_skills; no se descargan videos ni se requiere la biblioteca personal de su desarrollador. El manifiesto [catalog.json](skills/catalog.json) registra nombre, categoría, ruta relativa y SHA256.
 
 ## Edición y revisión
 
@@ -19,6 +19,7 @@ Catálogo generado desde los archivos públicos del producto: **27 skills**. Se 
 |---|---|
 | [syka-editorial-motion](skills/syka-editorial-motion/SKILL.md) | Motion editorial en Diffusion |
 | [syka-faceless-explainer](skills/syka-faceless-explainer/SKILL.md) | Explicar mediante imágenes |
+| [syka-html-motion](skills/syka-html-motion/SKILL.md) | Motion HTML + GSAP en Syka |
 | [syka-liquid-glass](skills/syka-liquid-glass/SKILL.md) | Liquid Glass sobre una persona a cámara |
 | [syka-motion-brief](skills/syka-motion-brief/SKILL.md) | Del pedido al plan de producción |
 | [syka-motion-direction](skills/syka-motion-direction/SKILL.md) | Dirección de motion |

@@ -1,0 +1,45 @@
+---
+name: syka-html-motion
+description: Animar gráficos, títulos, tarjetas, cifras, listas, código o interfaces con HTML y GSAP dentro de una caja <html> de Syka, sincronizados con el playhead para que preview, captura y export coincidan. Usar cuando el motion necesite layout de CSS, texto por letras o palabras (SplitText), SVG dibujado, contadores, clip-path, blur o 3D, o cuando se porte un bloque de HyperFrames u otra librería web.
+---
+
+# Motion HTML + GSAP en Syka
+
+## Contract
+
+Una caja `<html>` dibuja HTML y CSS reales dentro del cuadro, y GSAP los anima. La línea de tiempo de GSAP **nunca corre sola**: se crea en pausa y en cada cuadro se la lleva al segundo exacto del playhead. Así el scrub, `capture`, `gate` y el export muestran el mismo cuadro para el mismo tiempo.
+
+- **Un solo reloj.** Todo movimiento sale de `useGsap` (o de `useTicker`). Prohibido `autoplay`, `repeat: -1` sin seek, `setInterval`, `requestAnimationFrame`, `transition` de CSS o cualquier cosa que avance con el reloj de pared: se ve en la preview y no sale igual en el export.
+- **Determinista.** `Math.random()` y `Date.now()` no deciden nada visible; usá `seeded(semilla)`.
+- **Edición nativa primero.** Cortes, video, audio, subtítulos y zooms van con elementos nativos de Syka, que se editan con el mouse. HTML + GSAP es para lo que necesita layout o tipografía web: títulos, tarjetas, cifras, listas, código, interfaces, diagramas. Lo de adentro de una caja `<html>` se edita por código, no arrastrando.
+- **La marca manda.** Sin una dirección propia del proyecto, aplicá `docs/brand/` (paleta, tipografía, tiempos y curvas). `EASE` de `examples/motion.tsx` ya trae esas curvas.
+- **Licencias.** GSAP es gratis también para uso comercial, con todos sus plugins. Su licencia prohíbe usarlo en constructores visuales de animación sin código que compitan con Webflow; que el agente escriba código GSAP está permitido. Un bloque portado de otra fuente conserva su licencia y su crédito (ver Build, punto 5).
+
+Leé sólo la fase necesaria. Una corrección puntual reutiliza los bloques vigentes del proyecto.
+
+## Build
+
+1. **Preparar el proyecto.** Si `node_modules/gsap` no existe en la carpeta del proyecto, corré `npm i gsap` ahí. Copiá `examples/motion.tsx` a `motion/motion.tsx` del proyecto (si ya existe, usalo tal cual).
+2. **Un bloque por idea.** Cada bloque es un componente con su caja `<html>` y props `start` y `end`. Llamá a `useGsap(build, { offset: props.start })` y escribí la línea de tiempo desde 0. `examples/titulo.tsx` es el molde completo y `examples/ejemplo-index.tsx` muestra cómo se monta.
+3. **Tipografías.** Pedí las disponibles con la herramienta `fonts`. Para usar una incluida en Syka (Geologica, Inter, Figtree, Montserrat…) dentro del HTML, montá `<Fuentes family="…" weights={[…]} end={…} />` en la escena: el HTML solo no la carga.
+4. **Animar.** Usá refs a los nodos y `tl.from` / `tl.to` / `tl.fromTo` con posiciones absolutas en segundos. `chars()` y `words()` parten texto con SplitText. Para cifras, animá un objeto y escribí el texto en `onUpdate` (formateá con `Intl.NumberFormat("es-AR")`). Cerrá cada bloque con su salida antes de `end`.
+5. **Portar un bloque de HyperFrames u otra librería.** Reemplazá el registro global (`window.__timelines`) por `useGsap`, los selectores de documento (`document.querySelector`) por refs dentro de la caja, sus variables por props, y las fuentes o librerías por CDN por paquetes locales. Antes de copiar código, verificá la licencia: HyperFrames (Apache-2.0), anime.js, Motion, lottie-web, Magic UI y Animista se pueden portar con crédito; Uiverse y CodePen, pieza por pieza; Animate.css y Remotion sólo como referencia; React Bits y Aceternity no. Anotá origen, licencia y cambios en un comentario al principio del bloque.
+
+## Rules
+
+Comprobadas en el rasterizador de Syka (html-in-canvas, Chrome 150). Romperlas no da error: da cuadros vacíos o cortados.
+
+- **Un padre que se funde no puede tener hijos con `transform` propio.** Mientras su opacidad está entre 0 y 1, el contenido entero desaparece. Pasa con SplitText: las letras quedan con `transform` después de entrar. Soluciones: `clearProps: "transform"` (o `"transform,opacity"`) en la entrada, fundir los hijos en vez del padre, o fundir con una capa negra encima.
+- **La caja recorta.** Lo que se sale de los bordes de `<html>` no se ve. Dejá margen para el recorrido de cada entrada.
+- **Medir después de las fuentes.** `offsetWidth` y SplitText miden con la tipografía cargada sólo si la línea de tiempo se arma después de `document.fonts.ready`. `useGsap` ya lo hace; no midas en el cuerpo del componente.
+- **Duración explícita.** Una caja `<html>` sin `end` dura 16 s y desaparece sin aviso.
+- **Sin `<video>`, `<audio>` ni `<canvas>` adentro.** Usá los elementos nativos de Syka al lado de la caja, o `<surface>`.
+- **Una sola fuente de transform por nodo.** Si GSAP anima un nodo, movelo sólo con GSAP (`gsap.set` dentro de `onUpdate`); no escribas `style.transform` a mano en el mismo nodo.
+- **Funciona bien:** `scale`, máscaras con `overflow:hidden`, `clip-path`, `filter: blur`, 3D con `perspective`, SVG dibujado (DrawSVG), animaciones CSS `@keyframes` (el motor las alinea al playhead al capturar), capas nativas encima y debajo, y un `<group>` nativo con keyframes que mueve la caja entera.
+
+## Review
+
+1. `check` de la escena: sin huecos ni nodos que no aparecen.
+2. `capture` en los momentos de cada bloque: entrada a mitad de camino, reposo y salida a mitad de camino. Buscá cajas vacías durante un fundido, contenido cortado en los bordes y texto con la tipografía de reemplazo.
+3. Si una cifra o una posición depende del tiempo, capturá dos momentos y comprobá que el valor coincide con la curva.
+4. Exportá sólo si la persona lo pide.
