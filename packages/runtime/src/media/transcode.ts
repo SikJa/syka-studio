@@ -88,6 +88,9 @@ const PATCH_SIZE = 28;
 const MAX_WIDTH_IN_TOKENS = 64; // 92
 const MAX_HEIGHT_IN_TOKENS = 52;
 const THUMBNAIL_HEIGHT_IN_TOKENS = 7;
+// Narrowest column that still fits an HH:MM:SS:FF label; a vertical video
+// grows taller cells instead of shrinking to slivers the ruler cannot stamp.
+const MIN_COLUMN_WIDTH_IN_TOKENS = 6;
 const RULER_HEIGHT_IN_TOKENS = 1;
 const AUDIO_WAVEFORM_HEIGHT_IN_TOKENS = 6;
 const AUDIO_COLUMN_WIDTH_IN_TOKENS = 6;
@@ -124,6 +127,37 @@ export function stampTimestampLabel(
 export type RenderedPreview = {
 	dataUrl: string;
 };
+
+export type RenderedFilmstrip = RenderedPreview & {
+	/** Thumbnails in the grid, in reading order. */
+	frames: number;
+	/** Seconds of source between two thumbnails: above ~2 s, cuts and fast motion fall between them. */
+	secondsPerFrame: number;
+};
+
+export type FilmstripLayout = {
+	thumbnailWidthInTokens: number;
+	thumbnailHeightInTokens: number;
+	rows: number;
+	columns: number;
+	cells: number;
+	secondsPerColumn: number;
+};
+
+/**
+ * The grid for a filmstrip: whole frames (letterboxed, never cropped), at
+ * least MIN_COLUMN_WIDTH_IN_TOKENS wide so every cell can carry its time.
+ */
+export function filmstripLayout(aspect: number, duration: number, frameRate: number, scale: number): FilmstripLayout {
+	const limit = MAX_HEIGHT_IN_TOKENS - RULER_HEIGHT_IN_TOKENS;
+	const wanted = Math.max(Math.round(THUMBNAIL_HEIGHT_IN_TOKENS * scale), Math.ceil(MIN_COLUMN_WIDTH_IN_TOKENS / aspect), 1);
+	const thumbnailHeightInTokens = Math.min(wanted, limit);
+	const thumbnailWidthInTokens = Math.min(Math.max(Math.round(thumbnailHeightInTokens * aspect), 1), MAX_WIDTH_IN_TOKENS);
+	const rows = Math.floor(MAX_HEIGHT_IN_TOKENS / (thumbnailHeightInTokens + RULER_HEIGHT_IN_TOKENS));
+	const columns = Math.floor(MAX_WIDTH_IN_TOKENS / thumbnailWidthInTokens);
+	const cells = rows * columns;
+	return { thumbnailWidthInTokens, thumbnailHeightInTokens, rows, columns, cells, secondsPerColumn: Math.max(duration / cells, 1 / frameRate) };
+}
 
 export type RenderedWaveform = RenderedPreview & {
 	silences: Array<{ start: number; end: number }>;
@@ -164,7 +198,7 @@ async function toPngDataUrl(canvas: OffscreenCanvas): Promise<string> {
 
 // Render a video as a grid of thumbnails sampled across the window, each row
 // stamped with a timestamp ruler. Video only; no audio.
-export async function filmstripAsset(asset: Asset, options?: PreviewOptions): Promise<RenderedPreview> {
+export async function filmstripAsset(asset: Asset, options?: PreviewOptions): Promise<RenderedFilmstrip> {
 	assert(asset.type === "VIDEO", "The filmstrip needs a video asset; use `waveform` for audio.");
 	const blob = await getAssetFile(asset);
 	const scale = resolveScale(options?.scale);
@@ -176,33 +210,19 @@ export async function filmstripAsset(asset: Asset, options?: PreviewOptions): Pr
 	}
 }
 
-async function renderFilmstrip(asset: VideoAsset, input: Input, window: TimeWindow | undefined, scale: number): Promise<RenderedPreview> {
+async function renderFilmstrip(asset: VideoAsset, input: Input, window: TimeWindow | undefined, scale: number): Promise<RenderedFilmstrip> {
 	const videoTrack = await input.getPrimaryVideoTrack();
 	assert(videoTrack, "Video track not found");
 	const { start: windowStart, duration } = resolveWindow(asset.duration, window);
-	const aspect = asset.width / asset.height;
 	const frameRate = asset.frameRate;
-
-	const thumbnailHeightInTokens = Math.min(
-		Math.max(Math.round(THUMBNAIL_HEIGHT_IN_TOKENS * scale), 1),
-		MAX_HEIGHT_IN_TOKENS - RULER_HEIGHT_IN_TOKENS,
-	);
+	const layout = filmstripLayout(asset.width / asset.height, duration, frameRate, scale);
+	const { thumbnailHeightInTokens, rows, columns, cells, secondsPerColumn } = layout;
+	const columnWidthInTokens = layout.thumbnailWidthInTokens;
 	const rowHeightInTokens = thumbnailHeightInTokens + RULER_HEIGHT_IN_TOKENS;
-
-	const columnWidthInTokens = Math.min(
-		Math.max(Math.floor(thumbnailHeightInTokens * aspect), 1),
-		MAX_WIDTH_IN_TOKENS,
-	);
 
 	const thumbnailWidthInPixels = columnWidthInTokens * PATCH_SIZE;
 	const thumbnailHeightInPixels = thumbnailHeightInTokens * PATCH_SIZE;
 	const rowHeightInPixels = rowHeightInTokens * PATCH_SIZE;
-
-	const rows = Math.floor(MAX_HEIGHT_IN_TOKENS / rowHeightInTokens);
-	const columns = Math.floor(MAX_WIDTH_IN_TOKENS / columnWidthInTokens);
-	const cells = rows * columns;
-
-	const secondsPerColumn = Math.max(duration / cells, 1 / frameRate);
 
 	const canvas = new OffscreenCanvas(
 		columnWidthInTokens * columns * PATCH_SIZE,
@@ -216,7 +236,8 @@ async function renderFilmstrip(asset: VideoAsset, input: Input, window: TimeWind
 	const sink = new CanvasSink(videoTrack, {
 		width: thumbnailWidthInPixels,
 		height: thumbnailHeightInPixels,
-		fit: 'cover',
+		// The whole frame, letterboxed on black: a cropped edge hides captions and subjects from review.
+		fit: 'contain',
 		poolSize: 1,
 	});
 
@@ -251,7 +272,7 @@ async function renderFilmstrip(asset: VideoAsset, input: Input, window: TimeWind
 		startOffset: windowStart,
 	});
 
-	return { dataUrl: await toPngDataUrl(canvas) };
+	return { dataUrl: await toPngDataUrl(canvas), frames: cells, secondsPerFrame: Math.round(secondsPerColumn * 1000) / 1000 };
 }
 
 // Render the audio track of a video or audio file as a loudness-over-time
