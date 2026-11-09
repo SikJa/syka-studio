@@ -203,6 +203,8 @@ media
   .option("-s, --start <time>", field("media_filmstrip", "start"))
   .option("-e, --end <time>", field("media_filmstrip", "end"))
   .option("-x, --scale <factor>", field("media_filmstrip", "scale"), numeric)
+  .option("-m, --mode <mode>", field("media_filmstrip", "mode"))
+  .option("--sheets <count>", field("media_filmstrip", "sheets"), numeric)
   .option("-o, --output <path>", field("media_filmstrip", "output"))
   .action((ref: string, opts: Omit<ToolInput<"media_filmstrip">, "path">) =>
     run("media_filmstrip", { path: assetPath(ref), ...opts, output: opts.output && resolve(opts.output) }),

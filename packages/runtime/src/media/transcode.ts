@@ -12,7 +12,7 @@ import { assert } from '../utils/assert';
 import { formatTimestamp } from '../utils/time';
 import { getAssetFile } from '../actions/assets';
 
-import type { StreamTargetChunk } from 'mediabunny';
+import type { InputVideoTrack, StreamTargetChunk } from 'mediabunny';
 import type { Asset, VideoAsset, AudioAsset } from '@diffusionstudio/assets';
 
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -129,10 +129,22 @@ export type RenderedPreview = {
 };
 
 export type RenderedFilmstrip = RenderedPreview & {
-	/** Thumbnails in the grid, in reading order. */
+	/** Sheets after the first, when the frames did not fit in one. */
+	more: string[];
+	/** Thumbnails across every sheet, in reading order. */
 	frames: number;
-	/** Seconds of source between two thumbnails: above ~2 s, cuts and fast motion fall between them. */
+	/** Source second of each thumbnail. */
+	times: number[];
+	/** Average seconds of source between two thumbnails. */
 	secondsPerFrame: number;
+	/** The longest stretch of source no thumbnail shows. */
+	maxGapSeconds: number;
+};
+
+export type FilmstripOptions = PreviewOptions & {
+	/** changes: frames where the picture changes; even: the same step across the window. */
+	mode?: 'changes' | 'even';
+	sheets?: number;
 };
 
 export type FilmstripLayout = {
@@ -143,6 +155,64 @@ export type FilmstripLayout = {
 	cells: number;
 	secondsPerColumn: number;
 };
+
+const CHANGE_WIDTH = 64;
+const CHANGE_HEIGHT = 36;
+const MAX_CHANGE_CANDIDATES = 1200;
+const MAX_FILMSTRIP_SHEETS = 6;
+// One sheet per this much source by default: dense enough to catch cuts, cheap enough to read whole.
+const SECONDS_PER_SHEET = 80;
+const DEFAULT_MAX_SHEETS = 4;
+// A floor of evenly spaced frames uses at most this share of the budget; changes get the rest.
+const FLOOR_BUDGET_SHARE = 0.4;
+
+export function filmstripSheets(requested: number | undefined, duration: number): number {
+	if (requested !== undefined) return Math.min(Math.max(Math.round(requested), 1), MAX_FILMSTRIP_SHEETS);
+	return Math.min(Math.max(Math.ceil(duration / SECONDS_PER_SHEET), 1), DEFAULT_MAX_SHEETS);
+}
+
+/** Candidates per second for change detection: denser for a short window, bounded for a long video. */
+export function changeCandidateRate(duration: number, frameRate: number): number {
+	return Math.min(duration <= 30 ? 8 : 4, frameRate, MAX_CHANGE_CANDIDATES / duration);
+}
+
+function grayDistance(a: ArrayLike<number>, b: ArrayLike<number>): number {
+	let total = 0;
+	for (let i = 0; i < a.length; i++) total += Math.abs(a[i]! - b[i]!);
+	return total / a.length;
+}
+
+function keepChanged(frames: ArrayLike<number>[], threshold: number, step: number, floorGap: number): number[] {
+	const kept = [0];
+	let last = frames[0]!;
+	for (let n = 1; n < frames.length; n++) {
+		if (grayDistance(frames[n]!, last) > threshold || (n - kept[kept.length - 1]!) * step >= floorGap) {
+			kept.push(n);
+			last = frames[n]!;
+		}
+	}
+	return kept;
+}
+
+/**
+ * Which candidates to show: each one that differs from the last one kept, with
+ * the most sensitive threshold that fits the budget, plus an even floor so a
+ * quiet stretch never goes unseen. Comparing with the last kept frame, not the
+ * previous one, catches a slow change and a one-frame flash alike.
+ */
+export function selectChangedFrames(frames: ArrayLike<number>[], step: number, budget: number): number[] {
+	if (!frames.length) return [];
+	const floorGap = Math.max(step, (frames.length * step) / (budget * FLOOR_BUDGET_SHARE));
+	let low = 0.2, high = 64;
+	let best = keepChanged(frames, high, step, floorGap);
+	for (let i = 0; i < 16; i++) {
+		const middle = (low + high) / 2;
+		const kept = keepChanged(frames, middle, step, floorGap);
+		if (kept.length > budget) low = middle;
+		else { best = kept; high = middle; }
+	}
+	return best.slice(0, budget);
+}
 
 /**
  * The grid for a filmstrip: whole frames (letterboxed, never cropped), at
@@ -198,7 +268,7 @@ async function toPngDataUrl(canvas: OffscreenCanvas): Promise<string> {
 
 // Render a video as a grid of thumbnails sampled across the window, each row
 // stamped with a timestamp ruler. Video only; no audio.
-export async function filmstripAsset(asset: Asset, options?: PreviewOptions): Promise<RenderedFilmstrip> {
+export async function filmstripAsset(asset: Asset, options?: FilmstripOptions): Promise<RenderedFilmstrip> {
 	assert(asset.type === "VIDEO", "The filmstrip needs a video asset; use `waveform` for audio.");
 	const blob = await getAssetFile(asset);
 	const scale = resolveScale(options?.scale);
@@ -210,28 +280,47 @@ export async function filmstripAsset(asset: Asset, options?: PreviewOptions): Pr
 	}
 }
 
-async function renderFilmstrip(asset: VideoAsset, input: Input, window: TimeWindow | undefined, scale: number): Promise<RenderedFilmstrip> {
+/** Small gray copies of the window's candidates and the source second of each. */
+async function changeCandidates(videoTrack: InputVideoTrack, windowStart: number, duration: number, frameRate: number) {
+	const step = 1 / changeCandidateRate(duration, frameRate);
+	const stamps = Array.from({ length: Math.max(Math.floor(duration / step), 1) }, (_, i) => windowStart + i * step);
+	const sink = new CanvasSink(videoTrack, { width: CHANGE_WIDTH, height: CHANGE_HEIGHT, fit: 'fill', poolSize: 1 });
+	const scratch = new OffscreenCanvas(CHANGE_WIDTH, CHANGE_HEIGHT).getContext('2d', { willReadFrequently: true })!;
+	const frames: Uint8Array[] = [];
+	for await (const wrapped of sink.canvasesAtTimestamps(stamps)) {
+		const gray = new Uint8Array(CHANGE_WIDTH * CHANGE_HEIGHT);
+		if (wrapped) {
+			scratch.drawImage(wrapped.canvas, 0, 0, CHANGE_WIDTH, CHANGE_HEIGHT);
+			const { data } = scratch.getImageData(0, 0, CHANGE_WIDTH, CHANGE_HEIGHT);
+			for (let p = 0; p < gray.length; p++) gray[p] = (data[p * 4]! * 77 + data[p * 4 + 1]! * 150 + data[p * 4 + 2]! * 29) >> 8;
+		}
+		frames.push(gray);
+	}
+	return { frames, stamps, step };
+}
+
+async function renderFilmstrip(asset: VideoAsset, input: Input, options: FilmstripOptions | undefined, scale: number): Promise<RenderedFilmstrip> {
 	const videoTrack = await input.getPrimaryVideoTrack();
 	assert(videoTrack, "Video track not found");
-	const { start: windowStart, duration } = resolveWindow(asset.duration, window);
+	const { start: windowStart, end: windowEnd, duration } = resolveWindow(asset.duration, options);
 	const frameRate = asset.frameRate;
-	const layout = filmstripLayout(asset.width / asset.height, duration, frameRate, scale);
-	const { thumbnailHeightInTokens, rows, columns, cells, secondsPerColumn } = layout;
+	const sheets = filmstripSheets(options?.sheets, duration);
+	const layout = filmstripLayout(asset.width / asset.height, duration / sheets, frameRate, scale);
+	const { thumbnailHeightInTokens, columns, cells, secondsPerColumn } = layout;
 	const columnWidthInTokens = layout.thumbnailWidthInTokens;
+
+	let timestamps: number[];
+	if (options?.mode === 'even') {
+		timestamps = Array.from({ length: cells * sheets }, (_, i) => windowStart + i * secondsPerColumn).filter(t => t < windowEnd);
+	} else {
+		const { frames, stamps, step } = await changeCandidates(videoTrack, windowStart, duration, frameRate);
+		timestamps = selectChangedFrames(frames, step, cells * sheets).map(n => stamps[n]!);
+	}
 	const rowHeightInTokens = thumbnailHeightInTokens + RULER_HEIGHT_IN_TOKENS;
 
 	const thumbnailWidthInPixels = columnWidthInTokens * PATCH_SIZE;
 	const thumbnailHeightInPixels = thumbnailHeightInTokens * PATCH_SIZE;
 	const rowHeightInPixels = rowHeightInTokens * PATCH_SIZE;
-
-	const canvas = new OffscreenCanvas(
-		columnWidthInTokens * columns * PATCH_SIZE,
-		rowHeightInTokens * rows * PATCH_SIZE,
-	);
-	const ctx = canvas.getContext('2d')!;
-
-	ctx.fillStyle = '#000';
-	ctx.fillRect(0, 0, canvas.width, canvas.height);
 
 	const sink = new CanvasSink(videoTrack, {
 		width: thumbnailWidthInPixels,
@@ -243,36 +332,55 @@ async function renderFilmstrip(asset: VideoAsset, input: Input, window: TimeWind
 
 	const rulerHeight = RULER_HEIGHT_IN_TOKENS * PATCH_SIZE;
 
-	const timestamps = Array.from({ length: cells }, (_, i) => windowStart + i * secondsPerColumn);
-	const interator = sink.canvasesAtTimestamps(timestamps);
-	for (let i = 0; i < cells; i++) {
-		const wrapped = await interator.next();
-		if (!wrapped.value?.canvas) continue;
-
-		const column = i % columns;
-		const row = Math.floor(i / columns);
-
-		ctx.drawImage(
-			wrapped.value.canvas,
-			column * columnWidthInTokens * PATCH_SIZE,
-			rulerHeight + row * rowHeightInTokens * PATCH_SIZE,
-			thumbnailWidthInPixels,
-			thumbnailHeightInPixels
+	const iterator = sink.canvasesAtTimestamps(timestamps);
+	const urls: string[] = [];
+	for (let first = 0; first < timestamps.length; first += cells) {
+		const page = timestamps.slice(first, first + cells);
+		const canvas = new OffscreenCanvas(
+			columnWidthInTokens * columns * PATCH_SIZE,
+			rowHeightInTokens * Math.ceil(page.length / columns) * PATCH_SIZE,
 		);
+		const ctx = canvas.getContext('2d')!;
+		ctx.fillStyle = '#000';
+		ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+		for (let i = 0; i < page.length; i++) {
+			const wrapped = await iterator.next();
+			if (!wrapped.value?.canvas) continue;
+			ctx.drawImage(
+				wrapped.value.canvas,
+				(i % columns) * columnWidthInTokens * PATCH_SIZE,
+				rulerHeight + Math.floor(i / columns) * rowHeightInTokens * PATCH_SIZE,
+				thumbnailWidthInPixels,
+				thumbnailHeightInPixels
+			);
+		}
+
+		drawRuler(ctx, {
+			cells: page.length,
+			columns,
+			columnWidthInPixels: columnWidthInTokens * PATCH_SIZE,
+			rowHeightInPixels,
+			rulerHeight,
+			secondsPerColumn,
+			frameRate,
+			startOffset: windowStart,
+			times: page,
+		});
+		urls.push(await toPngDataUrl(canvas));
 	}
 
-	drawRuler(ctx, {
-		cells,
-		columns,
-		columnWidthInPixels: columnWidthInTokens * PATCH_SIZE,
-		rowHeightInPixels,
-		rulerHeight,
-		secondsPerColumn,
-		frameRate,
-		startOffset: windowStart,
-	});
-
-	return { dataUrl: await toPngDataUrl(canvas), frames: cells, secondsPerFrame: Math.round(secondsPerColumn * 1000) / 1000 };
+	const edges = [...timestamps, windowEnd];
+	const maxGap = edges.slice(1).reduce((largest, t, i) => Math.max(largest, t - edges[i]!), 0);
+	const milliseconds = (value: number) => Math.round(value * 1000) / 1000;
+	return {
+		dataUrl: urls[0]!,
+		more: urls.slice(1),
+		frames: timestamps.length,
+		times: timestamps.map(milliseconds),
+		secondsPerFrame: milliseconds(duration / timestamps.length),
+		maxGapSeconds: milliseconds(maxGap),
+	};
 }
 
 // Render the audio track of a video or audio file as a loudness-over-time
@@ -435,10 +543,12 @@ type RulerLayout = {
 	secondsPerColumn: number;
 	frameRate: number;
 	startOffset?: number;
+	/** Source second of each cell, when they are not evenly spaced. */
+	times?: number[];
 };
 
 function drawRuler(ctx: Ctx2D, layout: RulerLayout) {
-	const { cells, columns, columnWidthInPixels, rowHeightInPixels, rulerHeight, secondsPerColumn, frameRate, startOffset = 0 } = layout;
+	const { cells, columns, columnWidthInPixels, rowHeightInPixels, rulerHeight, secondsPerColumn, frameRate, startOffset = 0, times } = layout;
 
 	const baseFontSize = Math.round(rulerHeight * 0.8);
 	const leadFontSize = Math.round(rulerHeight * 0.9);
@@ -474,7 +584,7 @@ function drawRuler(ctx: Ctx2D, layout: RulerLayout) {
 		ctx.font = column === 0
 			? `bold ${leadFontSize}px sans-serif`
 			: `${baseFontSize}px sans-serif`;
-		const label = formatTimestamp(startOffset + i * secondsPerColumn, frameRate);
+		const label = formatTimestamp(times?.[i] ?? startOffset + i * secondsPerColumn, frameRate);
 		const labelX = columnX + paddingLeft;
 		const labelWidth = ctx.measureText(label).width;
 		if (labelX < labelEndX + labelGap || labelX + labelWidth > rowWidth) continue;

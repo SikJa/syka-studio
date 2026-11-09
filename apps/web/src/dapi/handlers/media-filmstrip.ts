@@ -8,8 +8,8 @@ import { dataUrlToBytes } from "../lib/png";
 
 import type { ToolHandler } from "../handler";
 
-export const mediaFilmstrip: ToolHandler<"media_filmstrip"> = async ({ path, start, end, scale }, ctx) => {
+export const mediaFilmstrip: ToolHandler<"media_filmstrip"> = async ({ path, start, end, scale, mode, sheets }, ctx) => {
   const asset = await resolveAsset(ctx, path);
-  const { dataUrl, ...rest } = await filmstripAsset(asset, { start, end, scale });
-  return { png: dataUrlToBytes(dataUrl), ...rest };
+  const { dataUrl, more, ...rest } = await filmstripAsset(asset, { start, end, scale, mode, sheets });
+  return { png: dataUrlToBytes(dataUrl), more: more.map(dataUrlToBytes), ...rest };
 };

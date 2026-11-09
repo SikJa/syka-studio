@@ -5,7 +5,7 @@
 import { existsSync, realpathSync } from "node:fs";
 import { mkdir, mkdtemp, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, extname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -41,7 +41,7 @@ export async function present(name: ToolName, args: unknown, result: unknown): P
     case "media_grab":
       return presentImages(result as ToolResult<"media_grab">, (args as ToolArgs<"media_grab">).output, "grab");
     case "media_filmstrip":
-      return presentPreview(result as ToolResult<"media_filmstrip">, (args as ToolArgs<"media_filmstrip">).output, "filmstrip");
+      return presentFilmstrip(result as ToolResult<"media_filmstrip">, (args as ToolArgs<"media_filmstrip">).output);
     case "media_waveform":
       return presentPreview(result as ToolResult<"media_waveform">, (args as ToolArgs<"media_waveform">).output, "waveform");
     case "screenshot":
@@ -96,6 +96,16 @@ async function presentPreview(
   const path = await singleFilePath(output, `dapi-${kind}-${randomUUID()}.png`);
   await writeFile(path, png);
   return { output: { path, ...rest }, images: [{ path, png }] };
+}
+
+/** A filmstrip may span sheets: the first at the requested path, the rest beside it. */
+async function presentFilmstrip(result: ToolResult<"media_filmstrip">, output: string | undefined): Promise<Presented> {
+  const { png, more = [], ...rest } = result;
+  const path = await singleFilePath(output, `dapi-filmstrip-${randomUUID()}.png`);
+  const extension = extname(path);
+  const sheets = [{ path, png }, ...more.map((bytes, index) => ({ path: `${path.slice(0, path.length - extension.length)}-${index + 2}${extension}`, png: bytes }))];
+  await Promise.all(sheets.map(sheet => writeFile(sheet.path, sheet.png)));
+  return { output: { path, ...(more.length ? { paths: sheets.map(sheet => sheet.path) } : {}), ...rest }, images: sheets };
 }
 
 async function presentScreenshot(result: ToolResult<"screenshot">, output: string | undefined): Promise<Presented> {

@@ -21,13 +21,21 @@ export const mediaFilmstrip = defineTool({
   name: "media_filmstrip",
   title: "Filmstrip preview",
   description:
-    "Render a grid of thumbnails sampled across the timeline to a PNG (local render, no credits), each row stamped with an HH:MM:SS:FF ruler. Whole frames, letterboxed, never cropped. A fast, token-efficient video track preview; narrow the window to zoom into a region of interest. The answer says how many frames the grid holds and the seconds between them: above ~2 s, cuts and fast motion fall between thumbnails, so render consecutive windows (start/end) to read edit rhythm. Video only (use media_waveform for audio).",
-  input: z.object({ path: AssetPath, ...previewFields }).superRefine(checkWindow),
+    "Render sheets of thumbnails to PNG (local render, no credits), each cell stamped with its HH:MM:SS:FF source time. Whole frames, letterboxed, never cropped. By default the frames are chosen where the picture changes, with an even floor for quiet stretches, so cuts and flashes appear; one sheet per ~80 s up to 4. The answer lists each frame's time and maxGapSeconds. Subtle changes (a small text, a slow fade) can still pass: narrow the window (start/end) to zoom in, or use media_grab. Video only (use media_waveform for audio).",
+  input: z.object({
+    path: AssetPath,
+    ...previewFields,
+    mode: z.enum(["changes", "even"]).optional().describe("changes: frames where the picture changes (default); even: the same step across the window"),
+    sheets: z.number().int().min(1).max(6).optional().describe("how many sheets of thumbnails (default: one per ~80 s, up to 4)"),
+  }).superRefine(checkWindow),
   output: z.looseObject({
     path: z.string().describe("absolute path of the PNG"),
     frames: z.number().optional().describe("thumbnails in the grid, in reading order"),
-    secondsPerFrame: z.number().optional().describe("seconds of source between two thumbnails"),
+    paths: z.array(z.string()).optional().describe("every sheet, in reading order, when there is more than one"),
+    times: z.array(z.number()).optional().describe("source second of each thumbnail"),
+    secondsPerFrame: z.number().optional().describe("average seconds of source between two thumbnails"),
+    maxGapSeconds: z.number().optional().describe("the longest stretch of source no thumbnail shows"),
   }),
-  result: z.looseObject({ png: Bytes, frames: z.number().optional(), secondsPerFrame: z.number().optional() }),
+  result: z.looseObject({ png: Bytes, more: z.array(Bytes).optional() }),
   environment: "renderer",
 });
