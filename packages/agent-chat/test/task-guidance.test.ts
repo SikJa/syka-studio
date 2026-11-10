@@ -36,7 +36,8 @@ describe('progressive task guidance',()=>{
     expect(instructions).toContain('Store a new inference as proposed, not as a user answer');
     // Raised from 13 000 for the gate and quoted-path rules found missing in a
     // real run, and for the recipe → plan method every new video follows.
-    expect(instructions.length).toBeLessThan(13_700);
+    // 13.700 until 2026-11-10; the rule that says when a shared video calls for the video tools added about 620.
+    expect(instructions.length).toBeLessThan(14_400);expect(instructions).toContain('syka_reference_video');expect(instructions).toContain('syka_video_watch');expect(instructions).toContain('syka-video-recreate');
     const prompt=withAttachments('Usá la tipografía de este archivo',['C:/reference.png']);
     expect(prompt).toContain('C:/reference.png');
     expect(prompt).not.toContain(REFERENCE_LINK_INSTRUCTIONS);

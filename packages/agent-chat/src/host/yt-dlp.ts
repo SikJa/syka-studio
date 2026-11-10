@@ -6,8 +6,8 @@ export const YTDLP_METADATA_ARGS = ['--skip-download', '--print', YTDLP_METADATA
 /** YouTube's fragmented progressive MP4 can require reading the preceding
  * video to seek. HLS exposes the section as segments and preserves H.264/AAC.
  * Keep ordinary format selection available when the video has no public HLS. */
-export function youtubeSectionFormat(fallback: string): string {
-  return 'bv*[height<=1080][vcodec^=avc1][protocol^=m3u8]+ba[protocol^=m3u8]/b[height<=1080][vcodec^=avc1][protocol^=m3u8]/' + fallback;
+export function youtubeSectionFormat(fallback: string, height = 1080): string {
+  return `bv*[height<=${height}][vcodec^=avc1][protocol^=m3u8]+ba[protocol^=m3u8]/b[height<=${height}][vcodec^=avc1][protocol^=m3u8]/` + fallback;
 }
 // yt-dlp's --socket-timeout does not reach its external FFmpeg downloader.
 export const YTDLP_FFMPEG_NETWORK_ARGS = ['--downloader-args', 'ffmpeg_i:-rw_timeout 20000000'] as const;

@@ -5,6 +5,7 @@
 // What the host asks of a harness, and what every adapter has in common:
 // the question flow, the item ids, and the truncation of tool output.
 
+import { REFERENCE_VIDEO_INSTRUCTIONS } from './reference-video';
 import { randomUUID } from "node:crypto";
 import { EDITORIAL_INSTRUCTIONS } from './editorial-instructions';
 import { CODE_GRAPH_INSTRUCTIONS } from './code-graph';
@@ -246,7 +247,7 @@ export function chatInstructions(cwd: string, custom?: string, codeGraphTools = 
     "Do not use Diffusion cloud accounts, credits or paid model APIs. Do not claim to hear audio or generate images unless a tool actually provided that capability. " +
     "Before deleting source media, overwriting masters or publishing externally, ask the user with a question. " +
     "On the first substantial request of a chat or a new piece, research before acting: read in full the project documents listed in <app_context>, the saved decisions and every attached reference, then summarize briefly what you found and what is missing before building or asking.";
-  return [base, custom, RECIPE_RULE, SHELL_PATH_RULE, EDITORIAL_INSTRUCTIONS, codeGraphTools ? CODE_GRAPH_INSTRUCTIONS : undefined, CREATIVE_BRIEF_INSTRUCTIONS].filter(Boolean).join('\n\n');
+  return [base, custom, RECIPE_RULE, REFERENCE_VIDEO_INSTRUCTIONS, SHELL_PATH_RULE, EDITORIAL_INSTRUCTIONS, codeGraphTools ? CODE_GRAPH_INSTRUCTIONS : undefined, CREATIVE_BRIEF_INSTRUCTIONS].filter(Boolean).join('\n\n');
 }
 
 /** The text a harness gets: the message, then the attached paths, one per line. */

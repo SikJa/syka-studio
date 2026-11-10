@@ -53,7 +53,8 @@ describe('video reference lifecycle',()=>{
   expect(m.chapters).toEqual([{start:0,end:21,title:'Introducción'},{start:21,end:190,title:'Primer tema'}]);expect(m.frames).toHaveLength(2);
   const download=calls.args.find(args=>args.includes('--output'))!;
   expect(download[download.indexOf('--format')+1]).toContain('height<=480');expect(download[download.indexOf('--max-filesize')+1]).toBe('4G');expect(download).not.toContain('--download-sections');
-  expect(referenceHeight(600)).toBe(1080);expect(referenceHeight(601)).toBe(720);expect(referenceHeight(3601)).toBe(480);
+  // Looked at: small and fast. Kept for editing: sharp.
+  expect([120,121,600,601].map(seconds=>referenceHeight(seconds))).toEqual([1080,720,720,480]);expect([601,3601].map(seconds=>referenceHeight(seconds,true))).toEqual([1080,720]);
  });
  it('bounds an initial inspection of a long video and never keeps its source or prepares audio',async()=>{
   const root=await mkdtemp(join(tmpdir(),'syka-reference-peek-')),service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
@@ -151,5 +152,15 @@ describe('video reference lifecycle',()=>{
   await expect(without.call({action:'breakdown',id:m.id})).rejects.toThrow('no está instalado');
   const withIt=new ReferenceVideos(project,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe',reaVideo:join(managed,exe)});
   await expect(withIt.call({action:'breakdown',id:m.id})).rejects.toThrow('keepSource');
+ });
+ it('delivers more than 24 frames as contact sheets of twelve cells',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'syka-reference-sheets-')),service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
+  const result=await service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Todo el video',frames:30,sampling:'uniform'});
+  const m=result.output as ReferenceManifest;
+  expect(m.frames).toHaveLength(30);expect(m.sheets!.map(sheet=>sheet.frames.length)).toEqual([12,12,6]);expect(m.sheets![2]!.frames[0]).toBe(24);
+  // Three pictures reach the model instead of thirty, and reopening returns the same sheets.
+  expect(result.images).toHaveLength(3);expect((await service.call({action:'read',id:m.id})).images).toHaveLength(3);
+  const tile=calls.args.filter(args=>args.some(arg=>arg.includes('tile=4x3')));expect(tile).toHaveLength(3);expect(tile[2]![tile[2]!.indexOf('-start_number')+1]).toBe('24');
+  await expect(service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Demasiadas',frames:97})).rejects.toThrow('2 a 96');
  });
 });

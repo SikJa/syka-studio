@@ -105,7 +105,7 @@ export class WorkspaceTools {
     const args=raw&&typeof raw==='object'?raw as {path?:unknown;start?:unknown;end?:unknown}:{};
     if(typeof args.path!=='string'||!publicVideoUrl(args.path))return this.watcher.call(raw);
     const range={...(typeof args.start==='number'?{start:args.start}:{}),...(typeof args.end==='number'?{end:args.end}:{})};
-    const reference=await this.references.call({action:'analyze',source:args.path,focus:'Tramo descargado para syka_video_watch',frames:2,sampling:'uniform',keepSource:true,...range});
+    const reference=await this.references.call({action:'analyze',source:args.path,focus:'Tramo descargado para syka_video_watch',frames:2,sampling:'uniform',keepSource:true,quality:'look',...range});
     const manifest=reference.output as Partial<ReferenceManifest>;
     if(!manifest.id||!manifest.sourcePath)return reference;
     try{
