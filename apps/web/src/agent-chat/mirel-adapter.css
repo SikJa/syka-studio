@@ -266,7 +266,7 @@
 .syka-agent-chat .syka-turn-activity > .syka-orb-anchor {width:28px;height:28px;flex:0 0 28px;}
 .syka-agent-chat .syka-turn-activity-body {flex:1;min-width:0;display:flex;align-items:center;min-height:28px;}
 .syka-agent-chat .syka-turn-activity-body > .syka-thinking {width:100%;}
-.syka-turn-label {position:relative;font-size:11px;line-height:1.5;}
+.syka-turn-label {position:relative;font-size:12px;font-weight:500;line-height:1.5;}
 .syka-turn-label::before {content:attr(data-text);position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 40%,var(--color-foreground) 50%,transparent 60%);background-size:400% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:syka-status-shimmer 2000ms linear infinite;}
 @keyframes syka-status-shimmer {from{background-position:100% 0;}to{background-position:0 0;}}
 .syka-turn-summary {max-width:100%;margin:0;font-size:11px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}

@@ -47,12 +47,12 @@ const ICONS: Readonly<Record<StepIcon, LucideIcon>> = {
 
 function Line({ line, reduced }: { line: StreamLine; reduced: boolean }): JSX.Element {
   if (line.kind !== "step") {
-    return <p className={cn("steps-line m-0 line-clamp-2 text-[13px] leading-5", line.kind === "said" ? "text-fg-secondary" : "text-fg-tertiary")}>{line.text}</p>;
+    return <p className={cn("steps-line m-0 line-clamp-2 text-[11.5px] leading-[18px]", line.kind === "said" ? "text-fg-secondary" : "text-fg-tertiary")}>{line.text}</p>;
   }
   const Icon = line.icon === null ? Wrench : ICONS[line.icon];
   return (
-    <p className="steps-line m-0 flex h-5 items-center gap-2 text-[13px] text-fg-secondary">
-      <Icon aria-hidden="true" className="size-3.5 shrink-0 text-icon-secondary" strokeWidth={1.75} />
+    <p className="steps-line m-0 flex h-[18px] items-center gap-1.5 text-[11.5px] text-fg-secondary">
+      <Icon aria-hidden="true" className="size-3 shrink-0 text-icon-secondary" strokeWidth={1.75} />
       <span className="min-w-0 truncate">{line.running ? <Shimmer reduced={reduced}>{line.text}</Shimmer> : line.text}</span>
     </p>
   );
@@ -111,7 +111,7 @@ export function StepsCard({ items, running, orb = true }: {
         onClick={running ? undefined : () => setOpen(value => !value)}
         aria-expanded={expanded}
         className={cn(
-          "group flex h-8 w-fit max-w-full items-center gap-2 rounded-lg bg-transparent pr-1 pl-0 text-left text-fg-secondary outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-tertiary",
+          "group flex h-7 w-fit max-w-full items-center gap-2 rounded-lg bg-transparent pr-1 pl-0 text-left text-fg-secondary outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg-tertiary",
           running ? "cursor-default" : "cursor-pointer hover:text-fg",
         )}
       >
@@ -122,16 +122,16 @@ export function StepsCard({ items, running, orb = true }: {
           </span>
         ) : null}
         <motion.span aria-live="polite" className="relative grid min-w-0 overflow-x-clip" initial={false} animate={{ width: labelWidth ?? "auto" }} transition={swap}>
-          <span ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 max-w-[min(520px,60vw)] truncate text-[13.5px] font-medium whitespace-nowrap">
+          <span ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 max-w-[min(520px,60vw)] truncate text-[12px] font-medium whitespace-nowrap">
             {text}
           </span>
           <AnimatePresence initial={false} mode="popLayout">
-            <motion.span key={text} variants={swapVariants} initial="enter" animate="center" exit="exit" transition={swap} className="max-w-[min(520px,60vw)] truncate text-[13.5px] font-medium whitespace-nowrap">
+            <motion.span key={text} variants={swapVariants} initial="enter" animate="center" exit="exit" transition={swap} className="max-w-[min(520px,60vw)] truncate text-[12px] font-medium whitespace-nowrap">
               {running ? <Shimmer reduced={reduced}>{text}</Shimmer> : text}
             </motion.span>
           </AnimatePresence>
         </motion.span>
-        {took === null ? null : <span className="shrink-0 text-[13px] whitespace-nowrap text-fg-tertiary">· {took}</span>}
+        {took === null ? null : <span className="shrink-0 text-[11.5px] whitespace-nowrap text-fg-tertiary">· {took}</span>}
       </button>
 
       {/* Se pliega con grid-rows (0fr ↔ 1fr), como la referencia. */}
