@@ -76,10 +76,10 @@ export function ProviderAccounts(props: { harness: AccountHarness }) {
           <button type="button" class="syka-provider-account-icon" aria-label={`Bajar ${row.label}`} disabled={busy() || index() === rows().length - 1} onClick={() => move(index(), 1)}>↓</button>
           <button type="button" class="syka-model-help" disabled={busy()} onClick={() => { setDraft(row.label); setEditing(row.id); }}>Renombrar</button>
           <Show when={row.id !== null}>
-            <button type="button" class="syka-model-help" disabled={busy()} onClick={() => {
-              if (confirmRemove() !== row.id) { setConfirmRemove(row.id!); return; }
-              setConfirmRemove(undefined); void run(() => removeAccount(row.id!));
-            }}>{confirmRemove() === row.id ? 'Confirmar: quitar y cerrar su sesión' : 'Quitar'}</button>
+            <Show when={confirmRemove() === row.id} fallback={<Button variant="outline" disabled={busy()} aria-label={`Eliminar la cuenta ${row.label}`} onClick={() => setConfirmRemove(row.id!)}>Eliminar</Button>}>
+              <Button variant="destructive" disabled={busy()} onClick={() => { setConfirmRemove(undefined); void run(() => removeAccount(row.id!)); }}>Eliminar y cerrar su sesión</Button>
+              <Button variant="ghost" onClick={() => setConfirmRemove(undefined)}>Cancelar</Button>
+            </Show>
           </Show>
         </span>
       </li>}</For>
