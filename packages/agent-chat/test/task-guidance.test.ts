@@ -58,9 +58,12 @@ describe('progressive task guidance',()=>{
     for(const name of names){
       const snapshot=await readTextSnapshot(docs,join(docs,name,'SKILL.md'));
       const orientation=await readBundledSkill(snapshot,{},{});
-      expect(orientation,name).toMatchObject({mode:'outline',loadedSections:['contract'],coverage:{mandatoryComplete:true,selectedComplete:true},omittedSections:['brief','build','review']});
+      // Each skill names its own phases after the contract (most: brief, build, review; HTML motion: build, blocks, rules, review).
+      const phases:string[]=JSON.parse(await readFile(join(docs,name,'syka-sections.json'),'utf8')).sections.map((section:{id:string})=>section.id).filter((id:string)=>id!=='contract');
+      expect(phases,name).toEqual(expect.arrayContaining(['build','review']));
+      expect(orientation,name).toMatchObject({mode:'outline',loadedSections:['contract'],coverage:{mandatoryComplete:true,selectedComplete:true},omittedSections:phases});
       expect(JSON.stringify(orientation).length,name).toBeLessThanOrEqual(24_000);
-      for(const phase of ['brief','build','review']){
+      for(const phase of phases){
         const result=await readBundledSkill(snapshot,{mode:'section',sectionId:phase},{});
         expect(result,name+'/'+phase).toMatchObject({loadedSections:['contract',phase],coverage:{mandatoryComplete:true,selectedComplete:true}});
         const content=String(result?.content);

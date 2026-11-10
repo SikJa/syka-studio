@@ -39,7 +39,9 @@ export function useGsap(build: (tl: Timeline) => void, options: { offset?: numbe
   let tl: Timeline | undefined;
   let disposed = false;
 
-  const seek = (t: number) => tl?.seek(Math.max(0, t - offset), false);
+  // Nunca exactamente 0: un tl.set en la posición 0 recién se aplica cuando el
+  // tiempo pasa de 0, y el primer cuadro del bloque saldría sin estado inicial.
+  const seek = (t: number) => tl?.seek(Math.max(0.0001, t - offset), false);
 
   // Después de las fuentes: SplitText y las medidas (offsetWidth) tienen que
   // ver la tipografía real. Export y captura esperan document.fonts.ready

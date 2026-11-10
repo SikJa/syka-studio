@@ -23,6 +23,12 @@
       ]
     },
     {
+      "id": "blocks",
+      "heading": "Blocks",
+      "description": "Biblioteca de bloques listos, cómo copiarlos y sus créditos",
+      "dependencies": []
+    },
+    {
       "id": "rules",
       "heading": "Rules",
       "description": "Límites comprobados del rasterizador HTML de Syka",

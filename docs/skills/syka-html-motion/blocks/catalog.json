@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "runtime": "gsap",
+  "base": "motion/motion.tsx",
+  "blocks": [
+    { "id": "titulo-letras", "file": "titulo-letras.tsx", "title": "Título letra por letra", "category": "texto", "minDuration": 1.5, "use": "Apertura o cambio de capítulo", "props": ["titulo", "bajada", "tamano"], "origin": "syka" },
+    { "id": "frase-mascara", "file": "frase-mascara.tsx", "title": "Frase por palabras desde máscara", "category": "texto", "minDuration": 1.2, "use": "Frase corta a pantalla completa", "props": ["frase", "tamano"], "origin": "syka" },
+    { "id": "texto-tipeado", "file": "texto-tipeado.tsx", "title": "Texto tipeado con cursor", "category": "texto", "minDuration": 1.5, "use": "Prompts, chat, frases técnicas", "props": ["frase", "tamano", "acento", "segundosPorLetra"], "origin": "syka" },
+    { "id": "frase-subrayada", "file": "frase-subrayada.tsx", "title": "Frase con subrayado", "category": "texto", "minDuration": 1.4, "use": "Remarcar la última palabra", "props": ["frase", "sinPuntoFinal", "tamano", "acento"], "origin": "syka" },
+    { "id": "texto-descifrado", "file": "texto-descifrado.tsx", "title": "Texto que se descifra", "category": "texto", "minDuration": 2, "use": "Revelar un nombre o código", "props": ["texto", "duracionRevelado", "tamano"], "origin": "hyperframes", "source": "registry/components/scramble-reveal" },
+    { "id": "lower-third-barrido", "file": "lower-third-barrido.tsx", "title": "Lower-third con barrido", "category": "overlay", "minDuration": 2, "use": "Nombre y rol sobre una toma", "props": ["nombre", "rol", "left", "bottom", "acento"], "origin": "hyperframes", "source": "registry/blocks/lt-mask-reveal" },
+    { "id": "anillo-progreso", "file": "anillo-progreso.tsx", "title": "Anillo de progreso", "category": "datos", "minDuration": 2, "use": "Un porcentaje con fuente", "props": ["progreso", "etiqueta", "x", "y", "size", "grosor", "acento"], "origin": "hyperframes", "source": "registry/components/conic-progress-ring" },
+    { "id": "grafico-barras", "file": "grafico-barras.tsx", "title": "Tarjeta con barras", "category": "datos", "minDuration": 2, "use": "Evolución de una cifra", "props": ["titulo", "cifra", "valores", "x", "y", "width", "height", "acento"], "origin": "hyperframes", "source": "registry/components/animated-bar-chart" },
+    { "id": "tres-cifras", "file": "tres-cifras.tsx", "title": "Tres cifras que cuentan", "category": "datos", "minDuration": 2.2, "use": "Resumen de resultados", "props": ["titulo", "cifras"], "origin": "syka" },
+    { "id": "lista-pasos", "file": "lista-pasos.tsx", "title": "Lista de pasos", "category": "estructura", "minDuration": 3, "use": "Proceso de hasta 5 pasos", "props": ["titulo", "pasos", "x", "y", "acento"], "origin": "syka" },
+    { "id": "ventana-codigo", "file": "ventana-codigo.tsx", "title": "Ventana de código tipeado", "category": "interfaz", "minDuration": 2, "use": "Mostrar código o comandos", "props": ["archivo", "lineas", "x", "y", "tamano", "segundosPorLetra"], "origin": "syka" },
+    { "id": "logo-puntos", "file": "logo-puntos.tsx", "title": "Logo armado con puntos", "category": "marca", "minDuration": 2, "use": "Apertura o cierre de marca", "props": ["puntos", "lado", "semilla", "x", "y", "size", "color"], "origin": "syka" },
+    { "id": "cortina", "file": "cortina.tsx", "title": "Cortina de barras", "category": "transicion", "minDuration": 0.8, "use": "Pasar entre dos tomas; la mitad cae en el corte", "props": ["barras", "color"], "origin": "syka" }
+  ]
+}

@@ -15,15 +15,21 @@ Una caja `<html>` dibuja HTML y CSS reales dentro del cuadro, y GSAP los anima. 
 - **La marca manda.** Sin una dirección propia del proyecto, aplicá `docs/brand/` (paleta, tipografía, tiempos y curvas). `EASE` de `examples/motion.tsx` ya trae esas curvas.
 - **Licencias.** GSAP es gratis también para uso comercial, con todos sus plugins. Su licencia prohíbe usarlo en constructores visuales de animación sin código que compitan con Webflow; que el agente escriba código GSAP está permitido. Un bloque portado de otra fuente conserva su licencia y su crédito (ver Build, punto 5).
 
-Leé sólo la fase necesaria. Una corrección puntual reutiliza los bloques vigentes del proyecto.
+Leé sólo la fase necesaria. Las dependencias del índice son condicionales, nunca lecturas recursivas. Una corrección puntual reutiliza decisiones vigentes y su source, incluidos los bloques que el proyecto ya tiene; no repite brief, investigación ni consulta de producción nueva.
 
 ## Build
 
 1. **Preparar el proyecto.** Si `node_modules/gsap` no existe en la carpeta del proyecto, corré `npm i gsap` ahí. Copiá `examples/motion.tsx` a `motion/motion.tsx` del proyecto (si ya existe, usalo tal cual).
-2. **Un bloque por idea.** Cada bloque es un componente con su caja `<html>` y props `start` y `end`. Llamá a `useGsap(build, { offset: props.start })` y escribí la línea de tiempo desde 0. `examples/titulo.tsx` es el molde completo y `examples/ejemplo-index.tsx` muestra cómo se monta.
+2. **Un bloque por idea.** Cada bloque es un componente con su caja `<html>` y props `start` y `end`. Llamá a `useGsap(build, { offset: props.start })` y escribí la línea de tiempo desde 0. `blocks/titulo-letras.tsx` es el molde completo y `examples/ejemplo-index.tsx` muestra cómo se monta. Antes de escribir uno nuevo, buscá en Blocks.
 3. **Tipografías.** Pedí las disponibles con la herramienta `fonts`. Para usar una incluida en Syka (Geologica, Inter, Figtree, Montserrat…) dentro del HTML, montá `<Fuentes family="…" weights={[…]} end={…} />` en la escena: el HTML solo no la carga.
 4. **Animar.** Usá refs a los nodos y `tl.from` / `tl.to` / `tl.fromTo` con posiciones absolutas en segundos. `chars()` y `words()` parten texto con SplitText. Para cifras, animá un objeto y escribí el texto en `onUpdate` (formateá con `Intl.NumberFormat("es-AR")`). Cerrá cada bloque con su salida antes de `end`.
 5. **Portar un bloque de HyperFrames u otra librería.** Reemplazá el registro global (`window.__timelines`) por `useGsap`, los selectores de documento (`document.querySelector`) por refs dentro de la caja, sus variables por props, y las fuentes o librerías por CDN por paquetes locales. Antes de copiar código, verificá la licencia: HyperFrames (Apache-2.0), anime.js, Motion, lottie-web, Magic UI y Animista se pueden portar con crédito; Uiverse y CodePen, pieza por pieza; Animate.css y Remotion sólo como referencia; React Bits y Aceternity no. Anotá origen, licencia y cambios en un comentario al principio del bloque.
+
+## Blocks
+
+`blocks/catalog.json` lista los bloques listos: título por letras, frases, texto tipeado o descifrado, lower-third, anillo, barras, cifras, pasos, ventana de código, logo de puntos y cortina. Copiá el `.tsx` a `bloques/` del proyecto y usalo con sus props; `id`, `start` y `end` son obligatorios y `minDuration` es lo mínimo para que entre y salga. Cambiá textos, datos y colores por props. No inventes cifras para llenar un bloque de datos.
+
+Los bloques con `origin: "hyperframes"` conservan su aviso en la cabecera: no lo borres al copiarlos. Si un bloque se usa en más de un video, mejorá el de la biblioteca en vez de copiar una variante.
 
 ## Rules
 
