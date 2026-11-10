@@ -235,7 +235,7 @@
       "category": "Referencias y recursos",
       "path": "skills/syka-video-recreate/SKILL.md",
       "description": "Recreate a reference video as a native editable Syka composition, shot by shot. Use when the person shares a video and asks to make one like it, copy its style, pacing, titles or transitions, or reverse-engineer how it was made. Builds a shot list from measured cuts, reads each transition closely, rebuilds layers natively and compares the result against the original.",
-      "sha256": "069a970a075995e43ec352a1bf7cecda75abf030bb4af407b01cd45ccf7429ac",
+      "sha256": "b0a2b17a62a03bb9b0d02a9a5ec1748c1b5446602fd751c3b0c016408c6a3297",
       "delivery": "bundled"
     },
     {

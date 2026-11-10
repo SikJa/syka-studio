@@ -19,6 +19,7 @@ vi.mock('node:child_process',()=>({spawn:vi.fn((binary:string,args:string[])=>{
   }
   else if(binary==='download'){const path=args[args.indexOf('--output')+1]!.replace('%(ext)s','mp4');await writeFile(path,'downloaded');}
   else if(binary==='probe')child.stdout.write(JSON.stringify({format:{duration:2},streams:[{codec_type:'video'},{codec_type:'audio'}]}));
+  else if(binary==='ffmpeg'&&args.includes('rawvideo')){child.emit('close',1);return;}
   else if(binary==='ffmpeg'&&args.at(-1)==='-'){if(calls.mode==='no-scenes'){child.stderr.write('filter failed');child.emit('close',1);return;}child.stdout.write(calls.scenes)}
   else if(binary==='ffmpeg'){if(calls.mode==='fail'){child.stderr.write('sample failed');child.emit('close',1);return;}await writeFile(args.at(-1)!,Buffer.from('fixture'))}
   child.emit('close',0);

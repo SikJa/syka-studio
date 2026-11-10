@@ -26,7 +26,7 @@ No hay límite de duración: un video largo se baja entero con la imagen más ch
 
 Trabajá en este orden. Cada paso deja evidencia que el siguiente reutiliza.
 
-1. **Lista de planos.** `syka_reference_video` con `action: analyze` y el tramo elegido. El manifiesto trae `shots`: cada plano con su inicio y su fin, medidos por cambio de imagen. Esa lista es el ritmo real del video. Cada captura dice a qué plano pertenece (`shot`); un plano sin captura no fue visto. Los fundidos y los saltos dentro de una misma toma pueden no aparecer como corte.
+1. **Lista de planos.** `syka_reference_video` con `action: analyze` y el tramo elegido. El manifiesto trae `shots`: cada plano con su inicio y su fin, medidos por cambio de imagen. Esa lista es el ritmo real del video. Cada captura dice a qué plano pertenece (`shot`); un plano sin captura no fue visto. Un plano que no empieza por corte directo lo dice en `transition`: `jump` (corte dentro de la misma toma), `fade` (fundido a negro o blanco), `dissolve` (fundido cruzado) o `flash`. Los barridos no se detectan.
 2. **Qué es cada plano.** Leé todas las capturas y clasificá cada plano: persona a cámara, pantalla grabada, material de archivo, gráfico o texto animado, imagen fija con movimiento. Anotá el encuadre, dónde va el texto y cuánto dura. Si `syka_video_watch` está habilitado, sus notas con tiempos sirven para lo que una captura no muestra (movimiento, sonido), pero confirmá cada nota contra un cuadro.
 3. **Transiciones y animaciones de cerca.** Para copiar una transición o un texto animado no alcanza una captura por plano. Volvé a analizar un tramo de 2 a 4 segundos alrededor del corte, con `frames: 12` o más y `sampling: "uniform"`: vas a ver la animación cuadro a cuadro. Medí en esas capturas cuánto dura la entrada, de dónde viene y cómo sale.
 4. **Voz y música.** `includeAudio: true` y `media_transcribe` para el texto real con tiempos. Cruzá los tiempos de la voz con los cortes: muchos formatos cortan en el final de cada frase. No describas la música si tu proveedor no recibe audio; dale la vista previa a la persona.
@@ -35,7 +35,7 @@ Trabajá en este orden. Cada paso deja evidencia que el siguiente reutiliza.
 
 ### Con rea-video instalado (opcional)
 
-`rea-video` (Apache-2.0, github.com/JuneYaooo/rea-video) hace un desglose más fino que la lista de planos de Syka: además de los cortes distingue fundidos, barridos y saltos dentro de una misma toma, y deja de cada plano el primer cuadro, el del medio y el último.
+El detector de Syka ya es un porte del de `rea-video` (Apache-2.0, github.com/JuneYaooo/rea-video). Lo que el programa original agrega es la detección de barridos y, de cada plano, el primer cuadro, el del medio y el último.
 
 Syka lo usa solo si la persona lo tiene instalado: `syka_reference_video` con `action: breakdown` y el `id` de una referencia analizada con `keepSource: true`. Devuelve los planos con el tipo de transición de cada uno, los tramos con voz y un storyboard. Corre sin modelo de visión y sin servicios pagos; tarda cerca de medio minuto por minuto de video.
 
