@@ -1,7 +1,7 @@
 {
   "version": 1,
   "engine": "diffusion",
-  "count": 28,
+  "count": 29,
   "skills": [
     {
       "name": "editor.md",
@@ -230,12 +230,21 @@
       "delivery": "bundled"
     },
     {
+      "name": "syka-video-recreate",
+      "title": "Recrear un video de referencia en Syka",
+      "category": "Referencias y recursos",
+      "path": "skills/syka-video-recreate/SKILL.md",
+      "description": "Recreate a reference video as a native editable Syka composition, shot by shot. Use when the person shares a video and asks to make one like it, copy its style, pacing, titles or transitions, or reverse-engineer how it was made. Builds a shot list from measured cuts, reads each transition closely, rebuilds layers natively and compares the result against the original.",
+      "sha256": "d7339e6729495e65e64e377602ebfbc6e39cf41c0dea9184cd823d27166c993d",
+      "delivery": "bundled"
+    },
+    {
       "name": "syka-video-references",
       "title": "Referencias de video en Syka",
       "category": "Referencias y recursos",
       "path": "skills/syka-video-references/SKILL.md",
       "description": "Analyze a local video or a public Instagram, TikTok, X or YouTube link as an editorial reference, with specific intent, timestamped visual evidence, optional audio and bounded temporary downloads.",
-      "sha256": "2c27b929752bb693d8f18106dcfabfb8da786061327050f67aa0f14e3b7c058e",
+      "sha256": "99f0a4bfa3e4809d6d9c5760f8b98c6ba0a122feaba3defa0efa763f95a44320",
       "delivery": "bundled"
     },
     {
