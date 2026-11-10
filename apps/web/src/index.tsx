@@ -9,6 +9,7 @@ import App from './app'
 import { initAnalytics } from './lib/analytics'
 import { restoreLastRoute } from './lib/persist-route'
 import { initializeAppearance } from './lib/appearance/controller'
+import { installWheelScale } from './lib/appearance-prefs'
 
 const disposeAppearance = initializeAppearance()
 if (import.meta.hot) import.meta.hot.dispose(disposeAppearance)
@@ -36,4 +37,5 @@ initAnalytics()
 
 const root = document.getElementById('root')
 
+installWheelScale()
 render(() => <App />, root!)

@@ -50,6 +50,25 @@ export function setUiScale(percent: number): void {
   window.dispatchEvent(new CustomEvent(CHANGED));
 }
 
+let wheelScale = false;
+/**
+ * Ctrl + wheel scales the interface, as Ctrl + and Ctrl − do. The canvas and the timeline keep their own
+ * Ctrl + wheel zoom: they take the event first, and one already taken is left alone.
+ */
+export function installWheelScale(): void {
+  if (wheelScale || typeof window === "undefined") return;
+  wheelScale = true;
+  let last = 0;
+  window.addEventListener("wheel", event => {
+    if (!event.ctrlKey || event.defaultPrevented || event.deltaY === 0) return;
+    event.preventDefault();
+    // A wheel notch arrives as several events: one step of the scale per notch.
+    if (event.timeStamp - last < 180) return;
+    last = event.timeStamp;
+    stepUiScale(event.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
+}
+
 let syncPause: (() => void) | undefined;
 /** Puts the prefs on <html>; call once at startup and after each change. */
 export function applyAppearancePrefs(): void {
