@@ -68,10 +68,14 @@ export class ReferenceVideos {
   });
  }
  private friendlyError(raw:string){return videoDownloadError(raw);}
- /** Seconds from the start of the range where the picture cuts, by ffmpeg's scene score; none when it cannot tell. */
+ /**
+  * Seconds from the start of the range where the picture cuts, by ffmpeg's scene score; none when it cannot tell.
+  * 0.2 was measured against rea-video on a 3-minute talking-head video with screen recordings: 24 of its 27 cuts
+  * and no false one (0.32 found 18; 0.1 added five false ones). It still misses dissolves and jump cuts.
+  */
  private async cuts(source:string,offset:number,duration:number):Promise<number[]>{
   try{
-   const out=await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-ss',String(offset),'-t',String(duration),'-i',source,'-an','-vf',"scale=320:-2,select='gt(scene,0.32)',metadata=print:file=-",'-f','null','-'],180000);
+   const out=await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-ss',String(offset),'-t',String(duration),'-i',source,'-an','-vf',"scale=320:-2,select='gt(scene,0.2)',metadata=print:file=-",'-f','null','-'],180000);
    return shotCuts([...out.matchAll(/pts_time:([\d.]+)/g)].map(match=>Number(match[1])),duration);
   }catch(error){if(this.cancelled)throw error;return []}
  }
