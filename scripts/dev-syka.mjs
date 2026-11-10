@@ -9,12 +9,13 @@ import { fileURLToPath } from 'node:url';
 import { get } from 'node:http';
 import { brandedElectron } from './branded-electron.mjs';
 import { backgroundServerEnvironment } from './lib/dev-server-env.mjs';
+import { withRust } from './lib/rust-env.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const runtime = process.env.SYKA_RUNTIME_ROOT || resolve(root, '..', '.runtime', 'diffusion');
 const port = Number(process.env.SYKA_DEV_PORT || 5188);
 const url = `http://localhost:${port}`;
-const env = { ...process.env, SYKA_DEV_RUN: '1', SYKA_RUNTIME_ROOT: runtime, SYKA_DEV_PORT: String(port), SYKA_DEV_URL: url,
+const env = { ...withRust({ ...process.env }), SYKA_DEV_RUN: '1', SYKA_RUNTIME_ROOT: runtime, SYKA_DEV_PORT: String(port), SYKA_DEV_URL: url,
   SYKA_MEDIA_ROOT: process.env.SYKA_MEDIA_ROOT || join(runtime, 'projects'),
   TEMP: join(runtime, 'temp'), TMP: join(runtime, 'temp'), SKIP_SIGN: '1',
   npm_config_cache: resolve(root, '..', '.runtime', 'npm-cache'), ELECTRON_CACHE: resolve(root, '..', '.runtime', 'electron-cache') };
