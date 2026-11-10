@@ -96,3 +96,20 @@ describe('video watch through the API', () => {
     expect(accountFailure('not logged into antigravity')).toMatch(/iniciá sesión/);
   });
 });
+
+describe('a video longer than one window', () => {
+  it('is merged from its consecutive windows, in order, keeping each summary and only the evidence of the frames returned', async () => {
+    const { mergeWatches } = await import('../src/host/video-watch');
+    const image = (ref: string) => ({ mediaType: 'image/jpeg' as const, data: '', ref });
+    const part = (inicio: number, fin: number, refs: string[], extra: Record<string, unknown> = {}) => ({ output: { video: { inicio, fin, audio: true }, mediciones: { cortes: [inicio + 1], silencios: [] },
+      vista: { via: 'api' }, resumen: `De ${inicio} a ${fin}`, notas: refs.map(ref => ({ observacion: ref })), evidencia: refs.map((ref, nota) => ({ nota, t: inicio, ref })), aviso: 'Notas de Gemini.', ...extra }, images: refs.map(image) });
+    const merged = mergeWatches([part(0, 1800, ['a', 'b']), part(1800, 3600, ['c']), { output: { video: { inicio: 3600, fin: 4000, audio: true }, mediciones: { cortes: [], silencios: [[3700, 3701]] }, vista: null, error: 'saturado' }, images: [] }]);
+    const out = merged.output as { video: { inicio: number; fin: number; duracion: number }; mediciones: { cortes: number[]; silencios: unknown[] }; tramos: { error?: string }[]; notas: unknown[]; evidencia: { nota: number; ref: string }[]; aviso: string; resumen: string };
+    expect(out.video).toMatchObject({ inicio: 0, fin: 4000, duracion: 4000 });
+    expect(out.mediciones).toEqual({ cortes: [1, 1801], silencios: [[3700, 3701]] });
+    expect(out.notas).toHaveLength(3); expect(out.evidencia.map(item => [item.nota, item.ref])).toEqual([[0, 'a'], [1, 'b'], [2, 'c']]);
+    expect(out.tramos).toHaveLength(3); expect(out.tramos[2]!.error).toBe('saturado');
+    expect(out.resumen).toBe('De 0 a 1800\n\nDe 1800 a 3600'); expect(out.aviso).toContain('3 tramos');
+    expect(merged.images.map(item => item.ref)).toEqual(['a', 'b', 'c']);
+  });
+});

@@ -24,7 +24,7 @@ vi.mock('node:child_process',()=>({spawn:vi.fn((binary:string,args:string[])=>{
   child.emit('close',0);
  }catch(e){child.emit('error',e)}});return child;
 })}));
-import {publicVideoUrl,ReferenceVideos,shotCuts,shotFrameTimes,type ReferenceManifest} from '../src/host/reference-video';
+import {publicVideoUrl,ReferenceVideos,referenceHeight,shotCuts,shotFrameTimes,findReaVideo,type ReferenceManifest} from '../src/host/reference-video';
 afterEach(()=>{calls.args=[];calls.mode='normal';calls.fullMetadataBytes=0;calls.scenes='';calls.chapters=undefined;vi.unstubAllEnvs()});
 describe('video reference lifecycle',()=>{
  it('accepts individual network links, drops tracking, and rejects lookalike/private/profile URLs',()=>{
@@ -43,15 +43,17 @@ describe('video reference lifecycle',()=>{
   await service.call({action:'analyze',source:local,focus:'Los textos',frames:2});expect(await readFile(local,'utf8')).toBe('original');
   const download=calls.args.find(args=>args.includes('--output'))!;expect(download).toContain('--ignore-config');expect(download).toContain('--no-cache-dir');expect(download).not.toContain('--cookies-from-browser');
  });
- it('cleans failed partial downloads and answers a long video with its outline instead of failing',async()=>{
+ it('cleans failed partial downloads and analyzes a long video whole, smaller, with its chapters',async()=>{
   const root=await mkdtemp(join(tmpdir(),'syka-reference-fail-')),service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
   calls.mode='fail';await expect(service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Texto'})).rejects.toThrow('sample failed');
   expect(await readdir(join(root,'03 Assets reutilizables/Referencias'))).toEqual([]);
+  // Twelve hours: no range is asked for; the picture gets smaller and the chapters travel with the evidence.
   calls.mode='long';calls.chapters=[{start_time:0,end_time:21,title:'Introducción'},{start_time:21,end_time:190,title:'Primer tema'},{title:'sin tiempos'}];calls.args=[];
-  const outline=(await service.call({action:'analyze',source:'https://youtu.be/BaW_jenozKc',focus:'Ritmo'})).output as {needsRange:boolean;duration:number;chapters:unknown[];note:string};
-  expect(outline).toMatchObject({needsRange:true,duration:43200,maxRangeSeconds:600,chapters:[{start:0,end:21,title:'Introducción'},{start:21,end:190,title:'Primer tema'}]});expect(outline.note).toContain('chapters');
-  // Nothing was downloaded and no evidence folder is left behind.
-  expect(calls.args.filter(a=>a.includes('--output'))).toHaveLength(0);expect(await readdir(join(root,'03 Assets reutilizables/Referencias'))).toEqual([]);
+  const m=(await service.call({action:'analyze',source:'https://youtu.be/BaW_jenozKc',focus:'Ritmo',frames:2})).output as ReferenceManifest;
+  expect(m.chapters).toEqual([{start:0,end:21,title:'Introducción'},{start:21,end:190,title:'Primer tema'}]);expect(m.frames).toHaveLength(2);
+  const download=calls.args.find(args=>args.includes('--output'))!;
+  expect(download[download.indexOf('--format')+1]).toContain('height<=480');expect(download[download.indexOf('--max-filesize')+1]).toBe('4G');expect(download).not.toContain('--download-sections');
+  expect(referenceHeight(600)).toBe(1080);expect(referenceHeight(601)).toBe(720);expect(referenceHeight(3601)).toBe(480);
  });
  it('bounds an initial inspection of a long video and never keeps its source or prepares audio',async()=>{
   const root=await mkdtemp(join(tmpdir(),'syka-reference-peek-')),service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
@@ -134,5 +136,20 @@ describe('video reference lifecycle',()=>{
   const fallback=(await service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Sin detector',frames:3})).output as ReferenceManifest;
   expect(fallback.shots).toBeUndefined();expect(fallback.frames).toHaveLength(3);
   await expect(service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Mal',sampling:'denso'})).rejects.toThrow('sampling');
+ });
+ it('finds rea-video only where the person has it and refuses a breakdown without it or without the kept video',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'syka-reference-rea-')),exe=process.platform==='win32'?'rea-video.exe':'rea-video';
+  expect(findReaVideo({PATH:root})).toBeUndefined();
+  const managed=join(root,'tools','rea-video','venv',process.platform==='win32'?'Scripts':'bin');await mkdir(managed,{recursive:true});await writeFile(join(managed,exe),'');
+  expect(findReaVideo({SYKA_RUNTIME_ROOT:root,PATH:''})).toBe(join(managed,exe));
+  expect(findReaVideo({SYKA_REA_VIDEO:join(managed,exe),PATH:''})).toBe(join(managed,exe));
+  expect(findReaVideo({SYKA_REA_VIDEO:'rea-video',PATH:''})).toBeUndefined();
+  const project=await mkdtemp(join(tmpdir(),'syka-reference-rea-project-'));
+  const without=new ReferenceVideos(project,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe',env:{PATH:''}});
+  const m=(await without.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Planos',frames:2})).output as ReferenceManifest;
+  vi.stubEnv('SYKA_RUNTIME_ROOT','');vi.stubEnv('SYKA_REA_VIDEO','');vi.stubEnv('PATH','');vi.stubEnv('Path','');
+  await expect(without.call({action:'breakdown',id:m.id})).rejects.toThrow('no está instalado');
+  const withIt=new ReferenceVideos(project,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe',reaVideo:join(managed,exe)});
+  await expect(withIt.call({action:'breakdown',id:m.id})).rejects.toThrow('keepSource');
  });
 });

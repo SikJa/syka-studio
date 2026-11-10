@@ -17,10 +17,10 @@ Leé sólo la fase necesaria. Las dependencias del índice son condicionales, nu
 
 Antes de desarmar nada, sabé qué se quiere copiar. «Hacé uno como este» puede ser el ritmo de cortes, los títulos, las transiciones, la estructura del guion o todo. Mirá primero (`syka_reference_video` con `initialInspection: true`) y preguntá con `syka_ask_user` qué partes importan y con qué material propio se va a rehacer. Si la persona ya lo dijo, no preguntes de nuevo.
 
-Elegí el alcance según la duración:
+No hay límite de duración: un video largo se baja entero con la imagen más chica y vuelve con todos sus planos y sus capítulos. Lo que sí tiene tope son las capturas que entran en una respuesta (24). Por eso, en un video largo:
 
-- **Hasta 10 minutos:** se analiza entero.
-- **Más de 10 minutos:** `syka_reference_video` sin `start`/`end` devuelve `needsRange` con la duración y los capítulos, sin descargar nada. Eso no es un error. Elegí los tramos que representan el formato (la apertura, un bloque típico, un cambio de tema, el cierre), analizalos por separado y decile a la persona qué tramos miraste y cuáles no. Para entender el video completo de una pasada usá `syka_video_watch` cuando esté habilitado.
+- **Mirar todo:** `syka_video_watch` con el enlace o el archivo, cuando esté habilitado. Gemini lo mira completo, en tramos de 30 minutos encadenados; cada tramo es un pedido sobre la clave de la persona, así que si sólo importa una parte pasá `start` y `end`.
+- **Elegir dónde mirar de cerca:** con los capítulos y la lista de planos, analizá los tramos que representan el formato (la apertura, un bloque típico, un cambio de tema, el cierre). Decile a la persona qué tramos miraste de cerca y cuáles no.
 
 ## Build
 
@@ -35,12 +35,12 @@ Trabajá en este orden. Cada paso deja evidencia que el siguiente reutiliza.
 
 ### Con rea-video instalado (opcional)
 
-`rea-video` (Apache-2.0, github.com/JuneYaooo/rea-video) hace un desglose más fino que la lista de planos de Syka: distingue fundidos, barridos y saltos de toma, separa voz y música, y estima para cada plano si fue filmado, generado, 3D, renderizado con código o captura de pantalla. Si en esta máquina responde `rea-video --help`, y sólo con un video local o conservado con `keepSource: true`, podés usarlo así:
+`rea-video` (Apache-2.0, github.com/JuneYaooo/rea-video) hace un desglose más fino que la lista de planos de Syka: además de los cortes distingue fundidos, barridos y saltos dentro de una misma toma, y deja de cada plano el primer cuadro, el del medio y el último.
 
-- `rea-video decompose <video> -o <carpeta dentro del proyecto> --no-vlm --lang en`: análisis determinista, sin servicios pagos. La primera vez descarga un modelo de separación de audio de unos 67 MB; avisale a la persona antes. `--no-stems` lo evita.
-- `rea-video summary <carpeta>/breakdown.json`: resumen compacto. `breakdown.json` trae por plano `start`, `end`, `transition_in` y la clasificación con su evidencia; `storyboard.jpg` y `shots/` traen las imágenes.
+Syka lo usa solo si la persona lo tiene instalado: `syka_reference_video` con `action: breakdown` y el `id` de una referencia analizada con `keepSource: true`. Devuelve los planos con el tipo de transición de cada uno, los tramos con voz y un storyboard. Corre sin modelo de visión y sin servicios pagos; tarda cerca de medio minuto por minuto de video.
 
-Usá ese desglose en lugar del paso 1 y como apoyo del paso 2. No uses `--vlm`, `remake-run` ni nada que llame a un servicio pago sin que la persona lo pida. Si no está instalado, seguí con las herramientas de Syka; no lo instales por tu cuenta.
+- Si responde que no está instalado, seguí con la lista de planos de Syka. No lo instales por tu cuenta ni se lo pidas a la persona como requisito.
+- Usá sus planos en lugar del paso 1. Sus etiquetas de «cómo fue hecho» cada plano (filmado, IA, render) no son confiables sin un modelo que mire: clasificá vos mirando las imágenes.
 
 ## Review
 

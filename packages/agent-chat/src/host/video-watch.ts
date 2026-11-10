@@ -22,7 +22,7 @@ import { killTree, which } from './env';
 
 export const VIDEO_WATCH_TOOL = {
   type: 'function' as const, name: 'syka_video_watch',
-  description: 'A Gemini model WATCHES a video in the project or a local path and returns timestamped notes, plus measured cuts and silences. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything. Use start/end for long videos.',
+  description: 'A Gemini model WATCHES a video and returns timestamped notes, plus measured cuts and silences. path is a file in the project, a local path, or a public YouTube, Instagram, TikTok or X link: a link is downloaded for the watch and its copy removed afterwards. There is no length limit: a video longer than 30 minutes is watched in consecutive 30-minute windows and merged, each window being its own request on the key of the person, so prefer start/end when only a part matters. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     path: { type: 'string' }, start: { type: 'number', minimum: 0 }, end: { type: 'number', minimum: 0 },
     modo: { type: 'string', enum: ['estilo', 'qa', 'contenido'] },
@@ -48,6 +48,28 @@ const MAX_WINDOW = 1800, MAX_PROXY_BYTES = 500_000_000, MAX_NOTES = 40, MAX_FRAM
 const MIN_FRAME_SPACING = 1, CUT_THRESHOLD = 4, MAX_CUTS = 200, MODEL_TIMEOUT = 600_000;
 const SLOW_FACTOR = 4, SLOW_MAX_SECONDS = 30;
 const SEVERIDADES = ['bloqueante', 'visible', 'menor', 'estilo'] as const;
+const MAX_MERGED_FRAMES = 12;
+
+/** One answer out of the consecutive windows of a long video: measurements and notes in order, each window's summary kept apart. */
+export function mergeWatches(parts: { output: unknown; images: ToolImage[] }[]): { output: unknown; images: ToolImage[] } {
+  type Part = { video: { inicio: number; fin: number; audio: boolean }; mediciones: { cortes: unknown[]; silencios: unknown[] }; vista?: unknown; resumen?: string; notas?: unknown[]; evidencia?: { nota: number; t: number; ref: string }[]; error?: string; aviso?: string };
+  const outs = parts.map(part => part.output as Part);
+  const images = parts.flatMap(part => part.images).slice(0, MAX_MERGED_FRAMES), kept = new Set(images.map(image => image.ref));
+  const notas: unknown[] = [], evidencia: { nota: number; t: number; ref: string }[] = [];
+  for (const out of outs) {
+    for (const item of out.evidencia ?? []) if (kept.has(item.ref)) evidencia.push({ ...item, nota: item.nota + notas.length });
+    notas.push(...(out.notas ?? []));
+  }
+  const first = outs[0]!, last = outs.at(-1)!;
+  return { output: {
+    video: { inicio: first.video.inicio, fin: last.video.fin, duracion: Math.round((last.video.fin - first.video.inicio) * 100) / 100, audio: first.video.audio },
+    mediciones: { cortes: outs.flatMap(out => out.mediciones.cortes), silencios: outs.flatMap(out => out.mediciones.silencios) },
+    vista: outs.find(out => out.vista)?.vista ?? null,
+    tramos: outs.map(out => ({ inicio: out.video.inicio, fin: out.video.fin, ...(out.resumen ? { resumen: out.resumen } : {}), ...(out.error ? { error: out.error } : {}) })),
+    resumen: outs.map(out => out.resumen).filter(Boolean).join('\n\n'), notas, evidencia,
+    aviso: `El video se miró en ${outs.length} tramos seguidos de hasta ${MAX_WINDOW / 60} minutos; cada tramo es un pedido aparte a Gemini. ${first.aviso ?? ''}`.trim(),
+  }, images };
+}
 
 const SCHEMA = { type: 'object', properties: {
   resumen: { type: 'string' },
@@ -262,11 +284,25 @@ export class VideoWatch {
     const dir = join(this.tools.env?.TEMP ?? tmpdir(), `syka-video-watch-${randomUUID()}`);
     try {
       await mkdir(dir, { recursive: true });
-      return await this.watch(source, args, modo, dir);
+      // Gemini takes one window per request; a longer video is watched window after window and merged.
+      const total = await this.seconds(source);
+      const start = typeof args.start === 'number' ? Math.min(Math.max(args.start, 0), total) : 0;
+      const end = typeof args.end === 'number' ? Math.min(args.end, total) : total;
+      if (end - start <= MAX_WINDOW) return await this.watch(source, args, modo, dir);
+      const parts: { output: unknown; images: ToolImage[] }[] = [];
+      for (let from = start; from < end - 0.5; from += MAX_WINDOW) parts.push(await this.watch(source, { ...args, start: from, end: Math.min(from + MAX_WINDOW, end) }, modo, dir));
+      return mergeWatches(parts);
     } finally {
       this.busy = false;
       await rm(dir, { recursive: true, force: true }).catch(() => undefined);
     }
+  }
+
+  private async seconds(source: string): Promise<number> {
+    const probe = await this.run(this.tools.ffprobe!, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'json', source]);
+    const total = Number((JSON.parse(probe.out || '{}') as { format?: { duration?: string } }).format?.duration);
+    if (probe.code !== 0 || !Number.isFinite(total) || total <= 0) throw Error('No se pudo leer ese archivo como video.');
+    return total;
   }
 
   private async watch(source: string, args: { start?: unknown; end?: unknown; pregunta?: unknown }, modo: Modo, dir: string) {

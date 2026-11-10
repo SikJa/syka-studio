@@ -21,7 +21,7 @@ import { AUDIO_ANALYSIS_TOOL, analyzeAudio } from './audio-analysis';
 import { SOUND_DESIGN_TOOLS, audioBalance, audioReview } from './sound-design';
 import { EARSHOT_LAUNCH_TOOL, createLaunchAudio } from './earshot-launch';
 import { EARSHOT_ANALYSIS_TOOL, optionalEarshotAnalysis } from './earshot-analysis';
-import {REFERENCE_VIDEO_TOOL,ReferenceVideos} from './reference-video';
+import {REFERENCE_VIDEO_TOOL,ReferenceVideos,publicVideoUrl,type ReferenceManifest} from './reference-video';
 import { TASK_GUIDANCE_TOOL, taskGuidance } from './task-guidance';
 import { DELIVERY_TOOL, projectDelivery } from './project-delivery';
 import { MUSIC_CREATE_TOOL, createMusic } from './music-create';
@@ -97,13 +97,30 @@ export class WorkspaceTools {
     }
     return result;
   }
+  /**
+   * syka_video_watch on a public link: the range is downloaded as a reference that keeps its file
+   * only for the watch, Gemini sees that file, and the copy is released afterwards.
+   */
+  private async watchVideo(raw:unknown):Promise<unknown>{
+    const args=raw&&typeof raw==='object'?raw as {path?:unknown;start?:unknown;end?:unknown}:{};
+    if(typeof args.path!=='string'||!publicVideoUrl(args.path))return this.watcher.call(raw);
+    const range={...(typeof args.start==='number'?{start:args.start}:{}),...(typeof args.end==='number'?{end:args.end}:{})};
+    const reference=await this.references.call({action:'analyze',source:args.path,focus:'Tramo descargado para syka_video_watch',frames:2,sampling:'uniform',keepSource:true,...range});
+    const manifest=reference.output as Partial<ReferenceManifest>;
+    if(!manifest.id||!manifest.sourcePath)return reference;
+    try{
+      // The downloaded file starts at the range, so the watch covers it from its own zero.
+      const result=await this.watcher.call({...args,path:manifest.sourcePath,start:undefined,end:undefined}) as {output:Record<string,unknown>;images?:unknown[]};
+      return{...result,output:{...result.output,...(manifest.chapters?{capitulos:manifest.chapters}:{}),origen:{enlace:manifest.source,referencia:manifest.id,inicioEnElOriginal:manifest.sourceStart??0,aviso:manifest.sourceStart?`Los tiempos de mediciones y notas cuentan desde el inicio del tramo descargado: sumales ${manifest.sourceStart} s para ubicarlos en el video original.`:'Los tiempos coinciden con los del video original.'}}};
+    }finally{await this.references.call({action:'release',id:manifest.id}).catch(()=>undefined);}
+  }
   private async execute(name:string,raw:unknown):Promise<unknown>{
     if(name==='syka_task_guidance')return taskGuidance(raw);
     if(name==='syka_receta')return recetaTool(this.cwd,this.docsDir,this.extraSkillsDir,raw);
     if(name==='syka_plan')return planTool(this.cwd,raw,this.extraSkillsDir);
     if(name==='syka_reglas')return reglasTool(this.extraSkillsDir,raw);
     if(name==='syka_reference_video')return this.references.call(raw);
-    if(name==='syka_video_watch')return this.watcher.call(raw);
+    if(name==='syka_video_watch')return this.watchVideo(raw);
     if (name === 'syka_remove_background') return backgroundRemovalService().call({ ...(raw as object), projectDir: this.cwd } as import('./background-removal').BackgroundRequest);
     if(!raw||typeof raw!=='object')throw Error('Tool arguments required');
     if(name==='syka_motion_review')return motionReview(this.cwd,raw,this.toolEnv?{env:this.toolEnv}:undefined);
