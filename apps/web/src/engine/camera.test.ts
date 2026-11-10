@@ -48,25 +48,26 @@ describe('editor fit target', () => {
 		harness.locked = false;
 	});
 
-	it('blocks all navigation commands and source writes while locked, then restores navigation', () => {
-		harness.active = {} as Entity;
+	it('a zoom command unlocks a locked view and acts; one with nothing to do leaves it locked', () => {
 		setCameraLocked(world, true);
 		expect(isCameraLocked(world)).toBe(true);
-		zoomBy(world, 1.25);
-		zoomTo(world, 0.5);
-		zoomToFit(world);
-		zoomToStageContent(world);
+		// Nothing selected: the command does nothing, so the view stays locked.
 		zoomToSelection(world);
-		expect(harness.focusContent).not.toHaveBeenCalled();
-		expect(harness.focusEntities).not.toHaveBeenCalled();
-		expect(harness.zoomCameraBy).not.toHaveBeenCalled();
-		expect(harness.setCameraZoom).not.toHaveBeenCalled();
+		expect(isCameraLocked(world)).toBe(true);
 		expect(harness.reportEdit).not.toHaveBeenCalled();
-		setCameraLocked(world, false);
+		harness.active = {} as Entity;
+		zoomBy(world, 1.25);
 		expect(isCameraLocked(world)).toBe(false);
-		zoomToFit(world);
-		expect(harness.focusEntities).toHaveBeenCalledWith(world, [harness.active]);
+		expect(harness.zoomCameraBy).toHaveBeenCalledWith(world, 1.25);
 		expect(harness.reportEdit).toHaveBeenCalledOnce();
+		for (const command of [() => zoomTo(world, 0.5), () => zoomToFit(world), () => zoomToStageContent(world)]) {
+			setCameraLocked(world, true);
+			command();
+			expect(isCameraLocked(world)).toBe(false);
+		}
+		expect(harness.setCameraZoom).toHaveBeenCalledWith(world, 0.5);
+		expect(harness.focusEntities).toHaveBeenCalledWith(world, [harness.active]);
+		expect(harness.focusContent).toHaveBeenCalled();
 	});
 
 	it('uses the current active scene even after switching scenes', () => {

@@ -10,40 +10,39 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useWorld } from "@diffusionstudio/koota-solid";
 import { useLayout } from "@/context/layout";
-import { useCameraLocked, useSelection, zoomBy, zoomTo, zoomToFit, zoomToSelection, zoomToStageContent } from "@/engine";
+import { useSelection, zoomBy, zoomTo, zoomToFit, zoomToSelection, zoomToStageContent } from "@/engine";
 
 export function ViewMenu() {
   const world = useWorld();
   const layout = useLayout();
   const { nodes } = useSelection();
-  const locked = useCameraLocked();
 
   const hasSelection = () => nodes().length > 0;
 
   return (
     <>
       <DropdownMenuGroup>
-        <DropdownMenuItem disabled={locked()} onSelect={() => zoomBy(world, 1.25)}>
+        <DropdownMenuItem onSelect={() => zoomBy(world, 1.25)}>
           Zoom in
           <DropdownMenuShortcut>⌘+</DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={locked()} onSelect={() => zoomBy(world, 0.8)}>
+        <DropdownMenuItem onSelect={() => zoomBy(world, 0.8)}>
           Zoom out
           <DropdownMenuShortcut>⌘-</DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={locked()} onSelect={() => zoomTo(world, 1)}>
+        <DropdownMenuItem onSelect={() => zoomTo(world, 1)}>
           Zoom to 100%
           <DropdownMenuShortcut>⌘0</DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={locked()} onSelect={() => zoomToFit(world)}>
+        <DropdownMenuItem onSelect={() => zoomToFit(world)}>
           Ajustar a escena activa
           <DropdownMenuShortcut>Ctrl+1</DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={locked()} onSelect={() => zoomToStageContent(world)}>
+        <DropdownMenuItem onSelect={() => zoomToStageContent(world)}>
           Ver todo el lienzo
         </DropdownMenuItem>
         <DropdownMenuItem
-          disabled={locked() || !hasSelection()}
+          disabled={!hasSelection()}
           onSelect={() => zoomToSelection(world)}
         >
           Zoom to selection

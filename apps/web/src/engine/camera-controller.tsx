@@ -7,6 +7,7 @@ import { useTrait, useWorld } from '@diffusionstudio/koota-solid';
 import { panCamera, setCamera, zoomCameraAt, getCamera, RenderSurface, getCameraMatrix, Root, Tool, ToolType } from '@diffusionstudio/runtime';
 import { useEditor } from './hooks/use-editor';
 import { useCameraLocked } from './hooks/use-camera';
+import { setCameraLocked } from './camera';
 
 import type { JSX } from 'solid-js';
 
@@ -78,7 +79,11 @@ export function CameraController(): JSX.Element {
 		// The page must not scroll and the browser must not run its own
 		// ctrl-wheel page zoom while the cursor is over the stage.
 		event.preventDefault();
-		if (locked()) return;
+		// Ctrl + wheel is a deliberate zoom and unlocks the view; a plain scroll stays blocked.
+		if (locked()) {
+			if (!event.ctrlKey && !event.metaKey) return;
+			setCameraLocked(world, false);
+		}
 
 		const scale = DELTA_MODE_SCALE[event.deltaMode] ?? 1;
 

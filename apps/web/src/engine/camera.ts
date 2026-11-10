@@ -28,23 +28,31 @@ function reportCamera(world: World): void {
 	getDocumentEditor(world).reportEdit(world.get(Root)!, 'camera', getCameraMatrix(world));
 }
 
+/**
+ * A zoom command is the person asking to move the view: it unlocks a locked view instead of
+ * doing nothing (the lock only keeps the preview fitted against accidental scroll and drag).
+ */
+function unlockForCommand(world: World): void {
+	if (isCameraLocked(world)) setCameraLocked(world, false);
+}
+
 /** Zooms around the center of the viewport: above 1 in, below 1 out. */
 export function zoomBy(world: World, factor: number): void {
-	if (isCameraLocked(world)) return;
+	unlockForCommand(world);
 	zoomCameraBy(world, factor);
 	reportCamera(world);
 }
 
 /** Zooms to an absolute scale, 1 being 100%. */
 export function zoomTo(world: World, scale: number): void {
-	if (isCameraLocked(world)) return;
+	unlockForCommand(world);
 	setCameraZoom(world, scale);
 	reportCamera(world);
 }
 
 /** Frame the scene being edited; other scenes must not shrink its preview. */
 export function zoomToFit(world: World): void {
-	if (isCameraLocked(world)) return;
+	unlockForCommand(world);
 	const active = getActiveEntity(world);
 	if (active) focusEntities(world, [active]);
 	else focusContent(world);
@@ -53,16 +61,16 @@ export function zoomToFit(world: World): void {
 
 /** Explicit overview of all scenes and loose stage objects. */
 export function zoomToStageContent(world: World): void {
-	if (isCameraLocked(world)) return;
+	unlockForCommand(world);
 	focusContent(world);
 	reportCamera(world);
 }
 
 /** Frames the selection, wherever on the stage it sits. */
 export function zoomToSelection(world: World): void {
-	if (isCameraLocked(world)) return;
 	const selected = getSelection(world);
 	if (!selected.length) return;
+	unlockForCommand(world);
 
 	focusEntities(world, selected);
 	reportCamera(world);

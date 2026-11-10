@@ -35,8 +35,7 @@ export function EditorZoomControl() {
               {...triggerProps}
               variant="link"
               aria-label={`Zoom del editor: ${zoomLabel()}`}
-              disabled={locked()}
-              title={locked() ? "Desbloqueá el lienzo para cambiar el zoom" : "Cambiar zoom del editor"}
+              title={locked() ? "Cambiar zoom del editor (desbloquea la vista)" : "Cambiar zoom del editor"}
               class="flex items-center gap-0 text-muted-foreground px-0 relative z-30"
               style="-webkit-app-region: no-drag;"
             >
