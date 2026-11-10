@@ -10,6 +10,8 @@ export const DEFAULT_APPEARANCE_PREFS: AppearancePrefs = { pointerCursors: true,
 export const APPEARANCE_PREFS_KEY = 'dspro.ui.appearance.v1';
 export const UI_SCALE_KEY = 'dspro.ui.scale';
 export const UI_SCALE_STEPS = [80, 90, 100, 110, 125, 150] as const;
+/** The same range main accepts (apps/desktop/src/ui-scale.ts). */
+export const UI_SCALE_MIN = 70, UI_SCALE_MAX = 175, UI_SCALE_WHEEL_STEP = 5;
 const CHANGED = 'syka:appearance-prefs';
 
 function storage(): Pick<Storage, 'getItem' | 'setItem'> | undefined {
@@ -33,15 +35,15 @@ export function onAppearancePrefsChange(listener: () => void): () => void {
 }
 
 export function uiScale(): number {
-  const percent = Number(storage()?.getItem(UI_SCALE_KEY));
-  return UI_SCALE_STEPS.includes(percent as (typeof UI_SCALE_STEPS)[number]) ? percent : 100;
+  const raw = storage()?.getItem(UI_SCALE_KEY), percent = Math.round(Number(raw));
+  return raw && Number.isFinite(percent) && percent >= UI_SCALE_MIN && percent <= UI_SCALE_MAX ? percent : 100;
 }
 
 /** One step larger (+1) or smaller (−1) of the interface scale; 0 goes back to 100%. */
 export function stepUiScale(direction: -1 | 0 | 1): void {
   if (direction === 0) return setUiScale(100);
-  const index = UI_SCALE_STEPS.indexOf(uiScale() as (typeof UI_SCALE_STEPS)[number]);
-  setUiScale(UI_SCALE_STEPS[Math.min(Math.max(index + direction, 0), UI_SCALE_STEPS.length - 1)]!);
+  const current = uiScale();
+  setUiScale((direction > 0 ? UI_SCALE_STEPS.find(step => step > current) : [...UI_SCALE_STEPS].reverse().find(step => step < current)) ?? current);
 }
 
 /** Main applies the zoom as soon as the preference is written. */
@@ -62,10 +64,11 @@ export function installWheelScale(): void {
   window.addEventListener("wheel", event => {
     if (!event.ctrlKey || event.defaultPrevented || event.deltaY === 0) return;
     event.preventDefault();
-    // A wheel notch arrives as several events: one step of the scale per notch.
-    if (event.timeStamp - last < 180) return;
+    // Small steps, one per frame at most: the window follows the wheel instead of jumping between the six presets.
+    if (event.timeStamp - last < 40) return;
     last = event.timeStamp;
-    stepUiScale(event.deltaY < 0 ? 1 : -1);
+    const next = Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, uiScale() + (event.deltaY < 0 ? UI_SCALE_WHEEL_STEP : -UI_SCALE_WHEEL_STEP)));
+    if (next !== uiScale()) setUiScale(next);
   }, { passive: false });
 }
 

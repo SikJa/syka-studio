@@ -57,7 +57,7 @@ function AppearanceOptions() {
     <SettingsGroup title="Organización del espacio">
       <Show when={isDesktop()}>
         <SettingsRow title="Escala de interfaz" description="Ajusta toda la app. También podés usar Ctrl +, Ctrl − y Ctrl 0.">
-          <SettingsSelect label="Escala de interfaz" value={String(scale())} options={UI_SCALE_STEPS.map(step => ({ value: String(step), label: `${step}%` }))}
+          <SettingsSelect label="Escala de interfaz" value={String(scale())} options={[...new Set([...UI_SCALE_STEPS, scale()])].sort((a, b) => a - b).map(step => ({ value: String(step), label: `${step}%` }))}
             onChange={value => setUiScale(Number(value))} />
         </SettingsRow>
       </Show>

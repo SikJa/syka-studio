@@ -107,10 +107,11 @@
 .syka-session-overlay {top:48px;}
 .syka-mirel-composer .agent-composer-context {cursor:pointer;gap:2px;height:28px;}
 .syka-mirel-composer .agent-composer-context > strong {min-width:20px;font-size:9px;}
-/* In the narrow chat the button sits at the left: the panel is centered on it, or its labels are cut by the edge (the base rule forces right:0). */
-.syka-agent-chat .syka-mirel-composer .agent-composer-context-popover {left:50% !important;right:auto !important;transform:translate(-50%,4px) scale(.985);transform-origin:bottom center;z-index:120;}
-.syka-agent-chat .syka-mirel-composer .agent-composer-context:hover .agent-composer-context-popover,.syka-agent-chat .syka-mirel-composer .agent-composer-context:focus-visible .agent-composer-context-popover,.syka-agent-chat .syka-mirel-composer .agent-composer-context-popover[data-open=true] {opacity:1;transform:translate(-50%,0) scale(1);}
-.syka-agent-chat .syka-mirel-composer .agent-composer-context[data-context-dismissed="true"] .agent-composer-context-popover {opacity:0;transform:translate(-50%,4px) scale(.985);}
+/* In the narrow chat the button sits at the left: the panel hangs from the composer and takes its width, so no edge of the chat cuts it (the base rule hangs it from the button with right:0). */
+.syka-agent-chat .syka-mirel-composer .agent-composer-context {position:static;}
+.syka-agent-chat .syka-mirel-composer .agent-composer-context-popover {left:0 !important;right:0 !important;width:auto !important;transform:translateY(4px) scale(.985);transform-origin:bottom center;z-index:120;}
+.syka-agent-chat .syka-mirel-composer .agent-composer-context:hover .agent-composer-context-popover,.syka-agent-chat .syka-mirel-composer .agent-composer-context:focus-visible .agent-composer-context-popover,.syka-agent-chat .syka-mirel-composer .agent-composer-context-popover[data-open=true] {opacity:1;transform:translateY(0) scale(1);}
+.syka-agent-chat .syka-mirel-composer .agent-composer-context[data-context-dismissed="true"] .agent-composer-context-popover {opacity:0;transform:translateY(4px) scale(.985);}
 
 /* Shared by Home and the editor; the model menu lives outside clipping panels. */
 .syka-mirel-composer {--text:var(--color-foreground);--text-soft:var(--color-muted-foreground);--muted:var(--color-muted-foreground);--muted-2:var(--color-muted-foreground);--line:var(--color-border);--line-strong:#444;--surface-active:#303033;--surface-hover:#303033;}
