@@ -5,6 +5,7 @@ import {chatInstructions, withAttachments} from '../src/host/harness';
 import {AUDIOVISUAL_CONTRACT} from '../src/host/audiovisual-contract';
 import {REFERENCE_LINK_INSTRUCTIONS} from '../src/host/reference-intent';
 import {TASK_MODULES} from '../src/host/task-modules';
+import {WORKSPACE_TOOLS} from '../src/host/workspace-tools';
 import {readTextSnapshot} from '../src/host/bounded-text';
 import {readBundledSkill} from '../src/host/skill-sections';
 
@@ -37,7 +38,8 @@ describe('progressive task guidance',()=>{
     // Raised from 13 000 for the gate and quoted-path rules found missing in a
     // real run, and for the recipe → plan method every new video follows.
     // 13.700 until 2026-11-10; the rule that says when a shared video calls for the video tools added about 620.
-    expect(instructions.length).toBeLessThan(14_400);expect(instructions).toContain('syka_reference_video');expect(instructions).toContain('syka_video_watch');expect(instructions).toContain('syka-video-recreate');
+    // The map of tools adds about 1.500: every tool named once is worth more than a shorter text that hides sixteen of them.
+    expect(instructions.length).toBeLessThan(16_000);expect(instructions).toContain('syka_reference_video');expect(instructions).toContain('syka_video_watch');expect(instructions).toContain('syka-video-recreate');
     const prompt=withAttachments('Usá la tipografía de este archivo',['C:/reference.png']);
     expect(prompt).toContain('C:/reference.png');
     expect(prompt).not.toContain(REFERENCE_LINK_INSTRUCTIONS);
@@ -108,5 +110,9 @@ describe('progressive task guidance',()=>{
     expect(await readFile(join(base,'SKILL.md'),'utf8')).toContain('GSAP sin 3D');
     for(const name of (await readdir(join(base,'blocks'))).filter(name=>name.endsWith('.tsx')))
       expect(await readFile(join(base,'blocks',name),'utf8'),name).not.toMatch(/force3D|translate3d|translateZ|will-change|willChange/);
+  });
+  it('names every workspace tool in the instructions, so none is left for the agent to discover alone',()=>{
+    const instructions=chatInstructions('PROJECT_ROOT',undefined,true);
+    expect((WORKSPACE_TOOLS as {name:string}[]).map(tool=>tool.name).filter(name=>!instructions.includes(name))).toEqual([]);
   });
 });
