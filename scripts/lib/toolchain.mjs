@@ -19,9 +19,9 @@ export const windowsTools = Object.freeze([
     url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-09-30-13-08/ffmpeg-n8.1.3-9-g29e619e767-win64-gpl-shared-8.1.zip',
     sha256: 'dfe81c3aa0a546ee81980b1b824486dd0fe0a1d452f00cb55135379a74be7bcf',
     prefix: 'ffmpeg-n8.1.3-9-g29e619e767-win64-gpl-shared-8.1', files: ['bin/ffmpeg.exe', 'bin/ffprobe.exe', 'LICENSE.txt'], license: 'GPL-3.0-or-later (separate upstream executables)' },
-  { id: 'yt-dlp', names: ['yt-dlp'], version: '2026.08.19', format: 'exe',
-    url: 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp.exe',
-    sha256: '66674953fe251b89f4d08c5f0e35e0728679bd67ab3d7d05c0562af101dd3e7a',
+  { id: 'yt-dlp', names: ['yt-dlp'], version: '2026.10.26', format: 'exe',
+    url: 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.10.26/yt-dlp.exe',
+    sha256: 'f5389d3698ecde4ef06f4e6b1ce0294fe9ac1396228c8990b8d3416d6d177a7d',
     prefix: '', files: ['yt-dlp.exe'], license: 'GPL-3.0-or-later (upstream standalone build)' },
 ]);
 export function childPath(root, part) {

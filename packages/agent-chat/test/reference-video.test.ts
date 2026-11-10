@@ -4,13 +4,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {EventEmitter} from 'node:events';
 import {PassThrough} from 'node:stream';
-const calls=vi.hoisted(()=>({args:[] as string[][],mode:'normal',fullMetadataBytes:0}));
+const calls=vi.hoisted(()=>({args:[] as string[][],mode:'normal',fullMetadataBytes:0,scenes:'',chapters:undefined as unknown}));
 vi.mock('node:child_process',()=>({spawn:vi.fn((binary:string,args:string[])=>{
  const child=Object.assign(new EventEmitter(),{stdout:new PassThrough(),stderr:new PassThrough(),pid:undefined,exitCode:null,kill:vi.fn()});
  calls.args.push(args);
  queueMicrotask(async()=>{try{
   if(binary==='download'&&(args.includes('--dump-single-json')||args.includes('--print'))){
-   const info:Record<string,unknown>={id:'test',title:'Una charla con ñandúes',duration:['long','huge'].includes(calls.mode)?43200:2};
+   const info:Record<string,unknown>={id:'test',title:'Una charla con ñandúes',duration:['long','huge'].includes(calls.mode)?43200:2,...(calls.chapters?{chapters:calls.chapters}:{})};
    if(calls.mode==='huge')info.formats=[{fragments:'x'.repeat(9*1024*1024)}];
    calls.fullMetadataBytes=Buffer.byteLength(JSON.stringify(info));
    if(calls.mode==='invalid-json')child.stdout.write('{"id":');
@@ -19,12 +19,13 @@ vi.mock('node:child_process',()=>({spawn:vi.fn((binary:string,args:string[])=>{
   }
   else if(binary==='download'){const path=args[args.indexOf('--output')+1]!.replace('%(ext)s','mp4');await writeFile(path,'downloaded');}
   else if(binary==='probe')child.stdout.write(JSON.stringify({format:{duration:2},streams:[{codec_type:'video'},{codec_type:'audio'}]}));
+  else if(binary==='ffmpeg'&&args.at(-1)==='-'){if(calls.mode==='no-scenes'){child.stderr.write('filter failed');child.emit('close',1);return;}child.stdout.write(calls.scenes)}
   else if(binary==='ffmpeg'){if(calls.mode==='fail'){child.stderr.write('sample failed');child.emit('close',1);return;}await writeFile(args.at(-1)!,Buffer.from('fixture'))}
   child.emit('close',0);
  }catch(e){child.emit('error',e)}});return child;
 })}));
-import {publicVideoUrl,ReferenceVideos,type ReferenceManifest} from '../src/host/reference-video';
-afterEach(()=>{calls.args=[];calls.mode='normal';calls.fullMetadataBytes=0;vi.unstubAllEnvs()});
+import {publicVideoUrl,ReferenceVideos,shotCuts,shotFrameTimes,type ReferenceManifest} from '../src/host/reference-video';
+afterEach(()=>{calls.args=[];calls.mode='normal';calls.fullMetadataBytes=0;calls.scenes='';calls.chapters=undefined;vi.unstubAllEnvs()});
 describe('video reference lifecycle',()=>{
  it('accepts individual network links, drops tracking, and rejects lookalike/private/profile URLs',()=>{
   expect(publicVideoUrl('https://www.instagram.com/p/DeK6sw9CbIT/?mdxt=token')?.url).toBe('https://www.instagram.com/p/DeK6sw9CbIT/');
@@ -42,12 +43,15 @@ describe('video reference lifecycle',()=>{
   await service.call({action:'analyze',source:local,focus:'Los textos',frames:2});expect(await readFile(local,'utf8')).toBe('original');
   const download=calls.args.find(args=>args.includes('--output'))!;expect(download).toContain('--ignore-config');expect(download).toContain('--no-cache-dir');expect(download).not.toContain('--cookies-from-browser');
  });
- it('cleans failed partial downloads and requires a range for long videos',async()=>{
+ it('cleans failed partial downloads and answers a long video with its outline instead of failing',async()=>{
   const root=await mkdtemp(join(tmpdir(),'syka-reference-fail-')),service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
   calls.mode='fail';await expect(service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Texto'})).rejects.toThrow('sample failed');
   expect(await readdir(join(root,'03 Assets reutilizables/Referencias'))).toEqual([]);
-  calls.mode='long';await expect(service.call({action:'analyze',source:'https://youtu.be/BaW_jenozKc',focus:'Ritmo'})).rejects.toThrow('Elegí el tramo');
-  expect(calls.args.filter(a=>a.includes('--output'))).toHaveLength(1);
+  calls.mode='long';calls.chapters=[{start_time:0,end_time:21,title:'Introducción'},{start_time:21,end_time:190,title:'Primer tema'},{title:'sin tiempos'}];calls.args=[];
+  const outline=(await service.call({action:'analyze',source:'https://youtu.be/BaW_jenozKc',focus:'Ritmo'})).output as {needsRange:boolean;duration:number;chapters:unknown[];note:string};
+  expect(outline).toMatchObject({needsRange:true,duration:43200,maxRangeSeconds:600,chapters:[{start:0,end:21,title:'Introducción'},{start:21,end:190,title:'Primer tema'}]});expect(outline.note).toContain('chapters');
+  // Nothing was downloaded and no evidence folder is left behind.
+  expect(calls.args.filter(a=>a.includes('--output'))).toHaveLength(0);expect(await readdir(join(root,'03 Assets reutilizables/Referencias'))).toEqual([]);
  });
  it('bounds an initial inspection of a long video and never keeps its source or prepares audio',async()=>{
   const root=await mkdtemp(join(tmpdir(),'syka-reference-peek-')),service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
@@ -104,5 +108,31 @@ describe('video reference lifecycle',()=>{
   const service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
   await service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Los textos',frames:2});
   expect(await readFile(join(folder,'download/partial'),'utf8')).toBe('waiting for the retention deadline');
+ });
+ it('keeps real cuts and places the frames inside the shots',()=>{
+  // Too close to an edge or to the previous cut is not a shot change.
+  expect(shotCuts([9.9,2,.1,2.2,6,NaN],10)).toEqual([2,6]);
+  // Three shots, three frames: the middle of each.
+  expect(shotFrameTimes([2,6],10,3)).toEqual([{time:1,shot:0},{time:4,shot:1},{time:8,shot:2}]);
+  // Spare frames go to the longest shots.
+  expect(shotFrameTimes([2],10,4).map(frame=>frame.shot)).toEqual([0,1,1,1]);
+  // More shots than frames: evenly spaced shots, first and last included.
+  expect(shotFrameTimes([1,2,3,4,5,6,7,8,9],10,4).map(frame=>frame.shot)).toEqual([0,3,6,9]);
+ });
+ it('lists the detected shots in the manifest, falls back to even samples and retries a dropped download',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'syka-reference-shots-')),service=new ReferenceVideos(root,{ytDlp:'download',ffmpeg:'ffmpeg',ffprobe:'probe'});
+  calls.scenes='frame:0 pts:1 pts_time:0.8\nlavfi.scene_score=0.61\nframe:1 pts:2 pts_time:1.4\nlavfi.scene_score=0.50\n';
+  const m=(await service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Ritmo de cortes',frames:3})).output as ReferenceManifest;
+  expect(m.shots).toEqual([{start:0,end:.8},{start:.8,end:1.4},{start:1.4,end:2}]);
+  expect(m.frames.map(frame=>frame.shot)).toEqual([0,1,2]);expect(m.frames.map(frame=>frame.time)).toEqual([.4,1.1,1.7]);expect(m.sampling).toContain('3 of 3 shots');
+  const download=calls.args.find(args=>args.includes('--output'))!;
+  expect(download[download.indexOf('--retries')+1]).toBe('3');expect(download[download.indexOf('--fragment-retries')+1]).toBe('3');
+  // Asked for even samples, or a detector that fails: the old uniform spread, with no shot list.
+  const uniform=(await service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Parejo',frames:3,sampling:'uniform'})).output as ReferenceManifest;
+  expect(uniform.shots).toBeUndefined();expect(uniform.frames.map(frame=>frame.time)).toEqual([0,.96,1.92]);
+  calls.mode='no-scenes';
+  const fallback=(await service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Sin detector',frames:3})).output as ReferenceManifest;
+  expect(fallback.shots).toBeUndefined();expect(fallback.frames).toHaveLength(3);
+  await expect(service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Mal',sampling:'denso'})).rejects.toThrow('sampling');
  });
 });

@@ -8,10 +8,10 @@ import {videoDownloadError} from './video-download-error';
 import {parseVideoToolJson, VideoToolOutput, YTDLP_METADATA_ARGS, YTDLP_FFMPEG_NETWORK_ARGS, youtubeSectionFormat} from './yt-dlp';
 import {addStorageJobOwner,createStorageJob,finishStorageJob,moveToStorageTrash,settleStorageOwners} from './storage-ledger';
 
-export const REFERENCE_VIDEO_TOOL={type:'function',name:'syka_reference_video',description:'Watch-style local evidence from a public Instagram, TikTok, X/Twitter, YouTube/Shorts URL or an existing local video. Briefly inspect representative frames before asking about an unspecified purpose; recommend a direction grounded in what you actually saw, then wait for syka_ask_user before deeper analysis or editing. For this initial pass set initialInspection: true; it clamps the excerpt to at most 20 seconds and four frames, without preparing audio or retaining the source. analyze downloads temporarily, returns timestamped frame images to vision and persists a small reference manifest in the project. The downloaded source is removed in finally; local originals are never deleted. includeAudio prepares a playable MP3 for requested speech/music analysis; use media_transcribe for real speech timestamps. keepSource is opt-in to retain an editable source when explicitly needed. Never insert music/video into the timeline without a preview and placement answer. Public only, no automatic cookies/login. Long sources require start/end (max 10 min). read reopens persisted evidence; release removes only the disposable source; dispose removes this reference evidence only if the user explicitly asks.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['analyze','read','release','dispose']},source:{type:'string'},initialInspection:{type:'boolean',description:'Bounded visual first look: up to 20 seconds from start (default 0), four frames, no prepared audio or retained source. Not an approved edit range.'},focus:{type:'string',description:'Specific inspection scope: a bounded initial visual inspection, or the aspect already specified by the user. An initial scope is not a chosen creative goal.'},id:{type:'string'},start:{type:'number',minimum:0},end:{type:'number',exclusiveMinimum:0},includeAudio:{type:'boolean'},keepSource:{type:'boolean'},frames:{type:'integer',minimum:2,maximum:24}},required:['action'],additionalProperties:false}};
-export const REFERENCE_VIDEO_INSTRUCTIONS='Video reference contract (persistent): for a bare video link or generic "analyze this", first briefly inspect real representative frames, then ALWAYS call syka_ask_user with observed context and a concrete recommended direction before deeper analysis or production. Reuse read evidence where available. For an initial pass set initialInspection: true and describe its visual scope in focus; the tool limits it to four frames and at most 20 seconds, clamped to duration; this sampling range is not an approved edit range. Do not transcribe an entire long video or retain its source just to formulate a question. Ask naturally what they want to achieve and what matters; voice, music, text, captions, motion and pacing are examples, not a closed intent filter. Read previous explicit answers so you do not ask again. With an explicit aspect use syka_reference_video, inspect EVERY returned image, and distinguish observed frames from unsampled intervals. For voice/subtitles transcribe its audioPath with media_transcribe, never infer words from images. For music show the returned playable audio preview for user listening. Do not claim to have heard or identified music unless the current provider actually receives and understands audio; transcription does not describe music. Before inserting music or source footage, show a preview and ask exactly where in the current composition to place it. analyze keeps frames/source URL/manifest so the reference is reopenable for weeks without retaining a downloaded video cache. keepSource only if a full source is explicitly needed for later editing; it then becomes a durable project asset. Public platforms can still reject anonymous downloads: report the actual error and offer a local upload or explicit connection, never borrow browser cookies or silently route through another account/service. No auto-export.';
+export const REFERENCE_VIDEO_TOOL={type:'function',name:'syka_reference_video',description:'Watch-style local evidence from a public Instagram, TikTok, X/Twitter, YouTube/Shorts URL or an existing local video. Briefly inspect representative frames before asking about an unspecified purpose; recommend a direction grounded in what you actually saw, then wait for syka_ask_user before deeper analysis or editing. For this initial pass set initialInspection: true; it clamps the excerpt to at most 20 seconds and four frames, without preparing audio or retaining the source. analyze downloads temporarily, returns timestamped frame images to vision and persists a small reference manifest in the project. The downloaded source is removed in finally; local originals are never deleted. includeAudio prepares a playable MP3 for requested speech/music analysis; use media_transcribe for real speech timestamps. keepSource is opt-in to retain an editable source when explicitly needed. Never insert music/video into the timeline without a preview and placement answer. Public only, no automatic cookies/login. A long source without start/end is not an error: it returns needsRange with the duration and the chapters, so you choose ranges (max 10 min each) and say which parts you did not see; for the whole video prefer syka_video_watch when it is available. Frames follow the detected shots (at least one per shot while they fit) and the manifest lists every shot with its times; sampling: "uniform" spreads them evenly instead. To copy a transition or an animated text, analyze again a range of a few seconds around that cut. read reopens persisted evidence; release removes only the disposable source; dispose removes this reference evidence only if the user explicitly asks.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['analyze','read','release','dispose']},source:{type:'string'},initialInspection:{type:'boolean',description:'Bounded visual first look: up to 20 seconds from start (default 0), four frames, no prepared audio or retained source. Not an approved edit range.'},focus:{type:'string',description:'Specific inspection scope: a bounded initial visual inspection, or the aspect already specified by the user. An initial scope is not a chosen creative goal.'},id:{type:'string'},start:{type:'number',minimum:0},end:{type:'number',exclusiveMinimum:0},includeAudio:{type:'boolean'},keepSource:{type:'boolean'},frames:{type:'integer',minimum:2,maximum:24},sampling:{type:'string',enum:['shots','uniform'],description:'shots (default): frames placed inside the detected shots, with the full shot list in the manifest. uniform: evenly spaced.'}},required:['action'],additionalProperties:false}};
+export const REFERENCE_VIDEO_INSTRUCTIONS='Video reference contract (persistent): for a bare video link or generic "analyze this", first briefly inspect real representative frames, then ALWAYS call syka_ask_user with observed context and a concrete recommended direction before deeper analysis or production. Reuse read evidence where available. For an initial pass set initialInspection: true and describe its visual scope in focus; the tool limits it to four frames and at most 20 seconds, clamped to duration; this sampling range is not an approved edit range. Do not transcribe an entire long video or retain its source just to formulate a question. Ask naturally what they want to achieve and what matters; voice, music, text, captions, motion and pacing are examples, not a closed intent filter. Read previous explicit answers so you do not ask again. With an explicit aspect use syka_reference_video, inspect EVERY returned image, and distinguish observed frames from unsampled intervals. The shots in the manifest are the real cuts of the analyzed range: build pacing from them, not from the frame times, and when a shot has no frame say it was not seen. needsRange means the video is long: pick ranges from its chapters instead of reporting a failure. For voice/subtitles transcribe its audioPath with media_transcribe, never infer words from images. For music show the returned playable audio preview for user listening. Do not claim to have heard or identified music unless the current provider actually receives and understands audio; transcription does not describe music. Before inserting music or source footage, show a preview and ask exactly where in the current composition to place it. analyze keeps frames/source URL/manifest so the reference is reopenable for weeks without retaining a downloaded video cache. keepSource only if a full source is explicitly needed for later editing; it then becomes a durable project asset. Public platforms can still reject anonymous downloads: report the actual error and offer a local upload or explicit connection, never borrow browser cookies or silently route through another account/service. No auto-export.';
 type Tools={ytDlp?:string;ffmpeg?:string;ffprobe?:string;node?:string;env?:Record<string,string>};
-export type ReferenceManifest={version:1;id:string;source:string;focus:string;createdAt:string;duration:number;sourceStart:number;frames:{path:string;time:number}[];audioPath?:string;sourcePath?:string;temporarySourceRemoved:boolean;sampling:string};
+export type ReferenceManifest={version:1;id:string;source:string;focus:string;createdAt:string;duration:number;sourceStart:number;frames:{path:string;time:number;shot?:number}[];shots?:{start:number;end:number}[];audioPath?:string;sourcePath?:string;temporarySourceRemoved:boolean;sampling:string};
 const within=(root:string,path:string)=>{const r=relative(root,path);return !!r&&!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep)};
 export function publicVideoUrl(raw:string):{url:string;platform:string}|null {
  try {const u=new URL(raw.trim());if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port)return null;
@@ -26,6 +26,25 @@ export function publicVideoUrl(raw:string):{url:string;platform:string}|null {
   return{url:u.toString(),platform};
  }catch{return null}
 }
+/** Cut times that are real shot changes: inside the range, in order and at least `gap` seconds apart. */
+export function shotCuts(times:number[],duration:number,gap=.4):number[]{
+ const cuts:number[]=[];
+ for(const time of [...times].filter(t=>Number.isFinite(t)&&t>=gap&&t<=duration-gap).sort((a,b)=>a-b))if(!cuts.length||time-cuts.at(-1)!>=gap)cuts.push(time);
+ return cuts;
+}
+/**
+ * Where to capture so every shot is seen while the frames last: one in the middle of each shot,
+ * the spare ones in the longest shots; with more shots than frames, evenly spaced shots.
+ */
+export function shotFrameTimes(cuts:number[],duration:number,count:number):{time:number;shot:number}[]{
+ const bounds=[0,...cuts,duration],shots=bounds.slice(0,-1).map((start,i)=>({start,length:bounds[i+1]!-start}));
+ const at=(shot:number,fraction:number)=>({time:Math.max(0,Math.min(duration-.08,shots[shot]!.start+shots[shot]!.length*fraction)),shot});
+ if(shots.length>=count)return Array.from({length:count},(_,k)=>at(count===1?0:Math.round(k*(shots.length-1)/(count-1)),.5));
+ const per=shots.map(()=>1);
+ for(let spare=count-shots.length;spare>0;spare--){let best=0;for(let i=1;i<shots.length;i++)if(shots[i]!.length/per[i]!>shots[best]!.length/per[best]!)best=i;per[best]!++;}
+ return shots.flatMap((_,i)=>Array.from({length:per[i]!},(_,k)=>at(i,(k+.5)/per[i]!)));
+}
+const round=(seconds:number)=>Math.round(seconds*1000)/1000;
 export class ReferenceVideos {
  private children=new Set<ReturnType<typeof spawn>>();
  private busy=false;
@@ -49,6 +68,13 @@ export class ReferenceVideos {
   });
  }
  private friendlyError(raw:string){return videoDownloadError(raw);}
+ /** Seconds from the start of the range where the picture cuts, by ffmpeg's scene score; none when it cannot tell. */
+ private async cuts(source:string,offset:number,duration:number):Promise<number[]>{
+  try{
+   const out=await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-ss',String(offset),'-t',String(duration),'-i',source,'-an','-vf',"scale=320:-2,select='gt(scene,0.32)',metadata=print:file=-",'-f','null','-'],180000);
+   return shotCuts([...out.matchAll(/pts_time:([\d.]+)/g)].map(match=>Number(match[1])),duration);
+  }catch(error){if(this.cancelled)throw error;return []}
+ }
  private async roots(){const root=await realpath(this.cwd),folder=join(root,'03 Assets reutilizables','Referencias');await mkdir(folder,{recursive:true});const actual=await realpath(folder);if(!within(root,actual))throw Error('La carpeta de referencias sale del proyecto.');await this.recoverDownloads(actual);return{root,folder:actual};}
  private async recoverDownloads(root:string){
   // Desktop retention belongs to StorageService, which honors the configured
@@ -69,10 +95,10 @@ export class ReferenceVideos {
   }
  }
  private async folder(id:string){if(!/^ref-[a-f0-9-]{36}$/.test(id))throw Error('ID de referencia inválido.');const {folder}=await this.roots(),path=join(folder,id);if((await lstat(path)).isSymbolicLink()||!within(folder,await realpath(path)))throw Error('Referencia fuera del proyecto.');return path;}
- private base(){return ['--encoding','utf-8','--ignore-config','--no-plugin-dirs','--no-remote-components','--no-playlist','--no-cache-dir','--no-warnings','--socket-timeout','15','--retries','1','--fragment-retries','1',...(this.tools.node?['--js-runtimes',`node:${this.tools.node}`]:[])];}
+ private base(){return ['--encoding','utf-8','--ignore-config','--no-plugin-dirs','--no-remote-components','--no-playlist','--no-cache-dir','--no-warnings','--socket-timeout','15','--retries','3','--fragment-retries','3',...(this.tools.node?['--js-runtimes',`node:${this.tools.node}`]:[])];}
  async call(raw:unknown):Promise<{output:unknown;images?:ToolImage[]}>{
   if(!raw||typeof raw!=='object')throw Error('Faltan los argumentos.');
-  const a=raw as {action?:string;source?:string;focus?:string;id?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean};
+  const a=raw as {action?:string;source?:string;focus?:string;id?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string};
   if(a.action==='analyze'){
    if(this.busy)throw Error('Ya se está analizando una referencia. Esperá a que termine.');this.busy=true;this.cancelled=false;
    try{return await this.analyze(a)}finally{this.busy=false}
@@ -90,7 +116,7 @@ export class ReferenceVideos {
   throw Error('Acción de referencia desconocida.');
  }
  private async images(m:ReferenceManifest,folder:string){const images:ToolImage[]=[];for(const frame of m.frames){const path=await realpath(frame.path);if(!within(folder,path))throw Error('Captura fuera de la referencia.');if((await stat(path)).size>512*1024)continue;images.push({mediaType:'image/jpeg',data:(await readFile(path)).toString('base64')});}return images;}
- private async analyze(a:{source?:string;focus?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean}){
+ private async analyze(a:{source?:string;focus?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string}):Promise<{output:unknown;images?:ToolImage[]}>{
   if(!a.source||!a.focus?.trim()||a.focus.length>1200)throw Error('Indicá el alcance de la inspección inicial o el aspecto pedido por el usuario.');
   const sourceInput=a.source;
   if(a.initialInspection!==undefined&&typeof a.initialInspection!=='boolean')throw Error('initialInspection debe ser booleano.');
@@ -107,7 +133,12 @@ export class ReferenceVideos {
     if(info.is_live||['is_live','is_upcoming','post_live'].includes(info.live_status))throw Error('Elegí un video terminado o un archivo local; no descargamos directos en curso.');
     const duration=Number(info.duration);
     if(a.initialInspection)a.end=Math.min(a.end??sourceStart+20,sourceStart+20,Number.isFinite(duration)&&duration>0?duration:Infinity);
-    if((!Number.isFinite(duration)||duration<=0||duration>600)&&a.end===undefined)throw Error('Elegí el tramo a analizar (inicio y final, hasta 10 minutos).');
+    if((!Number.isFinite(duration)||duration<=0)&&a.end===undefined)throw Error('Elegí el tramo a analizar (inicio y final, hasta 10 minutos).');
+    if(duration>600&&a.end===undefined){
+     const chapters=(Array.isArray(info.chapters)?info.chapters:[]).filter((c:any)=>c&&Number.isFinite(Number(c.start_time))&&Number.isFinite(Number(c.end_time))).slice(0,60).map((c:any)=>({start:Number(c.start_time),end:Number(c.end_time),title:String(c.title??'').slice(0,120)}));
+     await rm(evidence,{recursive:true}).catch(()=>{});
+     return{output:{needsRange:true,source:remote.url,title:typeof info.title==='string'?info.title.slice(0,200):undefined,duration,chapters,maxRangeSeconds:600,note:'Nothing was downloaded. Choose ranges of up to 10 minutes with start and end'+(chapters.length?', guided by the chapters':'')+'; tell the person which parts you looked at. For the whole video use syka_video_watch when it is available.'}};
+    }
     const end=a.end??duration;this.range(sourceStart,end,duration);
     const section=a.start!==undefined||a.end!==undefined,normalFormat='bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/best[ext=mp4][height<=1080]/best[height<=1080]';
     const format=remote.platform==='youtube'&&section?youtubeSectionFormat(normalFormat):normalFormat;
@@ -119,12 +150,17 @@ export class ReferenceVideos {
    const total=Number(probe.format?.duration);if(!Number.isFinite(total)||total<=0)throw Error('No se pudo leer la duración real.');
    const offset=downloaded?0:sourceStart,end=downloaded?total:(a.initialInspection?Math.min(a.end??total,sourceStart+20,total):(a.end??total));this.range(offset,end,total);
    const duration=end-offset,count=a.frames??12,frames:ReferenceManifest['frames']=[];
-   for(let i=0;i<count;i++){
-    const time=duration<.1?0:(duration-.08)*i/(count-1),path=join(evidence,`frame-${String(i).padStart(2,'0')}.jpg`);
+   if(a.sampling!==undefined&&a.sampling!=='shots'&&a.sampling!=='uniform')throw Error("sampling debe ser 'shots' o 'uniform'.");
+   // A first look stays cheap; otherwise the frames go where the shots are.
+   const cuts=a.initialInspection||a.sampling==='uniform'||duration<1?[]:await this.cuts(source,offset,duration);
+   const plan:{time:number;shot?:number}[]=cuts.length?shotFrameTimes(cuts,duration,count):Array.from({length:count},(_,i)=>({time:duration<.1?0:(duration-.08)*i/(count-1)}));
+   for(const [i,{time,shot}] of plan.entries()){
+    const path=join(evidence,`frame-${String(i).padStart(2,'0')}.jpg`);
     await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-n','-ss',String(offset+time),'-i',source,'-frames:v','1','-vf','scale=960:-2:force_original_aspect_ratio=decrease','-q:v','3',path],30000);
-    if(!(await stat(path)).size)throw Error('No se pudo extraer una captura.');frames.push({path,time:Math.round((sourceStart+time)*1000)/1000});
+    if(!(await stat(path)).size)throw Error('No se pudo extraer una captura.');frames.push({path,time:round(sourceStart+time),...(shot===undefined?{}:{shot})});
    }
-   const m:ReferenceManifest={version:1,id,source:remote?.url??source,focus:a.focus!.trim(),createdAt:new Date().toISOString(),duration,sourceStart,frames,temporarySourceRemoved:downloaded&&!a.keepSource,sampling:'Uniform samples at requested approximate seek times; not frame-exact or full motion coverage. View every frame; request a narrower interval for fast animation.'};
+   const bounds=[0,...cuts,duration],shots=cuts.length?bounds.slice(0,-1).map((start,i)=>({start:round(sourceStart+start),end:round(sourceStart+bounds[i+1]!)})):undefined;
+   const m:ReferenceManifest={version:1,id,source:remote?.url??source,focus:a.focus!.trim(),createdAt:new Date().toISOString(),duration,sourceStart,frames,...(shots?{shots}:{}),temporarySourceRemoved:downloaded&&!a.keepSource,sampling:shots?`${shots.length} shots detected by scene change (fades and cuts inside one take can be missed); frames sit in the middle of the shots named by their shot index, ${new Set(frames.map(f=>f.shot)).size} of ${shots.length} shots have a frame. Not full motion coverage: analyze a range of a few seconds around a cut to read a transition.`:'Uniform samples at requested approximate seek times; not frame-exact or full motion coverage. View every frame; request a narrower interval for fast animation.'};
    if(a.includeAudio&&probe.streams?.some((s:any)=>s.codec_type==='audio')){
     m.audioPath=join(evidence,'audio-preview.mp3');await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-n','-ss',String(offset),'-i',source,'-t',String(duration),'-map','0:a:0','-vn','-ar','48000','-c:a','libmp3lame','-b:a','192k',m.audioPath]);
    }
