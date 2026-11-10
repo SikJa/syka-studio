@@ -37,6 +37,13 @@ export function uiScale(): number {
   return UI_SCALE_STEPS.includes(percent as (typeof UI_SCALE_STEPS)[number]) ? percent : 100;
 }
 
+/** One step larger (+1) or smaller (−1) of the interface scale; 0 goes back to 100%. */
+export function stepUiScale(direction: -1 | 0 | 1): void {
+  if (direction === 0) return setUiScale(100);
+  const index = UI_SCALE_STEPS.indexOf(uiScale() as (typeof UI_SCALE_STEPS)[number]);
+  setUiScale(UI_SCALE_STEPS[Math.min(Math.max(index + direction, 0), UI_SCALE_STEPS.length - 1)]!);
+}
+
 /** Main applies the zoom as soon as the preference is written. */
 export function setUiScale(percent: number): void {
   try { storage()?.setItem(UI_SCALE_KEY, String(percent)); } catch { /* This session only. */ }

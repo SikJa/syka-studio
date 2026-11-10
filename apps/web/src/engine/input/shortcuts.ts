@@ -33,7 +33,7 @@ import {
 } from '@diffusionstudio/runtime';
 import { Not, Or } from 'koota';
 
-import { zoomBy, zoomTo, zoomToFit, zoomToSelection } from '../camera';
+import { zoomToFit, zoomToSelection } from '../camera';
 import { applyClipPaths, cancelClipPath } from '../clip-path';
 import { getDocumentEditor } from '../editor';
 import { groupSelection, ungroupSelection, unwrapSequenceSelection, wrapSelectionInScene, wrapSelectionInSequence } from '../group';
@@ -322,13 +322,6 @@ export function seekToTimelineEdge(world: World, edge: 'start' | 'end'): void {
 const seekTimelineEdge = (edge: 'start' | 'end') => (world: World): void =>
 	seekToTimelineEdge(world, edge);
 
-/** How much of the zoom a step takes, in or out. */
-const ZOOM_STEP = 1.25;
-
-const zoom = (factor: number) => (world: World): void => zoomBy(world, factor);
-
-const zoomActualSize = (world: World): void => zoomTo(world, 1);
-
 /**
  * Hides the selection, or brings it back once all of it is hidden — the same
  * property the eye in the layer list writes, one write per node.
@@ -477,10 +470,8 @@ const PRESSED_SHORTCUTS: readonly Shortcut[] = [
 	{ keys: ['x', 'mod'], action: cutSelection },
 	{ keys: ['h', 'mod', 'shift'], action: toggleSelectionHidden },
 	{ keys: ['a', 'mod'], action: selectAll },
-	{ keys: ['=', 'mod'], action: zoom(ZOOM_STEP) },
-	{ keys: ['+', 'mod'], action: zoom(ZOOM_STEP) },
-	{ keys: ['-', 'mod'], action: zoom(1 / ZOOM_STEP) },
-	{ keys: ['0', 'mod'], action: zoomActualSize },
+	// Ctrl + / Ctrl − / Ctrl 0 belong to the interface scale (the app menu): the canvas zooms with
+	// Ctrl + wheel, the Editor selector and the View menu.
 	{ keys: ['1', 'mod'], action: zoomToFit },
 	{ keys: ['2', 'mod'], action: zoomToSelection },
 	{ keys: ['v', '!mod'], action: selectTool(ToolType.MOVE) },

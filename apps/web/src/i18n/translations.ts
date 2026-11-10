@@ -10,6 +10,9 @@ export const sourceTranslations: readonly (readonly [string, string, string])[] 
   ...translations2,
 ];
 export const supplementalTranslations: readonly (readonly [string, string, string])[] = [
+  ['Agrandar interfaz', 'Larger interface', 'Aumentar interface'], ['Reducir interfaz', 'Smaller interface', 'Reduzir interface'], ['Interfaz al 100%', 'Interface at 100%', 'Interface em 100%'],
+  ['Acercar lienzo', 'Zoom canvas in', 'Aproximar a tela'], ['Alejar lienzo', 'Zoom canvas out', 'Afastar a tela'], ['Lienzo al 100%', 'Canvas at 100%', 'Tela em 100%'],
+  ['Zoom a la selección', 'Zoom to selection', 'Zoom na seleção'], ['Ctrl + rueda', 'Ctrl + wheel', 'Ctrl + roda'],
   ['Inicio', 'Home', 'Início'], ['Proyectos', 'Projects', 'Projetos'], ['Publicaciones', 'Publishing', 'Publicações'],
   ['Configuración', 'Settings', 'Configurações'], ['Perfil', 'Profile', 'Perfil'], ['General', 'General', 'Geral'],
   ['Apariencia', 'Appearance', 'Aparência'], ['Idioma', 'Language', 'Idioma'], ['Idioma de la interfaz', 'Interface language', 'Idioma da interface'],

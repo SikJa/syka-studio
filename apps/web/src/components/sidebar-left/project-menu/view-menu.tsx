@@ -11,6 +11,7 @@ import {
 import { useWorld } from "@diffusionstudio/koota-solid";
 import { useLayout } from "@/context/layout";
 import { useSelection, zoomBy, zoomTo, zoomToFit, zoomToSelection, zoomToStageContent } from "@/engine";
+import { stepUiScale } from '@/lib/appearance-prefs';
 
 export function ViewMenu() {
   const world = useWorld();
@@ -21,18 +22,34 @@ export function ViewMenu() {
 
   return (
     <>
+      {/* The whole app, chat included: the same scale as Settings › Apariencia. */}
+      <DropdownMenuGroup>
+        <DropdownMenuItem onSelect={() => stepUiScale(1)}>
+          Agrandar interfaz
+          <DropdownMenuShortcut>Ctrl +</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => stepUiScale(-1)}>
+          Reducir interfaz
+          <DropdownMenuShortcut>Ctrl −</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => stepUiScale(0)}>
+          Interfaz al 100%
+          <DropdownMenuShortcut>Ctrl 0</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      </DropdownMenuGroup>
+
+      <DropdownMenuSeparator />
+
       <DropdownMenuGroup>
         <DropdownMenuItem onSelect={() => zoomBy(world, 1.25)}>
-          Zoom in
-          <DropdownMenuShortcut>⌘+</DropdownMenuShortcut>
+          Acercar lienzo
+          <DropdownMenuShortcut>Ctrl + rueda</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => zoomBy(world, 0.8)}>
-          Zoom out
-          <DropdownMenuShortcut>⌘-</DropdownMenuShortcut>
+          Alejar lienzo
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => zoomTo(world, 1)}>
-          Zoom to 100%
-          <DropdownMenuShortcut>⌘0</DropdownMenuShortcut>
+          Lienzo al 100%
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => zoomToFit(world)}>
           Ajustar a escena activa
@@ -45,8 +62,8 @@ export function ViewMenu() {
           disabled={!hasSelection()}
           onSelect={() => zoomToSelection(world)}
         >
-          Zoom to selection
-          <DropdownMenuShortcut>⌘2</DropdownMenuShortcut>
+          Zoom a la selección
+          <DropdownMenuShortcut>Ctrl+2</DropdownMenuShortcut>
         </DropdownMenuItem>
       </DropdownMenuGroup>
 
