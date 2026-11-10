@@ -93,7 +93,11 @@ export function registerUpdates(window: () => BrowserWindow | null, filesBusy: (
       const demoDetail = request.locale === 'en' ? 'Local simulation: only this test window restarts. No update is installed.'
         : request.locale === 'pt-BR' ? 'Simulação local: apenas esta janela de teste reinicia. Nenhuma atualização é instalada.'
           : 'Simulación local: solo se reinicia esta ventana de prueba. No se instala una actualización.';
-      const options = { type: 'question' as const, title: text[0], message: text[1], detail: demo ? demoDetail : text[2],
+      // The official Setup has no window of its own and takes about a minute before Syka opens again.
+      const installerDetail = request.locale === 'en' ? 'The official installer runs without a window for about a minute and then opens Syka by itself. It installs to Syka\'s standard location; this copy is left as it is. Your projects and preferences are preserved.'
+        : request.locale === 'pt-BR' ? 'O instalador oficial roda sem janela por cerca de um minuto e depois abre o Syka sozinho. Ele instala no local padrão do Syka; esta cópia fica como está. Seus projetos e preferências são mantidos.'
+          : 'El instalador oficial trabaja sin ventana durante un minuto, más o menos, y después abre Syka solo. Instala en la ubicación estándar de Syka; esta copia queda como está. Tus proyectos y preferencias se conservan.';
+      const options = { type: 'question' as const, title: text[0], message: text[1], detail: demo ? demoDetail : controller.snapshot().installation === 'installer' ? installerDetail : text[2],
         buttons: [text[3], text[4]], defaultId: 1, cancelId: 1 };
       const target = window();
       const answer = target ? await dialog.showMessageBox(target, options) : await dialog.showMessageBox(options);
@@ -101,7 +105,7 @@ export function registerUpdates(window: () => BrowserWindow | null, filesBusy: (
         if (filesBusy() || await isAgentChatBusy()) throw Error('Empezó una tarea. Esperá a que termine antes de reiniciar.');
         // Squirrel closes the windows before quitting: they must not hide in the tray.
         markQuitting();
-        controller.install();
+        await controller.install();
       }
     }
     return decorate(controller.snapshot());

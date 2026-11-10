@@ -63,7 +63,16 @@ export function installerDownloader(tempDir: string, fetcher: typeof fetch = fet
   };
 }
 
-/** Starts the Setup on its own so it can replace this app after it quits. */
-export function launchInstaller(path: string): void {
-  spawn(path, [], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+/**
+ * Starts the Setup on its own so it can install after this app quits. Settles
+ * once Windows has really started it: a Setup that could not start (blocked by
+ * an antivirus, removed from the temp folder) must not close the app with
+ * nothing left to open.
+ */
+export function launchInstaller(path: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(path, [], { detached: true, stdio: 'ignore', windowsHide: false });
+    child.once('error', reject);
+    child.once('spawn', () => { child.unref(); resolve(); });
+  });
 }

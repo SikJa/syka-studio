@@ -44,7 +44,7 @@ export class UpdateController {
     version: string; repo: string; enabled: boolean; disabledReason?: string;
     externalInstaller?: boolean;
     /** Downloads and starts the official Setup when there is no Squirrel to update through. */
-    installer?: { download: InstallerDownload; launch(path: string): void; quit(): void };
+    installer?: { download: InstallerDownload; launch(path: string): void | Promise<void>; quit(): void };
     driver: UpdateDriver; loadRelease(): Promise<Release | null>;
     changed(state: UpdateState): void; now?: () => number;
   };
@@ -105,7 +105,9 @@ export class UpdateController {
         }
         const base = `https://github.com/${this.options.repo}/releases`;
         this.feedUrl = `${base}/download/${encodeURIComponent(tag)}`;
-        this.change({ phase: 'available', checkedAt, availableVersion: tag.replace(/^v/, ''), releaseUrl: `${base}/tag/${encodeURIComponent(tag)}` });
+        this.change({ phase: 'available', checkedAt, availableVersion: tag.replace(/^v/, ''), releaseUrl: `${base}/tag/${encodeURIComponent(tag)}`,
+          // A copy without Squirrel's Update.exe cannot replace itself: say where the new version will live.
+          message: this.options.externalInstaller ? 'Esta copia no se actualiza sola: se descarga el instalador oficial, que deja la versión nueva en la ubicación estándar de Syka y la abre desde ahí.' : undefined });
       }
     } catch (error) {
       this.change({ phase: 'error', message: error instanceof UpdateSourceError ? error.message : 'No se pudieron buscar actualizaciones. Revisá tu conexión y probá de nuevo.' });
@@ -150,13 +152,20 @@ export class UpdateController {
     return this.snapshot();
   }
 
-  install(): void {
+  install(): void | Promise<void> {
     if (this.stopped || this.state.phase !== 'ready') throw Error('La actualización todavía no está lista para instalar.');
     if (this.options.externalInstaller) {
       if (!this.installerPath || !this.options.installer) throw Error('El instalador todavía no está descargado.');
-      this.options.installer.launch(this.installerPath);
-      this.options.installer.quit();
-      return;
+      const installer = this.options.installer;
+      const started = installer.launch(this.installerPath);
+      if (!started) { installer.quit(); return; }
+      // The app closes only after the Setup has started; otherwise it stays open and says so.
+      return started.then(() => installer.quit(), () => {
+        this.installerPath = null;
+        const message = 'No se pudo abrir el instalador descargado. Syka sigue abierta: volvé a descargarlo o bajalo desde «Ver cambios».';
+        this.change({ phase: 'error', message });
+        throw Error(message);
+      });
     }
     this.options.driver.quitAndInstall();
   }

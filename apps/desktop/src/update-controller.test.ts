@@ -17,6 +17,19 @@ describe('Syka update lifecycle', () => {
     expect(()=>controller.download()).toThrow('instalador oficial');
     expect(driver.checkForUpdates).not.toHaveBeenCalled();controller.stop();
   });
+  it('keeps the app open and says so when the downloaded Setup cannot start',async()=>{
+    const {driver,changed}=setup();
+    const quit=vi.fn(),launch=vi.fn().mockRejectedValueOnce(new Error('EACCES')).mockResolvedValueOnce(undefined);
+    const controller=new UpdateController({version:'1.0.0',repo:'SikJa/syka-studio',enabled:true,externalInstaller:true,driver,changed,
+      installer:{download:async()=>'C:/tmp/Setup.exe',launch,quit},loadRelease:async()=>({tag_name:'v1.1.0',assets:[{name:'Syka-Studio-x64-Setup.exe'}]})});
+    expect(await controller.check()).toMatchObject({phase:'available',message:expect.stringContaining('no se actualiza sola')});
+    controller.download();await Promise.resolve();await Promise.resolve();
+    await expect(controller.install()).rejects.toThrow('No se pudo abrir el instalador');
+    expect(quit).not.toHaveBeenCalled();expect(controller.snapshot()).toMatchObject({phase:'error',availableVersion:'1.1.0'});
+    // The download can be repeated, and a Setup that starts closes the app.
+    controller.download();await Promise.resolve();await Promise.resolve();
+    await controller.install();expect(quit).toHaveBeenCalledTimes(1);controller.stop();
+  });
   it('downloads the official Setup without Squirrel, reports progress and starts it on install',async()=>{
     const {driver,changed}=setup();
     let progress:(fraction:number)=>void=()=>{};let finish:(path:string)=>void=()=>{};
