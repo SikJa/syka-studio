@@ -119,25 +119,41 @@ describe("shared source history", () => {
     await redoSourceEdit({ projectDir: dir }); expect(await contents()).toBe("semantic");
   });
 
-  it("refuses stale CAS and external changes without overwriting them", async () => {
+  it("refuses stale CAS, and adopts an external change as one undoable step", async () => {
     await commit("manual", "manual");
     await expect(commitSourceEdit({ projectDir: dir, filePath: file, before: initial, after: "stale", origin: "chat" })).rejects.toThrow(/changed/);
     await writeFile(file, "external editor");
-    await expect(getSourceHistoryStatus(dir)).rejects.toThrow(/outside shared history/);
-    await expect(undoSourceEdit({ projectDir: dir })).rejects.toThrow(/outside shared history/);
-    await expect(commit("overwrite", "manual")).rejects.toThrow(/outside shared history/);
+    expect(await getSourceHistoryStatus(dir)).toMatchObject({ canUndo: true, canRedo: false, undoLabel: "Cambio externo" });
     expect(await contents()).toBe("external editor");
+    // A second save by the same outside writer stays one step; a stale writer is still refused.
+    await writeFile(file, "external editor again");
+    await expect(commitSourceEdit({ projectDir: dir, filePath: file, before: "external editor", after: "stale", origin: "chat" })).rejects.toThrow(/changed since/);
+    await commit("after external", "manual");
+    const metadata = JSON.parse(await readFile(join(dir, ".syka/edit-history/journal.json"), "utf8"));
+    expect(metadata.entries.map((entry: { external?: boolean }) => entry.external === true)).toEqual([false, true, false]);
+    for (const expected of ["external editor again", "manual", initial]) { await undoSourceEdit({ projectDir: dir }); expect(await contents()).toBe(expected); }
+    for (const expected of ["manual", "external editor again", "after external"]) { await redoSourceEdit({ projectDir: dir }); expect(await contents()).toBe(expected); }
   });
 
-  it("handles chronology across different files and blocks external edits in another tracked file", async () => {
+  it("keeps working when a tracked source was deleted outside the journal", async () => {
+    const other = join(dir, "other.tsx"); await writeFile(other, "other before");
+    await commitSourceEdit({ projectDir: dir, filePath: other, before: "other before", after: "other after", origin: "chat" });
+    await unlink(other);
+    expect(await getSourceHistoryStatus(dir)).toMatchObject({ canUndo: true });
+    await commit("still saves", "manual");
+    expect(await contents()).toBe("still saves");
+  });
+
+  it("handles chronology across different files and drops redo when another tracked file changed outside", async () => {
     const other = join(dir, "otro 🧩.tsx"); await writeFile(other, "other before");
     await commit("index after", "manual");
     await commitSourceEdit({ projectDir: dir, filePath: other, before: "other before", after: "other after", origin: "chat" });
     await undoSourceEdit({ projectDir: dir }); expect(await readFile(other, "utf8")).toBe("other before");
     await undoSourceEdit({ projectDir: dir }); expect(await contents()).toBe(initial);
     await writeFile(other, "external other");
-    await expect(redoSourceEdit({ projectDir: dir })).rejects.toThrow(/outside shared history/);
-    expect(await contents()).toBe(initial);
+    expect((await redoSourceEdit({ projectDir: dir })).changed).toBe(false);
+    expect(await contents()).toBe(initial); expect(await readFile(other, "utf8")).toBe("external other");
+    await undoSourceEdit({ projectDir: dir }); expect(await readFile(other, "utf8")).toBe("other before");
   });
 
   it("checks snapshot integrity and refuses source/history junction escapes", async () => {

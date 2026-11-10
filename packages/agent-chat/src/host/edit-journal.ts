@@ -20,7 +20,9 @@ const pause = (ms: number): Promise<void> => new Promise(done => setTimeout(done
 const errorText = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
 type FileChange = { file: string; before: string; after: string };
-type Entry = FileChange & { id: string; files?: FileChange[]; origin: "manual" | "chat"; label: string; groupId?: string; createdAt: string; assetImport?: boolean };
+type Entry = FileChange & { id: string; files?: FileChange[]; origin: "manual" | "chat"; label: string; groupId?: string; createdAt: string; assetImport?: boolean;
+  /** Adopted from disk: an agent's own file tools or another editor wrote it, not this journal. */
+  external?: boolean };
 type State = { version: 1 | 2; revision: string; cursor: number; entries: Entry[]; heads: Record<string, string> };
 type Transfer = { file: string; from: string; to: string };
 type Pending = { version: 1; previousRevision: string; next: State; file: string; from: string; to: string }
@@ -242,6 +244,51 @@ async function checkHeads(store: Store, state: State, except?: string | Set<stri
   }
 }
 
+const EXTERNAL_LABEL = "Cambio externo";
+
+/**
+ * A tracked source that no longer matches its recorded head was written outside
+ * the journal: by an agent's own file tools, another editor, git. Refusing every
+ * later operation left the project without undo and without manual saves for
+ * good, so the change is adopted instead: what is on disk becomes the head and,
+ * when the previous bytes are still held, one undoable entry. Nothing on disk is
+ * written. Redo is dropped, since replaying it would overwrite the external change.
+ */
+async function adoptExternal(store: Store, state: State): Promise<State> {
+  let next: State | undefined;
+  for (const [file, expected] of Object.entries(state.heads)) {
+    let bytes: Buffer;
+    try { bytes = await readSource(await sourcePath(store.root, file)); }
+    catch (error) {
+      // Deleted or moved outside the journal: there is nothing left to compare.
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      next ??= { ...state, revision: randomUUID(), heads: { ...state.heads }, entries: [...state.entries] };
+      delete next.heads[file];
+      continue;
+    }
+    const actual = sha(bytes);
+    if (actual === expected) continue;
+    next ??= { ...state, revision: randomUUID(), heads: { ...state.heads }, entries: [...state.entries] };
+    next.heads[file] = actual;
+    await snapshot(store, actual, bytes);
+    // Without the earlier bytes the change cannot be undone; the head still moves on.
+    if (!await snapshot(store, expected).then(() => true, () => false)) continue;
+    next.entries = next.entries.slice(0, next.cursor);
+    const previous = next.entries.at(-1);
+    // An agent saving several times in a row is one step back, not one per save.
+    if (previous?.external && !previous.files && previous.file === file && previous.after === expected) {
+      next.entries[next.entries.length - 1] = { ...previous, after: actual };
+    } else {
+      next.entries.push({ id: randomUUID(), file, before: expected, after: actual, origin: "chat", label: EXTERNAL_LABEL, createdAt: new Date().toISOString(), external: true });
+      next.entries = next.entries.slice(-1000);
+    }
+    next.cursor = next.entries.length;
+  }
+  if (!next) return state;
+  await atomic(join(store.dir, "journal.json"), JSON.stringify(next));
+  return next;
+}
+
 async function recover(store: Store): Promise<State> {
   let state = await stateOf(store);
   const pending = await json<Pending>(store, "pending.json");
@@ -316,7 +363,7 @@ async function transactFiles(store: Store, state: State, next: State, transfers:
 
 export async function getSourceHistoryStatus(projectDir: string): Promise<SourceHistoryStatus> {
   const store = await openStore(projectDir);
-  return lock(store, async () => { const state = await recover(store); await checkHeads(store, state); return status(state); });
+  return lock(store, async () => status(await adoptExternal(store, await recover(store))));
 }
 
 export async function commitSourceEdit(options: CommitSourceEditOptions): Promise<SourceHistoryResult> {
@@ -326,8 +373,7 @@ export async function commitSourceEdit(options: CommitSourceEditOptions): Promis
   if (!["manual", "chat"].includes(options.origin)) throw new Error("Invalid edit origin");
   const store = await openStore(options.projectDir);
   return lock(store, async () => {
-    const state = await recover(store);
-    await checkHeads(store, state);
+    const state = await adoptExternal(store, await recover(store));
     const absolute = await sourcePath(store.root, options.filePath);
     const file = relative(store.root, absolute).split(sep).join("/");
     const previousHash = sha(before);
@@ -365,8 +411,7 @@ export async function commitSourceEdits(options: CommitSourceEditsOptions): Prom
   if (!['manual','chat'].includes(options.origin)) throw new Error('Invalid edit origin');
   const store = await openStore(options.projectDir);
   return lock(store, async () => {
-    const state = await recover(store);
-    await checkHeads(store, state);
+    const state = await adoptExternal(store, await recover(store));
     const changes: FileChange[] = [];
     const paths = new Set<string>();
     for (const change of options.changes) {
@@ -407,8 +452,7 @@ export async function commitSourceEdits(options: CommitSourceEditsOptions): Prom
 async function restore(options: RestoreSourceEditOptions, redo: boolean): Promise<SourceHistoryResult> {
   const store = await openStore(options.projectDir);
   return lock(store, async () => {
-    const state = await recover(store);
-    await checkHeads(store, state);
+    const state = await adoptExternal(store, await recover(store));
     const entry = state.entries[redo ? state.cursor : state.cursor - 1];
     if (!entry) return { ...status(state), changed: false };
     if (options.expectedEntryId && options.expectedEntryId !== entry.id) throw new Error("History changed: only the latest shared revision can be undone/redone");

@@ -76,11 +76,11 @@ describe('manual asset import and the shared undo journal', () => {
     await projectEditHistory(dir, 'undo'); await library.load(); expect(library.list()).toHaveLength(0);
     await library.dispose();
   });
-  it('preserves an externally changed manifest and reports the stale-history conflict', async () => {
+  it('adopts an externally changed manifest: one undo takes only the external change back', async () => {
     const library = new AssetLibrary(fsAdapter()); await library.import([join(media, 'uno.svg')], { recordHistory: true });
-    const file = join(dir, 'assets.yml'); const external = (await readFile(file, 'utf8')) + '\n# cambio externo\n'; await writeFile(file, external);
-    expect(await projectEditHistory(dir, 'undo')).toMatchObject({ ok: false });
-    expect(await readFile(file, 'utf8')).toBe(external); await library.dispose();
+    const file = join(dir, 'assets.yml'); const imported = await readFile(file, 'utf8'); await writeFile(file, imported + '\n# cambio externo\n');
+    expect(await projectEditHistory(dir, 'undo')).toMatchObject({ ok: true, changed: true });
+    expect(await readFile(file, 'utf8')).toBe(imported); await library.dispose();
   });
   it('preserves generation metadata written after import while undoing only the imported files', async () => {
     const library = new AssetLibrary(fsAdapter()); await library.import([media], { recordHistory: true, directory: true });

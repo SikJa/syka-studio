@@ -120,27 +120,32 @@ describe("desktop writes and shared journal", () => {
     expect(await projectEditHistory(dir, "redo")).toMatchObject({ ok: true, changed: true });
   });
 
-  it("returns an actionable external-edit conflict without changing the external source", async () => {
+  it("adopts an external edit: manual edits keep saving and undo steps back through it", async () => {
     await writeProject(dir, [{ kind: "set", source: video, props: { gain: 0.5 } }]);
-    const external = (await source()) + "// Guardado desde otro editor\n";
+    const saved = await source();
+    const external = saved + "// Guardado desde otro editor\n";
     await writeFile(file, external);
-    expect(await projectEditHistory(dir, "undo")).toMatchObject({ ok: false, error: expect.stringMatching(/outside shared history/) });
-    expect((await writeProject(dir, [{ kind: "set", source: video, props: { muted: true } }])).error).toMatch(/outside shared history/);
+    expect((await writeProject(dir, [{ kind: "set", source: video, props: { muted: true } }])).error).toBeUndefined();
+    expect(await source()).toContain("// Guardado desde otro editor");
+    expect(await projectEditHistory(dir, "undo")).toMatchObject({ ok: true, changed: true });
     expect(await source()).toBe(external);
+    expect(await projectEditHistory(dir, "undo")).toMatchObject({ ok: true, changed: true });
+    expect(await source()).toBe(saved);
   });
 
-  it("compiles a new unkeyed external element without stamping or resetting blocked undo", async () => {
+  it("compiles a new external element and keeps undo: one step back removes the external edit", async () => {
     await writeProject(dir, [{ kind: "set", source: video, props: { gain: 0.5 } }]);
-    const external = (await source()).replace("</scene>", "<text>Texto de otro editor</text></scene>");
+    const saved = await source();
+    const external = saved.replace("</scene>", "<text>Texto de otro editor</text></scene>");
     await writeFile(file, external);
     const compiled = await compileProject(dir);
-    expect(compiled).toMatchObject({ ok: true, warning: expect.stringMatching(/edición externa/) });
     if (!compiled.ok) throw new Error(compiled.error);
+    expect(compiled.warning).toBeUndefined();
     expect(compiled.code).toContain("Texto de otro editor");
-    expect(await source()).toBe(external);
-    expect(await projectEditHistory(dir, "undo")).toMatchObject({ ok: false, error: expect.stringMatching(/outside shared history/) });
-    expect((await metadata()).entries).toHaveLength(1);
-    expect(await source()).toBe(external);
+    expect(await source()).toContain("Texto de otro editor");
+    expect((await metadata()).entries).toHaveLength(2);
+    expect(await projectEditHistory(dir, "undo")).toMatchObject({ ok: true, changed: true });
+    expect(await source()).toBe(saved);
   }, 20_000); // Cold Babel/esbuild compilation of a real project can exceed 5s on Windows.
 
   it("ignores journal files but reports chat edits and source restored through undo", async () => {
