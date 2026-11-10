@@ -158,7 +158,11 @@ export class ClaudeCliHarness implements Harness {
         models: [...(this.models.length ? this.models : [{ id: "__cli_default__", label: "Predeterminado de Claude Code" }]), ...claudeProviderModels()],
         defaultModel: this.models.find(model => model.id === 'default')?.id ?? this.models[0]?.id ?? '__cli_default__',
         detail: this.models.length ? 'Modelos anunciados por Claude Code. La disponibilidad depende de tu cuenta.' : 'Sesión conectada. Claude Code no devolvió su catálogo; volvé a comprobar la conexión para actualizarlo.' };
-    } catch { return { ...base, status: "error", detail: "No se pudo verificar ejecutable y sesión de Claude Code. Revisá ruta, versión y perfil." }; }
+    } catch (error) {
+      // Whatever broke (a slow start, a busy disk, a half-written answer) may pass on the next check: the host tries again by itself.
+      if (process.env.SYKA_DEBUG_PROBE) console.error("[claude probe]", error);
+      return { ...base, status: "error", probeFailure: "transient", detail: "No se pudo verificar ejecutable y sesión de Claude Code. Revisá ruta, versión y perfil." };
+    }
   }
   async authenticate(env: HostEnv, methodId: string, signal: AbortSignal, hooks?: import('./harness').AuthHooks) {
     if (methodId !== "cli-login") throw Error("Método no soportado");
