@@ -102,3 +102,15 @@ describe('Claude fast mode', () => {
       .toEqual([{ id: 'opus', label: 'Opus 5.5', supportsFast: true }, { id: 'haiku', label: 'Haiku 4.5' }]);
   });
 });
+
+describe('models newer than the installed Claude Code', () => {
+  it('offers Fable 5.2 next to the fable alias, with its efforts, until the CLI lists it', () => {
+    const fable = { value: 'fable', displayName: 'Fable 5.1', supportsEffort: true, supportedEffortLevels: ['low', 'high'] };
+    expect(claudeModels([{ value: 'opus', displayName: 'Opus 5.5' }, fable]).map(model => model.id)).toEqual(['opus', 'claude-fable-5-2', 'fable']);
+    expect(claudeModels([fable])[0]).toEqual({ id: 'claude-fable-5-2', label: 'Fable 5.2', efforts: ['low', 'high'] });
+    // A CLI that already lists it, by id or as its alias, is left as it is; one without the family gets nothing.
+    expect(claudeModels([{ value: 'claude-fable-5-2', displayName: 'Fable 5.2' }, fable])).toHaveLength(2);
+    expect(claudeModels([{ value: 'fable', displayName: 'Fable 5.2' }])).toHaveLength(1);
+    expect(claudeModels([{ value: 'opus', displayName: 'Opus 5.5' }])).toHaveLength(1);
+  });
+});

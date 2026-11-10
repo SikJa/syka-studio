@@ -27,7 +27,25 @@ export function permissionFlags(policy: ApprovalPolicy): string[] {
 }
 
 export type ClaudeCliConfig = { id: "claude"; command: string; args?: string[]; profileDir: string };
+/**
+ * Models Claude Code runs by id before its own picker lists them: the catalog comes from the
+ * installed CLI, which only knows the models of its release. Each one is offered next to the
+ * alias of its family, with that alias's efforts, until the CLI lists it by itself.
+ */
+const NEWER_CLAUDE_MODELS = [{ id: 'claude-fable-5-2', label: 'Fable 5.2', family: 'fable' }] as const;
+
 export function claudeModels(raw: unknown): HarnessInfo['models'] {
+  const models = listedClaudeModels(raw);
+  for (const newer of NEWER_CLAUDE_MODELS) {
+    const index = models.findIndex(model => model.id === newer.family);
+    if (index < 0 || models.some(model => model.id === newer.id || model.label === newer.label)) continue;
+    const { efforts } = models[index]!;
+    models.splice(index, 0, { id: newer.id, label: newer.label, ...(efforts ? { efforts } : {}) });
+  }
+  return models;
+}
+
+function listedClaudeModels(raw: unknown): HarnessInfo['models'] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   return raw.flatMap(item => {

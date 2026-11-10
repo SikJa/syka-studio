@@ -108,7 +108,7 @@ export function antigravityWithAccounts(base: Harness, accounts: AccountRegistry
       }
       if (methodId !== ACCOUNT_LOGIN.id) throw Error('Método de conexión no soportado.');
       if (!server) throw Error('Falta el servidor oficial de Antigravity (agy_acp_server).');
-      hooks?.update({ phase: 'waiting', message: `Iniciá sesión con Google para la cuenta «${active.label}» en el navegador que se abrió.` });
+      hooks?.update({ phase: 'waiting', message: `Abriendo el servidor oficial de Antigravity para la cuenta «${active.label}». Tarda hasta un minuto en abrir el navegador; no hace falta volver a tocar.` });
       await signIn({ serverPath: server, home: active.dir, env: env.env, signal,
         onLink: url => hooks?.update({ phase: 'waiting', message: `Iniciá sesión con Google para la cuenta «${active.label}». Si el navegador no se abrió, usá el enlace.`, url }) });
     },
