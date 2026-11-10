@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { tempPathFor, replaceFileAtomic } from "./atomic";
 import { DapiServer } from "./dapi/server";
 import { projectSourceRevision } from './dapi/source-revision';
-import { agentChatEndpoint, deleteProjectChats, startAgentChat, stopAgentChat, isAgentChatBusy, pushAgentProviders, pushAgentVideoWatch, setAgentProviders, setAgentVideoWatch } from "./agent-chat";
+import { agentChatEndpoint, deleteProjectChats, releaseProjectSessions, startAgentChat, stopAgentChat, isAgentChatBusy, pushAgentProviders, pushAgentVideoWatch, setAgentProviders, setAgentVideoWatch } from "./agent-chat";
 import { deleteProjectWithCleanup } from './project-delete';
 import { agentNotice, allowedNoticeCommand, isNoticeWindow, registerNotifications, setNoticePreferences, stopNotifications, trustedNoticeUrl } from './notifications';
 import { cliStatus, installCli, uninstallCli } from "./cli-install";
@@ -86,6 +86,7 @@ import {
   writeConfig,
   writeManifest,
   writeProject,
+  projectIdOf,
 } from "./projects";
 import type { DeepLinkChannel } from "./main-channels";
 import type { LogEntry } from "@diffusionstudio/dapi";
@@ -588,7 +589,7 @@ if (squirrelLaunch) {
   mainBridge.handle(MAIN_CHANNELS.PROJECTS_RENAME, ({ dir, displayName, keepFolder }) => renameProject(dir, displayName, keepFolder === true));
   mainBridge.handle(MAIN_CHANNELS.PROJECTS_DUPLICATE, ({ dir }) => duplicateProject(dir));
   mainBridge.handle(MAIN_CHANNELS.PROJECTS_TRIAL, ({ dir }) => createProjectTrial(dir));
-  mainBridge.handle(MAIN_CHANNELS.PROJECTS_DELETE, ({ dir }) => deleteProjectWithCleanup(dir, {trash: deleteProject, cleanupChats: deleteProjectChats}));
+  mainBridge.handle(MAIN_CHANNELS.PROJECTS_DELETE, ({ dir }) => deleteProjectWithCleanup(dir, {trash: deleteProject, cleanupChats: deleteProjectChats, identify: projectIdOf, release: releaseProjectSessions}));
   mainBridge.handle(MAIN_CHANNELS.PROJECTS_COMPILE, ({ dir }) => compileProject(dir));
   mainBridge.handle(MAIN_CHANNELS.PROJECTS_SOURCE_REVISION, ({ dir }) => projectSourceRevision(dir));
   mainBridge.handle(MAIN_CHANNELS.PROJECTS_WRITE, ({ dir, edits, historyGroup }) => writeProject(dir, edits, historyGroup));

@@ -62,6 +62,7 @@ export type RunningAgentHost = {
   url: string;
   port: number;
   deleteChats(projectId: string): Promise<void>;
+  releaseProject(projectId: string): Promise<boolean>;
   stop(): Promise<void>;
 };
 
@@ -143,6 +144,7 @@ export async function createAgentHost(config: AgentHostConfig): Promise<RunningA
     deleteChats(projectId) {
       return agentHost.deleteChats(projectId);
     },
+    releaseProject: projectId => agentHost.releaseProject(projectId),
     async stop() {
       try { await agentHost.stop(); await server.close(); }
       finally { await stopCodeGraph(); }

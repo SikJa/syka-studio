@@ -859,6 +859,12 @@ export async function createProjectTrial(dir: string): Promise<ProjectInfo> {
   return trial;
 }
 
+/** The id recorded in the project's package.json ("" for none or an unreadable folder). */
+export async function projectIdOf(dir: string): Promise<string> {
+  if (typeof dir !== 'string' || !isAbsolute(dir)) return '';
+  return recordedId(await readPackage(resolve(dir)).catch(() => null));
+}
+
 /** Moves the folder to the trash; resolves with the id it had ("" for none), for what is kept outside it. */
 export async function deleteProject(dir: string): Promise<string> {
   if (typeof dir !== 'string' || !dir.trim() || !isAbsolute(dir)) throw new Error('La carpeta del proyecto debe ser una ruta absoluta.');

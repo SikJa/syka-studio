@@ -466,6 +466,20 @@ describe("agent chat end to end", () => {
     expect(existsSync(join(dir, "chats", kept))).toBe(true);
   });
 
+  it("releases the idle sessions of a project and keeps its chats usable", async () => {
+    const client = await connect();
+    const { chatId } = await client.request("turn.send", { ...PROJECT, text: "first", model: MODEL });
+    await follow(client, chatId).until(idle);
+
+    expect(await host.releaseProject(PROJECT.projectId)).toBe(true);
+    expect(await host.releaseProject("a-project-without-chats")).toBe(true);
+
+    // The chat is still there and its next message opens a session again.
+    expect((await client.request("chats.list", { projectId: PROJECT.projectId })).map((entry) => entry.id)).toContain(chatId);
+    await client.request("turn.send", { ...PROJECT, chatId, text: "second", model: MODEL });
+    await follow(client, chatId).until(idle);
+  });
+
   it("refuses a harness that is not ready", async () => {
     const client = await connect();
     fake.probeStatus = "not-installed";

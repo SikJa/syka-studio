@@ -72,11 +72,15 @@ function spawn(): void {
     proc.postMessage({ type: 'video-watch', ...videoWatch() });
   });
 
-  proc.on("message", (message: { type?: string; url?: string; message?: string; event?: AgentNoticeEvent; id?: string; error?: string; busy?: boolean }) => {
+  proc.on("message", (message: { type?: string; url?: string; message?: string; event?: AgentNoticeEvent; id?: string; error?: string; busy?: boolean; released?: boolean }) => {
     if (child !== proc) return;
     if (message?.type === 'activity.status' && message.id) {
       const pending = activityRequests.get(message.id);
       if (pending) { clearTimeout(pending.timer); activityRequests.delete(message.id); pending.resolve(message.busy !== false); }
+    }
+    if (message?.type === 'project.released' && message.id) {
+      const pending = releaseRequests.get(message.id);
+      if (pending) { clearTimeout(pending.timer); releaseRequests.delete(message.id); pending.resolve(message.released !== false); }
     }
     if (message?.type === 'notification.event' && message.event) options?.onNotice?.(message.event);
     if (message?.type === 'notification.answered' && message.id) {
@@ -146,6 +150,23 @@ export function answerAgentNotice(chatId: string, requestId: string, values: Rec
 }
 
 /** Best effort: a host that is down or restarting leaves the chats behind. They aren't trashed with the folder. */
+const releaseRequests = new Map<string, { resolve(released: boolean): void; timer: ReturnType<typeof setTimeout> }>();
+/**
+ * Asks the host to close the idle assistant sessions of a project before its folder goes to the
+ * trash: on Windows a process started in a folder keeps it from being moved. Resolves false
+ * while one of its chats is working; true when there was nothing to wait for.
+ */
+export function releaseProjectSessions(projectId: string): Promise<boolean> {
+  if (!projectId || !child || !endpoint) return Promise.resolve(true);
+  const id = randomUUID();
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { releaseRequests.delete(id); resolve(true); }, 8000);
+    releaseRequests.set(id, { resolve, timer });
+    try { child!.postMessage({ type: 'project.release', id, projectId }); }
+    catch { clearTimeout(timer); releaseRequests.delete(id); resolve(true); }
+  });
+}
+
 export function deleteProjectChats(projectId: string): void {
   if (projectId && endpoint) child?.postMessage({ type: "deleteProject", projectId });
 }
@@ -154,6 +175,8 @@ export function deleteProjectChats(projectId: string): void {
 export function stopAgentChat(): void {
   for (const pending of activityRequests.values()) { clearTimeout(pending.timer); pending.resolve(true); }
   activityRequests.clear();
+  for (const pending of releaseRequests.values()) { clearTimeout(pending.timer); pending.resolve(true); }
+  releaseRequests.clear();
   rejectAnswers();
   stopped = true;
   if (restartTimer) clearTimeout(restartTimer);

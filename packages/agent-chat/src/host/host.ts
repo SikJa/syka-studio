@@ -985,6 +985,25 @@ export class AgentHost {
     );
   }
 
+  /**
+   * Closes the idle sessions of a project, so no assistant process keeps its folder open when
+   * it goes to the trash. Resolves false, closing nothing, while one of its chats is working.
+   */
+  async releaseProject(projectId: string): Promise<boolean> {
+    const chats = [...this.chats.values()].filter((chat) => chat.meta.projectId === projectId);
+    if (chats.some((chat) => chat.turn)) return false;
+    await Promise.all(chats.map(async (chat) => {
+      if (chat.idleTimer) clearTimeout(chat.idleTimer);
+      chat.idleTimer = null;
+      const session = chat.session;
+      if (!session) return;
+      chat.session = null;
+      chat.sessionReason = 'idle';
+      await session.close().catch(() => {});
+    }));
+    return true;
+  }
+
   // ---------------------------------------------------------------------
   // Turns
 

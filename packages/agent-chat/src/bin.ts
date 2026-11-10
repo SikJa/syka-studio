@@ -25,6 +25,7 @@ type ProvidersMessage = { type: 'providers'; providers: HostProvider[] };
 type VideoWatchMessage = { type: 'video-watch'; apiKey?: unknown; account?: unknown };
 type StopMessage = { type: "stop" };
 type DeleteProjectMessage = { type: "deleteProject"; projectId: string };
+type ReleaseProjectMessage = { type: 'project.release'; id: string; projectId: string };
 type AnswerMessage = { type: 'notification.answer'; id: string; chatId: string; requestId: string; answers: Record<string, string[]>; attachments?: string[] };
 type ActivityMessage = { type: 'activity.status'; id: string };
 
@@ -70,7 +71,7 @@ async function main(): Promise<void> {
 
   if (parentPort) {
     parentPort.on("message", ({ data }) => {
-      const message = data as StartMessage | StopMessage | DeleteProjectMessage | AnswerMessage | ActivityMessage | ProvidersMessage | VideoWatchMessage;
+      const message = data as StartMessage | StopMessage | DeleteProjectMessage | ReleaseProjectMessage | AnswerMessage | ActivityMessage | ProvidersMessage | VideoWatchMessage;
       // Settings › Proveedores: main sends the configuration with its keys, in memory only.
       if (message?.type === 'video-watch') setVideoWatchAccess({ apiKey: typeof message.apiKey === 'string' ? message.apiKey : undefined, account: message.account === true });
       if (message?.type === 'providers') { setProviders(Array.isArray(message.providers) ? message.providers : []); running?.providersChanged(); }
@@ -82,6 +83,11 @@ async function main(): Promise<void> {
       }
       if (message?.type === "stop") void stop();
       if (message?.type === "deleteProject") running?.deleteChats(message.projectId);
+      if (message?.type === 'project.release') {
+        const reply = (released: boolean) => parentPort.postMessage({ type: 'project.released', id: message.id, released });
+        // No host running means no assistant session holds the folder.
+        if (!running) reply(true); else void running.releaseProject(message.projectId).then(reply, () => reply(true));
+      }
       if (message?.type !== "start") return;
       createAgentHost({ ...message.config, onNotice: event => parentPort.postMessage({ type: 'notification.event', event }), log: (line) => console.error(`[agent-chat] ${line}`) })
         .then((host) => {

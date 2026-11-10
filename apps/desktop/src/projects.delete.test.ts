@@ -95,4 +95,30 @@ describe('project deletion', () => {
     await expect(deleteProject(dir)).resolves.toBe('fixture-project-id');
     expect(native.trash).toHaveBeenCalledWith(resolve(dir));
   });
+  it('closes the assistant sessions of the project before the folder moves, then cleans its chats', async () => {
+    const dir=await fixture(), order: string[]=[];
+    native.trash.mockImplementation(async () => {order.push('trash');});
+    await deleteProjectWithCleanup(dir, {trash: deleteProject, cleanupChats: () => {order.push('chats');},
+      identify: async () => 'fixture-project-id', release: async id => {order.push(`release ${id}`);return true;}});
+    expect(order).toEqual(['release fixture-project-id', 'trash', 'chats']);
+  });
+  it('moves nothing while a chat of the project is working', async () => {
+    const dir=await fixture(), cleanupChats=vi.fn();
+    await expect(deleteProjectWithCleanup(dir, {trash: deleteProject, cleanupChats, identify: async () => 'fixture-project-id', release: async () => false}))
+      .rejects.toThrow('Esperá a que termine el turno');
+    expect(native.trash).not.toHaveBeenCalled();expect(cleanupChats).not.toHaveBeenCalled();
+  });
+  it('tries again while a closing process still holds the folder, and says what happened when it never lets go', async () => {
+    const dir=await fixture(), waits: number[]=[], wait=async (ms: number) => {waits.push(ms);};
+    native.trash.mockRejectedValueOnce(Object.assign(Error('locked'), {code: 'EBUSY'})).mockResolvedValueOnce(undefined);
+    await expect(deleteProjectWithCleanup(dir, {trash: deleteProject, cleanupChats: () => {}, wait})).resolves.toBeUndefined();
+    expect(native.trash).toHaveBeenCalledTimes(2);expect(waits).toEqual([400]);
+    native.trash.mockReset();native.trash.mockRejectedValue(Object.assign(Error('locked'), {code: 'EBUSY'}));waits.length=0;
+    await expect(deleteProjectWithCleanup(dir, {trash: deleteProject, cleanupChats: () => {}, wait})).rejects.toMatchObject({code: 'EBUSY', message: expect.stringContaining('No se borró nada')});
+    expect(native.trash).toHaveBeenCalledTimes(4);expect(waits).toEqual([400, 800, 1200]);
+    // A folder that is not a project is refused at once.
+    native.trash.mockReset();waits.length=0;
+    await expect(deleteProjectWithCleanup(join(root, 'missing'), {trash: deleteProject, cleanupChats: () => {}, wait})).rejects.toThrow('No encontramos un proyecto');
+    expect(waits).toEqual([]);
+  });
 });
