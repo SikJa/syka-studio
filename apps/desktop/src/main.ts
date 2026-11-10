@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { tempPathFor, replaceFileAtomic } from "./atomic";
 import { DapiServer } from "./dapi/server";
 import { projectSourceRevision } from './dapi/source-revision';
-import { agentChatEndpoint, deleteProjectChats, startAgentChat, stopAgentChat, isAgentChatBusy, pushAgentProviders, setAgentProviders } from "./agent-chat";
+import { agentChatEndpoint, deleteProjectChats, startAgentChat, stopAgentChat, isAgentChatBusy, pushAgentProviders, pushAgentVideoWatch, setAgentProviders, setAgentVideoWatch } from "./agent-chat";
 import { deleteProjectWithCleanup } from './project-delete';
 import { agentNotice, allowedNoticeCommand, isNoticeWindow, registerNotifications, setNoticePreferences, stopNotifications, trustedNoticeUrl } from './notifications';
 import { cliStatus, installCli, uninstallCli } from "./cli-install";
@@ -36,6 +36,7 @@ import { registerSykaResources } from "./syka-resources";
 import { registerDiagnostics } from "./diagnostics";
 import { registerSykaFonts } from "./syka-fonts";
 import { isGroqTranscribing, registerSykaGroq } from "./syka-groq";
+import { registerVideoWatchSettings } from "./syka-video-watch";
 import { registerCodexTranscription } from "./codex-transcribe";
 import { createLocalVoice } from "./local-voice/local-voice";
 import { registerLocalVoice } from "./local-voice/register";
@@ -250,6 +251,7 @@ const parakeet = new Parakeet({
   external: externalModels,
 });
 registerSykaGroq(mainBridge, localVoice, parakeet);
+setAgentVideoWatch(registerVideoWatchSettings(mainBridge, pushAgentVideoWatch));
 registerLocalVoice(mainBridge, localVoice, parakeet, async () => {
   const options: Electron.OpenDialogOptions = { title: "Carpeta con modelos de voz", properties: ["openDirectory"] };
   const result = await dialog.showOpenDialog(options);

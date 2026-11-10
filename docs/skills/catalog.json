@@ -99,7 +99,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-html-motion/SKILL.md",
       "description": "Animar gráficos, títulos, tarjetas, cifras, listas, código o interfaces con HTML y GSAP dentro de una caja <html> de Syka, sincronizados con el playhead para que preview, captura y export coincidan. Usar cuando el motion necesite layout de CSS, texto por letras o palabras (SplitText), SVG dibujado, contadores, clip-path, blur o 3D, o cuando se porte un bloque de HyperFrames u otra librería web.",
-      "sha256": "8e35d368cffa78dc671b46ecfac0ba5e8b2b06923a3d5c77bd4bbaa4791b8fd9",
+      "sha256": "661543baecb0539e6c56002fca5aac6a1cb42af9280add3e0210fc7653549c1e",
       "delivery": "bundled"
     },
     {
@@ -253,7 +253,7 @@
       "category": "Edición y revisión",
       "path": "skills/watch.md",
       "description": "Inspect only the evidence needed for the user's question. Syka's media analysis tools work without a Diffusion account. The source of each conclusion must be explicit.",
-      "sha256": "5197770a498e262d3bb5fe84b0f84d5bd2f363397904e6e2cb9fe32e49a83839",
+      "sha256": "74ddb5e25bedb521545965f160fde86ff432c46c80f3f7437ee2a7731af43924",
       "delivery": "bundled"
     }
   ]

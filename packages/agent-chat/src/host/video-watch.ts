@@ -1,0 +1,332 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+// A model watches a video and writes timestamped notes. Two routes, both the
+// person's own: a Gemini API key, which sends picture and sound, or their
+// Google account through the official Antigravity CLI, which only sees one
+// frame per second, so motion is slowed down for it. Neither is trusted for
+// timing or small text: cuts and silences are measured here, and every note
+// that matters comes back with its frame to be confirmed before anything
+// changes. The key lives in this process only; children never receive it.
+
+import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { request as httpsRequest } from 'node:https';
+import { mkdir, readFile, realpath, rm, stat } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { isAbsolute, join, resolve } from 'node:path';
+import type { ToolImage } from '../protocol';
+import { killTree, which } from './env';
+
+export const VIDEO_WATCH_TOOL = {
+  type: 'function' as const, name: 'syka_video_watch',
+  description: 'A Gemini model WATCHES a video in the project or a local path and returns timestamped notes, plus measured cuts and silences. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything. Use start/end for long videos.',
+  inputSchema: { type: 'object', additionalProperties: false, properties: {
+    path: { type: 'string' }, start: { type: 'number', minimum: 0 }, end: { type: 'number', minimum: 0 },
+    modo: { type: 'string', enum: ['estilo', 'qa', 'contenido'] },
+    pregunta: { type: 'string', maxLength: 600, description: 'What this analysis must answer, in the person\'s terms.' },
+  }, required: ['path', 'modo'] },
+};
+
+export type VideoWatchAccess = { apiKey?: string; account: boolean };
+let access: VideoWatchAccess = { account: false };
+/** Sent by the desktop app at start and whenever Settings change; held only in this process's memory. */
+export function setVideoWatchAccess(next: VideoWatchAccess): void { access = next; }
+
+type Modo = 'estilo' | 'qa' | 'contenido';
+export type Nota = { inicio: number; fin: number; tipo: string; severidad: 'bloqueante' | 'visible' | 'menor' | 'estilo'; observacion: string };
+type Vision = { resumen: string; notas: Nota[]; modelo: string; tokens?: number; saturados?: string[] };
+type Tools = { ffmpeg?: string; ffprobe?: string; env?: Record<string, string> };
+
+const API = 'https://generativelanguage.googleapis.com';
+// The newest first; another one is tried only when Google reports the model saturated.
+export const API_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash'];
+const ACCOUNT_MODEL = 'gemini-3.8-flash-medium';
+const MAX_WINDOW = 1800, MAX_PROXY_BYTES = 500_000_000, MAX_NOTES = 40, MAX_FRAMES = 6;
+const MIN_FRAME_SPACING = 1, CUT_THRESHOLD = 4, MAX_CUTS = 200, MODEL_TIMEOUT = 600_000;
+const SLOW_FACTOR = 4, SLOW_MAX_SECONDS = 30;
+const SEVERIDADES = ['bloqueante', 'visible', 'menor', 'estilo'] as const;
+
+const SCHEMA = { type: 'object', properties: {
+  resumen: { type: 'string' },
+  notas: { type: 'array', items: { type: 'object', properties: {
+    inicio: { type: 'number' }, fin: { type: 'number' }, tipo: { type: 'string' },
+    severidad: { type: 'string', enum: [...SEVERIDADES] }, observacion: { type: 'string' },
+  }, required: ['inicio', 'fin', 'tipo', 'severidad', 'observacion'] } },
+}, required: ['resumen', 'notas'] };
+
+const BRIEFS: Record<Modo, string> = {
+  estilo: 'Analizá este video para que otro editor pueda recrear su ESTILO, no su contenido: estructura y duración del gancho, ritmo de cortes, cómo entra cada texto (cuántas palabras, posición, tamaño, peso, colores, resaltados), imágenes y elementos, movimientos de cámara, transiciones (tipo, duración, easing), paleta y texturas, música y efectos de sonido si los oís. tipo: estructura, ritmo, texto, imagen, camara, transicion, color, sonido. severidad: estilo.',
+  qa: 'Revisá este video como un editor exigente antes de entregarlo. Listá SOLO problemas: texto cortado o fuera del cuadro, elementos que desaparecen de golpe, saltos o glitches, audio desincronizado o efectos fuera de lugar, caras o sujetos recortados, silencios raros, errores de ortografía, frames negros, tramos sin nada que mirar. tipo: texto, encuadre, glitch, audio, sincronia, ritmo.',
+  contenido: 'Actuá como editor. Listá con sus tiempos: repeticiones y arranques en falso con lo que se dice, muletillas y ruidos, ideas redundantes, tramos con la imagen quieta mientras se sigue hablando (no los marques para cortar: decí qué se dice y a qué zona del cuadro conviene acercarse), saltos accidentales y datos privados visibles. Si un texto no se lee con seguridad, decí que no se lee. tipo: repeticion, muletilla, ruido, redundancia, zoom, salto, privado.',
+};
+
+function prompt(modo: Modo, pregunta: string | undefined, seconds: number, slow: number, sound: boolean): string {
+  return [BRIEFS[modo], pregunta ? `Lo que importa en este análisis: ${pregunta}` : '',
+    sound ? '' : 'Este archivo llega sin sonido a propósito: no opines sobre el audio ni digas que no hay; si algo depende de escuchar, no lo incluyas.',
+    `El archivo dura ${seconds.toFixed(1)} s${slow > 1 ? `, ralentizado ${slow} veces a propósito para que se vea el movimiento` : ''}. inicio y fin van en segundos desde el principio del archivo, con un decimal. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`,
+  ].filter(Boolean).join('\n\n');
+}
+
+/** Scene changes from ffmpeg's scdet log, relative to the source. */
+export function parseCuts(log: string, offset: number): { t: number; score: number }[] {
+  const cuts = [...log.matchAll(/lavfi\.scd\.score: ([\d.]+), lavfi\.scd\.time: ([\d.]+)/g)]
+    .map(match => ({ t: Math.round((Number(match[2]) + offset) * 100) / 100, score: Number(match[1]) }));
+  return cuts.length <= MAX_CUTS ? cuts : cuts.sort((a, b) => b.score - a.score).slice(0, MAX_CUTS).sort((a, b) => a.t - b.t);
+}
+
+/** Silent stretches from ffmpeg's silencedetect log; one still open at the end closes with the window. */
+export function parseSilences(log: string, offset: number, end: number): { inicio: number; fin: number }[] {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const found: { inicio: number; fin: number }[] = [];
+  let open: number | null = null;
+  for (const match of log.matchAll(/silence_(start|end): (-?[\d.]+)/g)) {
+    const t = Math.max(Number(match[2]), 0) + offset;
+    if (match[1] === 'start') open = t;
+    else if (open !== null) { found.push({ inicio: round(open), fin: round(t) }); open = null; }
+  }
+  if (open !== null) found.push({ inicio: round(open), fin: round(end) });
+  return found;
+}
+
+/** Notes in source seconds: the slow-motion factor undone, kept inside the window, the serious ones first. */
+export function normalizeNotes(raw: unknown, start: number, end: number, slow: number): Nota[] {
+  if (!Array.isArray(raw)) return [];
+  const notes: Nota[] = [];
+  for (const row of raw as Record<string, unknown>[]) {
+    if (!row || typeof row.observacion !== 'string' || !row.observacion.trim() || typeof row.inicio !== 'number' || !Number.isFinite(row.inicio)) continue;
+    const place = (value: number) => Math.round(Math.min(Math.max(start + value / slow, start), end) * 100) / 100;
+    const inicio = place(row.inicio);
+    const fin = typeof row.fin === 'number' && Number.isFinite(row.fin) ? Math.max(place(row.fin), inicio) : inicio;
+    const severidad = SEVERIDADES.includes(row.severidad as Nota['severidad']) ? row.severidad as Nota['severidad'] : 'menor';
+    notes.push({ inicio, fin, tipo: typeof row.tipo === 'string' ? row.tipo.slice(0, 40) : 'otro', severidad, observacion: row.observacion.trim().slice(0, 600) });
+  }
+  return notes.sort((a, b) => SEVERIDADES.indexOf(a.severidad) - SEVERIDADES.indexOf(b.severidad) || a.inicio - b.inicio).slice(0, MAX_NOTES);
+}
+
+function parseAnswer(text: string): { resumen: string; notas: unknown } {
+  const json = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '');
+  const parsed = JSON.parse(json) as { resumen?: unknown; notas?: unknown };
+  return { resumen: typeof parsed.resumen === 'string' ? parsed.resumen.slice(0, 2000) : '', notas: parsed.notas };
+}
+
+export class ApiError extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status; } }
+
+async function google(url: string, key: string, init: RequestInit, timeout: number): Promise<Response> {
+  const response = await fetch(url, { ...init, redirect: 'error', headers: { ...init.headers, 'x-goog-api-key': key }, signal: AbortSignal.timeout(timeout) });
+  if (response.ok) return response;
+  const detail = await response.json().then((body: { error?: { message?: string } }) => body.error?.message ?? '').catch(() => '');
+  throw new ApiError(response.status, detail.replaceAll(key, '***').slice(0, 300));
+}
+
+function apiFailure(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 429) return `Gemini: se agotó la cuota de esta clave. El límite diario se reinicia a la medianoche del Pacífico. ${error.message}`;
+    if (error.status === 401 || error.status === 403) return `Gemini rechazó la clave: revisala en Ajustes. ${error.message}`;
+    return `Gemini respondió ${error.status}. ${error.message}`;
+  }
+  if (error instanceof Error && error.name === 'TimeoutError') return 'Gemini tardó demasiado. Probá con un tramo más corto.';
+  return `No se pudo completar el análisis con Gemini.${error instanceof Error && /^Gemini/.test(error.message) ? ` ${error.message}` : ''}`;
+}
+
+export type Post = (url: string, key: string, body: string, timeout: number) => Promise<unknown>;
+
+/** A model can think for minutes before its first byte, longer than fetch waits for headers. */
+const longPost: Post = (url, key, body, timeout) => new Promise((done, fail) => {
+  const request = httpsRequest(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'x-goog-api-key': key } }, response => {
+    const chunks: Buffer[] = [];
+    response.on('data', chunk => chunks.push(chunk as Buffer));
+    response.once('error', fail);
+    response.once('end', () => {
+      let parsed: { error?: { message?: string } } | undefined;
+      try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { /* Reported by status below. */ }
+      const status = response.statusCode ?? 0;
+      if (status >= 200 && status < 300) done(parsed);
+      else fail(new ApiError(status, (parsed?.error?.message ?? '').replaceAll(key, '***').slice(0, 300)));
+    });
+  });
+  request.setTimeout(timeout, () => request.destroy(Object.assign(Error('timeout'), { name: 'TimeoutError' })));
+  request.once('error', fail);
+  request.end(body);
+});
+
+/**
+ * Uploads the proxy, asks for structured notes and always removes the upload.
+ * Agentic processing is what lets the model follow short motion; the plain
+ * generateContent route samples one frame per second.
+ */
+export async function askGeminiApi(key: string, file: string, ask: string, post: Post = longPost): Promise<Vision & { text: string }> {
+  const bytes = await readFile(file);
+  const start = await google(`${API}/upload/v1beta/files`, key, { method: 'POST', body: JSON.stringify({ file: { display_name: 'syka-video-watch' } }), headers: {
+    'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start', 'X-Goog-Upload-Header-Content-Length': String(bytes.length), 'X-Goog-Upload-Header-Content-Type': 'video/mp4', 'Content-Type': 'application/json',
+  } }, 60_000);
+  const session = start.headers.get('x-goog-upload-url');
+  if (!session) throw Error('Gemini no devolvió una sesión de subida.');
+  const uploaded = await (await google(session, key, { method: 'POST', body: new Uint8Array(bytes), headers: { 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' } }, MODEL_TIMEOUT)).json() as { file: { name: string; uri: string; state?: string } };
+  const remote = uploaded.file;
+  try {
+    let state = remote.state;
+    for (const started = Date.now(); state === 'PROCESSING'; ) {
+      if (Date.now() - started > MODEL_TIMEOUT) throw Error('Gemini tardó demasiado en procesar el video.');
+      await new Promise(done => setTimeout(done, 2000));
+      state = (await (await google(`${API}/v1beta/${remote.name}`, key, {}, 30_000)).json() as { state?: string }).state;
+    }
+    if (state && state !== 'ACTIVE') throw Error('Gemini no pudo procesar el video.');
+    const saturados: string[] = [];
+    for (const modelo of API_MODELS) {
+      try {
+        const result = await post(`${API}/v1beta/interactions`, key, JSON.stringify({
+          model: modelo,
+          input: [{ type: 'video', uri: remote.uri, mime_type: 'video/mp4', processing: 'agentic' }, { type: 'text', text: ask }],
+          response_format: SCHEMA, response_mime_type: 'application/json',
+        }), MODEL_TIMEOUT) as { steps?: { type?: string; content?: { type?: string; text?: string }[] }[]; usage?: { total_tokens?: number } };
+        const text = (result.steps ?? []).filter(step => step.type === 'model_output').flatMap(step => step.content ?? []).filter(part => part.type === 'text').map(part => part.text ?? '').join('');
+        if (!text.trim()) throw Error('Gemini no devolvió notas.');
+        return { text, resumen: '', notas: [], modelo, tokens: result.usage?.total_tokens, ...(saturados.length ? { saturados } : {}) };
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 503) throw error;
+        saturados.push(modelo);
+      }
+    }
+    throw new ApiError(503, `Modelos saturados: ${saturados.join(', ')}. Google indica que suele ser temporal.`);
+  } finally {
+    await google(`${API}/v1beta/${remote.name}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
+  }
+}
+
+function accountCommand(env: Record<string, string>): string | undefined {
+  const file = process.platform === 'win32' ? 'agy.exe' : 'agy';
+  const managed = env.SYKA_CODEX_RUNTIME_DIR ? join(env.SYKA_CODEX_RUNTIME_DIR, '..', 'providers', 'antigravity-cli', file) : undefined;
+  return [env.SYKA_ANTIGRAVITY_PATH, managed].find(path => path && existsSync(path)) ?? which('agy', { env, extraDirs: [] }) ?? undefined;
+}
+
+export function accountFailure(diagnostics: string): string {
+  if (/quota|RESOURCE_EXHAUSTED|\b429\b/i.test(diagnostics)) return 'Gemini por tu cuenta de Google: se agotó la cuota por ahora.';
+  if (/not logged|not authenticated|unauthenticated|authentication required|sign[ -]?in/i.test(diagnostics)) return 'Gemini por tu cuenta de Google: iniciá sesión en Antigravity desde Ajustes › Proveedores.';
+  return 'Gemini por tu cuenta de Google no confirmó el análisis.';
+}
+
+export class VideoWatch {
+  private readonly children = new Set<ChildProcess>();
+  private busy = false;
+  private closed = false;
+  private readonly cwd: string;
+  private readonly tools: Tools;
+  constructor(cwd: string, tools: Tools) { this.cwd = cwd; this.tools = tools; }
+  async close() { this.closed = true; await Promise.allSettled([...this.children].map(child => killTree(child))); }
+
+  private run(binary: string, args: string[], options: { cwd?: string; timeout?: number; env?: Record<string, string> } = {}): Promise<{ code: number | null; out: string; err: string }> {
+    return new Promise((done, fail) => {
+      if (this.closed) { fail(Error('Análisis cancelado.')); return; }
+      const child = spawn(binary, args, { cwd: options.cwd, env: options.env ?? this.tools.env, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+      this.children.add(child);
+      let out = '', err = '';
+      const timer = setTimeout(() => void killTree(child), options.timeout ?? 300_000);
+      child.stdout!.setEncoding('utf8'); child.stderr!.setEncoding('utf8');
+      child.stdout!.on('data', chunk => { out = (out + chunk).slice(-8_000_000); });
+      child.stderr!.on('data', chunk => { err = (err + chunk).slice(-4_000_000); });
+      child.once('error', error => { clearTimeout(timer); this.children.delete(child); fail(error); });
+      child.once('close', code => { clearTimeout(timer); this.children.delete(child); done({ code, out, err }); });
+    });
+  }
+
+  private async ffmpeg(args: string[]) {
+    const result = await this.run(this.tools.ffmpeg!, ['-nostdin', '-hide_banner', ...args]);
+    if (result.code !== 0) throw Error('FFmpeg no pudo procesar el video.');
+    return result.err;
+  }
+
+  private async askAccount(command: string, dir: string, ask: string): Promise<Vision & { text: string }> {
+    const request = `Abrí proxy.mp4 de esta carpeta con tu herramienta de lectura de archivos. No ejecutes comandos.\n\n${ask}`;
+    const result = await this.run(command, ['-p', request, '--model', ACCOUNT_MODEL, '--output-format', 'stream-json', '--json-schema', JSON.stringify(SCHEMA)], { cwd: dir, timeout: MODEL_TIMEOUT });
+    let final: { status?: string; response?: unknown; usage?: { total_tokens?: number } } | undefined;
+    for (const line of result.out.split(/\r?\n/)) {
+      try { const message = JSON.parse(line) as { event?: string; result?: typeof final }; if (message.event === 'result') final = message.result; } catch { /* Not an event line. */ }
+    }
+    if (final?.status !== 'SUCCESS' || typeof final.response !== 'string') throw Error(accountFailure(result.err));
+    return { text: final.response, resumen: '', notas: [], modelo: ACCOUNT_MODEL, tokens: final.usage?.total_tokens };
+  }
+
+  async call(raw: unknown): Promise<{ output: unknown; images: ToolImage[] }> {
+    if (this.busy) throw Error('Ya hay un análisis de video en curso.');
+    if (!this.tools.ffmpeg || !this.tools.ffprobe) throw Error('Falta FFmpeg o FFprobe para analizar el video.');
+    const args = (raw ?? {}) as { path?: unknown; start?: unknown; end?: unknown; modo?: unknown; pregunta?: unknown };
+    if (typeof args.path !== 'string' || !args.path.trim()) throw Error('Indicá la ruta del video.');
+    if (args.modo !== 'estilo' && args.modo !== 'qa' && args.modo !== 'contenido') throw Error('modo: estilo, qa o contenido.');
+    const modo: Modo = args.modo;
+    const source = await realpath(isAbsolute(args.path) ? args.path : resolve(this.cwd, args.path)).catch(() => { throw Error(`No encuentro el video en ${args.path}.`); });
+    if (!(await stat(source)).isFile()) throw Error(`${args.path} no es un archivo.`);
+    this.busy = true;
+    const dir = join(this.tools.env?.TEMP ?? tmpdir(), `syka-video-watch-${randomUUID()}`);
+    try {
+      await mkdir(dir, { recursive: true });
+      return await this.watch(source, args, modo, dir);
+    } finally {
+      this.busy = false;
+      await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  }
+
+  private async watch(source: string, args: { start?: unknown; end?: unknown; pregunta?: unknown }, modo: Modo, dir: string) {
+    const probe = await this.run(this.tools.ffprobe!, ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type', '-of', 'json', source]);
+    const info = JSON.parse(probe.out || '{}') as { format?: { duration?: string }; streams?: { codec_type?: string }[] };
+    const total = Number(info.format?.duration);
+    if (probe.code !== 0 || !Number.isFinite(total) || total <= 0 || !info.streams?.some(stream => stream.codec_type === 'video')) throw Error('No se pudo leer ese archivo como video.');
+    const start = typeof args.start === 'number' ? Math.min(Math.max(args.start, 0), total) : 0;
+    const end = typeof args.end === 'number' ? Math.min(args.end, total) : total;
+    if (end <= start) throw Error('El tramo pedido está vacío.');
+    if (end - start > MAX_WINDOW) throw Error(`Analizá tramos de hasta ${MAX_WINDOW / 60} minutos con start y end.`);
+    const seconds = end - start, audio = info.streams.some(stream => stream.codec_type === 'audio');
+    const window = ['-ss', String(start), '-t', String(seconds), '-i', source];
+
+    const cutsLog = await this.ffmpeg([...window, '-an', '-vf', `scale=640:-2,scdet=threshold=${CUT_THRESHOLD}`, '-f', 'null', '-']);
+    const silenceLog = audio ? await this.ffmpeg([...window, '-vn', '-af', 'silencedetect=noise=-35dB:d=0.4', '-f', 'null', '-']) : '';
+    const mediciones = { cortes: parseCuts(cutsLog, start), silencios: parseSilences(silenceLog, start, end) };
+    const video = { inicio: start, fin: end, duracion: Math.round(seconds * 100) / 100, audio };
+
+    const { apiKey } = access;
+    const command = !apiKey && access.account ? accountCommand(this.tools.env ?? {}) : undefined;
+    if (!apiKey && !command) return { output: { video, mediciones, vista: null, aviso: access.account
+      ? 'No se encontró Antigravity CLI. Se devolvieron solo las mediciones locales.'
+      : 'El análisis con Gemini no está activado: la persona puede cargar una clave o activar su cuenta de Google en Ajustes › Análisis de video. Se devolvieron solo las mediciones locales.' }, images: [] };
+
+    const slow = !apiKey && modo !== 'contenido' && seconds <= SLOW_MAX_SECONDS ? SLOW_FACTOR : 1;
+    const proxy = join(dir, 'proxy.mp4');
+    await this.ffmpeg(['-y', ...window, '-vf', `${slow > 1 ? `setpts=${slow}*PTS,` : ''}scale=-2:'min(720,ih)'`, '-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
+      ...(apiKey && audio ? ['-c:a', 'aac', '-b:a', '96k'] : ['-an']), '-movflags', '+faststart', proxy]);
+    if ((await stat(proxy)).size > MAX_PROXY_BYTES) throw Error('El tramo es demasiado pesado: analizá uno más corto con start y end.');
+
+    const ask = prompt(modo, typeof args.pregunta === 'string' ? args.pregunta.slice(0, 600) : undefined, seconds * slow, slow, Boolean(apiKey && audio));
+    let vision: Vision & { text: string };
+    try {
+      vision = apiKey ? await askGeminiApi(apiKey, proxy, ask) : await this.askAccount(command!, dir, ask);
+    } catch (error) {
+      return { output: { video, mediciones, vista: null, error: apiKey ? apiFailure(error) : error instanceof Error ? error.message : 'No se pudo analizar.', aviso: 'No se reintentó ni se cambió de ruta. Las mediciones locales son válidas.' }, images: [] };
+    }
+
+    let answer: ReturnType<typeof parseAnswer>;
+    try { answer = parseAnswer(vision.text); }
+    catch { return { output: { video, mediciones, vista: null, error: 'Gemini respondió en un formato que no se pudo leer.' }, images: [] }; }
+    const notas = normalizeNotes(answer.notas, start, end, slow);
+
+    const images: ToolImage[] = [], evidencia: { nota: number; t: number; ref: string }[] = [];
+    const shown: number[] = [];
+    for (const [index, nota] of notas.entries()) {
+      const t = Math.min(nota.inicio + Math.min((nota.fin - nota.inicio) / 2, 0.5), Math.max(total - 0.05, 0));
+      if (shown.length >= MAX_FRAMES || shown.some(other => Math.abs(other - t) < MIN_FRAME_SPACING)) continue;
+      shown.push(t);
+      const file = join(dir, `nota-${index}.jpg`);
+      await this.ffmpeg(['-y', '-ss', String(t), '-i', source, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=960:-2', '-q:v', '4', file]).catch(() => undefined);
+      if (!existsSync(file)) continue;
+      const ref = `nota-${index}-${t.toFixed(2)}s`;
+      images.push({ mediaType: 'image/jpeg', data: (await readFile(file)).toString('base64'), ref });
+      evidencia.push({ nota: index, t: Math.round(t * 100) / 100, ref });
+    }
+    return { output: { video, mediciones,
+      vista: { via: apiKey ? 'api' : 'cuenta', modelo: vision.modelo, audio: Boolean(apiKey && audio), camaraLenta: slow, ...(vision.tokens ? { tokens: vision.tokens } : {}), ...(vision.saturados ? { saturados: vision.saturados } : {}) },
+      resumen: answer.resumen, notas, evidencia,
+      aviso: 'Notas de Gemini, no mediciones. Confirmá cada una en su imagen antes de tocar nada; los textos chicos y los tiempos pueden estar mal. Para cortar usá mediciones.' }, images };
+  }
+}

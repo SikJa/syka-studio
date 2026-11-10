@@ -98,6 +98,7 @@ export const MAIN_CHANNELS = {
   CLI_UNINSTALL: "cli:uninstall",
   SYKA_AGENT_SETTINGS: "syka-agent:settings",
   SYKA_PROVIDERS: "syka:providers",
+  SYKA_VIDEO_WATCH: "syka-video-watch:settings",
   SYKA_GROQ_STATUS: "syka-groq:status",
   SYKA_GROQ_SET_KEY: "syka-groq:set-key",
   SYKA_GROQ_TRANSCRIBE: "syka-groq:transcribe",
@@ -401,6 +402,7 @@ export type MainRequestMap = {
   [MAIN_CHANNELS.SYKA_VIDEO_IMPORT]: { request: import('./video-import/types').VideoImportRequest; response: import('./video-import/types').VideoImportJob };
   [MAIN_CHANNELS.SYKA_BACKGROUND_REMOVAL]: { request: import('../../../packages/agent-chat/src/host/background-removal').BackgroundRequest; response: import('../../../packages/agent-chat/src/host/background-removal').BackgroundJob };
   [MAIN_CHANNELS.SYKA_POST_EXPORT_INSPECT]: { request: { dir: string; path: string; expectedHash?: string }; response: import('./post-export').PostExportInspection };
+  [MAIN_CHANNELS.SYKA_VIDEO_WATCH]: { request: { action: "status" } | { action: "set-key"; key: string } | { action: "account"; enabled: boolean }; response: SykaVideoWatchStatus };
   [MAIN_CHANNELS.SYKA_GROQ_STATUS]: { request: void; response: SykaGroqStatus };
   [MAIN_CHANNELS.SYKA_EDIT_HISTORY_STATUS]: { request: { dir: string }; response: SykaEditHistoryResult };
   [MAIN_CHANNELS.SYKA_EDIT_HISTORY_UNDO]: { request: { dir: string }; response: SykaEditHistoryResult };
@@ -432,6 +434,7 @@ export type SykaGlossary = { version: 1; revision: string; entries: SykaGlossary
 /** Who transcribes video captions: Groq, OpenAI or any OpenAI-compatible service with word timings. */
 export type SykaCaptionProvider = "groq" | "openai" | "compatible" | "local" | "parakeet";
 /** The caption providers that take a key (the local one runs on this computer). */
+export type SykaVideoWatchStatus = { secureStorage: boolean; hasKey: boolean; account: boolean };
 export type SykaKeyedProvider = Exclude<SykaCaptionProvider, "local" | "parakeet">;
 export type SykaCompatibleTranscription = { name: string; baseUrl: string; model: string };
 export type SykaGroqStatus = {

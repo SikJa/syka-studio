@@ -29,6 +29,7 @@ import { MIXKIT_TOOL, mixkit } from './mixkit';
 import { CAPTIONS_RETIME_TOOL, captionsRetime } from './caption-timing';
 import { PLAN_TOOL, RECETA_TOOL, planTool, recetaTool } from './plan/tools';
 import { REGLAS_TOOL, reglasTool } from './plan/correcciones';
+import { VIDEO_WATCH_TOOL, VideoWatch } from './video-watch';
 import type { Worker } from 'node:worker_threads';
 import type { NoticeReport } from '../notifications';
 import { randomUUID } from 'node:crypto';
@@ -40,6 +41,7 @@ export const WORKSPACE_TOOLS = [
   REGLAS_TOOL,
   DELIVERY_TOOL,
   REFERENCE_VIDEO_TOOL,
+  VIDEO_WATCH_TOOL,
   CODE_GRAPH_TOOL,
   BACKGROUND_TOOL,
   ONBOARDING_TOOL,
@@ -75,6 +77,7 @@ export class WorkspaceTools {
   private musicQueue: Promise<unknown> = Promise.resolve();
   private readonly creative: CreativeResearch;
   private readonly references:ReferenceVideos;
+  private readonly watcher:VideoWatch;
   private readonly cwd: string;
   private readonly docsDir?: string;
   private readonly extraSkillsDir?: string;
@@ -83,13 +86,13 @@ export class WorkspaceTools {
   private readonly toolEnv?: Record<string,string>;
   private readonly notify?: (notice: NoticeReport) => void;
   private readonly skillCoverage = new Map<string, TextReadCoverage>();
-  constructor(cwd:string,docsDir?:string,extraSkillsDir?:string,resourceConfig?:string,codeGraphRoot?:string,toolEnv?:Record<string,string>,notify?:(notice:NoticeReport)=>void){this.cwd=cwd;this.docsDir=docsDir;this.extraSkillsDir=extraSkillsDir;this.resourceConfig=resourceConfig??join(extraSkillsDir?dirname(extraSkillsDir):tmpdir(),'syka-skill-catalog.json');this.codeGraphRoot=codeGraphRoot;this.toolEnv=toolEnv;this.notify=notify;this.creative=new CreativeResearch(cwd,docsDir,resourceConfig);this.references=new ReferenceVideos(cwd,{ytDlp:toolEnv?.SYKA_YTDLP_PATH,ffmpeg:toolEnv?.SYKA_FFMPEG_PATH,ffprobe:toolEnv?.SYKA_FFPROBE_PATH,node:toolEnv?.SYKA_NODE_PATH,env:toolEnv});}
-  async close(){this.musicAbort.abort();await Promise.all([...this.musicJobs].map(job=>job.terminate()));await this.musicQueue.catch(()=>undefined);await this.references.close();}
+  constructor(cwd:string,docsDir?:string,extraSkillsDir?:string,resourceConfig?:string,codeGraphRoot?:string,toolEnv?:Record<string,string>,notify?:(notice:NoticeReport)=>void){this.cwd=cwd;this.docsDir=docsDir;this.extraSkillsDir=extraSkillsDir;this.resourceConfig=resourceConfig??join(extraSkillsDir?dirname(extraSkillsDir):tmpdir(),'syka-skill-catalog.json');this.codeGraphRoot=codeGraphRoot;this.toolEnv=toolEnv;this.notify=notify;this.creative=new CreativeResearch(cwd,docsDir,resourceConfig);this.references=new ReferenceVideos(cwd,{ytDlp:toolEnv?.SYKA_YTDLP_PATH,ffmpeg:toolEnv?.SYKA_FFMPEG_PATH,ffprobe:toolEnv?.SYKA_FFPROBE_PATH,node:toolEnv?.SYKA_NODE_PATH,env:toolEnv});this.watcher=new VideoWatch(cwd,{ffmpeg:toolEnv?.SYKA_FFMPEG_PATH,ffprobe:toolEnv?.SYKA_FFPROBE_PATH,env:toolEnv});}
+  async close(){this.musicAbort.abort();await Promise.all([...this.musicJobs].map(job=>job.terminate()));await this.musicQueue.catch(()=>undefined);await this.references.close();await this.watcher.close();}
   async call(name:string,raw:unknown):Promise<unknown>{
     if (name === 'syka_delivery') { const notice = await projectDelivery(this.cwd, raw); this.notify?.(notice); return { notified: true, ...notice }; }
     const started = Date.now();
     const result = await this.execute(name, raw);
-    if (Date.now() - started >= 10_000 && ['syka_audio_analyze', 'syka_motion_review', 'syka_audio_review', 'syka_reference_video', 'syka_code_graph'].includes(name)) {
+    if (Date.now() - started >= 10_000 && ['syka_audio_analyze', 'syka_motion_review', 'syka_audio_review', 'syka_reference_video', 'syka_video_watch', 'syka_code_graph'].includes(name)) {
       this.notify?.({ kind: 'analysis', operationId: randomUUID(), message: 'El análisis terminó. Abrí el proyecto para consultar el resultado.' });
     }
     return result;
@@ -100,6 +103,7 @@ export class WorkspaceTools {
     if(name==='syka_plan')return planTool(this.cwd,raw,this.extraSkillsDir);
     if(name==='syka_reglas')return reglasTool(this.extraSkillsDir,raw);
     if(name==='syka_reference_video')return this.references.call(raw);
+    if(name==='syka_video_watch')return this.watcher.call(raw);
     if (name === 'syka_remove_background') return backgroundRemovalService().call({ ...(raw as object), projectDir: this.cwd } as import('./background-removal').BackgroundRequest);
     if(!raw||typeof raw!=='object')throw Error('Tool arguments required');
     if(name==='syka_motion_review')return motionReview(this.cwd,raw,this.toolEnv?{env:this.toolEnv}:undefined);

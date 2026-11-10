@@ -7,6 +7,7 @@ import { DashboardHelpView } from '@/components/dashboard/help-view';
 import { AgentSettings } from '@/components/dashboard/syka-agent-settings';
 import { DependencySettings } from '@/components/dashboard/syka-dependencies';
 import { GroqKeySettings } from './groq';
+import { VideoWatchSettings } from './video-watch';
 import { LocalVoiceSettings } from './local-voice';
 import { TESTING_INSTANCE } from '@/lib/instance';
 import { ParakeetSettings } from './parakeet';
@@ -112,7 +113,7 @@ export function SettingsModal(props: { isOpen: boolean; onClose(): void; default
                 <Match when={page() === 'chat'}><ChatSettings /></Match>
                 <Match when={page() === 'brand-kit'}><DashboardScrollView><SykaOnboardingSettings /></DashboardScrollView></Match>
                 <Match when={page() === 'zernio'}><ZernioSettingsView /></Match>
-                <Match when={page() === 'groq'}><GroqKeySettings /><ParakeetSettings /><LocalVoiceSettings /><DictationSettings /></Match>
+                <Match when={page() === 'groq'}><GroqKeySettings /><VideoWatchSettings /><ParakeetSettings /><LocalVoiceSettings /><DictationSettings /></Match>
                 <Match when={page() === 'codex'}><CodexSettings /></Match>
                 <Match when={page() === 'plugins'}><AgentSettings section="plugins" /></Match>
                 <Match when={page() === 'skills'}><AgentSettings section="skills" /></Match>

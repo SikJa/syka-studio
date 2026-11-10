@@ -62,7 +62,7 @@ export async function startEditorToolBridge(options: OpenOptions, permission?: (
               : SOURCE_TOOLS.some(t => t.name === name) ? await source.call(name, message.params.arguments)
               : await workspace.call(name, message.params.arguments);
             const value = await (trace ? trace.run(execute) : execute());
-            const evidence=name==='syka_reference_video'?value as {output:unknown;images?:ToolImage[]}:null;
+            const evidence=name==='syka_reference_video'||name==='syka_video_watch'?value as {output:unknown;images?:ToolImage[]}:null;
             const previews = evidence?.images??(name === 'syka_motion_review' ? await motionReviewPreviews(value as Awaited<ReturnType<typeof motionReview>>) : []);
             result = { content: [{ type: "text", text: JSON.stringify(evidence?.output??value) }, ...previews.map(i => ({ type: 'image', mimeType: i.mediaType, data: i.data }))] };
             finish?.(result);

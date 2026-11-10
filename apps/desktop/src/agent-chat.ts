@@ -40,6 +40,10 @@ let stopped = false;
 /** Settings › Proveedores, in memory: sent at every start and whenever they change. */
 let providers: () => HostProvider[] = () => [];
 export function setAgentProviders(source: () => HostProvider[]): void { providers = source; }
+/** Settings › Análisis de video, in memory only: never in the child's environment or on argv. */
+let videoWatch: () => { apiKey?: string; account: boolean } = () => ({ account: false });
+export function setAgentVideoWatch(source: () => { apiKey?: string; account: boolean }): void { videoWatch = source; }
+export function pushAgentVideoWatch(): void { try { child?.postMessage({ type: 'video-watch', ...videoWatch() }); } catch { /* Sent again at the next start. */ } }
 export function pushAgentProviders(list: HostProvider[]): void { try { child?.postMessage({ type: 'providers', providers: list }); } catch { /* Sent again at the next start. */ } }
 
 function spawn(): void {
@@ -65,6 +69,7 @@ function spawn(): void {
       },
     });
     proc.postMessage({ type: 'providers', providers: providers() });
+    proc.postMessage({ type: 'video-watch', ...videoWatch() });
   });
 
   proc.on("message", (message: { type?: string; url?: string; message?: string; event?: AgentNoticeEvent; id?: string; error?: string; busy?: boolean }) => {

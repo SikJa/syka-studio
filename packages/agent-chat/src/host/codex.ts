@@ -668,9 +668,9 @@ class CodexSession implements HarnessSession {
             ? await this.workspaceTools.call(request.tool, request.arguments)
             : await this.sourceTools.call(request.tool, request.arguments);
           const text = JSON.stringify(result);
-          if(request.tool==='syka_reference_video'){
+          if(request.tool==='syka_reference_video'||request.tool==='syka_video_watch'){
             const evidence=result as {output:unknown;images?:ToolImage[]};const output=JSON.stringify(evidence.output),images=evidence.images??[];
-            this.turn?.emit({type:'item.completed',item:{id:itemId,kind:'tool',name:request.tool,title:'Referencia de video · capturas y tiempos',output:truncateDetail(output),images,status:'done'}});
+            this.turn?.emit({type:'item.completed',item:{id:itemId,kind:'tool',name:request.tool,title:request.tool==='syka_video_watch'?'Análisis de video · notas y tiempos':'Referencia de video · capturas y tiempos',output:truncateDetail(output),images,status:'done'}});
             return{contentItems:[{type:'inputText',text:output},...images.map(image=>({type:'inputImage',imageUrl:`data:${image.mediaType};base64,${image.data}`}))],success:true};
           }
           if (request.tool === 'syka_motion_review') {
