@@ -51,7 +51,10 @@ import type { Emit, Harness, HarnessSession, McpConfig, TurnOutcome } from "./ha
 import { isApprovalPolicy } from "./approval-policy";
 import { APPROVAL_HARNESSES } from "../protocol";
 import type { ChatMeta, ChatStore } from "./store";
-import type { HarnessPathConfig, HarnessSettings, HostDiagnostics } from "../protocol";
+import type { HarnessPathConfig, HarnessSettings, HostDiagnostics, AccountHarness } from "../protocol";
+import { ACCOUNT_HARNESSES } from "../protocol";
+import { isQuotaExhausted, isQuotaReply, type AccountRegistry } from './agent-accounts';
+import { importNativeServer, readNativeAgentConfig } from './native-agent-config';
 
 export class HostError extends Error {
   readonly code: ErrorCode;
@@ -72,6 +75,8 @@ export type AgentHostOptions = {
   /** Bounded metadata only; independent from transcript and native token ledgers. */
   trace?: HarnessTraceStore;
   harnesses: Harness[];
+  /** Several accounts per assistant (Antigravity, OpenCode) and Antigravity's switch for quota. */
+  accounts?: AccountRegistry;
   /** Resolves once the environment is hydrated; probes wait for it. */
   env: Promise<HostEnv>;
   mcp: McpConfig | null;
@@ -90,6 +95,8 @@ export type AgentHostOptions = {
   probeConcurrency?: number;
   /** How long one provider check may take before it is reported as not answering. */
   probeTimeoutMs?: number;
+  /** Overrides the wait before a timed-out check is tried again (tests). */
+  probeRetryDelayMs?: number;
   providerSettings?: {
     read(): Promise<HarnessSettings>;
     save(entry: HarnessPathConfig): Promise<{ settings: HarnessSettings; harness: Harness }>;
@@ -106,6 +113,8 @@ type Chat = {
   seq: number;
   session: HarnessSession | null;
   sessionReason: SessionReason;
+  /** Which account generation of its assistant the open session runs on. */
+  sessionAccountEpoch?: number;
   idleTimer: ReturnType<typeof setTimeout> | null;
   /** delivered: the turn handed over a composition, which may earn a recipe offer when it ends. */
   turn: { id: string; done: Promise<void>; interrupted: boolean; trace?: HarnessTurnTrace; delivered?: boolean } | null;
@@ -132,6 +141,11 @@ const PROBE_CONCURRENCY = 2;
  */
 const PROBE_TIMEOUT_MS = 45_000;
 const AUTH_METHODS_TIMEOUT_MS = 30_000;
+/**
+ * A check that ran out of time while the app was starting (the PC busy, a CLI updating itself) used to
+ * stay failed until someone pressed «Volver a comprobar». It is tried again by itself, a few times.
+ */
+const PROBE_RETRY_DELAYS_MS = [15_000, 45_000, 120_000];
 
 function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -203,6 +217,8 @@ export class AgentHost {
   private readonly catalogs = new Map<HarnessId, HarnessInfo>();
   private catalogWrite: Promise<void> = Promise.resolve();
   private probing: Promise<HarnessInfo[]> | null = null;
+  private readonly probeRetries = new Map<HarnessId, number>();
+  private probeRetryTimer: ReturnType<typeof setTimeout> | null = null;
   private probeAbort: AbortController | null = null;
   private stopping = false;
   private authenticating = new Map<HarnessId, AbortController>();
@@ -233,6 +249,34 @@ export class AgentHost {
   constructor(options: AgentHostOptions) {
     this.options = options;
     for (const harness of options.harnesses) this.harnessById.set(harness.id, harness);
+    options.accounts?.onChange(accounts => { if (!this.stopping) this.broadcast({ t: 'accounts', accounts }); });
+  }
+
+  /** Bumped whenever the account in use of an assistant changes: open sessions reopen on the new one. */
+  private readonly accountEpochs = new Map<HarnessId, number>();
+
+  /** The account in use changed: sessions reopen on the next turn and the assistant is checked again. */
+  private accountsChanged(harness: AccountHarness): void {
+    this.accountEpochs.set(harness, (this.accountEpochs.get(harness) ?? 0) + 1);
+    if (!this.harnessById.has(harness)) return;
+    this.invalidateProbe(harness);
+    void (this.probing ?? Promise.resolve([])).catch(() => []).then(() => this.stopping ? [] : this.probeAll(new Set([harness]))).catch(error => this.log('account re-check failed: ' + String(error)));
+  }
+
+  private accounts(): AccountRegistry {
+    if (!this.options.accounts) throw new HostError('harness-unavailable', 'Las cuentas no están disponibles en este host.');
+    return this.options.accounts;
+  }
+
+  /** Changing accounts in the middle of a sign-in would sign in the wrong one. */
+  private accountChange(harness: unknown, change: (accounts: AccountRegistry) => boolean): import('../protocol').AgentAccountsView {
+    const accounts = this.accounts();
+    if (!(ACCOUNT_HARNESSES as readonly unknown[]).includes(harness)) throw new HostError('bad-request', 'Este asistente no admite varias cuentas.');
+    if (this.authenticating.has(harness as HarnessId)) throw new HostError('busy', 'Terminá el inicio de sesión en curso antes de cambiar de cuenta.');
+    let changed: boolean;
+    try { changed = change(accounts); } catch (error) { throw new HostError('bad-request', (error as Error).message); }
+    if (changed) this.accountsChanged(harness as AccountHarness);
+    return accounts.view();
   }
 
   /**
@@ -315,6 +359,7 @@ export class AgentHost {
   async stop(): Promise<void> {
     this.stopping = true;
     if (this.migrationTimer) clearTimeout(this.migrationTimer);
+    if (this.probeRetryTimer) clearTimeout(this.probeRetryTimer);
     this.probeAbort?.abort();
     for (const controller of this.authenticating.values()) controller.abort();
     for (const controller of this.authMethodQueries.values()) controller.abort(new HostError('busy', 'El host está cerrando la conexión.'));
@@ -401,6 +446,46 @@ export class AgentHost {
       case "harnesses.configure":
         if (this.operations.has('provider-configuration')) throw new HostError('busy', 'Terminá la configuración en curso antes de guardar otra ruta.');
         return this.serial('provider-configuration', () => this.configureHarness(p as HarnessPathConfig)) as Promise<R>;
+      case 'accounts.list':
+        return this.accounts().view() as R;
+      case 'accounts.add': {
+        const { harness, label } = p as MethodParams<'accounts.add'>;
+        return this.accountChange(harness, accounts => { accounts.add(harness, label); return true; }) as R;
+      }
+      case 'accounts.remove': {
+        const { accountId } = p as MethodParams<'accounts.remove'>;
+        const owner = this.accounts().view().harnesses.find(entry => entry.accounts.some(item => item.id === accountId));
+        if (!owner) throw new HostError('not-found', 'Esa cuenta ya no existe.');
+        return this.accountChange(owner.harness, accounts => { accounts.remove(accountId); return owner.activeId === accountId; }) as R;
+      }
+      case 'accounts.setActive': {
+        const { harness, accountId } = p as MethodParams<'accounts.setActive'>;
+        return this.accountChange(harness, accounts => accounts.setActive(harness, accountId)) as R;
+      }
+      case 'accounts.reorder': {
+        const { harness, order } = p as MethodParams<'accounts.reorder'>;
+        return this.accountChange(harness, accounts => accounts.reorder(harness, order)) as R;
+      }
+      case 'accounts.rename': {
+        const { harness, accountId, label } = p as MethodParams<'accounts.rename'>;
+        return this.accountChange(harness, accounts => { accounts.rename(harness, accountId, label); return false; }) as R;
+      }
+      case 'accounts.setAutoSwitch': {
+        const accounts = this.accounts();
+        try { accounts.setAutoSwitch((p as MethodParams<'accounts.setAutoSwitch'>).enabled); } catch (error) { throw new HostError('bad-request', (error as Error).message); }
+        return accounts.view() as R;
+      }
+      case 'agents.nativeConfig': {
+        const env = await this.options.env;
+        try { return await readNativeAgentConfig((p as MethodParams<'agents.nativeConfig'>).harness, env.env, env.env.SYKA_AGENT_CONFIG) as R; }
+        catch (error) { throw new HostError('bad-request', (error as Error).message); }
+      }
+      case 'agents.importMcp': {
+        const { harness, name } = p as MethodParams<'agents.importMcp'>;
+        const env = await this.options.env;
+        try { return await importNativeServer(harness, name, env.env, env.env.SYKA_AGENT_CONFIG) as R; }
+        catch (error) { throw new HostError('bad-request', (error as Error).message); }
+      }
       case "harnesses.authenticate": {
         const request = p as MethodParams<"harnesses.authenticate">;
         await this.authenticate(request.harness, request.methodId);
@@ -556,7 +641,7 @@ export class AgentHost {
               label: HARNESS_LABELS[harness.id],
               status: "error",
               detail: (error as Error)?.message ?? String(error),
-              probeFailure: providerProbeFailure(error),
+              probeFailure: limit.signal.aborted ? 'transient' : providerProbeFailure(error),
               models: [],
             };
           } finally { clearTimeout(timer); }
@@ -579,12 +664,31 @@ export class AgentHost {
     this.probing = Promise.all(tasks).then(() => {
       const list = this.harnessList();
       if (!this.stopping) this.broadcast({ t: "harnesses", harnesses: list });
+      this.scheduleProbeRetry();
       return list;
     }).finally(() => {
       this.probing = null;
       if (this.probeAbort === abort) this.probeAbort = null;
     });
     return this.probing;
+  }
+
+  private scheduleProbeRetry(): void {
+    if (this.stopping || this.probeRetryTimer) return;
+    const pending: HarnessId[] = [];
+    for (const [id, { info }] of this.probes) {
+      if (info.status === 'ready') this.probeRetries.delete(id);
+      else if (info.status === 'error' && info.probeFailure === 'transient' && (this.probeRetries.get(id) ?? 0) < PROBE_RETRY_DELAYS_MS.length) pending.push(id);
+    }
+    if (!pending.length) return;
+    const delay = PROBE_RETRY_DELAYS_MS[Math.min(...pending.map(id => this.probeRetries.get(id) ?? 0))]!;
+    this.probeRetryTimer = setTimeout(() => {
+      this.probeRetryTimer = null;
+      if (this.stopping) return;
+      for (const id of pending) this.probeRetries.set(id, (this.probeRetries.get(id) ?? 0) + 1);
+      void this.probeAll(new Set(pending)).catch(error => this.log('provider re-check failed: ' + String(error)));
+    }, this.options.probeRetryDelayMs ?? delay);
+    this.probeRetryTimer.unref?.();
   }
 
   private async readAuthMethods(id: HarnessId): Promise<NonNullable<HarnessInfo['authMethods']>> {
@@ -1113,7 +1217,9 @@ export class AgentHost {
     const trace = chat.turn?.trace;
     trace?.payload('host', 'user', text);
     const started=performance.now();let readyMs:number|undefined,firstEventMs:number|undefined;
+    let lastAnswer = '';
     const observe:Emit=event=>{
+      if (event.type === 'item.completed' && event.item.kind === 'assistant') lastAnswer = event.item.text;
       if(firstEventMs===undefined&&(event.type==='item.delta'||((event.type==='item.started'||event.type==='item.completed')&&['assistant','reasoning','tool'].includes(event.item.kind))))firstEventMs=Math.round(performance.now()-started);
       if (event.type === 'item.delta' || ((event.type === 'item.started' || event.type === 'item.completed') && ['assistant', 'reasoning', 'tool'].includes(event.item.kind))) {
         const assistantOutput = event.type === 'item.delta' ? !!event.text.trim() && (chat.open.get(event.itemId)?.kind === 'assistant') : event.item.kind === 'assistant' && !!event.item.text.trim();
@@ -1152,6 +1258,7 @@ export class AgentHost {
       const offer = await ofertaDeReceta(chat.meta.cwd).catch(error => { this.log(`recipe offer failed: ${(error as Error).message}`); return null; });
       if (offer) emit({ type: "item.completed", item: { id: `r-${turnId.slice(0, 12)}`, kind: "recipe", ...offer } });
     }
+    this.noteQuota(model.harness, outcome.status === 'failed' ? outcome.error : outcome.status === 'completed' && isQuotaReply(lastAnswer) ? lastAnswer : undefined, turnId, emit);
     emit({ type: "turn.completed", turnId, status: outcome.status, ...(outcome.error ? { error: outcome.error } : {}) });
     chat.turn = null;
     chat.meta = { ...chat.meta, status: chat.transcript.pending ? "waiting" : "idle", resume: chat.session?.resume ?? chat.meta.resume, updatedAt: Date.now() };
@@ -1160,6 +1267,23 @@ export class AgentHost {
     if (!chat.transcript.pending) this.scheduleIdle(chat);
     if (outcome.status !== "completed" && chat.meta.queue?.messages.length) await this.saveQueue(chat, { ...chat.meta.queue, paused: true });
     else this.pumpSoon(chat);
+  }
+
+  /** Antigravity: a used-up quota moves the assistant to the next account and the chat says so. */
+  private noteQuota(harness: HarnessId, message: string | undefined, turnId: string, emit: Emit): void {
+    const accounts = this.options.accounts;
+    if (!accounts || !message || harness !== 'antigravity') return;
+    const switched = accounts.noteQuota(harness, message);
+    const id = `n-${turnId.slice(0, 12)}-account`;
+    if (switched) {
+      this.accountsChanged(switched.harness);
+      emit({ type: "item.completed", item: { id, kind: "notice", level: "info", text: `${HARNESS_LABELS[switched.harness]}: «${switched.from}» se quedó sin cuota. Pasamos a «${switched.to}»; reenviá el mensaje para seguir con esa cuenta. La cuenta agotada descansa una hora.` } });
+      return;
+    }
+    const view = accounts.view();
+    if (view.autoSwitch && isQuotaExhausted(message) && view.harnesses.some(entry => entry.harness === harness && entry.accounts.length > 0)) {
+      emit({ type: "item.completed", item: { id, kind: "notice", level: "info", text: `${HARNESS_LABELS[harness]}: no queda otra cuenta con cuota disponible. Agregá otra en Configuración o esperá a que el proveedor la renueve.` } });
+    }
   }
 
   /** Whatever the harness left open is closed out so the log holds what was seen. */
@@ -1184,6 +1308,8 @@ export class AgentHost {
     if (chat.session?.isClosed) { await chat.session.close(); chat.session = null; chat.sessionReason = 'transport_closed'; }
     // Another provider's model: the same conversation reopens with it (Codex fixes the provider per thread).
     if (chat.session?.canRun && !chat.session.canRun(model)) { await chat.session.close(); chat.session = null; chat.sessionReason = 'provider_reconfigured'; }
+    // Another account of the same assistant is in use now: the conversation reopens on it.
+    if (chat.session && (chat.sessionAccountEpoch ?? 0) !== (this.accountEpochs.get(chat.meta.harness) ?? 0)) { await chat.session.close(); chat.session = null; chat.sessionReason = 'provider_reconfigured'; }
     if (chat.session) { trace?.session('reuse', 'active_session', performance.now() - started); trace?.instructions('confirmed_session'); return chat.session; }
     const harness = this.harnessById.get(chat.meta.harness);
     if (!harness) throw new HostError("harness-unavailable", `${HARNESS_LABELS[chat.meta.harness]} is not available`);
@@ -1207,7 +1333,7 @@ export class AgentHost {
         const abandon=()=>box.cancelAll();signal?.addEventListener('abort',abandon,{once:true});
         try{return await box.ask(questions);}finally{signal?.removeEventListener('abort',abandon);if(chat.modelQuestions===box)chat.modelQuestions=null;}
       },
-      previousConversation: chat.meta.resume && chat.meta.harness === "codex" ? recentConversation(chat.transcript.items) : undefined,
+      previousConversation: chat.meta.resume && (chat.meta.harness === "codex" || "acp" in chat.meta.resume || "antigravityCli" in chat.meta.resume) ? recentConversation(chat.transcript.items) : undefined,
       env: projectMcp ? { ...env, env: { ...env.env, SYKA_PROJECT_MCP_URL: projectMcp.url } } : env,
       emit,
     };
@@ -1217,6 +1343,7 @@ export class AgentHost {
     try { session = await harness.open(openOptions); }
     finally { trace?.session(chat.meta.resume ? 'resume' : 'new', chat.sessionReason, performance.now() - started); }
     chat.session = session;
+    chat.sessionAccountEpoch = this.accountEpochs.get(chat.meta.harness) ?? 0;
     chat.meta = { ...chat.meta, resume: session.resume };
     return session;
   }
@@ -1336,7 +1463,8 @@ function validateModel(value: unknown): ModelRef {
   }
   if (model.effort !== undefined && !['none','minimal','low','medium','high','xhigh','max','ultra'].includes(model.effort)) throw new HostError('bad-request','Invalid reasoning effort');
   if (model.fast !== undefined && typeof model.fast !== 'boolean') throw new HostError('bad-request','Invalid fast mode');
-  if (model.fast && model.harness !== 'codex') throw new HostError('bad-request','Este proveedor no ofrece modo rápido.');
+  // Codex and Claude Code have a fast mode; whether this model has it is checked against the probe in send().
+  if (model.fast && model.harness !== 'codex' && model.harness !== 'claude') throw new HostError('bad-request','Este proveedor no ofrece modo rápido.');
   if (model.approval !== undefined && !isApprovalPolicy(model.approval)) throw new HostError('bad-request','Modo de aprobación inválido.');
   // Engines without an approval channel (Pi, Antigravity's CLI, Gemini Web) run with full access.
   if (model.approval && model.approval !== 'full' && !APPROVAL_HARNESSES.includes(model.harness)) throw new HostError('bad-request','Este proveedor no puede pedir aprobación: trabaja con acceso completo.');

@@ -164,10 +164,16 @@ export function which(name: string, host: HostEnv): string | null {
   const names = IS_WINDOWS
     ? [...(host.env.PATHEXT ?? ".EXE;.CMD;.BAT").split(";").map((ext) => name + ext.toLowerCase()), name]
     : [name];
-  for (const dir of dirs) {
-    for (const candidate of names) {
-      const path = join(dir, candidate);
-      if (isExecutable(path)) return path;
+  // A real `.exe` in any folder wins over a `.cmd`/`.bat` found earlier (as Syka
+  // Code's `findAgent` does): loose shims on PATH are often another app's
+  // wrappers, and several callers cannot spawn a shim at all.
+  const native = IS_WINDOWS ? names.filter((candidate) => /\.(exe|com)$/i.test(candidate)) : [];
+  for (const group of native.length ? [native, names.filter((candidate) => !native.includes(candidate))] : [names]) {
+    for (const dir of dirs) {
+      for (const candidate of group) {
+        const path = join(dir, candidate);
+        if (isExecutable(path)) return path;
+      }
     }
   }
   return null;

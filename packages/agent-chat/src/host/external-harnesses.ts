@@ -16,6 +16,8 @@ import { AntigravityCliHarness } from './antigravity-cli';
 import { openCodeHarness } from './opencode';
 import { browserAcpHarness } from './browser-acp';
 import { geminiWebHarness } from './gemini-web';
+import type { AccountRegistry } from './agent-accounts';
+import { antigravityWithAccounts } from './account-harness';
 
 export const EXTERNAL_HARNESS_IDS = ["antigravity", "claude", "hermes", "cursor", "grok", "opencode", "deepseek", "pi"] as const;
 // Accept retired entries when reading existing configuration; never load them.
@@ -101,10 +103,13 @@ function discoverClaude(profilesRoot: string): Harness {
   };
 }
 
-export async function loadExternalHarnesses(configFile: string, profilesRoot: string): Promise<Harness[]> {
-  return [...await loadOfficialHarnesses(configFile, profilesRoot), geminiWebHarness(profilesRoot)];
+export async function loadExternalHarnesses(configFile: string, profilesRoot: string, accounts?: AccountRegistry): Promise<Harness[]> {
+  const official = await loadOfficialHarnesses(configFile, profilesRoot, accounts);
+  // Accounts added in Syka choose the route of Antigravity at probe time; the computer's account stays the default.
+  return [...official.map(harness => accounts && harness.id === 'antigravity' ? antigravityWithAccounts(harness, accounts, profilesRoot) : harness), geminiWebHarness(profilesRoot)];
 }
-async function loadOfficialHarnesses(configFile: string, profilesRoot: string): Promise<Harness[]> {
+async function loadOfficialHarnesses(configFile: string, profilesRoot: string, accounts?: AccountRegistry): Promise<Harness[]> {
+  const openCodeAccount = accounts ? () => accounts.active('opencode') : undefined;
   let entries: ExternalHarnessEntry[];
   try {
     const value = JSON.parse(await readFile(configFile, "utf8"));
@@ -112,16 +117,16 @@ async function loadOfficialHarnesses(configFile: string, profilesRoot: string): 
     entries = value;
   } catch (error) {
     const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
-    return EXTERNAL_HARNESS_IDS.map(id => id === 'pi' ? new PiHarness() : missing && id === 'opencode' ? openCodeHarness(profilesRoot) : missing && id === 'claude' ? discoverClaude(profilesRoot) : missing && (id === 'hermes' || id === 'antigravity' || id === 'deepseek') ? installedAcpHarness(id, profilesRoot) : missing && (id === 'grok' || id === 'cursor') ? browserAcpHarness(id, profilesRoot) : unavailable(id, 'La configuración local requiere revisión; Codex sigue disponible.'));
+    return EXTERNAL_HARNESS_IDS.map(id => id === 'pi' ? new PiHarness() : missing && id === 'opencode' ? openCodeHarness(profilesRoot, undefined, openCodeAccount) : missing && id === 'claude' ? discoverClaude(profilesRoot) : missing && (id === 'hermes' || id === 'antigravity' || id === 'deepseek') ? installedAcpHarness(id, profilesRoot) : missing && (id === 'grok' || id === 'cursor') ? browserAcpHarness(id, profilesRoot) : unavailable(id, 'La configuración local requiere revisión; Codex sigue disponible.'));
   }
   return Promise.all(EXTERNAL_HARNESS_IDS.map(async id => {
     const entry = entries.find(e => e.id === id);
     if (id === 'pi') return new PiHarness();
-    if (!entry) return id === 'opencode' ? openCodeHarness(profilesRoot) : id === 'claude' ? discoverClaude(profilesRoot) : id === 'hermes' || id === 'antigravity' || id === 'deepseek' ? installedAcpHarness(id, profilesRoot) : browserAcpHarness(id, profilesRoot);
+    if (!entry) return id === 'opencode' ? openCodeHarness(profilesRoot, undefined, openCodeAccount) : id === 'claude' ? discoverClaude(profilesRoot) : id === 'hermes' || id === 'antigravity' || id === 'deepseek' ? installedAcpHarness(id, profilesRoot) : browserAcpHarness(id, profilesRoot);
     try {
       const command = await validateExecutable(entry);
       const profileDir = join(profilesRoot, entry.id);
-      if (entry.id === 'opencode') return openCodeHarness(profilesRoot, { ...entry, command });
+      if (entry.id === 'opencode') return openCodeHarness(profilesRoot, { ...entry, command }, openCodeAccount);
       if (entry.id === 'grok' || entry.id === 'cursor') return browserAcpHarness(entry.id, profilesRoot, { ...entry, command });
       if (entry.id === 'antigravity' && /^agy(?:\.exe)?$/i.test(basename(command))) return new AntigravityCliHarness({...entry,command,profileDir});
       return entry.id === "claude" ? new ClaudeCliHarness({ ...entry, id: "claude", command, profileDir }) : new AcpHarness({ ...entry, id: entry.id, command, profileDir });

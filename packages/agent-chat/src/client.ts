@@ -19,6 +19,7 @@ import type {
   MethodParams,
   MethodResult,
   ProjectTokenUsage,
+  AgentAccountsView,
 } from "./protocol";
 
 export type ConnectionState = "connecting" | "open" | "closed" | "unavailable";
@@ -69,6 +70,7 @@ export class AgentChatClient {
   private stateListeners = new Set<(state: ConnectionState) => void>();
   private harnessListeners = new Set<(harnesses: HarnessInfo[]) => void>();
   private usageListeners = new Set<(usage: ProjectTokenUsage) => void>();
+  private accountListeners = new Set<(accounts: AgentAccountsView) => void>();
   private backoff: number;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private stopped = true;
@@ -102,6 +104,12 @@ export class AgentChatClient {
   onUsage(listener: (usage: ProjectTokenUsage) => void): () => void {
     this.usageListeners.add(listener);
     return () => void this.usageListeners.delete(listener);
+  }
+
+  /** Account changes, including Antigravity's automatic switch for quota. */
+  onAccounts(listener: (accounts: AgentAccountsView) => void): () => void {
+    this.accountListeners.add(listener);
+    return () => void this.accountListeners.delete(listener);
   }
 
   /** Starts connecting; idempotent. */
@@ -327,6 +335,9 @@ export class AgentChatClient {
         for (const listener of this.harnessListeners) listener(message.harnesses);
         return;
       }
+      case "accounts":
+        for (const listener of this.accountListeners) listener(message.accounts);
+        return;
     }
   }
 }

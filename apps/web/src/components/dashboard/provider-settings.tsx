@@ -10,6 +10,8 @@ import { OfficialLink } from './syka-onboarding-settings';
 import { SettingsSwitch } from '@/components/settings/kit';
 import { modelVisibility, pickerHarnesses, setHarnessVisible, setHermesProviderVisible, setOpenCodeProviderVisible, setModelsVisible } from '@/agent-chat/store';
 import { harnessVisible, hermesProvider, routedProviderGroups, modelVisible } from '@/agent-chat/model-visibility';
+import { ProviderAccounts } from './provider-accounts';
+import { NativeAgentSummary } from './native-agent-config';
 import './provider-settings.css';
 
 const STATUS = { ready: 'Conexión disponible', 'signed-out': 'Conectá tu cuenta', 'not-installed': 'Sin conectar', checking: 'Comprobando…', error: 'Conexión pendiente' };
@@ -121,6 +123,7 @@ function ProviderRow(props: { id: HarnessId }) {
       </Show></div>
     </div>
     <p>{PROVIDER_NOTES[props.id]}</p>
+    <Show when={props.id === 'opencode' || props.id === 'hermes'}><NativeAgentSummary harness={props.id as 'opencode' | 'hermes'} /></Show>
     <Show when={info()?.catalogSource === 'cache'}><p class="syka-model-footnote" role="status">Conservamos tu lista de modelos, pero la última comprobación falló. Volvé a comprobar la conexión para usarlos.</p></Show>
     <Show when={props.id === 'opencode'}><p>Syka prepara la CLI oficial de OpenCode para usarla desde este chat. No instala la aplicación de escritorio ni agrega un acceso directo en Inicio.</p></Show>
     <Show when={currentModel()?.harness === props.id && info()?.status === 'ready'}><p>Modelo elegido: {info()?.models.find(model => model.id === currentModel()?.model)?.label ?? currentModel()?.model}</p></Show>
@@ -142,11 +145,12 @@ function ProviderRow(props: { id: HarnessId }) {
           <Show when={!matchingModels().length}><p role="status">No hay modelos que coincidan con la búsqueda.</p></Show>
         </div>
       </Show>
-      <Show when={info()?.status === 'ready' && props.id === 'antigravity'}><p class="syka-model-footnote">Usás la cuenta conectada en Antigravity. Para cambiarla, cambiá de cuenta en Antigravity y volvé a comprobar la conexión.</p><Button variant="ghost" disabled={connecting()} onClick={() => refreshHarnesses(true)}>Volver a comprobar</Button></Show>
+      <Show when={info()?.status === 'ready' && props.id === 'antigravity'}><p class="syka-model-footnote">Para usar otra cuenta, agregala en «Cuentas» o elegí cuál usar ahí.</p><Button variant="ghost" disabled={connecting()} onClick={() => refreshHarnesses(true)}>Volver a comprobar</Button></Show>
     </div></Show>
-    <Show when={info()?.status === 'ready' && showAccounts() && props.id === 'antigravity'}><p class="syka-model-footnote">Antigravity guarda una sola cuenta de Google para todo el equipo. Se abre su terminal: escribí /logout, iniciá sesión con la otra cuenta y cerrá la terminal. La cuenta cambia en todos tus proyectos.</p></Show>
+    <Show when={info()?.status === 'ready' && showAccounts() && props.id === 'antigravity'}><p class="syka-model-footnote">Esto cambia la cuenta de Google del equipo en la CLI de Antigravity: se abre su terminal, escribí /logout, iniciá sesión con la otra cuenta y cerrá la terminal. Para tener varias cuentas a la vez, agregalas en «Cuentas».</p></Show>
     <Show when={info()?.status === 'ready' && showAccounts()}><div id={`provider-accounts-${props.id}`} class="syka-provider-auth-methods" aria-label={`Otra cuenta de ${PROVIDER_NAMES[props.id]}`}><For each={info()?.authMethods}>{method => <Button variant="secondary" disabled={connecting()} onClick={() => void connect(method.id)}>{method.label}</Button>}</For></div></Show>
     <Show when={error()}><p role="alert" class="text-destructive">{error()}</p></Show>
+    <Show when={props.id === 'antigravity' || props.id === 'opencode'}><ProviderAccounts harness={props.id as 'antigravity' | 'opencode'} /></Show>
     <details class="syka-provider-guide"><summary>Cómo conectar {PROVIDER_NAMES[props.id]}</summary><ol><For each={guide().steps}>{step => <li>{step}</li>}</For></ol><Show when={guide().limitation}><p>{guide().limitation}</p></Show><OfficialLink href={guide().url}>{guide().linkLabel}</OfficialLink></details>
   </article>;
 }

@@ -3,6 +3,8 @@ export type PickerModel = {
   routeLabel?: string; logoSvg?: string; disabled?: boolean; disabledReason?: string;
   /** Costs nothing to run (OpenRouter `:free`, OpenCode Zen `-free`, NVIDIA build, Groq). */
   free?: boolean;
+  /** The engine announced fast mode for this model (the bolt in its row). */
+  supportsFast?: boolean;
 };
 export const modelProviderId = (model: PickerModel) => model.providerId ?? model.id.slice(0, model.id.indexOf(':'));
 export function filterPickerModels(models: readonly PickerModel[], provider: string, search: string, favoritesOnly: boolean, favorites: readonly string[], freeOnly = false) {

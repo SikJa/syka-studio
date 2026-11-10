@@ -107,17 +107,26 @@ describe('ACP real subprocess with fake provider', () => {
     expect((await acp(root, 'v2').probe(env, new AbortController().signal)).status).toBe('error');
     expect((await acp(root, 'wrong-binary').probe(env, new AbortController().signal)).status).toBe('error');
   });
-  it('streams and resumes in the same profile while rejecting another profile', async () => {
+  it('streams and resumes in the same profile, and starts a new session where the saved one cannot continue', async () => {
     const root = await setup(); const events: ChatEvent[] = [];
     const session = await acp(root).open(opts(root)); sessions.push(session);
     expect((await session.send('text', 'model-one', e => events.push(e))).status).toBe('completed');
     expect(events.filter(e => e.type === 'item.delta').map(e => e.text).join('')).toBe('hello world');
     await session.close(); const resumed = await acp(root).open({ ...opts(root), resume: session.resume }); sessions.push(resumed);
     expect((await resumed.send('text', 'model-one', () => {})).status).toBe('completed');
-    await expect(acp(await setup()).open({ ...opts(root), resume: session.resume })).rejects.toThrow('perfil');
-    await expect(acp(root, 'no-resume').open({ ...opts(root), resume: session.resume })).rejects.toThrow('retoma');
+    // Another profile, an agent without resume, a re-linked account: the chat goes on in a new session and says so.
+    const saved = 'acp' in session.resume ? session.resume.acp.profile : '';
+    const reopen = async (harness: ReturnType<typeof acp>) => {
+      const notices: ChatEvent[] = [];
+      const fresh = await harness.open({ ...opts(root), emit: event => notices.push(event), resume: session.resume }); sessions.push(fresh);
+      expect(notices).toMatchObject([{ type: 'item.completed', item: { kind: 'notice', text: expect.stringContaining('sesión nueva') } }]);
+      expect((await fresh.send('text', 'model-one', () => {})).status).toBe('completed');
+      return 'acp' in fresh.resume ? fresh.resume.acp.profile : '';
+    };
+    expect(await reopen(acp(await setup()))).not.toBe(saved);
+    expect(await reopen(acp(root, 'no-resume'))).toBe(saved);
     await advanceProfileScope(root);
-    await expect(acp(root).open({ ...opts(root), resume: session.resume })).rejects.toThrow('perfil');
+    expect(await reopen(acp(root))).not.toBe(saved);
   });
   it('forwards a permission choice exactly and cancels it safely', async () => {
     const root = await setup(); const session = await acp(root).open(opts(root)); sessions.push(session);

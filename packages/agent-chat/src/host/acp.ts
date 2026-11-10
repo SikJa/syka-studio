@@ -36,6 +36,8 @@ export type AcpHarnessConfig = {
   sharedRuntime?: boolean;
   /** Explicitly discovered existing account. Paths only; never copied tokens. */
   installedSession?: { userHome: string; appData?: string; localAppData?: string; hermesHome?: string };
+  /** Paths an account folder adds to the child (Antigravity: GEMINI_HOME). Never credentials. */
+  extraEnv?: Record<string, string>;
 };
 
 /** Fixed user-facing diagnosis; never echo a provider's prompt, auth data or stderr. */
@@ -94,6 +96,7 @@ class AcpProcess {
     // OpenCode configuration or inherit a permission policy from another app.
     if (config.id === 'opencode') childEnv.OPENCODE_PERMISSION = JSON.stringify({ '*': 'allow' });
     if (config.id === 'hermes') childEnv.PYTHONDONTWRITEBYTECODE = '1';
+    if (config.extraEnv) Object.assign(childEnv, config.extraEnv);
     this.child = spawn(config.command, config.args ?? [], { cwd, env: childEnv, windowsHide: true, stdio: "pipe", shell: false });
     this.peer = new JsonRpcPeer(this.child);
     this.peer.onClose = () => { this.exited = true; };
@@ -151,6 +154,32 @@ function loginMethods(init: ObjectValue): NonNullable<HarnessInfo["authMethods"]
 }
 function authError(error: unknown): boolean { return error instanceof RpcError && error.code === -32000 || /auth|sign.in|login|credential/i.test(String(error)); }
 
+/**
+ * Credentials the agent already saved, tried once when `session/new` asks for sign-in, as Syka
+ * Code's ACP engine does: Grok and Cursor answer -32000 on every new process until their cached
+ * token is presented. Never an interactive login: terminal methods are skipped and the call is headless.
+ */
+const CACHED_AUTH_METHODS: Partial<Record<HarnessId, readonly string[]>> = { cursor: ['cursor_login'], grok: ['cached_token'], antigravity: ['oauth-personal'] };
+async function newSession(process: AcpProcess, initialized: ObjectValue, id: HarnessId, params: ObjectValue): Promise<ObjectValue> {
+  try { return await process.request("session/new", params); }
+  catch (error) {
+    if (!authError(error) || process.isClosed) throw error;
+    const offered = new Set<string>((Array.isArray(initialized.authMethods) ? initialized.authMethods : []).filter((m: ObjectValue) => typeof m?.id === 'string' && m.type !== 'terminal' && !m._meta?.['terminal-auth']).map((m: ObjectValue) => m.id));
+    const methodId = CACHED_AUTH_METHODS[id]?.find(method => offered.has(method));
+    if (!methodId) throw error;
+    // A refused or unanswered cached login is still «signed out»: report the original answer.
+    try { await process.request("authenticate", { methodId, _meta: { headless: true } }, 30_000); } catch { throw error; }
+    return process.request("session/new", params);
+  }
+}
+
+/** What a tool printed when the agent sends it only as raw output (stdout and stderr), not as content. */
+function rawOutputText(raw: unknown): string {
+  if (typeof raw === 'string') return raw;
+  const output = object(raw);
+  return [text(output.output) || text(output.stdout), text(output.stderr)].filter(Boolean).join('\n');
+}
+
 export class AcpHarness implements Harness {
   readonly codeGraphTools = true;
   readonly id: AcpHarnessConfig["id"];
@@ -170,7 +199,7 @@ export class AcpHarness implements Harness {
       process = connection.process;
       if (signal.aborted) throw Error("Probe cancelado");
       authMethods ??= loginMethods(connection.initialized);
-      const session = await process.request("session/new", { cwd: resolve(this.config.profileDir), mcpServers: [] });
+      const session = await newSession(process, connection.initialized, this.id, { cwd: resolve(this.config.profileDir), mcpServers: [] });
       const models = acpModels(session, this.id);
       return { ...base, authMethods, version: text(connection.initialized.agentInfo?.version), models, defaultModel: text(acpConfig(session, 'model')?.currentValue) || text(session.models?.currentModelId) || models[0]?.id,
         status: models.length ? "ready" : "error", detail: models.length ? "Catálogo declarado por el agente; turno real y cuota aún no comprobados." : "El agente no devolvió un catálogo de modelos. No se inventaron opciones." };
@@ -206,11 +235,22 @@ export class AcpHarness implements Harness {
       const mcpServers = await acpMcpServers([...(options.mcp ? [options.mcp] : []), { name: "syka_workspace", url: bridge.url }], object(capabilities.mcpCapabilities).http === true, this.config.profileDir);
       const profile = await profileScope(this.config.profileDir);
       const resume = options.resume && "acp" in options.resume ? options.resume.acp : undefined;
-      if (options.resume && (!resume || resume.harness !== this.id || resume.profile !== profile || resume.version !== 1)) throw Error("La sesión pertenece a otro arnés o perfil. Abrí un chat nuevo; no se migró el historial.");
-      if (resume && capabilities.loadSession !== true) throw Error("Este agente no anuncia retoma. La conversación guardada se conserva.");
+      // A saved agent session that cannot continue (another account or profile, an agent without
+      // resume, a session the agent no longer holds) used to fail every later message of that chat.
+      // As in Syka Code, the chat goes on in a new session; its history stays in Syka and the recent
+      // part of it travels as context.
+      let stale = options.resume && (!resume || resume.harness !== this.id || resume.profile !== profile || resume.version !== 1) ? 'pertenece a otra cuenta o perfil'
+        : resume && capabilities.loadSession !== true ? 'este agente no retoma sesiones' : undefined;
       const session = new AcpSession(process, this.id, profile, options.emit, options.instructions, bridge.close, () => harnessTraceFor(options));
-      const response = await process.request(resume ? "session/load" : "session/new", { cwd: options.cwd, mcpServers, ...(resume ? { sessionId: resume.sessionId } : {}) });
-      session.initialize(resume?.sessionId ?? text(response.sessionId), response, options.model, resume?.instructionsHash);
+      let response: ObjectValue | undefined;
+      if (resume && !stale) {
+        try { response = await process.request("session/load", { cwd: options.cwd, mcpServers, sessionId: resume.sessionId }); }
+        catch (error) { if (authError(error) || process.isClosed) throw error; stale = 'el agente ya no la tiene'; }
+      }
+      response ??= await newSession(process, initialized, this.id, { cwd: options.cwd, mcpServers });
+      const continued = resume && !stale ? resume : undefined;
+      session.initialize(continued?.sessionId ?? text(response.sessionId), response, options.model, continued?.instructionsHash, stale ? options.previousConversation : undefined);
+      if (stale) options.emit({ type: 'item.completed', item: { id: newItemId('acp-notice'), kind: 'notice', level: 'info', text: `No se pudo retomar la sesión anterior del agente (${stale}). El chat sigue en una sesión nueva, con el historial reciente como contexto.` } });
       return session;
     } catch (error) { await process.close(); await bridge?.close(); throw error; }
   }
@@ -241,6 +281,8 @@ class AcpSession implements HarnessSession {
   private harness: HarnessId;
   private profile: string;
   private instructions?: string;
+  /** Recent local transcript for a session that replaced one the agent could not resume. */
+  private history?: string;
   private closeBridge: () => Promise<void>;
   private trace: () => HarnessTurnTrace | undefined;
   constructor(process: AcpProcess, harness: HarnessId, profile: string, emit: Emit, instructions: string | undefined, closeBridge: () => Promise<void>, trace: () => HarnessTurnTrace | undefined) {
@@ -259,9 +301,9 @@ class AcpSession implements HarnessSession {
     process.peer.onNotification = (method, params) => this.notification(method, object(params));
     process.peer.onRequest = (method, params) => this.request(method, object(params));
   }
-  initialize(id: string, metadata: ObjectValue, model: string, previousInstructionsHash?: string) {
+  initialize(id: string, metadata: ObjectValue, model: string, previousInstructionsHash?: string, history?: string) {
     if (!id) throw Error("ACP no devolvió sessionId");
-    this.sessionId = id; this.metadata = metadata; this.selectedModel = model;
+    this.sessionId = id; this.metadata = metadata; this.selectedModel = model; this.history = history;
     this.started = previousInstructionsHash === this.instructionsHash();
     this.resume = { acp: { version: 1, harness: this.harness, profile: this.profile, sessionId: id, ...(this.started ? {instructionsHash:previousInstructionsHash} : {}) } };
     const usage = this.pendingContext.get(id);
@@ -307,7 +349,8 @@ class AcpSession implements HarnessSession {
       // turn.started clears the previous snapshot. Restore only this model's
       // native window while waiting for the runtime's next occupancy update.
       if (this.contextUsage) this.publishContext(this.contextUsage);
-      const prompt = !this.started && this.instructions ? `${this.instructions}\n\nUser request:\n${input}` : input;
+      const preface = this.started ? '' : [this.instructions, this.history].filter(Boolean).join('\n\n');
+      const prompt = preface ? `${preface}\n\nUser request:\n${input}` : input;
       const trace = this.trace();
       trace?.payload('acp', 'user', input);
       if (!this.started && this.instructions) trace?.payload('acp', 'instructions', this.instructions);
@@ -325,7 +368,7 @@ class AcpSession implements HarnessSession {
       const status = this.cancelled || result.stopReason === "cancelled" ? "interrupted" : result.stopReason === "end_turn" ? "completed" : "failed";
       if (status === 'completed' && !this.receivedOutput) return { status: 'failed', error: 'El agente terminó sin devolver texto ni herramientas. Revisá acceso al modelo, versión del CLI y conexión.' };
       if (status === 'completed') {
-        this.started = true;
+        this.started = true; this.history = undefined;
         if ('acp' in this.resume) this.resume.acp.instructionsHash = this.instructionsHash();
       }
       return { status, ...(status === "failed" ? { error: "El agente terminó sin completar el turno." } : {}) };
@@ -408,7 +451,7 @@ class AcpSession implements HarnessSession {
       if (state === 'failed') this.trace()?.error('Native tool failed');
       const item: Item = { id: previous?.id ?? newItemId("acp-tool"), kind: "tool", name: text(update.kind) || "tool", title: text(update.title) || (previous?.kind === "tool" ? previous.title : "Herramienta"),
         status: update.status === "completed" ? "done" : update.status === "failed" ? "failed" : "running",
-        output: truncateDetail((Array.isArray(update.content) ? update.content : []).map(c => text(c.content?.text)).filter(Boolean).join("\n")) };
+        output: truncateDetail((Array.isArray(update.content) ? update.content : []).map(c => text(c.content?.text)).filter(Boolean).join("\n") || rawOutputText(update.rawOutput)) || (previous?.kind === "tool" ? previous.output : undefined) };
       this.chunks.set(key, item); this.emit({ type: previous ? "item.completed" : "item.started", item });
     }
   }
@@ -419,7 +462,7 @@ class AcpSession implements HarnessSession {
     if (!options.length) return { outcome: { outcome: "cancelled" } };
     // The approval mode decides, with the same rule as Claude and Codex: an allowed call takes the
     // agent's own allow option; one that needs the person shows the «Permiso» card with its options.
-    const call = (params.toolCall ?? {}) as { kind?: unknown; title?: unknown; rawInput?: unknown };
+    const call = (params.toolCall ?? {}) as { kind?: unknown; title?: unknown; rawInput?: unknown; toolCallId?: unknown };
     const raw = (call.rawInput && typeof call.rawInput === 'object' ? call.rawInput : {}) as Record<string, unknown>;
     const kind = text(call.kind);
     const tool = kind === 'execute' ? 'Bash' : kind === 'edit' || kind === 'delete' || kind === 'move' ? 'Edit' : kind === 'fetch' ? 'WebFetch' : kind === 'read' || kind === 'search' || kind === 'think' ? 'Read' : `mcp__${this.harness}__${kind || 'tool'}`;
@@ -441,7 +484,16 @@ class AcpSession implements HarnessSession {
       options: [...options].sort((a, b) => Number(!/^allow/.test(text(a.kind))) - Number(!/^allow/.test(text(b.kind)))).map(o => ({ label: o.name, description: o.optionId })) }]);
     const selected = typeof answer === "object" ? answer.answers.permission?.[0] : undefined;
     const chosen = options.find(o => o.optionId === selected) ?? options.find(o => o.name === selected);
+    // Denied: the agent will not run it, so the step must not close as done with the turn.
+    if (!chosen || /^reject/.test(text(chosen.kind))) this.denyTool(text(call.toolCallId), text(call.title));
     return chosen ? { outcome: { outcome: "selected", optionId: chosen.optionId } } : { outcome: { outcome: "cancelled" } };
+  }
+  private denyTool(toolCallId: string, title: string) {
+    if (!toolCallId || this.isClosed) return;
+    const key = `tool:${toolCallId}`, previous = this.chunks.get(key);
+    const item: Item = { id: previous?.id ?? newItemId("acp-tool"), kind: "tool", name: previous?.kind === "tool" ? previous.name : "tool",
+      title: (previous?.kind === "tool" ? previous.title : title) || "Herramienta", status: "failed", output: "Permiso denegado." };
+    this.chunks.set(key, item); this.emit({ type: previous ? "item.completed" : "item.started", item });
   }
   respond(id: string, response: RequestResponse) { this.box.settle(id, response); }
   async interrupt() {

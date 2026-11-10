@@ -37,7 +37,7 @@ createInterface({ input: process.stdin }).on('line', async line => {
       }
       promptId = m.id;
       if (input.includes('hang')) break;
-      if (input.includes('permission')) { permissionId = 'permission1'; send({ id: permissionId, method: 'session/request_permission', params: { sessionId: 's1', toolCall: { title: 'Write project file' }, options: [{ optionId: 'allow_once', name: 'Allow once', kind: 'allow_once' }, { optionId: 'reject_once', name: 'Reject', kind: 'reject_once' }] } }); break; }
+      if (input.includes('permission')) { permissionId = 'permission1'; send({ id: permissionId, method: 'session/request_permission', params: { sessionId: 's1', toolCall: { toolCallId: 'tool1', title: 'Write project file' }, options: [{ optionId: 'allow_once', name: 'Allow once', kind: 'allow_once' }, { optionId: 'reject_once', name: 'Reject', kind: 'reject_once' }] } }); break; }
       if (input.includes('exit')) { process.exit(1); }
       if (mode === 'grok-complete') {
         for (const params of [

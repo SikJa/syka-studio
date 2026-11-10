@@ -24,6 +24,20 @@ describe('provider checks', () => {
     // With one slot, the hanging check no longer keeps the next provider waiting.
     expect(list.find(info => info.id === 'claude')?.status).toBe('ready');
   });
+  it('check again by themselves after a provider ran out of time at startup', async () => {
+    dir = await mkdtemp(join(tmpdir(), 'syka-probe-'));
+    let calls = 0;
+    // Hangs the first time (a busy PC at startup), answers on the next check.
+    const slow = { id: 'codex', probe: () => ++calls === 1 ? new Promise(() => {}) : Promise.resolve({ id: 'codex', label: 'Codex', status: 'ready', models: [{ id: 'm', label: 'M' }] }), open: async () => { throw Error('unused'); } } as unknown as Harness;
+    const sent: { t: string; harnesses?: { id: string; status: string }[] }[] = [];
+    const host = new AgentHost({ store: new ChatStore(dir), harnesses: [slow], env: Promise.resolve({ env: {}, extraDirs: [] }), mcp: null, version: 'test', probeTimeoutMs: 40, probeRetryDelayMs: 20 });
+    host.connect({ send: message => sent.push(message as never) });
+    const first = await host.handle({ send() {} }, 'harnesses.list', { refresh: true, force: true }) as { status: string; probeFailure?: string }[];
+    expect(first[0]).toMatchObject({ status: 'error', probeFailure: 'transient' });
+    await expect.poll(() => sent.at(-1)?.harnesses?.[0]?.status, { timeout: 2000 }).toBe('ready');
+    expect(calls).toBe(2);
+    await host.stop();
+  });
 });
 
 describe('Windows PATH from the registry', () => {

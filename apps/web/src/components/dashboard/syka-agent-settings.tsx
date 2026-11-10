@@ -1,4 +1,5 @@
 import { createResource, createSignal, For, Show } from 'solid-js';
+import { NativeConnectorsImport } from './native-agent-config';
 import { toast } from 'somoto';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
 import { mainBridge } from '@/lib/ipc';
@@ -69,6 +70,9 @@ export function AgentSettings(props: { section?: 'skills' | 'plugins' } = {}) {
             <Show when={kind() === 'stdio'}><label>Argumentos · lista JSON<input class="syka-settings-input" value={args()} onInput={event => setArgs(event.currentTarget.value)} disabled={busy()} /></label></Show>
             <Button type="submit" variant="secondary" class="self-start" disabled={busy() || !name().trim() || !endpoint().trim()}>Guardar servidor</Button>
           </form></Show>
+        </DashboardSurfaceSection>
+        <DashboardSurfaceSection title="Conectores de OpenCode y Hermes" description="Syka lee la configuración propia de cada asistente y te ofrece sumar sus conectores sin escribirlos de nuevo. No cambia sus archivos.">
+          <NativeConnectorsImport onImported={() => void refetch()} />
         </DashboardSurfaceSection>
       </Show>
       <Show when={props.section !== 'plugins'}>

@@ -94,3 +94,20 @@
 /* «6 modelos ›»: what the row button opens, instead of a bare chevron. */
 .syka-model-visibility-count{margin-left:auto;padding-right:10px;font-size:11px;color:var(--muted-foreground);white-space:nowrap}
 .syka-model-visibility-open:hover .syka-model-visibility-count{color:var(--foreground)}
+.syka-provider-accounts {display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:10px;min-width:0;}
+.syka-provider-accounts-head {display:grid;gap:4px;}
+.syka-provider-accounts-head span {color:var(--muted-foreground);line-height:1.5;}
+.syka-provider-account-list {display:grid;gap:6px;margin:0;padding:0;list-style:none;}
+.syka-provider-account {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;min-width:0;}
+.syka-provider-account[data-active=true] {background:var(--muted);}
+.syka-provider-account-name {display:grid;gap:2px;min-width:0;}
+.syka-provider-account-name small {color:var(--muted-foreground);overflow-wrap:anywhere;}
+.syka-provider-account[data-resting=true] .syka-provider-account-name small {color:var(--syka-disconnected);}
+.syka-provider-account-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.syka-provider-account-icon {width:26px;height:26px;border:1px solid var(--border);border-radius:6px;color:var(--muted-foreground);}
+.syka-provider-account-icon:disabled {opacity:.4;}
+.syka-provider-account-icon:focus-visible {outline:2px solid var(--ring);outline-offset:2px;}
+.syka-provider-account-rename {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;}
+.syka-provider-account-rename input {flex:1 1 160px;min-width:0;}
+.syka-native-config {display:grid;gap:4px;margin-top:10px;padding:10px 12px;border:1px dashed var(--border);border-radius:8px;color:var(--muted-foreground);overflow-wrap:anywhere;}
+.syka-native-config strong {color:var(--foreground);}

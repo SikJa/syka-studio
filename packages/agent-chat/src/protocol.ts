@@ -52,6 +52,65 @@ export type HarnessInfo = {
   authFlow?: ProviderAuthFlow;
 };
 
+/** Assistants that can keep several accounts side by side, each in its own Syka folder. */
+export const ACCOUNT_HARNESSES = ["antigravity", "opencode"] as const;
+export type AccountHarness = typeof ACCOUNT_HARNESSES[number];
+/** One account kept by Syka. Credentials stay in its folder and are only checked for presence. */
+export type AgentAccount = {
+  id: string;
+  harness: AccountHarness;
+  label: string;
+  signedIn: boolean;
+  /** What the account's own files say (OpenCode: its providers). Never a token. */
+  detail: string | null;
+  createdAt: number;
+  /** Set after the provider rejected it for quota; it is skipped until then. */
+  restingUntil?: number;
+};
+export type AgentAccountsView = {
+  harnesses: {
+    harness: AccountHarness;
+    /** null: the account the assistant already uses on this computer. */
+    activeId: string | null;
+    installedLabel: string | null;
+    /** Rotation order; null stands for the computer's own account. The first one is in use. */
+    order: (string | null)[];
+    accounts: AgentAccount[];
+  }[];
+  /** Antigravity moves to the next account when the provider reports the quota is used up. */
+  autoSwitch: boolean;
+};
+
+/** A connector (MCP server) found in an assistant's own configuration. */
+export type NativeMcpServer = {
+  name: string;
+  transport: "http" | "stdio" | null;
+  /** Shown with credentials covered (query keys, header values, tokens). */
+  url?: string;
+  command?: string;
+  args?: string[];
+  enabled: boolean;
+  /** Syka can add it to its own list as it is (no headers or environment it would lose). */
+  importable: boolean;
+  /** Why it cannot be added as it is. */
+  note?: string;
+  /** Syka's list already has a connector with this name. */
+  inSyka?: boolean;
+};
+/** What OpenCode or Hermes already has configured, read from their own files without changing them. */
+export type NativeAgentConfig = {
+  harness: "opencode" | "hermes";
+  /** The file that was read; null when none was found. */
+  configFile: string | null;
+  model?: string;
+  smallModel?: string;
+  /** Provider names only, never their keys. */
+  providers: string[];
+  mcpServers: NativeMcpServer[];
+  /** The file exists but could not be understood. */
+  error?: string;
+};
+
 export type ChatStatus = "idle" | "running" | "waiting";
 
 /** Native provider counters; cache/reasoning are breakdowns, never added to total. */
@@ -206,6 +265,17 @@ export type MethodMap = {
   "harnesses.auth.cancel": { params: { harness: HarnessId; flowId: string }; result: void };
   "harnesses.auth.methods": { params: { harness: HarnessId }; result: NonNullable<HarnessInfo['authMethods']> };
   "harnesses.settings": { params: Record<string, never>; result: HarnessSettings };
+  "accounts.list": { params: Record<string, never>; result: AgentAccountsView };
+  /** Adds an account and puts it in use; its sign-in is the assistant's usual Connect. */
+  "accounts.add": { params: { harness: AccountHarness; label: string }; result: AgentAccountsView };
+  "accounts.remove": { params: { accountId: string }; result: AgentAccountsView };
+  "accounts.setActive": { params: { harness: AccountHarness; accountId: string | null }; result: AgentAccountsView };
+  "accounts.reorder": { params: { harness: AccountHarness; order: (string | null)[] }; result: AgentAccountsView };
+  "accounts.rename": { params: { harness: AccountHarness; accountId: string | null; label: string }; result: AgentAccountsView };
+  "accounts.setAutoSwitch": { params: { enabled: boolean }; result: AgentAccountsView };
+  "agents.nativeConfig": { params: { harness: "opencode" | "hermes" }; result: NativeAgentConfig };
+  /** Adds one connector found in OpenCode or Hermes to Syka's own list; its values never travel to the UI. */
+  "agents.importMcp": { params: { harness: "opencode" | "hermes"; name: string }; result: NativeAgentConfig };
   "diagnostics": { params: Record<string, never>; result: HostDiagnostics };
   /** A short title from the provider's small model (Haiku, Luna…); null when none is available. */
   "titles.suggest": { params: { harness: HarnessId; text: string }; result: { title: string | null; model?: string } };
@@ -261,7 +331,9 @@ export type HostMsg =
   | { t: "res"; id: string; ok: false; error: HostError }
   | { t: "event"; chatId: string; seq: number; event: ChatEvent }
   /** Pushed whenever the probes change. */
-  | { t: "harnesses"; harnesses: HarnessInfo[] };
+  | { t: "harnesses"; harnesses: HarnessInfo[] }
+  /** Pushed whenever the accounts change, including an automatic switch for quota. */
+  | { t: "accounts"; accounts: AgentAccountsView };
 
 /** Title = first user message, whitespace-collapsed, truncated to 60 chars. */
 export const TITLE_MAX = 60;

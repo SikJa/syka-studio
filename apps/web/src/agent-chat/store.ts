@@ -279,6 +279,51 @@ export async function saveProviderSettings(entry: import('@diffusionstudio/agent
   return client.request('harnesses.configure', entry);
 }
 
+/** Accounts kept by Syka per assistant (Antigravity, OpenCode). */
+type AccountsView = import('@diffusionstudio/agent-chat').AgentAccountsView;
+type AccountHarness = import('@diffusionstudio/agent-chat').AccountHarness;
+export async function listAccounts(): Promise<AccountsView> {
+  await whenOpen();
+  return client.request('accounts.list', {});
+}
+export async function addAccount(harness: AccountHarness, label: string): Promise<AccountsView> {
+  await whenOpen();
+  return client.request('accounts.add', { harness, label });
+}
+export async function removeAccount(accountId: string): Promise<AccountsView> {
+  await whenOpen();
+  return client.request('accounts.remove', { accountId });
+}
+export async function useAccount(harness: AccountHarness, accountId: string | null): Promise<AccountsView> {
+  await whenOpen();
+  return client.request('accounts.setActive', { harness, accountId });
+}
+export async function reorderAccounts(harness: AccountHarness, order: (string | null)[]): Promise<AccountsView> {
+  await whenOpen();
+  return client.request('accounts.reorder', { harness, order });
+}
+export async function renameAccount(harness: AccountHarness, accountId: string | null, label: string): Promise<AccountsView> {
+  await whenOpen();
+  return client.request('accounts.rename', { harness, accountId, label });
+}
+export async function setAccountAutoSwitch(enabled: boolean): Promise<AccountsView> {
+  await whenOpen();
+  return client.request('accounts.setAutoSwitch', { enabled });
+}
+/** Pushed account changes (an automatic switch for quota included). */
+export function onAccountsChanged(listener: (view: AccountsView) => void): () => void {
+  return client.onAccounts(listener);
+}
+/** What OpenCode or Hermes already have configured (model, providers, connectors). */
+export async function nativeAgentConfig(harness: 'opencode' | 'hermes') {
+  await whenOpen();
+  return client.request('agents.nativeConfig', { harness });
+}
+export async function importNativeConnector(harness: 'opencode' | 'hermes', name: string) {
+  await whenOpen();
+  return client.request('agents.importMcp', { harness, name });
+}
+
 /** Ready, or showing its last confirmed catalog while the startup check runs; the host waits for that check before sending. */
 export const pickableHarness = (harness: HarnessInfo): boolean => harness.status === 'ready' || harness.status === 'checking' && harness.catalogSource === 'cache';
 

@@ -20,6 +20,7 @@ import { resolveLocalTool } from './local-tools';
 import { loadExternalHarnesses, readHarnessSettings, saveHarnessSettings } from './external-harnesses';
 import { startCodeGraph } from './code-graph';
 import { prepareProviderComponent, resolveManagedComponents, prepareLoginTerminal } from './provider-components';
+import { AccountRegistry } from './agent-accounts';
 
 import type { Harness, McpConfig } from "./harness";
 
@@ -87,13 +88,16 @@ export async function createAgentHost(config: AgentHostConfig): Promise<RunningA
   });
   const store = new ChatStore(config.dataDir);
   const recovery = new NativeUsageRecovery(runtimeDir, store, log);
-  const harnesses = config.harnesses ?? [new CodexHarness(config.version), ...await loadExternalHarnesses(join(runtimeDir, '..', 'harnesses.json'), join(runtimeDir, '..', 'harness-profiles'))];
+  // Accounts live next to the other app data, outside the chat store.
+  const accounts = config.harnesses ? undefined : new AccountRegistry(join(runtimeDir, '..'));
+  const harnesses = config.harnesses ?? [new CodexHarness(config.version), ...await loadExternalHarnesses(join(runtimeDir, '..', 'harnesses.json'), join(runtimeDir, '..', 'harness-profiles'), accounts)];
   const agentHost = new AgentHost({
     recoverUsage: config.harnesses ? undefined : ids => recovery.recover(ids),
     onNotice: config.onNotice,
     store,
     trace: new HarnessTraceStore(config.dataDir),
     harnesses,
+    accounts,
     env,
     catalogCacheFile: config.harnesses ? undefined : join(config.dataDir, 'provider-catalogs-v1.json'),
     mcp: config.mcp,
@@ -107,14 +111,14 @@ export async function createAgentHost(config: AgentHostConfig): Promise<RunningA
       if (explicit) await import('./external-harnesses').then(module => module.validateExecutable(explicit));
       else if (id !== 'hermes' && id !== 'gemini-web') await prepareProviderComponent(id, hostEnv, runtimeDir, signal, progress);
       if (id === 'antigravity') await prepareLoginTerminal(hostEnv, runtimeDir, signal, progress);
-      return id === 'codex' ? new CodexHarness(config.version) : (await loadExternalHarnesses(configFile, profilesRoot)).find(harness => harness.id === id)!;
+      return id === 'codex' ? new CodexHarness(config.version) : (await loadExternalHarnesses(configFile, profilesRoot, accounts)).find(harness => harness.id === id)!;
     },
     providerSettings: config.harnesses ? undefined : {
       read: () => readHarnessSettings(join(runtimeDir, '..', 'harnesses.json'), join(runtimeDir, '..', 'harness-profiles')),
       save: async entry => {
         const configFile = join(runtimeDir, '..', 'harnesses.json'), profilesRoot = join(runtimeDir, '..', 'harness-profiles');
         const settings = await saveHarnessSettings(configFile, profilesRoot, entry);
-        const harness = (await loadExternalHarnesses(configFile, profilesRoot)).find(h => h.id === entry.id)!;
+        const harness = (await loadExternalHarnesses(configFile, profilesRoot, accounts)).find(h => h.id === entry.id)!;
         return { settings, harness };
       },
     },

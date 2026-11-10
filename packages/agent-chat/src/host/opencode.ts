@@ -51,29 +51,35 @@ export function installedOpenCodeEnvironment(profile: string, source: Record<str
 }
 
 /** Re-detect on refresh, preserve explicit routes, and never infer account access from a catalog. */
-export function openCodeHarness(profilesRoot: string, explicit?: OpenCodeRoute): Harness {
+export function openCodeHarness(profilesRoot: string, explicit?: OpenCodeRoute, accountFolder?: () => { label: string; dir: string } | null): Harness {
   let delegate: AcpHarness | undefined;
   let login: { route: OpenCodeRoute; cwd: string; env: Record<string, string> } | undefined;
   return { id: 'opencode',
     async probe(env, signal) {
       delegate = undefined;
-      const route = explicit ?? await findOpenCode(env, profilesRoot);
+      const found = explicit ?? await findOpenCode(env, profilesRoot);
+      // An account added in Syka keeps its own OpenCode data (auth.json) in its folder.
+      const active = accountFolder?.() ?? null;
+      const route = found && active ? { ...found, accountMode: 'syka' as const } : found;
       const base = { id: 'opencode' as const, label: 'OpenCode', models: [] };
       if (!route) return { ...base, status: 'not-installed', detail: 'Usá Conectar OpenCode para preparar el componente oficial y obtener sus modelos. La app visual puede usar una instalación distinta.' };
-      const profileEnv = installedOpenCodeEnvironment(join(profilesRoot, 'opencode'), env.env, route.accountMode);
-      login = { route, cwd: join(profilesRoot, 'opencode', 'login'), env: profileEnv };
+      const sharedConfig = join(profilesRoot, 'opencode', 'config', 'opencode');
+      const profileEnv = active ? { ...installedOpenCodeEnvironment(active.dir, env.env, 'syka'), OPENCODE_CONFIG_DIR: sharedConfig } : installedOpenCodeEnvironment(join(profilesRoot, 'opencode'), env.env, route.accountMode);
+      login = { route, cwd: active ? join(active.dir, 'login') : join(profilesRoot, 'opencode', 'login'), env: profileEnv };
       const args = route.args?.length ? route.args : ['acp'];
       const prefix = args.filter(arg => arg !== 'acp');
       const version = parseVersion(await runOnce(route.command, [...prefix, '--version'], { env: profileEnv, extraDirs: [] }));
       if (signal.aborted) return { ...base, status: 'error', detail: 'Comprobación cancelada.' };
-      if (!version) return { ...base, status: 'error', detail: 'La instalación no respondió como una CLI de OpenCode. Revisá el ejecutable.' };
+      // No answer in ten seconds is usually a busy PC at startup, not a broken install: the host checks again by itself.
+      if (!version) return { ...base, status: 'error', probeFailure: 'transient', detail: 'La instalación no respondió como una CLI de OpenCode. Revisá el ejecutable.' };
       if (compareVersions(version, '1.18.0') < 0) return { ...base, version, status: 'error', detail: `OpenCode ${version} necesita una versión compatible. Usá Conectar OpenCode para preparar el componente actualizado.` };
       const account = createHash('sha256').update([profileEnv.HOME, profileEnv.XDG_CONFIG_HOME, profileEnv.XDG_DATA_HOME, profileEnv.OPENCODE_CONFIG ?? ''].join('\n')).digest('hex').slice(0, 16);
-      const profileDir = join(profilesRoot, 'opencode', account);
-      delegate = new AcpHarness({ id: 'opencode', command: route.command, args, profileDir, openCodeAccount: route.accountMode ?? 'installed', openCodeConfigDir: join(profilesRoot, 'opencode', 'config', 'opencode') });
+      // The account folder is the whole OpenCode profile (HOME and XDG folders), as at sign-in.
+      const profileDir = active ? active.dir : join(profilesRoot, 'opencode', account);
+      delegate = new AcpHarness({ id: 'opencode', command: route.command, args, profileDir, openCodeAccount: route.accountMode ?? 'installed', openCodeConfigDir: sharedConfig });
       const info = await delegate.probe(env, signal);
       const models = info.models.filter(model => !model.id.startsWith('gemini-web-syka/'));
-      return { ...info, models, defaultModel: models.some(model => model.id === info.defaultModel) ? info.defaultModel : models[0]?.id, version, detail: info.status === 'ready' ? `CLI de OpenCode ${version} detectada. Ejecutable: ${route.command}. Se usa la cuenta configurada en OpenCode, incluidos sus modelos gratuitos. El acceso y la cuota se comprueban al enviar un mensaje.` : info.detail };
+      return { ...info, models, defaultModel: models.some(model => model.id === info.defaultModel) ? info.defaultModel : models[0]?.id, version, detail: info.status === 'ready' ? `${active ? `Cuenta en uso: «${active.label}» (agregada en Syka). ` : ''}CLI de OpenCode ${version} detectada. Ejecutable: ${route.command}. Se usa la cuenta configurada en OpenCode, incluidos sus modelos gratuitos. El acceso y la cuota se comprueban al enviar un mensaje.` : info.detail };
     },
     async authMethods(_env, signal) {
       if (!login) throw Error('Comprobá la instalación de OpenCode antes de ver sus conexiones.');
