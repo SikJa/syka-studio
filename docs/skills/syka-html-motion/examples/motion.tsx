@@ -23,6 +23,9 @@ import { useTicker } from "@diffusionstudio/jsx";
 import { createEffect, For, onCleanup, onMount } from "solid-js";
 
 gsap.registerPlugin(CustomEase, SplitText);
+// Sin 3D: mientras dura una tween, GSAP usa translate3d y Chromium pasa el nodo a
+// una capa propia que html-in-canvas dibuja en la esquina de la caja.
+gsap.config({ force3D: false });
 
 export type Timeline = gsap.core.Timeline;
 

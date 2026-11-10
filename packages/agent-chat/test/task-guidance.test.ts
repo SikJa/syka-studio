@@ -99,4 +99,13 @@ describe('progressive task guidance',()=>{
     expect(scope).toContain('Current explicit user corrections take precedence');
     expect(scope).toContain('Do not use Diffusion cloud accounts, credits or paid model APIs');
   });
+  it('keeps GSAP in 2D for HTML motion: a 3D tween is drawn in the corner of the <html> box',async()=>{
+    // html-in-canvas draws a node promoted to its own layer at the box origin while the tween runs
+    // (seen only during playback, never when paused): Sikora, 2026-11-10.
+    const base=join(docs,'syka-html-motion');
+    expect(await readFile(join(base,'examples','motion.tsx'),'utf8')).toContain('gsap.config({ force3D: false })');
+    expect(await readFile(join(base,'SKILL.md'),'utf8')).toContain('GSAP sin 3D');
+    for(const name of (await readdir(join(base,'blocks'))).filter(name=>name.endsWith('.tsx')))
+      expect(await readFile(join(base,'blocks',name),'utf8'),name).not.toMatch(/force3D|translate3d|translateZ|will-change|willChange/);
+  });
 });

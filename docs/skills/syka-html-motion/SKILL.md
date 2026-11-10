@@ -40,6 +40,7 @@ Comprobadas en el rasterizador de Syka (html-in-canvas, Chrome 150). Romperlas n
 - **Medir después de las fuentes.** `offsetWidth` y SplitText miden con la tipografía cargada sólo si la línea de tiempo se arma después de `document.fonts.ready`. `useGsap` ya lo hace; no midas en el cuerpo del componente.
 - **Duración explícita.** Una caja `<html>` sin `end` dura 16 s y desaparece sin aviso.
 - **Sin `<video>`, `<audio>` ni `<canvas>` adentro.** Usá los elementos nativos de Syka al lado de la caja, o `<surface>`.
+- **GSAP sin 3D.** `motion.tsx` fija `gsap.config({ force3D: false })`; no lo quites ni uses `force3D`, `translate3d`, `translateZ` o `will-change` en un nodo animado. Con 3D, el nodo se dibuja en la esquina superior izquierda de la caja mientras dura la tween (se ve sólo al reproducir, no en pausa).
 - **Una sola fuente de transform por nodo.** Si GSAP anima un nodo, movelo sólo con GSAP (`gsap.set` dentro de `onUpdate`); no escribas `style.transform` a mano en el mismo nodo.
 - **Funciona bien:** `scale`, máscaras con `overflow:hidden`, `clip-path`, `filter: blur`, 3D con `perspective`, SVG dibujado (DrawSVG), animaciones CSS `@keyframes` (el motor las alinea al playhead al capturar), capas nativas encima y debajo, y un `<group>` nativo con keyframes que mueve la caja entera.
 
