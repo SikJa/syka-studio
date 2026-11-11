@@ -45,12 +45,12 @@ describe("Syka subscription and project boundaries", () => {
     expect(args).toContain('mcp_servers.syka.tools.media_transcribe.approval_mode="approve"');
     const enabledTools = JSON.parse(args.find((arg) => arg.startsWith("mcp_servers.syka.enabled_tools="))!.split("=", 2)[1]!);
     expect(enabledTools).toContain("media_transcribe");
-    expect(enabledTools).toEqual(catalog.filter(tool => tool.name !== 'export').map(tool => tool.name));
+    expect(enabledTools).toEqual(catalog.map(tool => tool.name));
     expect(args).toContain('features.shell_tool=true');
     expect(args).toContain('features.skip_host_skill_discovery=false');
     expect(enabledTools).toContain("media_listen");
     expect(enabledTools).not.toContain("media_generate");
-    expect(enabledTools).not.toContain("export");
+    expect(enabledTools).toContain("export");
     expect(enabledTools).toContain("report");
     expect(args).toContain('sandbox_mode="danger-full-access"');
   });

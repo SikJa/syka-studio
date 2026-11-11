@@ -93,6 +93,13 @@ async function reconcileCodecs(settings: ExportConfig, format: ContainerFormat):
 }
 
 export const exportScene: ToolHandler<"export"> = async ({ id, path }, ctx) => {
+  // Asked from a project's chat: only that project's editor exports it. With another project (or none) on
+  // screen the render would be of the wrong video.
+  const open = ctx.session();
+  const same = (a: string, b: string) => a.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase() === b.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
+  if (ctx.target && (!open || !same(open.project.dir(), ctx.target.dir))) {
+    throw new DapiError('no-project', 'Para exportar, este proyecto tiene que estar abierto en el editor. Pedile a la persona que lo abra y volvé a intentar.');
+  }
   const { world, project, engine } = ctx.requireSession();
   if (renderOverlay()) throw new DapiError('busy', 'Ya hay una exportación en curso. Esperá a que termine o cancelala en la aplicación.');
   await awaitProjectReady(world, ctx.signal);

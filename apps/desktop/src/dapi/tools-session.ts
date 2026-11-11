@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import { ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { DapiError, toolJsonSchemas, tools } from "@diffusionstudio/dapi";
+import { toolJsonSchemas, tools } from "@diffusionstudio/dapi";
 import { present, toCallToolResult, toErrorResult } from "./present";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -30,9 +30,8 @@ export function serveCatalog(session: McpServer, run: ToolRunner, options: { inl
       { title: tool.title, description: tool.description, inputSchema: tool.input, outputSchema: tool.output },
       async (args, extra) => {
         try {
-          // The UI export button uses useExport directly. A cached agent tool
-          // or an old shell helper must not bypass the user's manual export.
-          if(tool.name === 'export') throw new DapiError('unsupported','La exportación es manual. Usá el botón Exportar del editor; el agente debe guardar el proyecto editable y revisar con check/capture.');
+          // Export is an agent tool too since 2026-11-10 (Sikora): the person asks in the chat and the
+          // agent writes the file. Its description and the chat rules keep it to explicit requests.
           const result = await run(tool, args, extra.signal);
           return toCallToolResult(await present(tool.name as ToolName, args, result), options.inlineImages);
         } catch (error) {
@@ -42,7 +41,7 @@ export function serveCatalog(session: McpServer, run: ToolRunner, options: { inl
     );
   }
   session.server.setRequestHandler(ListToolsRequestSchema, () => ({
-    tools: tools.filter(tool=>tool.name !== 'export').map((tool) => ({ name: tool.name, title: tool.title, description: tool.description, ...toolJsonSchemas(tool),
+    tools: tools.map((tool) => ({ name: tool.name, title: tool.title, description: tool.description, ...toolJsonSchemas(tool),
       ...(ALWAYS_LOADED.has(tool.name) ? { _meta: { 'anthropic/alwaysLoad': true } } : {}) })),
   }));
 }

@@ -59,7 +59,8 @@ class ToolBridge {
       // Every handler takes its own parsed args; the map's union type cannot
       // express that pairing, so the call site widens.
       const run = handler as (args: unknown, ctx: ToolContext) => Promise<unknown>;
-      reply = { id: call.id, ok: true, data: await run(call.args, this.context(controller.signal)) };
+      // A call made for one project (an export asked in its chat) says which, so the handler can refuse another one's window.
+      reply = { id: call.id, ok: true, data: await run(call.args, { ...this.context(controller.signal), ...(call.project ? { target: call.project } : {}) }) };
     } catch (error) {
       const message = (error as Error).message;
       reply = { id: call.id, ok: false, error: isDapiError(error) ? { code: error.code, message } : { message } };

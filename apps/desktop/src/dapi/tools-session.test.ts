@@ -55,17 +55,16 @@ describe("serveCatalog", () => {
       expect(JSON.stringify(result)).not.toContain(Buffer.from(png).toString('base64'));
     } finally {await progressive.close();await session.close();await rm(dir,{recursive:true,force:true});}
   });
-  it('rejects cached export calls before they reach the renderer, while hiding the tool from agents',async()=>{
-    expect((await client.listTools()).tools.map(t=>t.name)).not.toContain('export');
+  it('offers export to agents and passes the call to the renderer',async()=>{
+    expect((await client.listTools()).tools.map(t=>t.name)).toContain('export');
     const before=calls.length;
     const result=await client.callTool({name:'export',arguments:{id:'scene',path:'test.mp4'}});
-    expect(result.isError).toBe(true);
-    expect(JSON.stringify(result)).toContain('La exportación es manual');
-    expect(calls).toHaveLength(before);
+    expect(JSON.stringify(result)).not.toContain('La exportación es manual');
+    expect(calls).toHaveLength(before+1);
   });
   it("lists every tool with its schemas in JSON Schema 2020-12, the dialect clients validate", async () => {
     const listed = (await client.listTools()).tools;
-    expect(listed.map((tool) => tool.name)).toEqual(tools.filter(tool=>tool.name !== 'export').map((tool) => tool.name));
+    expect(listed.map((tool) => tool.name)).toEqual(tools.map((tool) => tool.name));
     for (const tool of listed) {
       expect(tool.inputSchema.$schema, `${tool.name} input`).toBe(JSON_SCHEMA_DIALECT);
       expect(tool.outputSchema?.$schema, `${tool.name} output`).toBe(JSON_SCHEMA_DIALECT);

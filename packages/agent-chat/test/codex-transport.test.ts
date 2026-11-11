@@ -116,12 +116,13 @@ describe("Codex app-server bridge without provider calls", () => {
       expect(events.filter(e => e.type === 'usage.reported').map(e => e.type === 'usage.reported' && [e.usage.sessionId, e.usage.tokens.totalTokens])).toEqual([['ephemeral-thread', 9000], ['child', 500]]);
     } finally { await session.close(); }
   });
-  it('keeps final export under user control without disabling native editor checks',()=>{
+  it('offers export as a tool the person asks for, next to the native editor checks',()=>{
     const args=appServerArgs({},'http://127.0.0.1:3275/mcp');
     const enabled=JSON.parse(args.find(a=>a.startsWith('mcp_servers.syka.enabled_tools='))!.split('=')[1]);
-    expect(enabled).not.toContain('export');
+    expect(enabled).toContain('export');
     expect(enabled).toEqual(expect.arrayContaining(['capture','check']));
     expect(chatInstructions(resolve('project'))).toContain('Export belongs to the user');
+    expect(chatInstructions(resolve('project'))).toContain('Only export when explicitly requested');
   });
   it('delivers public provider summaries instead of private content and keeps all web queries',async()=>{
     state.items=[{id:'r',type:'reasoning',summary:['Revisaré las fuentes antes de editar.'],content:['private content']},

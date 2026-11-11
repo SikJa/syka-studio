@@ -151,6 +151,9 @@ export class DapiServer {
     serveCatalog(session, async (tool, args, signal) => {
       if (tool.environment === "main") return this.runInMain(tool.name as MainToolName, args, signal);
       if (!project) return this.renderer.call(tool.name, args, signal);
+      // The file is rendered by the editor the person sees (its progress shows there), never by the hidden
+      // preview; the editor refuses when it is showing another project.
+      if (tool.name === "export") return this.renderer.call(tool.name, args, signal, project);
       // The gate checks the video plan's lines too; the agent never has to pass them.
       if (tool.name === "gate") {
         const given = args as { lines?: unknown; stillMax?: unknown };

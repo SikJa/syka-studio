@@ -19,6 +19,8 @@ export type ToolContext = {
   requireSession(): EditorSession;
   /** Fires when the caller cancels or goes away before the reply. */
   signal: AbortSignal;
+  /** The project the caller is working on, when the call came from its chat: the editor may be showing another one. */
+  target?: { readonly id: string; readonly dir: string };
   /** A queued, disposable runtime: long mask jobs must finish before this session is released. */
   internalPreview?: boolean;
   /** What only the app shell can do: navigate, and know who is signed in. */

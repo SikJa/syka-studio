@@ -45,8 +45,8 @@ const MIN_VERSION = "0.159.0";
 const PROBE_TIMEOUT_MS = 45_000;
 
 const CLIENT_NAME = "syka_clips";
-// Export is a user action in the editor, not an automatic agent deliverable.
-const SYKA_MCP_TOOLS = DAPI_TOOLS.filter(tool => tool.name !== 'export').map(tool => tool.name);
+// Export included: the agent writes the file when the person asks for it in the chat.
+const SYKA_MCP_TOOLS = DAPI_TOOLS.map(tool => tool.name);
 
 /** Bind reviews to this window, including when several Syka instances run. */
 export function editorConnectionInstructions(mcp: OpenOptions['mcp']): string {

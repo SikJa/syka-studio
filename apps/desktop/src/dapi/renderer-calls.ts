@@ -50,10 +50,10 @@ export class RendererCalls {
     }
   }
 
-  async call(tool: string, args: unknown, signal: AbortSignal): Promise<unknown> {
+  async call(tool: string, args: unknown, signal: AbortSignal, project?: DapiProjectTarget): Promise<unknown> {
     const window = this.editorWindow?.() ?? this.window;
     if (!window) throw new Error('The app has no window');
-    return this.callIn(window, tool, args, signal);
+    return this.callIn(window, tool, args, signal, project);
   }
 
   async callIn(window: BrowserWindow, tool: string, args: unknown, signal: AbortSignal, project?: DapiProjectTarget, handlersReady = false): Promise<unknown> {
