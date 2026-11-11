@@ -49,6 +49,7 @@ const MAX_WINDOW = 1800, MAX_PROXY_BYTES = 500_000_000, MAX_NOTES = 40, MAX_FRAM
 const MIN_FRAME_SPACING = 1, CUT_THRESHOLD = 4, MAX_CUTS = 200, MODEL_TIMEOUT = 600_000;
 const SLOW_FACTOR = 4, SLOW_MAX_SECONDS = 30;
 const SEVERIDADES = ['bloqueante', 'visible', 'menor', 'estilo'] as const;
+const JSON_SHAPE = '\n\nRespondé únicamente con un objeto JSON, sin texto antes ni después, con esta forma exacta: {"resumen": texto, "notas": [{"inicio": segundos como número, "fin": segundos como número, "tipo": una o dos palabras, "severidad": "bloqueante" | "visible" | "menor" | "estilo", "observacion": texto}]}.';
 const MAX_MERGED_FRAMES = 12;
 
 /** One answer out of the consecutive windows of a long video: measurements and notes in order, each window's summary kept apart. */
@@ -130,7 +131,9 @@ export function normalizeNotes(raw: unknown, start: number, end: number, slow: n
 }
 
 function parseAnswer(text: string): { resumen: string; notas: unknown } {
-  const json = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '');
+  // The object itself, whatever fence or sentence the model wrapped it in.
+  const from = text.indexOf('{'), to = text.lastIndexOf('}');
+  const json = from >= 0 && to > from ? text.slice(from, to + 1) : text.trim();
   const parsed = JSON.parse(json) as { resumen?: unknown; notas?: unknown };
   return { resumen: typeof parsed.resumen === 'string' ? parsed.resumen.slice(0, 2000) : '', notas: parsed.notas };
 }
@@ -157,9 +160,12 @@ function apiFailure(error: unknown): string {
 export type Post = (url: string, key: string, body: string, timeout: number) => Promise<unknown>;
 /** Reads the state of an interaction that runs in the background. */
 export type Poll = (url: string, key: string) => Promise<unknown>;
-type Interaction = { id?: string; status?: string; steps?: { type?: string; content?: { type?: string; text?: string }[] }[]; usage?: { total_tokens?: number }; error?: { message?: string } };
+type Interaction = { id?: string; status?: string; created?: string; updated?: string; steps?: { type?: string; content?: { type?: string; text?: string }[] }[]; usage?: { total_tokens?: number }; error?: { message?: string }; errors?: { message?: string; code?: string }[] };
 /** How long a background interaction may run, and how often its state is read. */
 const BACKGROUND_TIMEOUT = 25 * 60_000, POLL_EVERY = 5000;
+/** A queued interaction that has not moved in this long is a saturated model: the next one is tried. */
+const STALL_AFTER = 90_000;
+const moved = (interaction: Interaction) => (interaction.steps?.length ?? 0) > 1 || (!!interaction.updated && interaction.updated !== interaction.created);
 const pollInteraction: Poll = async (url, key) => (await google(url, key, {}, 30_000)).json();
 
 /** A model can think for minutes before its first byte, longer than fetch waits for headers. */
@@ -188,7 +194,7 @@ const longPost: Post = (url, key, body, timeout) => new Promise((done, fail) => 
  * interaction runs in the background and its state is read until it ends: a
  * request held open is cut by Google's gateway («Deadline expired», 504).
  */
-export async function askGeminiApi(key: string, file: string, ask: string, post: Post = longPost, poll: Poll = pollInteraction, pause = POLL_EVERY): Promise<Vision & { text: string }> {
+export async function askGeminiApi(key: string, file: string, ask: string, post: Post = longPost, poll: Poll = pollInteraction, pause = POLL_EVERY, stall = STALL_AFTER): Promise<Vision & { text: string }> {
   const bytes = await readFile(file);
   const start = await google(`${API}/upload/v1beta/files`, key, { method: 'POST', body: JSON.stringify({ file: { display_name: 'syka-video-watch' } }), headers: {
     'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start', 'X-Goog-Upload-Header-Content-Length': String(bytes.length), 'X-Goog-Upload-Header-Content-Type': 'video/mp4', 'Content-Type': 'application/json',
@@ -210,20 +216,27 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
       try {
         let result = await post(`${API}/v1beta/interactions`, key, JSON.stringify({
           model: modelo, background: true,
-          input: [{ type: 'video', uri: remote.uri, mime_type: 'video/mp4', processing: 'agentic' }, { type: 'text', text: ask }],
-          response_format: SCHEMA, response_mime_type: 'application/json',
+          // No response_format: with agentic video a schema ends the interaction in «failed» (INTERNAL) about half the time,
+          // in either of its shapes (measured 2026-11-10). The shape is asked for in words and checked when it comes back.
+          input: [{ type: 'video', uri: remote.uri, mime_type: 'video/mp4', processing: 'agentic' }, { type: 'text', text: ask + JSON_SHAPE }],
         }), MODEL_TIMEOUT) as Interaction;
         const interaction = result.id;
         try {
           for (const started = Date.now(); interaction && (result.status === 'in_progress' || result.status === 'requires_continuation');) {
             if (Date.now() - started > BACKGROUND_TIMEOUT) throw Object.assign(Error('timeout'), { name: 'TimeoutError' });
+            // Google accepts a background request even when the model has no capacity, and leaves it waiting.
+            if (Date.now() - started > stall && !moved(result)) throw new ApiError(503, `${modelo} no empezó a trabajar en ${Math.round(stall / 1000)} s.`);
             await new Promise(done => setTimeout(done, pause));
             result = await poll(`${API}/v1beta/interactions/${interaction}`, key) as Interaction;
           }
-          if (result.status && result.status !== 'completed') throw new ApiError(/overload|unavailable|saturat/i.test(result.error?.message ?? '') ? 503 : 500, `La interacción terminó en «${result.status}». ${(result.error?.message ?? '').replaceAll(key, '***').slice(0, 200)}`.trim());
+          const failure = result.errors?.map(item => item.message).filter(Boolean).join(' ') || result.error?.message || '';
+          if (result.status && result.status !== 'completed') throw new ApiError(result.status === 'failed' || /overload|unavailable|saturat|high demand/i.test(failure) ? 503 : 500, `La interacción terminó en «${result.status}». ${failure.replaceAll(key, '***').slice(0, 200)}`.trim());
         } finally {
           // Google keeps a stored interaction for days: this one held the person's video analysis.
-          if (interaction) await google(`${API}/v1beta/interactions/${interaction}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
+          if (interaction) {
+            if (result.status === 'in_progress') await google(`${API}/v1beta/interactions/${interaction}/cancel`, key, { method: 'POST' }, 30_000).catch(() => undefined);
+            await google(`${API}/v1beta/interactions/${interaction}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
+          }
         }
         const text = (result.steps ?? []).filter(step => step.type === 'model_output').flatMap(step => step.content ?? []).filter(part => part.type === 'text').map(part => part.text ?? '').join('');
         if (!text.trim()) throw Error('Gemini no devolvió notas.');
@@ -233,7 +246,7 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
         saturados.push(modelo);
       }
     }
-    throw new ApiError(503, `Modelos saturados: ${saturados.join(', ')}. Google indica que suele ser temporal.`);
+    throw new ApiError(503, `Ningún modelo completó el análisis (${saturados.join(', ')}): saturados o con un error de Google. Suele ser temporal; probá de nuevo en unos minutos.`);
   } finally {
     await google(`${API}/v1beta/${remote.name}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
   }
