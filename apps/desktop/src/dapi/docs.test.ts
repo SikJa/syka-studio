@@ -41,7 +41,7 @@ describe("instructions", () => {
     expect(compact).toContain('INSTRUCTIONS.md');
     expect(compact).toContain('syka_read_reference/syka_skills');
     expect(compact).toContain('preserve originals');
-    expect(compact).toContain('export is manual');
+    expect(compact).toContain('export only when the person asks for the file');
     expect(compact).toContain(JSON.stringify(repoDocs));
     expect(compact.length).toBeLessThan(full.length / 4);
     expect(instructions(repoDocs)).toBe(full);

@@ -20,6 +20,13 @@ describe('progressive Codex context without losing procedures or tools',()=>{
     expect(text).not.toContain(TRANSCRIPTION_INSTRUCTIONS);
     expect(text.length).toBeLessThan(chatInstructions('C:/project').length*0.6);
   });
+  it('gives an assistant that sees every tool the map of which one answers which need, still far below the long rules',()=>{
+    const text=progressiveChatInstructions('C:/project',undefined,true,'visible');
+    for(const rule of ['WHICH SYKA TOOL FOR WHAT','syka_reference_video','double-quote every shell path','Export belongs to the user'])expect(text).toContain(rule);
+    for(const tool of WORKSPACE_TOOLS)if(tool.name!=='syka_code_graph')expect(text,tool.name).toContain(tool.name);
+    expect(progressiveChatInstructions('C:/project',undefined,true)).not.toContain('WHICH SYKA TOOL FOR WHAT');
+    expect(text.length).toBeLessThan(10_500);
+  });
   it('retains every tool and its exact schema while deferring only loading',()=>{
     const all=[USER_QUESTION_TOOL,...SOURCE_TOOLS,...WORKSPACE_TOOLS,...AUDIO_TOOLS,...BROWSER_TOOLS,...GENERATED_IMAGE_TOOLS];
     const grouped=deferTaskTools(all);

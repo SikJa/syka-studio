@@ -143,8 +143,10 @@ export class DapiServer {
     const project = projectTarget(url);
     this.instructionsText ??= instructions(this.deps.docsDir);
     const progressive = url.searchParams.get('sykaContext') === 'progressive-v1';
-    const sessionInstructions = progressive
-      ? instructions(this.deps.docsDir, 'progressive') : this.instructionsText;
+    // The in-app chat carries the product rules itself and asks for the short introduction.
+    const compact = url.searchParams.get('sykaInstructions') === 'compact';
+    const sessionInstructions = progressive ? instructions(this.deps.docsDir, 'progressive')
+      : compact ? instructions(this.deps.docsDir, 'compact') : this.instructionsText;
     // `name` is the machine identity, and matches the key we write into agent
     // configs; `title` is what a client shows a person.
     const session = new McpServer({ name: SERVER_NAME, title: "Syka Studio", version: this.deps.version }, { instructions: sessionInstructions });

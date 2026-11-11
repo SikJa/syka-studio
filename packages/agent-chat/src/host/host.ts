@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { withAttachments, chatInstructions, QuestionBox } from "./harness";
 import { sameProjectFolder } from './project-folder';
-import { bindProjectMcp, PROJECT_PREVIEW_INSTRUCTIONS } from './project-mcp';
+import { bindProjectMcp, compactEditorInstructions, PROJECT_PREVIEW_INSTRUCTIONS } from './project-mcp';
 import { loadCatalogCache, providerProbeFailure, retainDisplayCatalog, saveCatalogCache } from './provider-probe';
 import { bindHarnessTrace, type HarnessTraceStore, type HarnessTurnTrace, type SessionReason } from './harness-telemetry';
 
@@ -1341,6 +1341,10 @@ export class AgentHost {
     if (!harness) throw new HostError("harness-unavailable", `${HARNESS_LABELS[chat.meta.harness]} is not available`);
     const env = await this.options.env;
     const projectMcp = bindProjectMcp(this.options.mcp, chat.meta.projectId, chat.meta.cwd);
+    // Every assistant gets the short rules and loads procedures when the task needs them. SYKA_RULES=full
+    // restores the long always-on text for comparison.
+    const compact = harness.progressiveContext === true || process.env.SYKA_RULES !== 'full';
+    const sessionMcp = projectMcp && compact ? compactEditorInstructions(projectMcp) : projectMcp;
     const openOptions: import('./harness').OpenOptions = {
       notify: notice => {
         if (chat.turn && (notice.kind === 'complete' || notice.kind === 'review') && /index\.tsx$/i.test(notice.artifact ?? '')) chat.turn.delivered = true;
@@ -1349,8 +1353,10 @@ export class AgentHost {
       cwd: chat.meta.cwd,
       model,
       resume: chat.meta.resume ?? undefined,
-      mcp: projectMcp,
-      instructions: [(harness.progressiveContext ? progressiveChatInstructions : chatInstructions)(chat.meta.cwd, this.options.instructions, harness.codeGraphTools === true),
+      mcp: sessionMcp,
+      instructions: [(compact
+        ? progressiveChatInstructions(chat.meta.cwd, this.options.instructions, harness.codeGraphTools === true, harness.progressiveContext ? 'deferred' : 'visible')
+        : chatInstructions(chat.meta.cwd, this.options.instructions, harness.codeGraphTools === true)),
         this.options.mcp ? PROJECT_PREVIEW_INSTRUCTIONS : undefined].filter(Boolean).join('\n\n'),
       askUser: async (questions, signal) => {
         if(!chat.turn||chat.turn.interrupted||chat.transcript.pending)throw new HostError('no-request','No active turn or another question is waiting.');
@@ -1360,7 +1366,7 @@ export class AgentHost {
         try{return await box.ask(questions);}finally{signal?.removeEventListener('abort',abandon);if(chat.modelQuestions===box)chat.modelQuestions=null;}
       },
       previousConversation: chat.meta.resume && (chat.meta.harness === "codex" || "acp" in chat.meta.resume || "antigravityCli" in chat.meta.resume) ? recentConversation(chat.transcript.items) : undefined,
-      env: projectMcp ? { ...env, env: { ...env.env, SYKA_PROJECT_MCP_URL: projectMcp.url } } : env,
+      env: sessionMcp ? { ...env, env: { ...env.env, SYKA_PROJECT_MCP_URL: sessionMcp.url } } : env,
       emit,
     };
     bindHarnessTrace(openOptions, () => chat.turn?.trace);
