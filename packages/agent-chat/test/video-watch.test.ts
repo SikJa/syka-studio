@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { accountFailure, API_MODELS, ApiError, askGeminiApi, normalizeNotes, parseCuts, parseSilences, type Post } from '../src/host/video-watch';
+import { accountFailure, API_MODELS, ApiError, askGeminiApi, forgetGeminiModels, normalizeNotes, parseCuts, parseSilences, type Post } from '../src/host/video-watch';
 
 const KEY = 'test-key-that-must-never-leak';
 let dir: string | undefined;
-afterEach(async () => { vi.unstubAllGlobals(); if (dir) await rm(dir, { recursive: true, force: true }); dir = undefined; });
+afterEach(async () => { forgetGeminiModels(); vi.unstubAllGlobals(); if (dir) await rm(dir, { recursive: true, force: true }); dir = undefined; });
 
 const proxy = async () => { dir = await mkdtemp(join(tmpdir(), 'syka-watch-')); const file = join(dir, 'proxy.mp4'); await writeFile(file, 'video'); return file; };
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers });
@@ -83,6 +83,19 @@ describe('video watch through the API', () => {
     await expect(askGeminiApi(KEY, await proxy(), 'mirá', post)).rejects.toThrow('suspended');
     expect(asked).toHaveLength(1);
     expect(calls.at(-1)?.method).toBe('DELETE');
+  });
+
+  it('moves on from a model whose daily quota ran out, and reports the quota only when every model is out', async () => {
+    const one = google(model => { if (model === API_MODELS[0]) throw new ApiError(429, 'Rate limit exceeded for model'); return ok(); });
+    expect(await askGeminiApi(KEY, await proxy(), 'mirá', one.post)).toMatchObject({ modelo: API_MODELS[1], saturados: [API_MODELS[0]] });
+    // The model that answered goes first next time, and the one without quota is not asked again.
+    const next = google(ok);
+    expect(await askGeminiApi(KEY, await proxy(), 'mirá', next.post)).toMatchObject({ modelo: API_MODELS[1] });
+    expect(next.asked).toEqual([API_MODELS[1]]);
+    forgetGeminiModels();
+    const all = google(() => { throw new ApiError(429, 'Rate limit exceeded for model'); });
+    await expect(askGeminiApi(KEY, await proxy(), 'mirá', all.post)).rejects.toMatchObject({ status: 429 });
+    expect(all.asked).toEqual(API_MODELS);
   });
 
   it('reports every saturated model when none answers', async () => {

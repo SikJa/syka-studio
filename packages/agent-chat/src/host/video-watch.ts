@@ -23,7 +23,7 @@ import { detectShots, pictureOf, readFrameTrack } from './shot-detector';
 
 export const VIDEO_WATCH_TOOL = {
   type: 'function' as const, name: 'syka_video_watch',
-  description: 'A Gemini model WATCHES a video and returns timestamped notes, plus measured cuts and silences. path is a file in the project, a local path, or a public YouTube, Instagram, TikTok or X link: a link is downloaded for the watch and its copy removed afterwards. There is no length limit: a video longer than 30 minutes is watched in consecutive 30-minute windows and merged, each window being its own request on the key of the person, so prefer start/end when only a part matters. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything.',
+  description: 'A Gemini model WATCHES a video and returns timestamped notes, plus measured cuts and silences. path is a file in the project, a local path, or a public YouTube, Instagram, TikTok or X link: a link is downloaded for the watch and its copy removed afterwards. It takes about one minute for every three of video, and more when Google is busy (another model is tried by itself): before a long one, tell the person it will take a few minutes. There is no length limit: a video longer than 30 minutes is watched in consecutive 30-minute windows and merged, each window being its own request on the key of the person, so prefer start/end when only a part matters. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     path: { type: 'string' }, start: { type: 'number', minimum: 0 }, end: { type: 'number', minimum: 0 },
     modo: { type: 'string', enum: ['estilo', 'qa', 'contenido'] },
@@ -43,7 +43,8 @@ type Tools = { ffmpeg?: string; ffprobe?: string; env?: Record<string, string> }
 
 const API = 'https://generativelanguage.googleapis.com';
 // The newest first; another one is tried only when Google reports the model saturated.
-export const API_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash'];
+// The lite one last: it has a daily quota of its own, so it still answers when the others ran out (3.5-flash shares 3.6's).
+export const API_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const ACCOUNT_MODEL = 'gemini-3.8-flash-medium';
 const MAX_WINDOW = 1800, MAX_PROXY_BYTES = 500_000_000, MAX_NOTES = 40, MAX_FRAMES = 6;
 const MIN_FRAME_SPACING = 1, CUT_THRESHOLD = 4, MAX_CUTS = 200, MODEL_TIMEOUT = 600_000;
@@ -162,11 +163,41 @@ export type Post = (url: string, key: string, body: string, timeout: number) => 
 export type Poll = (url: string, key: string) => Promise<unknown>;
 type Interaction = { id?: string; status?: string; created?: string; updated?: string; steps?: { type?: string; content?: { type?: string; text?: string }[] }[]; usage?: { total_tokens?: number }; error?: { message?: string }; errors?: { message?: string; code?: string }[] };
 /** How long a background interaction may run, and how often its state is read. */
-const BACKGROUND_TIMEOUT = 25 * 60_000, POLL_EVERY = 5000;
-/** A queued interaction that has not moved in this long is a saturated model: the next one is tried. */
-const STALL_AFTER = 90_000;
+const BACKGROUND_TIMEOUT = 25 * 60_000, POLL_EVERY = 2000;
+/**
+ * The last resort against a model that accepted the request and never works on it. It is long on purpose: an
+ * interaction shows its steps only when it ends, so a short wait would also give up on a healthy analysis of a
+ * long video. A saturated model is found before the video is sent, by `modelAvailable`.
+ */
+const STALL_AFTER = 8 * 60_000;
 const moved = (interaction: Interaction) => (interaction.steps?.length ?? 0) > 1 || (!!interaction.updated && interaction.updated !== interaction.created);
 const pollInteraction: Poll = async (url, key) => (await google(url, key, {}, 30_000)).json();
+
+/** Whether a model answers right now. */
+export type Probe = (key: string, modelo: string) => Promise<boolean>;
+const PROBE_TIMEOUT = 15000, PROBE_MEMORY = 15 * 60_000, BUSY_MEMORY = 5 * 60_000, QUOTA_MEMORY = 60 * 60_000;
+/** What this process learned about each model: until when it is left aside, and the last one that answered. */
+const aside = new Map<string, { until: number; quota: boolean; message?: string }>(), answered = new Map<string, number>();
+let lastGood: string | undefined;
+/** For tests: nothing remembered. */
+export function forgetGeminiModels(): void { aside.clear(); answered.clear(); lastGood = undefined; }
+/**
+ * A one-word request before the video goes out: a saturated model answers 503 in a few seconds (or not at all),
+ * while a background request to it would sit waiting for minutes. On the free tier the newest model is often
+ * in that state. It costs one of the day's requests of that model (twenty on the free tier), so it is only sent
+ * to a model that has not answered recently, and its answer is remembered. A rejected key is not hidden.
+ */
+const modelAvailable: Probe = async (key, modelo) => {
+  if (modelo === lastGood || Date.now() - (answered.get(modelo) ?? 0) < PROBE_MEMORY) return true;
+  try { await google(`${API}/v1beta/interactions`, key, { method: 'POST', body: JSON.stringify({ model: modelo, input: 'ok' }), headers: { 'Content-Type': 'application/json' } }, PROBE_TIMEOUT); }
+  catch (error) {
+    if (error instanceof ApiError && ![429, 500, 503, 504].includes(error.status)) throw error;
+    aside.set(modelo, { until: Date.now() + (error instanceof ApiError && error.status === 429 ? QUOTA_MEMORY : BUSY_MEMORY), quota: error instanceof ApiError && error.status === 429, ...(error instanceof ApiError ? { message: error.message } : {}) });
+    return false;
+  }
+  answered.set(modelo, Date.now());
+  return true;
+};
 
 /** A model can think for minutes before its first byte, longer than fetch waits for headers. */
 const longPost: Post = (url, key, body, timeout) => new Promise((done, fail) => {
@@ -194,7 +225,7 @@ const longPost: Post = (url, key, body, timeout) => new Promise((done, fail) => 
  * interaction runs in the background and its state is read until it ends: a
  * request held open is cut by Google's gateway («Deadline expired», 504).
  */
-export async function askGeminiApi(key: string, file: string, ask: string, post: Post = longPost, poll: Poll = pollInteraction, pause = POLL_EVERY, stall = STALL_AFTER): Promise<Vision & { text: string }> {
+export async function askGeminiApi(key: string, file: string, ask: string, post: Post = longPost, poll: Poll = pollInteraction, pause = POLL_EVERY, stall = STALL_AFTER, probe: Probe | null = post === longPost ? modelAvailable : null): Promise<Vision & { text: string }> {
   const bytes = await readFile(file);
   const start = await google(`${API}/upload/v1beta/files`, key, { method: 'POST', body: JSON.stringify({ file: { display_name: 'syka-video-watch' } }), headers: {
     'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start', 'X-Goog-Upload-Header-Content-Length': String(bytes.length), 'X-Goog-Upload-Header-Content-Type': 'video/mp4', 'Content-Type': 'application/json',
@@ -212,8 +243,13 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
     }
     if (state && state !== 'ACTIVE') throw Error('Gemini no pudo procesar el video.');
     const saturados: string[] = [];
-    for (const modelo of API_MODELS) {
+    let quota: ApiError | undefined;
+    // The model that answered last time goes first; one that was saturated or out of quota a moment ago is left
+    // aside, unless that leaves none to ask.
+    const fresh = API_MODELS.filter(modelo => (aside.get(modelo)?.until ?? 0) < Date.now());
+    for (const modelo of [...(fresh.length ? fresh : API_MODELS)].sort((a, b) => Number(b === lastGood) - Number(a === lastGood))) {
       try {
+        if (probe && !(await probe(key, modelo))) { saturados.push(modelo); continue; }
         let result = await post(`${API}/v1beta/interactions`, key, JSON.stringify({
           model: modelo, background: true,
           // No response_format: with agentic video a schema ends the interaction in «failed» (INTERNAL) about half the time,
@@ -240,12 +276,19 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
         }
         const text = (result.steps ?? []).filter(step => step.type === 'model_output').flatMap(step => step.content ?? []).filter(part => part.type === 'text').map(part => part.text ?? '').join('');
         if (!text.trim()) throw Error('Gemini no devolvió notas.');
+        lastGood = modelo; answered.set(modelo, Date.now()); aside.delete(modelo);
         return { text, resumen: '', notas: [], modelo, tokens: result.usage?.total_tokens, ...(saturados.length ? { saturados } : {}) };
       } catch (error) {
-        if (!(error instanceof ApiError) || error.status !== 503) throw error;
+        // The day's quota is counted per model: one that ran out gives way to the next, like a saturated one.
+        if (!(error instanceof ApiError) || (error.status !== 503 && error.status !== 429)) throw error;
+        if (error.status === 429) quota = error;
+        aside.set(modelo, { until: Date.now() + (error.status === 429 ? QUOTA_MEMORY : BUSY_MEMORY), quota: error.status === 429 });
+        if (modelo === lastGood) lastGood = undefined;
         saturados.push(modelo);
       }
     }
+    // Every model out of quota is the person's limit for today; anything else is Google's side and passes.
+    if (API_MODELS.every(modelo => aside.get(modelo)?.quota)) throw new ApiError(429, quota?.message ?? API_MODELS.map(modelo => aside.get(modelo)?.message).find(Boolean) ?? '');
     throw new ApiError(503, `Ningún modelo completó el análisis (${saturados.join(', ')}): saturados o con un error de Google. Suele ser temporal; probá de nuevo en unos minutos.`);
   } finally {
     await google(`${API}/v1beta/${remote.name}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
