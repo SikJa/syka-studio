@@ -87,7 +87,7 @@ export function traceFailure(error: unknown): TraceFailure {
   if (/individual quota reached|quota exceeded|agot[oó] la cuota/i.test(text)) return 'quota';
   if (/RESOURCE_EXHAUSTED|\b429\b|rate.?limit|limit[oó] esta solicitud/i.test(text)) return 'rate_limit';
   if (/unauthenticated|authentication required|not logged|login required|sign.in required|invalid credentials|credenciales inv[aá]lidas|no pudo recuperar la sesi[oó]n|sesi[oó]n de Google/i.test(text)) return 'auth';
-  if (/model.*(?:not found|unknown|unsupported|access)|modelo.*(?:no.*(?:cat[aá]logo|anunci|confirm|disponible)|acceso)/i.test(text)) return 'model';
+  if (/model.*(?:not found|unknown|unsupported|not supported|access)|modelo.*(?:no.*(?:cat[aá]logo|anunci|confirm|disponible)|acceso)/i.test(text)) return 'model';
   if (/permission|permis[os]|denied/i.test(text)) return 'permission';
   if (/INVALID_ARGUMENT|invalid[_ ]args|invalid arguments|invalid tool|schema|argumentos.*herramienta|unknown.*(?:tool|mcp)|conexi[oó]n MCP/i.test(text)) return 'tool_schema';
   if (/DEADLINE|timed?.?out|tiempo agotado|super[oó] el tiempo de espera|no respondi[oó] a tiempo/i.test(text)) return 'timeout';

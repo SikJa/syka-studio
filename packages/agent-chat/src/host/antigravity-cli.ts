@@ -232,7 +232,9 @@ class AgySession implements HarnessSession {
             }
             if (step.step_type==='tool') {
               const id=tools.get(step.step_index) ?? newItemId('agy-tool'); tools.set(step.step_index,id);
-              const name=String(step.tool_name ?? step.tool_info?.name ?? 'Herramienta');
+              // Every MCP call arrives as one generic call_mcp_tool; the tool it ran is in its parameters.
+              const called=step.tool_info?.parameters?.ToolName;
+              const name=String((typeof called==='string'&&called) || (step.tool_name ?? step.tool_info?.name ?? 'Herramienta'));
               const completed=step.state==='DONE'||step.state==='ERROR';
               const diagnostic = errorText(step.tool_info?.error);
               if (diagnostic) {toolDiagnostics.push(diagnostic.slice(0,4000));if(toolDiagnostics.length>12)toolDiagnostics.shift();}

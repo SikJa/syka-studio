@@ -1237,8 +1237,10 @@ export class AgentHost {
     trace?.payload('host', 'user', text);
     const started=performance.now();let readyMs:number|undefined,firstEventMs:number|undefined;
     let lastAnswer = '';
+    let failureShown = false;
     const observe:Emit=event=>{
       if (event.type === 'item.completed' && event.item.kind === 'assistant') lastAnswer = event.item.text;
+      if (event.type === 'item.completed' && event.item.kind === 'notice' && event.item.level === 'error') failureShown = true;
       if(firstEventMs===undefined&&(event.type==='item.delta'||((event.type==='item.started'||event.type==='item.completed')&&['assistant','reasoning','tool'].includes(event.item.kind))))firstEventMs=Math.round(performance.now()-started);
       if (event.type === 'item.delta' || ((event.type === 'item.started' || event.type === 'item.completed') && ['assistant', 'reasoning', 'tool'].includes(event.item.kind))) {
         const assistantOutput = event.type === 'item.delta' ? !!event.text.trim() && (chat.open.get(event.itemId)?.kind === 'assistant') : event.item.kind === 'assistant' && !!event.item.text.trim();
@@ -1265,10 +1267,15 @@ export class AgentHost {
       const message = (error as Error)?.message ?? String(error);
       outcome = chat.turn?.interrupted ? { status: "interrupted" } : { status: "failed", error: message };
       if (!chat.turn?.interrupted) {
+        failureShown = true;
         emit({ type: "item.completed", item: { id: `n-${turnId.slice(0, 12)}-err`, kind: "notice", level: "error", text: message } });
       }
     }
     if (chat.turn?.interrupted && outcome.status === "completed") outcome = { status: "interrupted" };
+    // A session can fail by returning instead of throwing; the person must still read why the turn ended empty.
+    if (outcome.status === "failed" && outcome.error && !failureShown) {
+      emit({ type: "item.completed", item: { id: `n-${turnId.slice(0, 12)}-err`, kind: "notice", level: "error", text: outcome.error } });
+    }
     if (trace) this.options.trace?.save(trace, outcome.status, outcome.error);
     this.log(`turn timing ${JSON.stringify({turnId,harness:model.harness,model:model.model,readyMs,firstEventMs,totalMs:Math.round(performance.now()-started),status:outcome.status})}`);
     this.finalizeOpen(chat, outcome.status, emit);
