@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import type { ToolImage } from '../protocol';
 import { killTree, which } from './env';
+import { detectShots, pictureOf, readFrameTrack } from './shot-detector';
 
 export const VIDEO_WATCH_TOOL = {
   type: 'function' as const, name: 'syka_video_watch',
@@ -154,6 +155,12 @@ function apiFailure(error: unknown): string {
 }
 
 export type Post = (url: string, key: string, body: string, timeout: number) => Promise<unknown>;
+/** Reads the state of an interaction that runs in the background. */
+export type Poll = (url: string, key: string) => Promise<unknown>;
+type Interaction = { id?: string; status?: string; steps?: { type?: string; content?: { type?: string; text?: string }[] }[]; usage?: { total_tokens?: number }; error?: { message?: string } };
+/** How long a background interaction may run, and how often its state is read. */
+const BACKGROUND_TIMEOUT = 25 * 60_000, POLL_EVERY = 5000;
+const pollInteraction: Poll = async (url, key) => (await google(url, key, {}, 30_000)).json();
 
 /** A model can think for minutes before its first byte, longer than fetch waits for headers. */
 const longPost: Post = (url, key, body, timeout) => new Promise((done, fail) => {
@@ -177,9 +184,11 @@ const longPost: Post = (url, key, body, timeout) => new Promise((done, fail) => 
 /**
  * Uploads the proxy, asks for structured notes and always removes the upload.
  * Agentic processing is what lets the model follow short motion; the plain
- * generateContent route samples one frame per second.
+ * generateContent route samples one frame per second. It takes minutes, so the
+ * interaction runs in the background and its state is read until it ends: a
+ * request held open is cut by Google's gateway («Deadline expired», 504).
  */
-export async function askGeminiApi(key: string, file: string, ask: string, post: Post = longPost): Promise<Vision & { text: string }> {
+export async function askGeminiApi(key: string, file: string, ask: string, post: Post = longPost, poll: Poll = pollInteraction, pause = POLL_EVERY): Promise<Vision & { text: string }> {
   const bytes = await readFile(file);
   const start = await google(`${API}/upload/v1beta/files`, key, { method: 'POST', body: JSON.stringify({ file: { display_name: 'syka-video-watch' } }), headers: {
     'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start', 'X-Goog-Upload-Header-Content-Length': String(bytes.length), 'X-Goog-Upload-Header-Content-Type': 'video/mp4', 'Content-Type': 'application/json',
@@ -199,11 +208,23 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
     const saturados: string[] = [];
     for (const modelo of API_MODELS) {
       try {
-        const result = await post(`${API}/v1beta/interactions`, key, JSON.stringify({
-          model: modelo,
+        let result = await post(`${API}/v1beta/interactions`, key, JSON.stringify({
+          model: modelo, background: true,
           input: [{ type: 'video', uri: remote.uri, mime_type: 'video/mp4', processing: 'agentic' }, { type: 'text', text: ask }],
           response_format: SCHEMA, response_mime_type: 'application/json',
-        }), MODEL_TIMEOUT) as { steps?: { type?: string; content?: { type?: string; text?: string }[] }[]; usage?: { total_tokens?: number } };
+        }), MODEL_TIMEOUT) as Interaction;
+        const interaction = result.id;
+        try {
+          for (const started = Date.now(); interaction && (result.status === 'in_progress' || result.status === 'requires_continuation');) {
+            if (Date.now() - started > BACKGROUND_TIMEOUT) throw Object.assign(Error('timeout'), { name: 'TimeoutError' });
+            await new Promise(done => setTimeout(done, pause));
+            result = await poll(`${API}/v1beta/interactions/${interaction}`, key) as Interaction;
+          }
+          if (result.status && result.status !== 'completed') throw new ApiError(/overload|unavailable|saturat/i.test(result.error?.message ?? '') ? 503 : 500, `La interacción terminó en «${result.status}». ${(result.error?.message ?? '').replaceAll(key, '***').slice(0, 200)}`.trim());
+        } finally {
+          // Google keeps a stored interaction for days: this one held the person's video analysis.
+          if (interaction) await google(`${API}/v1beta/interactions/${interaction}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
+        }
         const text = (result.steps ?? []).filter(step => step.type === 'model_output').flatMap(step => step.content ?? []).filter(part => part.type === 'text').map(part => part.text ?? '').join('');
         if (!text.trim()) throw Error('Gemini no devolvió notas.');
         return { text, resumen: '', notas: [], modelo, tokens: result.usage?.total_tokens, ...(saturados.length ? { saturados } : {}) };
@@ -305,9 +326,22 @@ export class VideoWatch {
     return total;
   }
 
+  /** The same shot detector as syka_reference_video, so both tools give the same cuts; ffmpeg's scdet when the frames cannot be read. */
+  private async cuts(source: string, start: number, seconds: number, window: string[], stream: Parameters<typeof pictureOf>[0]): Promise<{ t: number; score: number; tipo?: string }[]> {
+    const picture = pictureOf(stream);
+    if (picture && this.tools.ffmpeg) {
+      try {
+        const track = await readFrameTrack({ ffmpeg: this.tools.ffmpeg, source, offset: start, duration: seconds, picture, env: this.tools.env, child: (process, running) => { if (running) this.children.add(process); else this.children.delete(process); } });
+        if (this.closed) throw Error('Análisis cancelado.');
+        if (track.length > 2) return detectShots(track).slice(1).map(shot => ({ t: Math.round((start + shot.start) * 100) / 100, score: shot.strength, ...(shot.transition === 'cut' ? {} : { tipo: shot.transition }) })).slice(0, MAX_CUTS);
+      } catch (error) { if (this.closed) throw error; }
+    }
+    return parseCuts(await this.ffmpeg([...window, '-an', '-vf', `scale=640:-2,scdet=threshold=${CUT_THRESHOLD}`, '-f', 'null', '-']), start);
+  }
+
   private async watch(source: string, args: { start?: unknown; end?: unknown; pregunta?: unknown }, modo: Modo, dir: string) {
-    const probe = await this.run(this.tools.ffprobe!, ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type', '-of', 'json', source]);
-    const info = JSON.parse(probe.out || '{}') as { format?: { duration?: string }; streams?: { codec_type?: string }[] };
+    const probe = await this.run(this.tools.ffprobe!, ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,width,height,avg_frame_rate,r_frame_rate', '-of', 'json', source]);
+    const info = JSON.parse(probe.out || '{}') as { format?: { duration?: string }; streams?: { codec_type?: string; width?: number; height?: number; avg_frame_rate?: string; r_frame_rate?: string }[] };
     const total = Number(info.format?.duration);
     if (probe.code !== 0 || !Number.isFinite(total) || total <= 0 || !info.streams?.some(stream => stream.codec_type === 'video')) throw Error('No se pudo leer ese archivo como video.');
     const start = typeof args.start === 'number' ? Math.min(Math.max(args.start, 0), total) : 0;
@@ -317,9 +351,9 @@ export class VideoWatch {
     const seconds = end - start, audio = info.streams.some(stream => stream.codec_type === 'audio');
     const window = ['-ss', String(start), '-t', String(seconds), '-i', source];
 
-    const cutsLog = await this.ffmpeg([...window, '-an', '-vf', `scale=640:-2,scdet=threshold=${CUT_THRESHOLD}`, '-f', 'null', '-']);
+    const cortes = await this.cuts(source, start, seconds, window, info.streams.find(stream => stream.codec_type === 'video'));
     const silenceLog = audio ? await this.ffmpeg([...window, '-vn', '-af', 'silencedetect=noise=-35dB:d=0.4', '-f', 'null', '-']) : '';
-    const mediciones = { cortes: parseCuts(cutsLog, start), silencios: parseSilences(silenceLog, start, end) };
+    const mediciones = { cortes, silencios: parseSilences(silenceLog, start, end) };
     const video = { inicio: start, fin: end, duracion: Math.round(seconds * 100) / 100, audio };
 
     const { apiKey } = access;

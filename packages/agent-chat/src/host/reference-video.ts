@@ -8,7 +8,7 @@ import {killTree} from './env';
 import {videoDownloadError} from './video-download-error';
 import {parseVideoToolJson, VideoToolOutput, YTDLP_METADATA_ARGS, YTDLP_FFMPEG_NETWORK_ARGS, youtubeSectionFormat} from './yt-dlp';
 import {addStorageJobOwner,createStorageJob,finishStorageJob,moveToStorageTrash,settleStorageOwners} from './storage-ledger';
-import {FrameTrack,detectShots,thumbSize} from './shot-detector';
+import {type FrameTrack,type Picture,detectShots,pictureOf,readFrameTrack} from './shot-detector';
 
 export const REFERENCE_VIDEO_TOOL={type:'function',name:'syka_reference_video',description:'Watch-style local evidence from a public Instagram, TikTok, X/Twitter, YouTube/Shorts URL or an existing local video. Briefly inspect representative frames before asking about an unspecified purpose; recommend a direction grounded in what you actually saw, then wait for syka_ask_user before deeper analysis or editing. For this initial pass set initialInspection: true; it clamps the excerpt to at most 20 seconds and four frames, without preparing audio or retaining the source. analyze downloads temporarily, returns timestamped frame images to vision and persists a small reference manifest in the project. The downloaded source is removed in finally; local originals are never deleted. includeAudio prepares a playable MP3 for requested speech/music analysis; use media_transcribe for real speech timestamps. keepSource is opt-in to retain an editable source when explicitly needed. Never insert music/video into the timeline without a preview and placement answer. Public only, no automatic cookies/login. There is no length limit: a long video is downloaded whole at a smaller picture (720p past 10 minutes, 480p past an hour) and its full shot list and chapters come back, and by default every shot gets a frame, up to 96, delivered as contact sheets when there are more than 24; read the sheets and the shot list first, then analyze the ranges that matter for detail, and say which parts you did not look at; to have the whole video watched use syka_video_watch when it is available. Frames follow the detected shots (at least one per shot while they fit) and the manifest lists every shot with its times and, when it does not start on a plain cut, its transition (jump, fade, dissolve, flash); sampling: "uniform" spreads them evenly instead. To copy a transition or an animated text, analyze again a range of a few seconds around that cut. breakdown (only where rea-video is installed, on a reference analyzed with keepSource: true) returns a finer shot list with the kind of each transition (cut, dissolve, jump, fade, wipe) and a storyboard; its guess of how each shot was produced is unreliable without a vision model, so do not repeat it as fact. read reopens persisted evidence; release removes only the disposable source; dispose removes this reference evidence only if the user explicitly asks.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['analyze','read','release','dispose','breakdown']},source:{type:'string'},initialInspection:{type:'boolean',description:'Bounded visual first look: up to 20 seconds from start (default 0), four frames, no prepared audio or retained source. Not an approved edit range.'},focus:{type:'string',description:'Specific inspection scope: a bounded initial visual inspection, or the aspect already specified by the user. An initial scope is not a chosen creative goal.'},id:{type:'string'},start:{type:'number',minimum:0},end:{type:'number',exclusiveMinimum:0},includeAudio:{type:'boolean'},keepSource:{type:'boolean'},frames:{type:'integer',minimum:2,maximum:96,description:'Default: one per detected shot, up to 96. Up to 24 come as separate pictures; more come as contact sheets of twelve small labelled cells (shot number and time), good for the whole picture of a video, not for reading detail.'},sampling:{type:'string',enum:['shots','uniform'],description:'shots (default): frames placed inside the detected shots, with the full shot list in the manifest. uniform: evenly spaced.'}},required:['action'],additionalProperties:false}};
 /** In every chat's instructions: without it the agent has the tools but nothing says when a shared video calls for them. */
@@ -25,8 +25,6 @@ const LABEL_FONTS=['C:/Windows/Fonts/arial.ttf','/System/Library/Fonts/Helvetica
 /** m:ss for a drawtext label, where a colon has to be escaped. */
 const clock=(seconds:number)=>`${Math.floor(seconds/60)}\\:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
 const MAX_DOWNLOAD='4G';
-/** Frames the detector keeps at once: about 190 MB of thumbnails. */
-const MAX_TRACK_FRAMES=36000;
 /**
  * rea-video (Apache-2.0, github.com/JuneYaooo/rea-video) when the person has it: SYKA_REA_VIDEO, Syka's own tools
  * folder, or PATH. Syka never installs it by itself.
@@ -98,7 +96,7 @@ export class ReferenceVideos {
   * 0.2 was measured against rea-video on a 3-minute talking-head video with screen recordings: 24 of its 27 cuts
   * and no false one (0.32 found 18; 0.1 added five false ones). It still misses dissolves and jump cuts.
   */
- private async cuts(source:string,offset:number,duration:number,picture?:{width:number;height:number;fps:number;rate:string}):Promise<{time:number;kind:string}[]>{
+ private async cuts(source:string,offset:number,duration:number,picture?:Picture):Promise<{time:number;kind:string}[]>{
   // Syka's own detector first: it also finds jump cuts, fades and dissolves and says which is which.
   if(picture){
    try{
@@ -108,27 +106,12 @@ export class ReferenceVideos {
   }
   return(await this.sceneCuts(source,offset,duration)).map(time=>({time,kind:'cut'}));
  }
- /** A grey thumbnail of every frame of the range, read from ffmpeg as raw pixels. */
- private frameTrack(source:string,offset:number,duration:number,picture:{width:number;height:number;fps:number;rate:string}):Promise<FrameTrack>{
+ private async frameTrack(source:string,offset:number,duration:number,picture:Picture):Promise<FrameTrack>{
   if(!this.tools.ffmpeg)throw Error('Falta FFmpeg.');
   if(this.cancelled)throw Error('Análisis de referencia cancelado.');
-  // Every frame while they fit in memory (about 5 KB each); a longer range is read at fewer frames per second.
-  const fits=Math.floor(MAX_TRACK_FRAMES/duration),decimated=picture.fps>fits,fps=decimated?Math.max(4,fits):picture.fps;
-  const size=thumbSize(picture.width,picture.height),bytes=size.width*size.height*3,track=new FrameTrack(fps,size.width,size.height);
-  return new Promise((resolve,reject)=>{
-   const child=spawn(this.tools.ffmpeg!,['-nostdin','-hide_banner','-loglevel','error','-ss',String(offset),'-t',String(duration),'-i',source,'-an','-vf',`fps=${decimated?fps:picture.rate},scale=${size.width}:${size.height}`,'-pix_fmt','rgb24','-f','rawvideo','-'],{windowsHide:true,env:this.tools.env,stdio:['ignore','pipe','pipe']});
-   this.children.add(child);
-   let pending:Buffer=Buffer.alloc(0),expired=false;
-   const timer=setTimeout(()=>{expired=true;void killTree(child)},180000+duration*1000);timer.unref();
-   child.stderr!.resume();
-   child.stdout!.on('data',(chunk:Buffer)=>{
-    pending=pending.length?Buffer.concat([pending,chunk]):chunk;
-    let at=0;for(;pending.length-at>=bytes;at+=bytes)track.push(pending.subarray(at,at+bytes));
-    pending=pending.subarray(at);
-   });
-   child.on('error',error=>{clearTimeout(timer);this.children.delete(child);reject(error)});
-   child.on('close',code=>{clearTimeout(timer);this.children.delete(child);if(code!==0||this.cancelled||expired)reject(Error('No se pudieron leer los cuadros.'));else resolve(track)});
-  });
+  const track=await readFrameTrack({ffmpeg:this.tools.ffmpeg,source,offset,duration,picture,env:this.tools.env,child:(process,running)=>{if(running)this.children.add(process);else this.children.delete(process)}});
+  if(this.cancelled)throw Error('Análisis de referencia cancelado.');
+  return track;
  }
  private async sceneCuts(source:string,offset:number,duration:number):Promise<number[]>{
   try{
@@ -235,9 +218,7 @@ export class ReferenceVideos {
    const duration=end-offset,frames:ReferenceManifest['frames']=[];
    if(a.sampling!==undefined&&a.sampling!=='shots'&&a.sampling!=='uniform')throw Error("sampling debe ser 'shots' o 'uniform'.");
    // A first look stays cheap; otherwise the frames go where the shots are.
-   const video=probe.streams.find((stream:any)=>stream.codec_type==='video'),[rateTop,rateBottom]=String(video?.avg_frame_rate&&video.avg_frame_rate!=='0/0'?video.avg_frame_rate:video?.r_frame_rate??'').split('/').map(Number);
-   const rate=rateTop!>0?rateTop!/(rateBottom!>0?rateBottom!:1):0;
-   const picture=Number(video?.width)>0&&Number(video?.height)>0&&rate>0&&rate<=120?{width:Number(video.width),height:Number(video.height),fps:rate,rate:rateBottom!>0?`${rateTop}/${rateBottom}`:String(rateTop)}:undefined;
+   const picture=pictureOf(probe.streams.find((stream:any)=>stream.codec_type==='video'));
    const boundaries=a.initialInspection||a.sampling==='uniform'||duration<1?[]:await this.cuts(source,offset,duration,picture);
    const cuts=boundaries.map(boundary=>boundary.time);
    // Unless asked otherwise, every shot is seen: one frame each, as many as fit in one answer.

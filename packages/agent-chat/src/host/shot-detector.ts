@@ -12,6 +12,9 @@
 // the optical-flow test that tells a camera move from a dissolve is a search for the best global
 // shift; wipes and motion-graphics beats are not ported.
 
+import { spawn, type ChildProcess } from 'node:child_process';
+import { killTree } from './env';
+
 export const THUMB_WIDTH = 96;
 const JUMP_MIN_CHANGED = 0.17, JUMP_RATIO = 2.5, JUMP_QUIET = 2, JUMP_MIN_RETURN = 0.7;
 const SHORT_SHOT_SECONDS = 0.12;
@@ -266,4 +269,39 @@ export function detectShots(track: FrameTrack, options: { minShotSeconds?: numbe
 /** The thumbnail size for a source: THUMB_WIDTH wide, even height, the source's shape. */
 export function thumbSize(width: number, height: number): { width: number; height: number } {
   return { width: THUMB_WIDTH, height: Math.max(2, Math.round((THUMB_WIDTH * height) / width / 2) * 2) };
+}
+
+/** Size and frame rate of a source, as FFmpeg has to be asked for it. */
+export type Picture = { width: number; height: number; fps: number; rate: string };
+/** From an ffprobe video stream (width, height, avg_frame_rate or r_frame_rate); undefined when it does not say. */
+export function pictureOf(stream: { width?: unknown; height?: unknown; avg_frame_rate?: unknown; r_frame_rate?: unknown } | undefined): Picture | undefined {
+  const text = String(stream?.avg_frame_rate && stream.avg_frame_rate !== '0/0' ? stream.avg_frame_rate : stream?.r_frame_rate ?? '');
+  const [top, bottom] = text.split('/').map(Number), fps = top! > 0 ? top! / (bottom! > 0 ? bottom! : 1) : 0;
+  const width = Number(stream?.width), height = Number(stream?.height);
+  return width > 0 && height > 0 && fps > 0 && fps <= 120 ? { width, height, fps, rate: bottom! > 0 ? `${top}/${bottom}` : String(top) } : undefined;
+}
+/** Frames the detector keeps at once: about 190 MB of thumbnails. */
+export const MAX_TRACK_FRAMES = 36000;
+/**
+ * A grey thumbnail of every frame of the range, read from FFmpeg as raw pixels. Every frame while they fit in
+ * memory (about 5 KB each); a longer range is read at fewer frames per second.
+ */
+export function readFrameTrack(options: { ffmpeg: string; source: string; offset: number; duration: number; picture: Picture; env?: Record<string, string>; child?(process: ChildProcess, running: boolean): void }): Promise<FrameTrack> {
+  const { picture, duration } = options, fits = Math.floor(MAX_TRACK_FRAMES / duration), decimated = picture.fps > fits, fps = decimated ? Math.max(4, fits) : picture.fps;
+  const size = thumbSize(picture.width, picture.height), bytes = size.width * size.height * 3, track = new FrameTrack(fps, size.width, size.height);
+  return new Promise((resolve, reject) => {
+    const process = spawn(options.ffmpeg, ['-nostdin', '-hide_banner', '-loglevel', 'error', '-ss', String(options.offset), '-t', String(duration), '-i', options.source, '-an',
+      '-vf', `fps=${decimated ? fps : picture.rate},scale=${size.width}:${size.height}`, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], { windowsHide: true, env: options.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    options.child?.(process, true);
+    let pending: Buffer = Buffer.alloc(0), expired = false;
+    const timer = setTimeout(() => { expired = true; void killTree(process); }, 180000 + duration * 1000); timer.unref();
+    process.stderr!.resume();
+    process.stdout!.on('data', (chunk: Buffer) => {
+      pending = pending.length ? Buffer.concat([pending, chunk]) : chunk;
+      let at = 0; for (; pending.length - at >= bytes; at += bytes) track.push(pending.subarray(at, at + bytes));
+      pending = pending.subarray(at);
+    });
+    process.on('error', error => { clearTimeout(timer); options.child?.(process, false); reject(error); });
+    process.on('close', code => { clearTimeout(timer); options.child?.(process, false); if (code !== 0 || expired) reject(Error('No se pudieron leer los cuadros.')); else resolve(track); });
+  });
 }
