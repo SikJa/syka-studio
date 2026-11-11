@@ -37,6 +37,10 @@ describe('brief tool listing', () => {
       expect(brief.tools.filter(tool => tool.description.includes('Read its parameters there')).map(tool => tool.name)).toEqual(['syka_motion_plan']);
       const help = JSON.parse((await brief.call('tools/call', { name: 'syka_tool_help', arguments: { name: 'syka_mixkit' } })).result.content![0]!.text);
       expect(help).toEqual({ name: 'syka_mixkit', description: full.tools.find(tool => tool.name === 'syka_mixkit')!.description, parameters: full.tools.find(tool => tool.name === 'syka_mixkit')!.inputSchema });
+      // The calls a model makes by instinct work: help asked by "tool", and the project listed with no arguments.
+      expect(JSON.parse((await brief.call('tools/call', { name: 'syka_tool_help', arguments: { tool: 'syka_mixkit' } })).result.content![0]!.text).name).toBe('syka_mixkit');
+      const listing = (await brief.call('tools/call', { name: 'syka_files', arguments: {} })).result;
+      expect(listing.isError, listing.content![0]!.text).toBeFalsy();
       const wrong = (await brief.call('tools/call', { name: 'syka_mixkit', arguments: { action: 'nope' } })).result;
       expect(wrong.isError).toBe(true);
       expect(wrong.content![0]!.text).toContain('Parameters of syka_mixkit');

@@ -106,7 +106,7 @@ export async function startEditorToolBridge(options: OpenOptions, permission?: (
         case "tools/call": {
           const name = message.params?.name;
           if (brief.size && name === TOOL_HELP_TOOL.name) {
-            try { result = { content: [{ type: 'text', text: JSON.stringify(help(message.params?.arguments?.name)) }] }; }
+            try { result = { content: [{ type: 'text', text: JSON.stringify(help(message.params?.arguments?.name ?? message.params?.arguments?.tool)) }] }; }
             catch (error) { result = { isError: true, content: [{ type: 'text', text: (error as Error).message }] }; }
             break;
           }
