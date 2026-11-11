@@ -169,6 +169,9 @@ function snapshotItem(item: Item): Item {
 const STEP_DETAIL = 300;
 /** A search's results, enough for its card to list about a dozen sources. */
 const SEARCH_OUTPUT = 6000;
+/** How long a turn may show no thought, text or tool before the person is told the assistant is not answering. */
+const SILENT_TURN_NOTICE_MS = 75_000;
+
 function stepItem(item: Extract<Item, { kind: 'tool' }>): Item {
   // A web search keeps its (trimmed) results: they are the sources its card lists.
   if (/web.?search|websearch|web.?fetch/i.test(item.name)) {
@@ -1262,7 +1265,14 @@ export class AgentHost {
       const snapshot = firstTurn ? await projectSnapshot(chat.meta.cwd).catch(() => '') : '';
       const prompt = snapshot ? `${text}\n\n<app_context>\n${snapshot.replaceAll('</', '<\\/')}\n</app_context>` : text;
       if (snapshot) trace?.payload('host', 'instructions', snapshot);
-      outcome = (await session.send(prompt, model.model, observe, model.effort, model.fast ?? false, model.approval)) ?? { status: "completed" };
+      // An assistant out of quota or saturated can retry on its own without a word: after a while with no sign
+      // of life the person is told, once, instead of watching an empty turn.
+      const silent = setTimeout(() => {
+        if (firstEventMs !== undefined || chat.turn?.interrupted || chat.transcript.pending) return;
+        emit({ type: "item.completed", item: { id: `n-${turnId.slice(0, 12)}-silent`, kind: "notice", level: "info", text: `${HARNESS_LABELS[model.harness]} todavía no respondió. Puede estar saturado o sin cuota en este modelo. Podés seguir esperando, o cancelar el turno y probar con otro modelo.` } });
+      }, SILENT_TURN_NOTICE_MS);
+      try { outcome = (await session.send(prompt, model.model, observe, model.effort, model.fast ?? false, model.approval)) ?? { status: "completed" }; }
+      finally { clearTimeout(silent); }
     } catch (error) {
       const message = (error as Error)?.message ?? String(error);
       outcome = chat.turn?.interrupted ? { status: "interrupted" } : { status: "failed", error: message };
