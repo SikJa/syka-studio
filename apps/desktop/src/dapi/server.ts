@@ -171,7 +171,7 @@ export class DapiServer {
     },
       // Code-mode text(JSON.stringify(result)) must never ingest PNG base64.
       // Every presented image already has an actual local file receipt.
-      { inlineImages: !progressive },
+      { inlineImages: !progressive, lean: compact && !progressive },
     );
     return session;
   }

@@ -15,7 +15,7 @@ async function listed(listing: 'full' | 'brief') {
   return { bridge, call, tools: (await call('tools/list')).result.tools! };
 }
 
-describe('brief tool listing for assistants without deferred loading', () => {
+describe('brief tool listing', () => {
   it('keeps the first sentence and every parameter name while dropping the prose', () => {
     expect(briefDescription('Measure a track. It returns beats. More.')).toBe('Measure a track. Details: syka_tool_help.');
     expect(leanSchema({ type: 'object', properties: { description: { type: 'string', description: 'prose' }, mode: { enum: ['a', 'b'], description: 'prose' } }, required: ['mode'] }))

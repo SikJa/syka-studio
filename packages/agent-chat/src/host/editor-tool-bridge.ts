@@ -62,12 +62,17 @@ export function briefTool(tool: { name: string; description: string; inputSchema
 }
 
 /** Per-session MCP bridge for the same reversible source/workspace tools Codex uses.
- * `listing: 'brief'` is for an assistant with no deferred loading of its own: every tool stays visible by
+ * The listing is brief for every assistant. Measured on 2026-11-11: no loss of accuracy, and less time even
+ * where the assistant defers tools on its own; offering the tools as six families instead (one tool each,
+ * the member chosen by a parameter) doubled the calls and was dropped. Every tool stays visible by
  * name and purpose, the core ones complete, and the rest with a one-sentence description and bare parameters, their details through syka_tool_help or
  * with the error of a wrong call. It works with any client, since it is only what tools/list returns.
  * Random loopback port and unguessable URL; never starts or contacts DAPI 3275.
  */
-export async function startEditorToolBridge(options: OpenOptions, permission?: (args: unknown) => Promise<unknown>, listing: 'full' | 'brief' = 'full') {
+export async function startEditorToolBridge(options: OpenOptions, permission?: (args: unknown) => Promise<unknown>, requested: 'full' | 'brief' = 'brief') {
+  // SYKA_TOOL_LISTING=full restores the complete listing, to compare on any assistant without rebuilding.
+  const forced = process.env.SYKA_TOOL_LISTING;
+  const listing = forced === 'full' || forced === 'brief' ? forced : requested;
   if (options.mcp) {
     const url = new URL(options.mcp.url);
     if (url.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) || url.username || url.password) throw Error("El MCP del editor debe ser local.");

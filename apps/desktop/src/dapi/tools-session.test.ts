@@ -62,6 +62,30 @@ describe("serveCatalog", () => {
     expect(JSON.stringify(result)).not.toContain('La exportación es manual');
     expect(calls).toHaveLength(before+1);
   });
+  it('lists the same tools for the in-app chat at under half the size: whole descriptions, bare parameters, no answer shape', async () => {
+    const session = new McpServer({ name: 'lean', version: '0.0.0' });
+    serveCatalog(session, async () => ({ voices: [] }), { lean: true });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await session.connect(serverTransport);
+    const chat = new Client({ name: 'chat', version: '0.0.0' });
+    await chat.connect(clientTransport);
+    try {
+      const full = (await client.listTools()).tools, lean = (await chat.listTools()).tools;
+      expect(lean.map(tool => tool.name)).toEqual(full.map(tool => tool.name));
+      for (const tool of lean) {
+        const complete = full.find(candidate => candidate.name === tool.name)!;
+        expect(tool.description, tool.name).toBe(complete.description);
+        expect(tool.outputSchema, tool.name).toBeUndefined();
+        expect(Object.keys(tool.inputSchema.properties ?? {}), tool.name).toEqual(Object.keys(complete.inputSchema.properties ?? {}));
+        expect(tool.inputSchema.required, tool.name).toEqual(complete.inputSchema.required);
+      }
+      expect(JSON.stringify(lean).length).toBeLessThan(JSON.stringify(full).length / 2);
+      const result = await chat.callTool({ name: 'voices', arguments: {} });
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent).toEqual({ voices: [] });
+    } finally { await chat.close(); }
+  });
+
   it("lists every tool with its schemas in JSON Schema 2020-12, the dialect clients validate", async () => {
     const listed = (await client.listTools()).tools;
     expect(listed.map((tool) => tool.name)).toEqual(tools.map((tool) => tool.name));

@@ -231,7 +231,7 @@ export class AcpHarness implements Harness {
     const capabilities = object(initialized.agentCapabilities);
     let bridge: Awaited<ReturnType<typeof startEditorToolBridge>> | undefined;
     try {
-      bridge = await startEditorToolBridge(options, undefined, 'brief');
+      bridge = await startEditorToolBridge(options);
       const mcpServers = await acpMcpServers([...(options.mcp ? [options.mcp] : []), { name: "syka_workspace", url: bridge.url }], object(capabilities.mcpCapabilities).http === true, this.config.profileDir);
       const profile = await profileScope(this.config.profileDir);
       const resume = options.resume && "acp" in options.resume ? options.resume.acp : undefined;
