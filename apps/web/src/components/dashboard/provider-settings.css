@@ -111,3 +111,39 @@
 .syka-provider-account-rename input {flex:1 1 160px;min-width:0;}
 .syka-native-config {display:grid;gap:4px;margin-top:10px;padding:10px 12px;border:1px dashed var(--border);border-radius:8px;color:var(--muted-foreground);overflow-wrap:anywhere;}
 .syka-native-config strong {color:var(--foreground);}
+/* Cuentas: same rows as «Modelos visibles». */
+.syka-account-grid{grid-template-columns:minmax(0,1fr);}
+.syka-account-state{margin-left:auto;padding-right:10px;font-size:11px;color:var(--muted-foreground);white-space:nowrap;}
+.syka-account-state[data-ready=true]{color:var(--syka-connected,#15803d);}
+[data-kb-theme=dark] .syka-account-state[data-ready=true]{color:#4ade80;}
+.syka-model-visibility-open:hover .syka-account-state{color:var(--foreground);}
+.syka-account-add,.syka-account-more{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;font-size:16px;line-height:1;color:var(--foreground);cursor:pointer;}
+.syka-account-add:hover:not(:disabled),.syka-account-more:hover:not(:disabled){background:var(--muted);}
+.syka-account-add:disabled,.syka-account-more:disabled{opacity:.4;cursor:default;}
+.syka-account-add:focus-visible,.syka-account-more:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.syka-account-dialog{gap:10px;}
+.syka-account-content{display:grid;gap:12px;}
+.syka-account-head{display:flex;align-items:center;gap:12px;}
+.syka-account-head>div{flex:1;min-width:0;}
+.syka-account-head .syka-model-visibility-logo{flex-basis:32px;width:32px;height:32px;}
+.syka-account-head .syka-model-visibility-logo svg{width:28px;height:28px;}
+.syka-account-connect{display:grid;gap:8px;justify-items:start;}
+.syka-account-list{max-height:none;overflow:visible;}
+.syka-account-row{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 0;border-top:1px solid var(--border);}
+.syka-account-list>.syka-account-row:first-child{border-top:0;}
+.syka-account-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--muted);color:var(--muted-foreground);font-size:12px;}
+.syka-account-avatar svg{width:18px;height:18px;}
+.syka-account-name{display:grid;gap:2px;flex:1;min-width:0;}
+.syka-account-name strong{font-size:12px;font-weight:550;overflow-wrap:anywhere;}
+.syka-account-name small{font-size:10px;color:var(--muted-foreground);overflow-wrap:anywhere;}
+.syka-account-name small b{font-weight:550;color:var(--foreground);}
+.syka-account-row[data-resting=true] .syka-account-name small{color:var(--syka-disconnected,#b91c1c);}
+.syka-account-confirm{display:flex;gap:6px;flex-wrap:wrap;}
+.syka-account-add-form{padding-top:4px;}
+.syka-account-menu-item{display:flex;align-items:center;padding:7px 10px;border-radius:6px;font-size:12px;cursor:default;outline:none;user-select:none;}
+.syka-account-menu-item[data-highlighted]{background:var(--muted);}
+.syka-account-menu-item[data-disabled]{opacity:.4;pointer-events:none;}
+.syka-account-menu-item[data-danger]{color:var(--destructive);}
+/* The settings shell is z-index 90: its dialogs (and their menus, z 120) must sit above it. */
+body > div:has(> .syka-model-visibility-dialog){position:relative;z-index:100;}
+.syka-account-head{padding-right:34px;}

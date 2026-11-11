@@ -99,3 +99,11 @@ Syka Studio, Diffusion Studio, HeyGen y las marcas del catálogo identifican a s
 
 - **Reasoning Effort, AICSS**: implementación React/SVG adaptada a los controladores de Studio; geometría y tiempos conservados. [MIT completo](apps/web/syka-public/licenses/AICSS-ReasoningEffort.txt). Fuente, snapshot y hashes originales conservados en `apps/web/src/mirel-chat/features/agents/reasoning-effort/`.
 - **Pixel Card, React Bits / David Haz**: animación del relleno de esfuerzo y Fast; [MIT + Commons Clause completo](apps/web/syka-public/licenses/PixelCard-MIT-Commons-Clause.txt). No se presenta como MIT sin restricciones. Se usa dentro de la aplicación; no se ofrece como paquete de componentes. Avisos y procedencia originales conservados en `reasoning-effort/pixel-card/`.
+
+## Logos de servidores MCP · 10/11/2026
+
+- **Simple Icons** (simpleicons.org, CC0 1.0): trazados de las marcas de los servidores MCP en Ajustes, tomados de la selección de conectores de Syka Code (`apps/web/src/components/dashboard/mcp-logos.ts`). Las marcas pertenecen a sus dueños.
+
+## Detector de planos · 10/11/2026
+
+- **rea-video, JuneYaooo** (github.com/JuneYaooo/rea-video, commit 89e27e0, Apache-2.0): el detector de cortes, saltos de toma, fundidos a negro y fundidos cruzados de `packages/agent-chat/src/host/shot-detector.ts` es un porte a TypeScript de `rea_video/shots.py`. Cambios: lee cuadros RGB crudos de FFmpeg en lugar de OpenCV; la prueba de flujo óptico que separa un movimiento de cámara de un fundido es una búsqueda del mejor desplazamiento global; no se portaron los barridos ni los golpes de motion graphics; un corte dentro de un fundido a negro toma el nombre del fundido.

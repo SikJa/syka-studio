@@ -1,4 +1,5 @@
 import { createResource, createSignal, For, Show } from 'solid-js';
+import { McpServersSection } from './mcp-servers-section';
 import { NativeConnectorsImport } from './native-agent-config';
 import { toast } from 'somoto';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
@@ -20,8 +21,7 @@ function description(text: string) {
 
 export function AgentSettings(props: { section?: 'skills' | 'plugins' } = {}) {
   const [state, { mutate, refetch }] = createResource(async () => window.desktop ? mainBridge.call(MAIN_CHANNELS.SYKA_AGENT_SETTINGS, { action: 'get' }) : null);
-  const [name, setName] = createSignal(''), [endpoint, setEndpoint] = createSignal(''), [args, setArgs] = createSignal('[]'), [kind, setKind] = createSignal('url');
-  const [skill, setSkill] = createSignal(''), [content, setContent] = createSignal(''), [revision, setRevision] = createSignal<string>();
+    const [skill, setSkill] = createSignal(''), [content, setContent] = createSignal(''), [revision, setRevision] = createSignal<string>();
   const [busy, setBusy] = createSignal(false), [editing, setEditing] = createSignal(false), [query, setQuery] = createSignal(''), [error, setError] = createSignal('');
   const [expandedSkill, setExpandedSkill] = createSignal<string>();
   const run = async (request: Request) => {
@@ -48,29 +48,7 @@ export function AgentSettings(props: { section?: 'skills' | 'plugins' } = {}) {
       <Show when={state.loading}><p class="text-xs text-muted-foreground" role="status">Leyendo configuración local…</p></Show>
       <Show when={state.error || error()}><p class="syka-settings-error" role="alert">{error() || String(state.error)} <Button variant="ghost" onClick={() => void refetch()}>Volver a cargar</Button></p></Show>
       <Show when={props.section !== 'skills'}>
-        <DashboardSurfaceSection title="Servidores MCP" description="Extensiones de herramientas para el Codex de Syka. Se cargan al iniciar una nueva sesión de chat.">
-          <Show when={state()?.servers.length} fallback={<p class="text-xs text-muted-foreground">Todavía no agregaste un servidor MCP.</p>}>
-            <For each={state()?.servers}>{server => <div class="syka-settings-row">
-              <div class="min-w-0"><p>{server.name}</p><small class="break-all select-text">{server.url ? server.url.split('?')[0] : server.command}</small></div>
-              <div class="flex items-center gap-2"><input type="checkbox" class="syka-native-check" aria-label={'Habilitar ' + server.name} checked={server.enabled} disabled={busy()} onChange={event => void saveServers(state()!.servers.map(item => item.name === server.name ? { ...item, enabled: event.currentTarget.checked } : item))} /><Button variant="ghost" disabled={busy()} onClick={() => void saveServers(state()!.servers.filter(item => item.name !== server.name))}>Quitar</Button></div>
-            </div>}</For>
-          </Show>
-          <Button variant="secondary" class="self-start" disabled={busy() || state.loading || !!state.error} onClick={() => setEditing(value => !value)}>{editing() ? 'Cerrar formulario' : 'Agregar servidor'}</Button>
-          <Show when={editing()}><form class="syka-settings-form t-panel-slide" data-open="true" onSubmit={async event => {
-            event.preventDefault();
-            try {
-              const parsed = kind() === 'stdio' ? JSON.parse(args()) : undefined;
-              const result = await saveServers([...(state()?.servers ?? []), { name: name().trim(), enabled: true, ...(kind() === 'url' ? { url: endpoint().trim() } : { command: endpoint().trim(), args: parsed }) }]);
-              if (result) { setName(''); setEndpoint(''); setArgs('[]'); setEditing(false); }
-            } catch (failure) { setError(String(failure)); }
-          }}>
-            <label>Nombre del servidor<input class="syka-settings-input" value={name()} onInput={event => setName(event.currentTarget.value)} placeholder="mi-servidor" maxlength={64} disabled={busy()} required /></label>
-            <label>Tipo de conexión<select class="syka-settings-select" value={kind()} onChange={event => setKind(event.currentTarget.value)} disabled={busy()}><option value="url">URL HTTP</option><option value="stdio">Comando local (stdio)</option></select></label>
-            <label>{kind() === 'url' ? 'URL del servidor' : 'Ejecutable'}<input class="syka-settings-input" value={endpoint()} onInput={event => setEndpoint(event.currentTarget.value)} placeholder={kind() === 'url' ? 'https://servidor.com/mcp' : 'Ruta del ejecutable'} disabled={busy()} required /></label>
-            <Show when={kind() === 'stdio'}><label>Argumentos · lista JSON<input class="syka-settings-input" value={args()} onInput={event => setArgs(event.currentTarget.value)} disabled={busy()} /></label></Show>
-            <Button type="submit" variant="secondary" class="self-start" disabled={busy() || !name().trim() || !endpoint().trim()}>Guardar servidor</Button>
-          </form></Show>
-        </DashboardSurfaceSection>
+        <McpServersSection servers={state()?.servers ?? []} busy={busy()} disabled={state.loading || !!state.error} save={saveServers} />
         <DashboardSurfaceSection title="Conectores de OpenCode y Hermes" description="Syka lee la configuración propia de cada asistente y te ofrece sumar sus conectores sin escribirlos de nuevo. No cambia sus archivos.">
           <NativeConnectorsImport onImported={() => void refetch()} />
         </DashboardSurfaceSection>

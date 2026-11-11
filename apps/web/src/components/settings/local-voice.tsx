@@ -8,16 +8,17 @@ import { toast } from 'somoto';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
 import type { LocalVoiceModel, LocalVoiceStatus } from '@desktop/local-voice/local-voice';
 import { mainBridge } from '@/lib/ipc';
-import { SettingsButton, SettingsGroup, SettingsRow } from './kit';
+import { SettingsButton, SettingsRow } from './kit';
+import { MaybeGroup, WhisperLogo } from './voice-logos';
 
 const MODEL_INFO: Record<LocalVoiceModel, { name: string; note: string }> = {
-  base: { name: 'Whisper Base', note: 'Rápido, para dictados cortos.' },
+  base: { name: 'Whisper Base', note: 'Rápido.' },
   small: { name: 'Whisper Small', note: 'Equilibrado.' },
-  turbo: { name: 'Whisper Large V3 Turbo', note: 'El más preciso, pero lento sin una CPU potente.' },
+  turbo: { name: 'Whisper Large V3 Turbo', note: 'El más preciso.' },
 };
 const megabytes = (bytes: number) => `${Math.round(bytes / 1_000_000)} MB`;
 
-export function LocalVoiceSettings() {
+export function LocalVoiceSettings(props: { bare?: boolean } = {}) {
   const call = (request: { action: 'status' | 'download' | 'cancel' | 'delete' | 'choose' | 'pickFolder'; model?: LocalVoiceModel }) => mainBridge.call(MAIN_CHANNELS.SYKA_LOCAL_VOICE, request);
   const [status, { mutate }] = createResource(async () => window.desktop ? call({ action: 'status' }) : null);
   const [confirming, setConfirming] = createSignal<LocalVoiceModel | null>(null);
@@ -52,13 +53,12 @@ export function LocalVoiceSettings() {
   };
 
   return <Show when={status()} fallback={<Show when={!window.desktop}><p class="syka-settings-page-description">Los modelos locales se descargan en la aplicación de escritorio.</p></Show>}>{current =>
-    <SettingsGroup title="Whisper en este equipo" description="Alternativa a Parakeet, con el procesador. Acepta un idioma fijo."
-      footnote={!current().supported ? 'Esta instalación no trae el motor local.' : current().engine === 'syka-asr' ? 'Corre en el motor de Parakeet (transcribe.cpp, MIT). En este sistema sirve para dictar: para subtítulos usá Parakeet.' : 'whisper.cpp (MIT) · la primera descarga suma 9 MB del motor.'}>
+    <MaybeGroup bare={props.bare} title="Whisper en este equipo" footnote={!current().supported ? 'Esta instalación no trae el motor local.' : current().engine === 'syka-asr' ? 'Corre en el motor de Parakeet (transcribe.cpp, MIT). En este sistema sirve para dictar: para subtítulos usá Parakeet.' : 'whisper.cpp (MIT) · la primera descarga suma 9 MB del motor.'}>
       <For each={current().models}>{model => {
         const info = MODEL_INFO[model.id];
         const downloading = () => current().download?.model === model.id;
         const inUse = () => current().readyModel === model.id;
-        return <SettingsRow title={info.name} description={`${info.note} ${megabytes(model.sizeBytes)}.${model.external ? ' · De otra app, se usa ahí mismo' : ''}${inUse() ? ' · En uso' : ''}${downloading() ? ` · ${progress(current())}` : ''}`}>
+        return <SettingsRow icon={<WhisperLogo />} title={info.name} description={`${info.note} ${megabytes(model.sizeBytes)}.${model.external ? ' · De otra app, se usa ahí mismo' : ''}${inUse() ? ' · En uso' : ''}${downloading() ? ` · ${progress(current())}` : ''}`}>
           <div class="flex items-center gap-2">
             <Show when={downloading()}>
               <SettingsButton tone="quiet" onClick={() => void act({ action: 'cancel' })}>Cancelar</SettingsButton>
@@ -76,12 +76,12 @@ export function LocalVoiceSettings() {
           </div>
         </SettingsRow>;
       }}</For>
-      <SettingsRow title="¿Ya tenés modelos de Whisper?" description={current().scanning ? 'Buscando…' : 'Elegí la carpeta donde están (archivos ggml-*.bin) y se usan sin descargarlos.'}>
-        <SettingsButton tone="quiet" disabled={current().scanning} onClick={() => void act({ action: 'pickFolder' })}>Buscar en una carpeta</SettingsButton>
+      <SettingsRow title="Modelos que ya tenés" description={current().scanning ? 'Buscando…' : 'Archivos ggml-*.bin'}>
+        <SettingsButton tone="quiet" disabled={current().scanning} onClick={() => void act({ action: 'pickFolder' })}>Elegir carpeta</SettingsButton>
       </SettingsRow>
       <Show when={current().error && !current().download}>
         <SettingsRow title="La última descarga falló" description={current().error!} />
       </Show>
-    </SettingsGroup>}
+    </MaybeGroup>}
   </Show>;
 }

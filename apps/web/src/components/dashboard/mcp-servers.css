@@ -1,0 +1,15 @@
+.syka-mcp-logo{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:var(--muted);color:#fff;font-size:12px;font-weight:600;border:1px solid var(--border);}
+.syka-mcp-logo[data-known=false]{color:var(--muted-foreground);}
+.syka-mcp-logo svg{width:18px;height:18px;}
+.syka-mcp-name{font-size:12px;font-weight:550;}
+.syka-mcp-dialog{width:min(480px,calc(100vw - 32px));gap:14px;}
+.syka-mcp-form{display:grid;gap:12px;}
+.syka-mcp-form label{display:grid;gap:6px;font-size:11px;color:var(--muted-foreground);}
+.syka-mcp-form label small{font-size:10px;}
+.syka-mcp-form textarea{resize:vertical;font-family:monospace;}
+.syka-mcp-kind{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--muted);}
+.syka-mcp-kind button{padding:7px;border-radius:7px;font-size:11px;cursor:pointer;color:var(--muted-foreground);}
+.syka-mcp-kind button[aria-pressed=true]{background:var(--background);color:var(--foreground);box-shadow:0 0 0 1px var(--border);}
+.syka-mcp-actions{display:flex;justify-content:flex-end;gap:8px;}
+.syka-mcp-toolbar{display:flex;justify-content:flex-end;}
+.syka-model-visibility-row > span.syka-mcp-logo{flex:0 0 32px;}

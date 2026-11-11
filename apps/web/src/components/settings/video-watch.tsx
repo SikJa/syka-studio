@@ -8,6 +8,7 @@ import { toast } from 'somoto';
 import { MAIN_CHANNELS, type SykaVideoWatchStatus } from '@desktop/main-channels';
 import { mainBridge } from '@/lib/ipc';
 import { SettingsButton, SettingsGroup, SettingsRow, SettingsSwitch } from './kit';
+import { GeminiLogo } from './voice-logos';
 
 const KEYS_URL = 'https://aistudio.google.com/apikey';
 
@@ -28,9 +29,8 @@ export function VideoWatchSettings() {
   };
 
   return <Show when={status()}>{current => (
-    <SettingsGroup title="Análisis de video" description="Un modelo de Gemini mira tus videos para que el agente entienda el movimiento y el sonido. Se envía una copia liviana a Google; los cortes y silencios se miden en este equipo."
-      footnote="En el plan gratuito de Gemini, Google puede usar lo que envíes para mejorar sus productos.">
-      <SettingsRow title="Clave de Gemini" description={current().hasKey ? 'Guardada. Se usa imagen y sonido.' : 'Ve imagen y sonido. Es gratis, con un límite diario.'}>
+    <SettingsGroup footnote="Un análisis tarda cerca de un minuto por cada tres de video, y más cuando Google tiene mucha demanda: Syka prueba otro modelo si el primero no responde. El plan gratuito de Google alcanza para unos veinte análisis por día con cada modelo. Se envía una copia liviana a Google. En el plan gratuito, Google puede usarla para mejorar sus productos.">
+      <SettingsRow icon={<GeminiLogo />} title="Gemini" description={current().hasKey ? 'Clave guardada · imagen y sonido' : 'Imagen y sonido · gratis, con límite diario'}>
         <div class="flex items-center gap-2">
           <SettingsButton tone="quiet" onClick={() => window.open(KEYS_URL, '_blank')}>Obtener clave</SettingsButton>
           <Show when={current().hasKey} fallback={<SettingsButton disabled={!current().secureStorage} onClick={() => { setKey(''); setEditing(!editing()); }}>{editing() ? 'Cancelar' : 'Conectar'}</SettingsButton>}>
@@ -48,7 +48,7 @@ export function VideoWatchSettings() {
           </div>
         </SettingsRow>
       </Show>
-      <SettingsRow title="Usar mi cuenta de Google cuando no hay clave" description="Con Antigravity: ve solo imagen, una foto por segundo, sin sonido.">
+      <SettingsRow title="Usar mi cuenta de Google sin clave" description="Con Antigravity: solo imagen, sin sonido.">
         <SettingsSwitch label="Usar mi cuenta de Google" checked={current().account} disabled={saving()} onChange={enabled => void run(() => mainBridge.call(MAIN_CHANNELS.SYKA_VIDEO_WATCH, { action: 'account', enabled }))} />
       </SettingsRow>
       <Show when={!current().secureStorage}>

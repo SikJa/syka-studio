@@ -5,32 +5,23 @@
  * the recommended way to caption videos. Short texts: what it is, whether this
  * PC can run it, and the download.
  */
-import { createResource, createSignal, For, onCleanup, Show } from 'solid-js';
+import { createResource, createSignal, onCleanup, Show } from 'solid-js';
 import { toast } from 'somoto';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
 import type { ParakeetStatus } from '@desktop/local-voice/parakeet';
 import { mainBridge } from '@/lib/ipc';
-import { openSettings } from './state';
-import { SettingsButton, SettingsGroup, SettingsRow } from './kit';
+import { SettingsButton, SettingsRow } from './kit';
+import { MaybeGroup, ParakeetLogo } from './voice-logos';
 
 const SIZE_MB = 741;
 
-/**
- * What a 10-minute video takes. Measured on a GTX 1660 Ti (1,1 s for 50 s) and
- * a Ryzen 5 5600G without the card (5 s for 50 s); the slow tier is an estimate.
- */
-const REQUIREMENTS = [
-  { label: 'Con placa de video', detail: 'GTX 1650 o mejor, 4 GB', time: '~15 segundos' },
-  { label: 'Sin placa, procesador reciente', detail: 'Ryzen 5 o Core i5 de los últimos años', time: '~1 minuto' },
-  { label: 'PC modesta', detail: 'GT 1030, Ryzen 3, Core i3 o menos de 8 GB de RAM', time: 'Lento: mejor Groq' },
-] as const;
 /** Settings sections that show who transcribes captions listen to this. */
 export const CAPTIONS_CHANGED = 'syka:captions-provider';
 
 /** «Whispera» for its folders, otherwise the folder itself. */
 const appName = (location: string | null) => location && /whispera/i.test(location) ? 'Whispera' : location && /atelier/i.test(location) ? 'Syka Code' : location ?? 'otra app';
 
-export function ParakeetSettings() {
+export function ParakeetSettings(props: { bare?: boolean } = {}) {
   const call = (action: 'status' | 'download' | 'cancel' | 'delete' | 'warmup' | 'scan' | 'pickFolder') => mainBridge.call(MAIN_CHANNELS.SYKA_PARAKEET, { action });
   const [status, { mutate }] = createResource(async () => {
     if (!window.desktop) return null;
@@ -87,11 +78,9 @@ export function ParakeetSettings() {
   };
 
   return <Show when={status()}>{current =>
-    <SettingsGroup title={<span class="inline-flex items-center gap-2">Parakeet v3 <span class="syka-settings-badge">Recomendado</span></span>}
-      description="Un modelo que pasa a texto el audio de tus videos en tu propia PC: sin internet, sin clave y sin enviar el audio a nadie. Reconoce solo el idioma: español y otros 24 europeos."
-      footnote="Parakeet TDT 0.6B v3 de NVIDIA (CC-BY-4.0) · transcribe.cpp y Silero VAD (MIT). Para otros idiomas usá Groq.">
+    <MaybeGroup bare={props.bare} title="Parakeet v3" footnote="Parakeet TDT 0.6B v3 de NVIDIA (CC-BY-4.0) · transcribe.cpp y Silero VAD (MIT).">
       <Show when={current().engineReady} fallback={<SettingsRow title="No disponible en esta instalación" description="Usá Groq o Whisper en este equipo." />}>
-        <SettingsRow title="Modelo" description={modelText(current())}>
+        <SettingsRow icon={<ParakeetLogo />} title={<span class="inline-flex items-center gap-2">Parakeet v3 <span class="syka-settings-badge">Recomendado</span></span>} description={modelText(current())}>
           <div class="flex items-center gap-2">
             <Show when={current().download}><SettingsButton tone="quiet" onClick={() => void act('cancel')}>Cancelar</SettingsButton></Show>
             <Show when={!current().download && !current().installed && !current().scanning}>
@@ -109,23 +98,13 @@ export function ParakeetSettings() {
         </SettingsRow>
       </Show>
       <Show when={current().installed && current().engineReady}>
-        <SettingsRow title="Usarlo" description={captions()?.active === 'parakeet' ? 'Ya transcribe tus videos. Para dictar, elegilo en «Dictado», más abajo.' : 'Todavía no transcribe nada: elegilo para los subtítulos de tus videos.'}>
+        <SettingsRow title="Usarlo" description={captions()?.active === 'parakeet' ? 'Transcribe tus videos.' : 'Todavía no transcribe tus videos.'}>
           <Show when={captions()?.active !== 'parakeet'} fallback={<span class="syka-settings-badge">En uso para subtítulos</span>}>
             <SettingsButton onClick={() => void useForCaptions()}>Usar para subtítulos</SettingsButton>
           </Show>
         </SettingsRow>
       </Show>
-      <SettingsRow title="¿Cuánto tarda en mi PC?" description="Un video de 10 minutos:" below>
-        <div class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-[12px]">
-          <For each={REQUIREMENTS}>{item => <>
-            <span><b class="font-medium text-[var(--z-text)]">{item.label}</b><span class="text-[var(--z-muted)]"> · {item.detail}</span></span>
-            <span class="text-right text-[var(--z-text)]">{item.time}</span>
-          </>}</For>
-        </div>
-      </SettingsRow>
-      <SettingsRow title="Palabras que salen mal" description="Corregilas en el glosario (por ejemplo, «grog» → Groq).">
-        <SettingsButton tone="quiet" onClick={() => openSettings('glossary')}>Abrir glosario</SettingsButton>
-      </SettingsRow>
-    </SettingsGroup>}
+      <SettingsRow title="En tu PC" description="Video de 10 min: ~15 s con placa de video · ~1 min sin placa." />
+    </MaybeGroup>}
   </Show>;
 }

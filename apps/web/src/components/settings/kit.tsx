@@ -17,6 +17,11 @@ export function SettingsIntro(props: ParentProps) {
   return <p class="syka-settings-page-description">{props.children}</p>;
 }
 
+/** A named block inside a settings page («Transcripción», «Visión», «Voz»). */
+export function SettingsCategory(props: { title: JSX.Element }) {
+  return <div class="syka-settings-category"><h2>{props.title}</h2></div>;
+}
+
 export function SettingsGroup(props: ParentProps<{ title?: JSX.Element; description?: JSX.Element; action?: JSX.Element; footnote?: JSX.Element; plain?: boolean }>) {
   return <section class="syka-settings-group" aria-label={typeof props.title === 'string' ? props.title : undefined}>
     <Show when={props.title !== undefined || props.action !== undefined}>

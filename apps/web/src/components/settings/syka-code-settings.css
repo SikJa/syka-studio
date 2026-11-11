@@ -1659,3 +1659,10 @@ html[data-syka-surface="glass"][data-syka-settings-open] [role="dialog"].bg-rais
 html[data-syka-surface="glass"] .syka-settings-shell .syka-settings-card.syka-voice-settings-body {
   background: transparent;
 }
+
+/* Page blocks and the marks of the voice page. */
+.syka-settings-category{margin:32px 0 12px;padding:0 14px;}
+.syka-settings-category:first-child{margin-top:0;}
+.syka-settings-category h2{font-size:15px;font-weight:600;letter-spacing:0;}
+.syka-voice-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--muted);color:var(--foreground);flex:0 0 30px;}
+.syka-voice-logo svg{width:18px;height:18px;}

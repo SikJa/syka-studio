@@ -28,7 +28,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupInfo[] = [
   { label: 'Agentes', sections: [
     { id: 'codex', label: 'Cuentas', description: 'Conectá tus asistentes y elegí cómo editar.', icon: 'agent.codex', keywords: ['Claude', 'Codex', 'Antigravity', 'Hermes', 'motores', 'cuentas', 'modelos'] },
     { id: 'providers', label: 'Proveedores', description: 'Modelos de otros servicios y de tu PC (Ollama, LM Studio) en Claude Code y Codex.', icon: 'waypoints', keywords: ['OpenRouter', 'DeepSeek', 'API', 'clave', 'modelos'] },
-    { id: 'groq', label: 'Voz y transcripción', description: 'Los subtítulos de tus videos y el dictado: Groq, OpenAI, Codex o un servicio compatible.', icon: 'captions', keywords: ['Groq', 'Codex', 'Whisper', 'dictado', 'voz', 'micrófono', 'idioma', 'transcribir', 'subtítulos'] },
+    { id: 'groq', label: 'Voz, visión y transcripción', description: 'Subtítulos, análisis de video y dictado: Groq, Gemini, Parakeet y Whisper.', icon: 'captions', keywords: ['Groq', 'Gemini', 'Parakeet', 'Codex', 'Whisper', 'visión', 'dictado', 'voz', 'micrófono', 'idioma', 'transcribir', 'subtítulos'] },
     { id: 'plugins', label: 'MCP', description: 'Servidores MCP que amplían las herramientas del agente.', icon: 'ai-mcp-cli', keywords: ['servidores', 'plugins', 'herramientas'] },
     { id: 'skills', label: 'Skills', description: 'Tu biblioteca de flujos reutilizables de edición.', icon: 'sparkles', keywords: ['recetas', 'flujos'] },
     { id: 'tools', label: 'Herramientas', description: 'Herramientas locales, grabación y dependencias.', icon: 'settings', keywords: ['FFmpeg', 'Python', 'yt-dlp', 'grabación'] },

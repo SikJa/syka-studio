@@ -84,7 +84,7 @@ export function GroqKeySettings() {
   };
 
   return <Show when={window.desktop} fallback={<p class="syka-settings-page-description">La transcripción se configura en la aplicación de escritorio.</p>}>
-    <SettingsGroup title="Subtítulos de videos" description="Quién transcribe tus videos. Recomendamos Parakeet v3, en tu PC."
+    <SettingsGroup description="Quién transcribe los subtítulos de tus videos."
       footnote="Las claves se cifran con Windows y no vuelven a mostrarse.">
       <SettingsRow title="Quién transcribe" description={readiness()}>
         <SettingsSelect label="Quién transcribe" value={status()?.active ?? 'groq'} disabled={saving() || status.loading} onChange={value => choose(value as SykaCaptionProvider)}
