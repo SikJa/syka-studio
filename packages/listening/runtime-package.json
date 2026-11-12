@@ -1,0 +1,10 @@
+{
+  "name": "syka-listening-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What the installed listening engine needs. scripts/install-listening.mjs copies this as package.json next to the engine and installs it there; it is not a workspace of the repository, so the app's own install and lockfile do not change.",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}
