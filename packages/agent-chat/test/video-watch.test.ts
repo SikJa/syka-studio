@@ -94,14 +94,14 @@ describe('a YouTube link watched where it is', () => {
   it('returns notes in the times of the original, says nothing was measured, and gives way when there is no key or Google refuses', async () => {
     const watcher = new VideoWatch(tmpdir(), {});
     setVideoWatchAccess({ account: false });
-    expect(await watcher.callLink(LINK, { modo: 'contenido' })).toBeNull();
+    expect(await watcher.callLink(LINK, { modo: 'contenido' })).toMatchObject({ sinEnlace: expect.stringContaining('clave') });
     setVideoWatchAccess({ apiKey: KEY, account: false });
     const seen: unknown[] = [];
     const result = await watcher.callLink(LINK, { modo: 'contenido', start: 60, end: 900 }, async (_key, url, _ask, range) => { seen.push(url, range); return { text: JSON.stringify({ resumen: 'habla de precios', notas: [{ inicio: 75.5, fin: 80, tipo: 'repeticion', severidad: 'menor', observacion: 'repite la idea' }] }), resumen: '', notas: [], modelo: API_MODELS[0]!, modo: 'static' }; });
     expect(seen).toEqual([LINK, { start: 60, end: 900 }]);
-    expect(result?.output).toMatchObject({ mediciones: null, vista: { via: 'enlace', procesamiento: 'static' }, resumen: 'habla de precios', notas: [{ inicio: 75.5, fin: 80 }], evidencia: [] });
-    expect(result?.images).toEqual([]);
-    expect(await watcher.callLink(LINK, { modo: 'contenido' }, async () => { throw new ApiError(403, 'private'); })).toBeNull();
+    expect((result as { output: unknown }).output).toMatchObject({ mediciones: null, vista: { via: 'enlace', procesamiento: 'static' }, resumen: 'habla de precios', notas: [{ inicio: 75.5, fin: 80 }], evidencia: [] });
+    expect((result as { images: unknown[] }).images).toEqual([]);
+    expect(await watcher.callLink(LINK, { modo: 'contenido' }, async () => { throw new ApiError(403, 'private'); })).toMatchObject({ sinEnlace: expect.stringContaining('private') });
     setVideoWatchAccess({ account: false });
   });
 });

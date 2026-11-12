@@ -399,13 +399,14 @@ export class VideoWatch {
 
   /**
    * A public YouTube link watched by Gemini where it is, with the person's key: nothing is downloaded. There is no
-   * local file, so there are no measured cuts or silences and no frames to confirm on. Returns null when there is
-   * no key or Google does not take the link (private, unlisted, over the day's hours): the caller downloads instead.
+   * local file, so there are no measured cuts or silences and no frames to confirm on. When there is no key, or
+   * Google does not take the link (private, unlisted, over the day's hours), it says why: the caller downloads instead.
    */
-  async callLink(url: string, raw: unknown, ask: typeof askGeminiLink = askGeminiLink): Promise<{ output: unknown; images: ToolImage[] } | null> {
+  async callLink(url: string, raw: unknown, ask: typeof askGeminiLink = askGeminiLink): Promise<{ output: unknown; images: ToolImage[] } | { sinEnlace: string }> {
     const args = (raw ?? {}) as { start?: unknown; end?: unknown; modo?: unknown; pregunta?: unknown };
     const { apiKey } = access;
-    if (!apiKey || (args.modo !== 'estilo' && args.modo !== 'qa' && args.modo !== 'contenido')) return null;
+    if (args.modo !== 'estilo' && args.modo !== 'qa' && args.modo !== 'contenido') throw Error('modo: estilo, qa o contenido.');
+    if (!apiKey) return { sinEnlace: 'No hay una clave de Gemini cargada en Ajustes › Análisis de video: mirar YouTube sin descargar necesita la clave.' };
     if (this.busy) throw Error('Ya hay un análisis de video en curso.');
     const start = typeof args.start === 'number' && args.start > 0 ? args.start : undefined, end = typeof args.end === 'number' && args.end > (start ?? 0) ? args.end : undefined;
     const text = [BRIEFS[args.modo], typeof args.pregunta === 'string' ? `Lo que importa en este análisis: ${args.pregunta.slice(0, 600)}` : '',
@@ -418,7 +419,7 @@ export class VideoWatch {
         vista: { via: 'enlace', modelo: vision.modelo, procesamiento: vision.modo, audio: true, ...(vision.tokens ? { tokens: vision.tokens } : {}), ...(vision.saturados ? { saturados: vision.saturados } : {}) },
         resumen: answer.resumen, notas: normalizeNotes(answer.notas, 0, end ?? Number.MAX_SAFE_INTEGER, 1), evidencia: [],
         aviso: 'Gemini miró el video en YouTube, sin descargarlo: no hay cortes ni silencios medidos ni cuadros para confirmar, y los tiempos son aproximados. Sirve para decidir qué tramo conviene; antes de cortar o copiar algo, descargá ese tramo con syka_reference_video y medí el archivo.' }, images: [] };
-    } catch { return null; }
+    } catch (error) { return { sinEnlace: apiFailure(error) }; }
     finally { this.busy = false; }
   }
 

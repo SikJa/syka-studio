@@ -107,18 +107,19 @@ export class WorkspaceTools {
     const range={...(typeof args.start==='number'?{start:args.start}:{}),...(typeof args.end==='number'?{end:args.end}:{})};
     // A YouTube link is watched where it is, with no download, whatever its length: it is the look before deciding
     // what to download. When Google does not take the link, or there is no key, it is downloaded as before.
-    const remote=publicVideoUrl(args.path);
+    const remote=publicVideoUrl(args.path);let sinEnlace:string|undefined;
     if(remote?.platform==='youtube'){
       const watched=await this.watcher.callLink(remote.url,raw);
-      if(watched)return watched;
+      if(!('sinEnlace' in watched))return watched;
+      sinEnlace=watched.sinEnlace;
     }
-    const reference=await this.references.call({action:'analyze',source:args.path,focus:'Tramo descargado para syka_video_watch',frames:2,sampling:'uniform',keepSource:true,quality:'look',...range});
+    const reference=await this.references.call({action:'analyze',source:args.path,focus:'Tramo descargado para syka_video_watch',frames:2,sampling:'uniform',keepSource:true,quality:'look',...range}).catch(error=>{throw sinEnlace?Error(`No se pudo mirar por enlace (${sinEnlace}) y la descarga también falló: ${error instanceof Error?error.message.slice(0,400):error}`):error;});
     const manifest=reference.output as Partial<ReferenceManifest>;
     if(!manifest.id||!manifest.sourcePath)return reference;
     try{
       // The downloaded file starts at the range, so the watch covers it from its own zero.
       const result=await this.watcher.call({...args,path:manifest.sourcePath,start:undefined,end:undefined}) as {output:Record<string,unknown>;images?:unknown[]};
-      return{...result,output:{...result.output,...(manifest.chapters?{capitulos:manifest.chapters}:{}),origen:{enlace:manifest.source,referencia:manifest.id,inicioEnElOriginal:manifest.sourceStart??0,aviso:manifest.sourceStart?`Los tiempos de mediciones y notas cuentan desde el inicio del tramo descargado: sumales ${manifest.sourceStart} s para ubicarlos en el video original.`:'Los tiempos coinciden con los del video original.'}}};
+      return{...result,output:{...result.output,...(sinEnlace?{porEnlace:`No se pudo mirar por enlace y se descargó. ${sinEnlace}`}:{}),...(manifest.chapters?{capitulos:manifest.chapters}:{}),origen:{enlace:manifest.source,referencia:manifest.id,inicioEnElOriginal:manifest.sourceStart??0,aviso:manifest.sourceStart?`Los tiempos de mediciones y notas cuentan desde el inicio del tramo descargado: sumales ${manifest.sourceStart} s para ubicarlos en el video original.`:'Los tiempos coinciden con los del video original.'}}};
     }finally{await this.references.call({action:'release',id:manifest.id}).catch(()=>undefined);}
   }
   private async execute(name:string,raw:unknown):Promise<unknown>{
