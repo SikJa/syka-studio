@@ -107,8 +107,8 @@ describe('Earshot 0.4 portable launch',()=>{
       await expect(createLaunchAudio(root,docs,{action:'create',duration:2,stopDown:true,cues:[{id:'x',role:'hit',seconds:1}]})).rejects.toThrow('includeBed');
       await expect(createLaunchAudio(root,docs,{action:'create',duration:2,cues:[{id:'x',role:'hit',seconds:1}]},undefined,AbortSignal.abort())).rejects.toThrow();
       const status=await optionalEarshotAnalysis(root,{action:'status'},{env:{SYKA_EARSHOT_PYTHON:''}});expect(status).toMatchObject({modelsLoaded:false,automaticDownloads:false});
-      await expect(optionalEarshotAnalysis(root,{action:'rank',sources:['missing.wav'],query:'soft'})).rejects.toThrow('useModels');
-      await expect(optionalEarshotAnalysis(root,{action:'rank',useModels:true,sources:['missing.wav'],query:'soft'},{env:{SYKA_EARSHOT_PYTHON:''}})).rejects.toThrow('no configurado');
+      await expect(optionalEarshotAnalysis(root,{action:'listen',sources:['missing.wav'],query:'soft'},{env:{SYKA_EARSHOT_PYTHON:'',SYKA_RUNTIME_ROOT:root}})).rejects.toThrow('action:rank');
+      await expect(optionalEarshotAnalysis(root,{action:'rank',sources:['missing.wav'],query:'soft'},{env:{SYKA_EARSHOT_PYTHON:'',SYKA_RUNTIME_ROOT:root}})).rejects.toThrow('no está instalada');
       expect(await readdir(root)).toEqual([]);
       expect(WORKSPACE_TOOLS.map(t=>t.name)).toEqual(expect.arrayContaining(['syka_launch_audio','syka_earshot_analyze']));
     }finally{await rm(root,{recursive:true,force:true});}

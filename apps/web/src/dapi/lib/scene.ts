@@ -32,6 +32,19 @@ export function requireScene(world: World, id: string, verb: string): Entity {
   );
 }
 
+/**
+ * The scene to look at for an id: the scene itself, or the scene that holds the named element. Looking at
+ * an element means looking at its scene, so the checks that only read (capture, gate) take either instead
+ * of sending the caller back for the scene id. Export stays on `requireScene`: it writes a file.
+ */
+export function sceneToInspect(world: World, id: string, verb: string): Entity {
+  const node = resolveNode(world, id);
+  if (isScene(node)) return node;
+  let scene = getParentNode(node);
+  while (scene !== null && !isScene(scene)) scene = getParentNode(scene);
+  return scene ?? requireScene(world, id, verb);
+}
+
 function capitalize(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
 }

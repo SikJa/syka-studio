@@ -6,7 +6,7 @@ import { createImageEncoder, decodePng } from "@diffusionstudio/encoder";
 import { TIME_FPS } from "@diffusionstudio/jsx";
 import { DapiError } from "@diffusionstudio/dapi";
 import { createCapture } from "@/engine/capture";
-import { requireScene } from "../lib/scene";
+import { sceneToInspect } from "../lib/scene";
 import { SheetCollector } from "../lib/sheets";
 
 import type { ToolHandler } from "../handler";
@@ -16,7 +16,7 @@ const SHEET_CAPTURE_HEIGHT = 1080;
 
 export const capture: ToolHandler<"capture"> = async ({ id, times, separate, perSheet }, ctx) => {
   const { world, project } = ctx.requireSession();
-  const scene = requireScene(world, id, "capture");
+  const scene = sceneToInspect(world, id, "capture");
 
   // Positions arrive in seconds and the encoder samples frame numbers;
   // none given means the export's first frame (the workarea's start).

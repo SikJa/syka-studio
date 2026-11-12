@@ -21,6 +21,9 @@ type Tools={ytDlp?:string;ffmpeg?:string;ffprobe?:string;node?:string;env?:Recor
 export const referenceHeight=(seconds:number,forEditing=false)=>forEditing?(seconds<=3600?1080:720):seconds<=120?1080:seconds<=600?720:480;
 /** Past this many frames they travel as contact sheets: twelve labelled cells per picture. */
 export const SHEET_FROM=24,SHEET_CELLS=12,MAX_FRAMES=96;
+/** Bytes of pictures one answer carries: enough for six to eight contact sheets, and well inside what every assistant accepts in a tool result. */
+export const PICTURE_BUDGET=2_500_000;
+const PICTURES_NOTE='Se envió una muestra pareja de las imágenes. Todas están en la carpeta de la referencia (sheets o frames del manifiesto): para ver un tramo completo, analizá ese rango con start y end.';
 const LABEL_FONTS=['C:/Windows/Fonts/arial.ttf','/System/Library/Fonts/Helvetica.ttc','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'];
 /** m:ss for a drawtext label, where a colon has to be escaped. */
 const clock=(seconds:number)=>`${Math.floor(seconds/60)}\\:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
@@ -150,7 +153,7 @@ export class ReferenceVideos {
   if(!a.id)throw Error('Falta el ID de referencia.');const folder=await this.folder(a.id);
   const m=JSON.parse(await readFile(join(folder,'reference.json'),'utf8')) as ReferenceManifest;
   if(m.id!==a.id||m.version!==1)throw Error('Referencia inválida.');
-  if(a.action==='read')return{output:m,images:await this.images(m,folder)};
+  if(a.action==='read'){const images=await this.images(m,folder);return{output:this.picturesLeftOut?{...m,picturesNotSent:this.picturesLeftOut,picturesNote:PICTURES_NOTE}:m,images};}
   if(a.action==='breakdown')return this.breakdown(m,folder);
   if(a.action==='release'){
    if(m.sourcePath){const target=await realpath(m.sourcePath);if(!within(folder,target)||await lstat(target).then(s=>s.isSymbolicLink()))throw Error('El archivo no pertenece a esta referencia.');await rm(target);delete m.sourcePath;m.temporarySourceRemoved=true;await writeFile(join(folder,'reference.json'),JSON.stringify(m,null,2));}
@@ -184,9 +187,17 @@ export class ReferenceVideos {
  }
  private async images(m:ReferenceManifest,folder:string){const images:ToolImage[]=[];
   // Sheets when there are any: twelve cells in one picture instead of twelve pictures.
-  for(const frame of m.sheets?.length?m.sheets:m.frames){const path=await realpath(frame.path);if(!within(folder,path))throw Error('Captura fuera de la referencia.');if((await stat(path)).size>(m.sheets?.length?2048:512)*1024)continue;images.push({mediaType:'image/jpeg',data:(await readFile(path)).toString('base64')});}return images;}
+  const files:{path:string;size:number}[]=[];
+  for(const frame of m.sheets?.length?m.sheets:m.frames){const path=await realpath(frame.path);if(!within(folder,path))throw Error('Captura fuera de la referencia.');const size=(await stat(path)).size;if(size>(m.sheets?.length?2048:512)*1024)continue;files.push({path,size});}
+  const total=files.reduce((sum,file)=>sum+file.size,0),keep=total>PICTURE_BUDGET?Math.max(1,Math.floor(files.length*PICTURE_BUDGET/total)):files.length;
+  for(let i=0;i<keep;i++)images.push({mediaType:'image/jpeg',data:(await readFile(files[Math.floor(i*files.length/keep)]!.path)).toString('base64')});
+  this.picturesLeftOut=files.length-keep;return images;}
+ /** Pictures of the last answer that did not travel with it: they are in the evidence folder. */
+ private picturesLeftOut=0;
  private async analyze(a:{source?:string;focus?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string;quality?:string}):Promise<{output:unknown;images?:ToolImage[]}>{
-  if(!a.source||!a.focus?.trim()||a.focus.length>1200)throw Error('Indicá el alcance de la inspección inicial o el aspecto pedido por el usuario.');
+  // A link alone is a complete request: look at the whole video. Refusing it cost two calls in every measured run.
+  if(a.source&&!a.focus?.trim())a={...a,focus:'Vista general del video'};
+  if(!a.source||!a.focus?.trim()||a.focus.length>1200)throw Error('Indicá el video (source) y, si querés, qué mirar (focus, hasta 1200 caracteres).');
   const sourceInput=a.source;
   if(a.initialInspection!==undefined&&typeof a.initialInspection!=='boolean')throw Error('initialInspection debe ser booleano.');
   if(a.initialInspection)a={...a,frames:4,includeAudio:false,keepSource:false};
@@ -246,7 +257,8 @@ export class ReferenceVideos {
    }
    if(a.keepSource){m.sourcePath=join(evidence,'source'+(source.match(/\.(mp4|webm|mkv|mov)$/i)?.[0]??'.mp4'));await copyFile(source,m.sourcePath);m.temporarySourceRemoved=false;}
    await writeFile(join(evidence,'reference.json'),JSON.stringify(m,null,2),{flag:'wx'});
-   return{output:{...m,manifestPath:join(evidence,'reference.json'),note:'Capturas preparadas; leelas antes de describir el estilo. audioPath es una previsualización, no se agregó a la timeline. El original local sigue intacto.'},images:await this.images(m,evidence)};
+   const images=await this.images(m,evidence);
+   return{output:{...m,manifestPath:join(evidence,'reference.json'),note:'Capturas preparadas; leelas antes de describir el estilo. audioPath es una previsualización, no se agregó a la timeline. El original local sigue intacto.',...(this.picturesLeftOut?{picturesNotSent:this.picturesLeftOut,picturesNote:PICTURES_NOTE}:{})},images};
   }catch(error){await rm(evidence,{recursive:true}).catch(()=>{});throw error}
   finally{await rm(temp,{recursive:true}).catch(()=>{});if(this.storageJobId){await settleStorageOwners(this.storageRuntime(),this.storageJobId);await finishStorageJob(this.storageRuntime(),this.storageJobId);this.storageJobId=undefined;}}
  }

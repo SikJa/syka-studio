@@ -17,7 +17,7 @@ import { TIME_FPS } from "@diffusionstudio/jsx";
 import { DapiError } from "@diffusionstudio/dapi";
 import { createCapture } from "@/engine/capture";
 import { awaitProjectReady } from "@/projects/readiness";
-import { requireScene } from "../lib/scene";
+import { sceneToInspect } from "../lib/scene";
 
 import { area, judgeFrames, judgeLines, type Drawn, type FrameReading } from "./gate-judge";
 import type { Entity, World } from "koota";
@@ -88,7 +88,7 @@ export const gate: ToolHandler<"gate"> = async ({ id, fps, finalHold, lines, sti
   const { world, project } = ctx.requireSession();
   await awaitProjectReady(world, ctx.signal);
   if (ctx.requireSession().world !== world) throw new DapiError("canceled", "El proyecto cambió durante la revisión.");
-  const scene = requireScene(world, id, "gate");
+  const scene = sceneToInspect(world, id, "gate");
   const rate = world.get(FrameRate)?.value ?? 30;
   const computed = scene.get(Computed)!;
   const workarea = scene.get(Workarea);

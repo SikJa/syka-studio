@@ -289,7 +289,9 @@ class ClaudeCliSession implements HarnessSession {
         child.stdout!.setEncoding("utf8");
         child.stdout!.on("data", chunk => {
           buffer += chunk.toString();
-          if (buffer.length > 4_000_000) { oversized=true;void killTree(child); return; }
+          // A tool result with pictures is one line of several megabytes: that is a normal turn. Only a line
+          // far beyond any real answer is a runaway process.
+          if (buffer.length > 64_000_000) { oversized=true;void killTree(child); return; }
           let index;
           while ((index = buffer.indexOf("\n")) >= 0) {
             const line = buffer.slice(0, index); buffer = buffer.slice(index + 1);
