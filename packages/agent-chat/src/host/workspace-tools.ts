@@ -70,8 +70,6 @@ export const WORKSPACE_TOOLS = [
   {type:'function', name:'syka_files', description:'List project files, read bounded text with SHA/coverage/next, or create a new text file/component/skill. With no path, list shows the project root. Reads support outline, literal search, section, line range and legacy character offset/length; result default 24000 characters, hard ceiling 96000. Create never overwrites an existing file. Use reversible source tools for existing compositions.', inputSchema:schema({action:{type:'string',enum:['list','read','create']},path:{type:'string'},content:{type:'string'},...TEXT_READ_SCHEMA,length:{type:'integer',minimum:1,maximum:MAX_READ_CHARS}},['action'])},
   {type:'function', name:'syka_skills', description:'Search editor/personal skills (6 compact matches by default). Read by returned path or unique exact name; path wins. Bundled segmented skills return required contract plus section index; choose mode:section and sectionId or phase brief/build/review for relevant sections. Dependencies are suggestions, never loaded recursively. External skills keep complete reads unless explicitly ranged. Full skill replacement requires complete content and revision; partial skill reads cannot be saved. Optional file reads a support file. Create/save personal reusable skills after discussing workflow; prior versions are backed up.', inputSchema:schema({action:{type:'string',enum:['list','read','create','save']},path:{type:'string',description:'Skill directory from list; preferred when names repeat.'},file:{type:'string',description:'Support file relative to the skill directory. Defaults to its SKILL.md or listed Markdown entry.'},name:{type:'string',description:'For read: unique exact name from list. For create/save: personal skill name.'},content:{type:'string'},revision:{type:'string'},...TEXT_READ_SCHEMA,phase:{type:'string',enum:['contract','brief','build','review']},limit:{type:'integer',minimum:1,maximum:24}},['action'])},
 ];
-/** A YouTube range up to this many seconds is downloaded for syka_video_watch; a longer one, or the whole video, is watched by link. */
-const LINK_DOWNLOAD_BELOW = 300;
 const within = (root:string, path:string) => {const rel=relative(root,path);return rel===''||(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep));};
 export class WorkspaceTools {
   private readonly musicJobs = new Set<Worker>();
@@ -107,10 +105,10 @@ export class WorkspaceTools {
     const args=raw&&typeof raw==='object'?raw as {path?:unknown;start?:unknown;end?:unknown}:{};
     if(typeof args.path!=='string'||!publicVideoUrl(args.path))return this.watcher.call(raw);
     const range={...(typeof args.start==='number'?{start:args.start}:{}),...(typeof args.end==='number'?{end:args.end}:{})};
-    // A YouTube link is watched where it is, with no download, unless a short range is asked: that one is worth
-    // downloading, because only a local file gives measured cuts and frames. When Google does not take the link, it is downloaded.
+    // A YouTube link is watched where it is, with no download, whatever its length: it is the look before deciding
+    // what to download. When Google does not take the link, or there is no key, it is downloaded as before.
     const remote=publicVideoUrl(args.path);
-    if(remote?.platform==='youtube'&&!(typeof args.end==='number'&&args.end-(typeof args.start==='number'?args.start:0)<=LINK_DOWNLOAD_BELOW)){
+    if(remote?.platform==='youtube'){
       const watched=await this.watcher.callLink(remote.url,raw);
       if(watched)return watched;
     }
