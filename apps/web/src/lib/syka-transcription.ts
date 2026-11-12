@@ -13,16 +13,20 @@ import { isAuthenticationError } from '../../../../packages/agent-chat/src/notif
 const CHUNK_SECONDS = 600;
 const MAX_SECONDS = 24 * 60 * 60;
 
-/** Check before resolving/reading media, so missing credentials fail clearly. */
-export async function requireGroqTranscription(): Promise<{ active: string }> {
-  if (!window.desktop) throw new Error("La transcripción está disponible desde la aplicación de escritorio de Syka.");
-  const status = await mainBridge.call(MAIN_CHANNELS.SYKA_GROQ_STATUS, undefined);
-  if (!status.configured) throw new Error(status.active === "parakeet" ? "Descargá Parakeet v3 en Configuración › Voz y transcripción." : status.active === "local" ? "Descargá un modelo en Configuración › Voz y transcripción para transcribir en este equipo." : "Elegí quién transcribe y conectá su clave en Configuración › Voz y transcripción.");
-  return status;
-}
-
 /** Whether Parakeet can take over on this computer: its model downloaded and its engine present. */
 const parakeetReady = () => mainBridge.call(MAIN_CHANNELS.SYKA_PARAKEET, { action: 'status' }).then(value => value.installed && value.engineReady).catch(() => false);
+
+/**
+ * Check before resolving/reading media, so missing credentials fail clearly. A service that is selected but
+ * not configured does not stop the work when Parakeet is installed: `fallback` says it transcribes instead.
+ */
+export async function requireGroqTranscription(): Promise<{ active: string; fallback?: boolean }> {
+  if (!window.desktop) throw new Error("La transcripción está disponible desde la aplicación de escritorio de Syka.");
+  const status = await mainBridge.call(MAIN_CHANNELS.SYKA_GROQ_STATUS, undefined);
+  if (status.configured) return status;
+  if (status.active !== "parakeet" && await parakeetReady()) return { active: "parakeet", fallback: true };
+  throw new Error(status.active === "parakeet" ? "Descargá Parakeet v3 en Configuración › Voz y transcripción." : status.active === "local" ? "Descargá un modelo en Configuración › Voz y transcripción para transcribir en este equipo." : "Elegí quién transcribe y conectá su clave en Configuración › Voz y transcripción.");
+}
 
 /**
  * Audio stays local during preparation; only these bounded chunks go to the selected service. When that
@@ -31,8 +35,9 @@ const parakeetReady = () => mainBridge.call(MAIN_CHANNELS.SYKA_PARAKEET, { actio
  */
 export async function transcribeWithGroq(blob: Blob, signal?: AbortSignal, project?: { dir: string }): Promise<SykaTranscriptSegment[]> {
   // On this computer whisper.cpp reads WAV; the services take compact OGG chunks.
-  let fallback = false;
-  const active = await requireGroqTranscription().then(status => status.active, async error => { if (await parakeetReady()) { fallback = true; return "parakeet"; } throw error; });
+  const status = await requireGroqTranscription();
+  let fallback = status.fallback === true;
+  const active = status.active;
   const wav = active === "local" || active === "parakeet";
 
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(blob) });
