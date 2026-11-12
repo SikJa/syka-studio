@@ -96,7 +96,7 @@ export function parseGroqTranscript(value: unknown, duration: number): SykaTrans
   }
   const words = (value as { words: unknown[] }).words;
   if (words.length > 50_000) throw new Error("La transcripción excedió el límite de palabras.");
-  let previous = 0;
+  let previous = 0, broken = 0;
   const timed: SykaTranscriptSegment["words"] = [];
   for (const entry of words) {
     if (!entry || typeof entry !== "object") throw new Error("Palabra de transcripción inválida.");
@@ -105,19 +105,23 @@ export function parseGroqTranscript(value: unknown, duration: number): SykaTrans
         typeof word.start !== "number" || typeof word.end !== "number" ||
         !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < -0.5 || word.start > duration + 0.5 ||
         word.end < word.start - 0.5 || word.end > duration + 2) {
-      throw new Error("Groq devolvió tiempos por palabra inconsistentes.");
+      // A word whose times cannot be real is left out, not allowed to void the other thousand.
+      broken++; continue;
     }
     // Whisper's word timing drifts by a few hundredths on long takes: empty
     // tokens, a start just before the previous word's, an end past the chunk.
     // Those are clamped to the neighbouring real times; a start far behind the
     // previous word is not a drift, and is refused rather than repaired.
     if (!word.word.trim()) continue;
-    if (word.start < previous - 0.5) throw new Error("Groq devolvió tiempos por palabra inconsistentes.");
+    if (word.start < previous - 0.5) { broken++; continue; }
     const start = Math.min(Math.max(word.start, previous, 0), duration);
     const end = Math.min(Math.max(word.end, start), duration);
     previous = start;
     timed.push({ text: word.word.trim(), start, end });
   }
+  // A few such words in a long take are a provider glitch; more than two in a hundred means the timing of
+  // the whole answer cannot be trusted.
+  if (broken > Math.floor(words.length * 0.02)) throw new Error("Groq devolvió tiempos por palabra inconsistentes.");
   if (!timed.length) return [];
   // Stable small segments are useful for captions, while every timestamp stays
   // exactly as returned by Groq (seconds relative to this audio chunk).
@@ -253,10 +257,13 @@ export function registerSykaGroq(bridge: typeof mainBridge, local?: LocalWhisper
     if (!request || !(request.audio instanceof Uint8Array) || request.audio.length < 32 ||
         request.audio.length > MAX_AUDIO_BYTES || !Number.isFinite(request.duration) ||
         request.duration <= 0 || request.duration > GROQ_MAX_CHUNK_SECONDS ||
-        (request.applyGlossary !== undefined && typeof request.applyGlossary !== "boolean")) {
+        (request.applyGlossary !== undefined && typeof request.applyGlossary !== "boolean") ||
+        (request.engine !== undefined && request.engine !== "parakeet")) {
       throw new Error("Audio inválido: se requieren fragmentos OGG de hasta 10 minutos y 24 MiB.");
     }
-    const config = await readConfig();
+    const stored = await readConfig();
+    // The caller may ask for Parakeet for this one request: its local fallback when the service fails.
+    const config = request.engine === "parakeet" ? { ...stored, active: "parakeet" as const } : stored;
     const format = Buffer.from(request.audio.subarray(0, 4)).toString("ascii");
     const onDevice = config.active === "local" || config.active === "parakeet";
     if (onDevice ? format !== "RIFF" : format !== "OggS") throw new Error(onDevice ? "El audio preparado no es un archivo WAV válido." : "El audio preparado no es un archivo OGG válido.");

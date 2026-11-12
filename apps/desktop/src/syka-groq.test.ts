@@ -71,6 +71,17 @@ describe("Syka Groq local provider", () => {
     expect(() => parseGroqTranscript({ words: [{ word: "a", start: 5, end: 5.2 }, { word: "b", start: 3, end: 3.2 }] }, 10)).toThrow("inconsistentes");
   });
 
+  it("leaves out the odd word with impossible times in a long take, and still refuses an answer full of them", () => {
+    const good = Array.from({ length: 200 }, (_, i) => ({ word: `p${i}`, start: i, end: i + 0.5 }));
+    const oneBad = [...good.slice(0, 100), { word: "fantasma", start: 900, end: 901 }, { word: "atras", start: 3, end: 3.2 }, ...good.slice(100)];
+    const repaired = parseGroqTranscript({ words: oneBad }, 600).flatMap(segment => segment.words.map(word => word.text));
+    expect(repaired).toHaveLength(200);
+    expect(repaired).not.toContain("fantasma");
+    expect(repaired).not.toContain("atras");
+    const manyBad = [...good, ...Array.from({ length: 10 }, (_, i) => ({ word: `x${i}`, start: 900 + i, end: 901 + i }))];
+    expect(() => parseGroqTranscript({ words: manyBad }, 600)).toThrow("inconsistentes");
+  });
+
   it("clamps Whisper's small drift on long takes instead of failing the whole transcript", () => {
     const words = [
       { word: "hola", start: 0.2, end: 0.6 }, { word: " ", start: 0.6, end: 0.6 },

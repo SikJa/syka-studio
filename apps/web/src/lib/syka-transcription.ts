@@ -21,10 +21,18 @@ export async function requireGroqTranscription(): Promise<{ active: string }> {
   return status;
 }
 
-/** Audio stays local during preparation; only these bounded chunks go to Groq. */
+/** Whether Parakeet can take over on this computer: its model downloaded and its engine present. */
+const parakeetReady = () => mainBridge.call(MAIN_CHANNELS.SYKA_PARAKEET, { action: 'status' }).then(value => value.installed && value.engineReady).catch(() => false);
+
+/**
+ * Audio stays local during preparation; only these bounded chunks go to the selected service. When that
+ * service is not configured or fails on a chunk, Parakeet transcribes on this computer instead, from that
+ * chunk on: a transcript must not be lost to a provider error while a local engine is installed.
+ */
 export async function transcribeWithGroq(blob: Blob, signal?: AbortSignal, project?: { dir: string }): Promise<SykaTranscriptSegment[]> {
   // On this computer whisper.cpp reads WAV; the services take compact OGG chunks.
-  const active = (await requireGroqTranscription()).active;
+  let fallback = false;
+  const active = await requireGroqTranscription().then(status => status.active, async error => { if (await parakeetReady()) { fallback = true; return "parakeet"; } throw error; });
   const wav = active === "local" || active === "parakeet";
 
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(blob) });
@@ -38,18 +46,27 @@ export async function transcribeWithGroq(blob: Blob, signal?: AbortSignal, proje
     for (let offset = 0; offset < duration; offset += CHUNK_SECONDS) {
       signal?.throwIfAborted();
       const end = Math.min(offset + CHUNK_SECONDS, duration);
-      const output = new Output({ format: wav ? new WavOutputFormat() : new OggOutputFormat(), target: new BufferTarget() });
-      const conversion = await Conversion.init({
-        input, output, tracks: "primary", trim: { start: offset, end },
-        video: { discard: true },
-        audio: wav ? { codec: "pcm-s16", numberOfChannels: 1, sampleRate: 16000 } : { codec: "opus", numberOfChannels: 1, sampleRate: 16000, bitrate: 32_000 },
+      const prepare = async (asWav: boolean) => {
+        const output = new Output({ format: asWav ? new WavOutputFormat() : new OggOutputFormat(), target: new BufferTarget() });
+        const conversion = await Conversion.init({
+          input, output, tracks: "primary", trim: { start: offset, end },
+          video: { discard: true },
+          audio: asWav ? { codec: "pcm-s16", numberOfChannels: 1, sampleRate: 16000 } : { codec: "opus", numberOfChannels: 1, sampleRate: 16000, bitrate: 32_000 },
+        });
+        if (!conversion.isValid || !conversion.utilizedTracks.length) throw new Error("No se pudo preparar el audio para transcribir.");
+        await conversion.execute();
+        signal?.throwIfAborted();
+        if (!output.target.buffer) throw new Error("La preparación del audio produjo un archivo vacío.");
+        return new Uint8Array(output.target.buffer);
+      };
+      const send = async (local: boolean) => mainBridge.call(MAIN_CHANNELS.SYKA_GROQ_TRANSCRIBE, {
+        audio: await prepare(local || wav), duration: end - offset, applyGlossary: false, ...(local ? { engine: "parakeet" as const } : {}),
       });
-      if (!conversion.isValid || !conversion.utilizedTracks.length) throw new Error("No se pudo preparar el audio para transcribir.");
-      await conversion.execute();
-      signal?.throwIfAborted();
-      if (!output.target.buffer) throw new Error("La preparación del audio produjo un archivo vacío.");
-      const chunk = await mainBridge.call(MAIN_CHANNELS.SYKA_GROQ_TRANSCRIBE, {
-        audio: new Uint8Array(output.target.buffer), duration: end - offset, applyGlossary: false,
+      const chunk = await send(fallback).catch(async error => {
+        if (signal?.aborted || fallback || wav || !await parakeetReady()) throw error;
+        console.warn(`[syka] transcription service failed (${(error as Error).message}); continuing with Parakeet on this computer`);
+        fallback = true;
+        return send(true);
       });
       signal?.throwIfAborted();
       segments.push(...chunk.map((segment) => ({

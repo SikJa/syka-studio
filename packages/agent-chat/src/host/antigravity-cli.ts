@@ -12,7 +12,6 @@ import { runCliLogin } from './cli-login';
 import { harnessTraceFor } from './harness-telemetry';
 
 type Config = { command: string; args?: string[]; profileDir: string };
-const MAX_OUTPUT = 4_000_000;
 
 /** Classify provider diagnostics without surfacing prompts, credentials or raw stderr. */
 export function agyFailureMessage(model: string, diagnostics: readonly string[]): string | undefined {
@@ -51,6 +50,8 @@ export function parseAgyModels(output: string): HarnessInfo['models'] {
   return [...models.values()];
 }
 
+/** Bound for the short helper commands below (version, model list), not for a turn. */
+const MAX_OUTPUT = 4_000_000;
 function runOutput(config: Config, args: string[], env: HostEnv, signal: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(config.command, [...(config.args ?? []), ...args], {env:env.env, cwd:config.profileDir, stdio:'pipe', windowsHide:true, shell:false});
@@ -259,7 +260,7 @@ class AgySession implements HarnessSession {
         };
         child.stdout!.on('data',chunk=>{
           buffer+=chunk;
-          if (buffer.length>MAX_OUTPUT) {oversized=true;void killTree(child);return;}
+          // No size limit on a line: a tool result with pictures is one line of several megabytes (Sikora, 2026-11-11).
           let end; while ((end=buffer.indexOf('\n'))>=0) {const line=buffer.slice(0,end);buffer=buffer.slice(end+1);processLine(line);}
         });
         const finish=(exitCode?: number|null)=>{

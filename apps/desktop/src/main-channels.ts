@@ -415,7 +415,8 @@ export type MainRequestMap = {
   [MAIN_CHANNELS.SYKA_TRANSCRIPTION_MODELS]: { request: { baseUrl: string; key?: string }; response: { models: string[]; transcription: boolean } };
   [MAIN_CHANNELS.SYKA_TRANSCRIPTION_CONFIGURE]: { request: { active: SykaCaptionProvider; compatible?: SykaCompatibleTranscription }; response: SykaGroqStatus };
   [MAIN_CHANNELS.SYKA_GROQ_TRANSCRIBE]: {
-    request: { audio: Uint8Array; duration: number; applyGlossary?: boolean };
+    /** engine: "parakeet" transcribes this chunk (WAV) on the computer whatever provider is selected. */
+    request: { audio: Uint8Array; duration: number; applyGlossary?: boolean; engine?: "parakeet" };
     response: SykaTranscriptSegment[];
   };
   [MAIN_CHANNELS.SYKA_CODEX_VOICE_STATUS]: { request: void; response: SykaCodexVoiceStatus };
