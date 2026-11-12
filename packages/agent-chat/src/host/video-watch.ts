@@ -23,7 +23,7 @@ import { detectShots, pictureOf, readFrameTrack } from './shot-detector';
 
 export const VIDEO_WATCH_TOOL = {
   type: 'function' as const, name: 'syka_video_watch',
-  description: 'A Gemini model WATCHES a video and returns timestamped notes, plus measured cuts and silences. path is a file in the project, a local path, or a public YouTube, Instagram, TikTok or X link: a link is downloaded for the watch and its copy removed afterwards. It takes about one minute for every three of video, and more when Google is busy (another model is tried by itself): before a long one, tell the person it will take a few minutes. There is no length limit: a video longer than 30 minutes is watched in consecutive 30-minute windows and merged, each window being its own request on the key of the person, so prefer start/end when only a part matters. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything.',
+  description: 'A Gemini model WATCHES a video and returns timestamped notes, plus measured cuts and silences. path is a file in the project, a local path, or a public YouTube, Instagram, TikTok or X link. A YouTube link is watched where it is, with no download, when the whole video or more than 5 minutes is asked: that gives notes only, with no measured cuts and no frames, so ask again for the stretch that matters with start and end up to 5 minutes apart. Any other link, and that short stretch, is downloaded for the watch and its copy removed afterwards. It takes about one minute for every three of video, and more when Google is busy (another model is tried by itself): before a long one, tell the person it will take a few minutes. There is no length limit: a video longer than 30 minutes is watched in consecutive 30-minute windows and merged, each window being its own request on the key of the person, so prefer start/end when only a part matters. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     path: { type: 'string' }, start: { type: 'number', minimum: 0 }, end: { type: 'number', minimum: 0 },
     modo: { type: 'string', enum: ['estilo', 'qa', 'contenido'] },
@@ -242,6 +242,30 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
       state = (await (await google(`${API}/v1beta/${remote.name}`, key, {}, 30_000)).json() as { state?: string }).state;
     }
     if (state && state !== 'ACTIVE') throw Error('Gemini no pudo procesar el video.');
+    return await askModels(key, { type: 'video', uri: remote.uri, mime_type: 'video/mp4', processing: 'agentic' }, ask, post, poll, pause, stall, probe);
+  } finally {
+    await google(`${API}/v1beta/${remote.name}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
+  }
+}
+
+/**
+ * A public YouTube link goes to Gemini as it is: Google reads the video on its side, so nothing is downloaded here
+ * or uploaded there. The whole video is asked with agentic processing; a range needs the static mode, which is the
+ * only one that takes start and end (one frame per second). If Google refuses agentic for a link, static is tried.
+ */
+export async function askGeminiLink(key: string, url: string, ask: string, range: { start?: number; end?: number } = {}, post: Post = longPost, poll: Poll = pollInteraction, pause = POLL_EVERY, stall = STALL_AFTER, probe: Probe | null = post === longPost ? modelAvailable : null): Promise<Vision & { text: string; modo: 'agentic' | 'static' }> {
+  const clipped = range.start !== undefined || range.end !== undefined;
+  const fixed = { type: 'static', ...(range.start !== undefined ? { start_offset: `${range.start}s` } : {}), ...(range.end !== undefined ? { end_offset: `${range.end}s` } : {}) };
+  if (!clipped) {
+    try { return { ...await askModels(key, { type: 'video', uri: url, processing: 'agentic' }, ask, post, poll, pause, stall, probe), modo: 'agentic' }; }
+    catch (error) { if (!(error instanceof ApiError) || error.status !== 400) throw error; }
+  }
+  return { ...await askModels(key, { type: 'video', uri: url, processing: fixed }, ask, post, poll, pause, stall, probe), modo: 'static' };
+}
+
+/** Asks the models in turn about one video part, in the background, and removes the stored interaction. */
+async function askModels(key: string, video: Record<string, unknown>, ask: string, post: Post, poll: Poll, pause: number, stall: number, probe: Probe | null): Promise<Vision & { text: string }> {
+  {
     const saturados: string[] = [];
     let quota: ApiError | undefined;
     // The model that answered last time goes first; one that was saturated or out of quota a moment ago is left
@@ -254,7 +278,7 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
           model: modelo, background: true,
           // No response_format: with agentic video a schema ends the interaction in «failed» (INTERNAL) about half the time,
           // in either of its shapes (measured 2026-11-10). The shape is asked for in words and checked when it comes back.
-          input: [{ type: 'video', uri: remote.uri, mime_type: 'video/mp4', processing: 'agentic' }, { type: 'text', text: ask + JSON_SHAPE }],
+          input: [video, { type: 'text', text: ask + JSON_SHAPE }],
         }), MODEL_TIMEOUT) as Interaction;
         const interaction = result.id;
         try {
@@ -290,8 +314,6 @@ export async function askGeminiApi(key: string, file: string, ask: string, post:
     // Every model out of quota is the person's limit for today; anything else is Google's side and passes.
     if (API_MODELS.every(modelo => aside.get(modelo)?.quota)) throw new ApiError(429, quota?.message ?? API_MODELS.map(modelo => aside.get(modelo)?.message).find(Boolean) ?? '');
     throw new ApiError(503, `Ningún modelo completó el análisis (${saturados.join(', ')}): saturados o con un error de Google. Suele ser temporal; probá de nuevo en unos minutos.`);
-  } finally {
-    await google(`${API}/v1beta/${remote.name}`, key, { method: 'DELETE' }, 30_000).catch(() => undefined);
   }
 }
 
@@ -373,6 +395,31 @@ export class VideoWatch {
       this.busy = false;
       await rm(dir, { recursive: true, force: true }).catch(() => undefined);
     }
+  }
+
+  /**
+   * A public YouTube link watched by Gemini where it is, with the person's key: nothing is downloaded. There is no
+   * local file, so there are no measured cuts or silences and no frames to confirm on. Returns null when there is
+   * no key or Google does not take the link (private, unlisted, over the day's hours): the caller downloads instead.
+   */
+  async callLink(url: string, raw: unknown, ask: typeof askGeminiLink = askGeminiLink): Promise<{ output: unknown; images: ToolImage[] } | null> {
+    const args = (raw ?? {}) as { start?: unknown; end?: unknown; modo?: unknown; pregunta?: unknown };
+    const { apiKey } = access;
+    if (!apiKey || (args.modo !== 'estilo' && args.modo !== 'qa' && args.modo !== 'contenido')) return null;
+    if (this.busy) throw Error('Ya hay un análisis de video en curso.');
+    const start = typeof args.start === 'number' && args.start > 0 ? args.start : undefined, end = typeof args.end === 'number' && args.end > (start ?? 0) ? args.end : undefined;
+    const text = [BRIEFS[args.modo], typeof args.pregunta === 'string' ? `Lo que importa en este análisis: ${args.pregunta.slice(0, 600)}` : '',
+      `inicio y fin van en segundos desde el principio del video original, con un decimal. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`].filter(Boolean).join('\n\n');
+    this.busy = true;
+    try {
+      const vision = await ask(apiKey, url, text, { ...(start !== undefined ? { start } : {}), ...(end !== undefined ? { end } : {}) });
+      const answer = parseAnswer(vision.text);
+      return { output: { video: { enlace: url, inicio: start ?? 0, ...(end !== undefined ? { fin: end } : {}), audio: true }, mediciones: null,
+        vista: { via: 'enlace', modelo: vision.modelo, procesamiento: vision.modo, audio: true, ...(vision.tokens ? { tokens: vision.tokens } : {}), ...(vision.saturados ? { saturados: vision.saturados } : {}) },
+        resumen: answer.resumen, notas: normalizeNotes(answer.notas, 0, end ?? Number.MAX_SAFE_INTEGER, 1), evidencia: [],
+        aviso: 'Gemini miró el video en YouTube, sin descargarlo: no hay cortes ni silencios medidos ni cuadros para confirmar, y los tiempos son aproximados. Antes de cortar o copiar algo, pedí ese tramo con start y end de hasta 5 minutos: ese sí se descarga y se mide.' }, images: [] };
+    } catch { return null; }
+    finally { this.busy = false; }
   }
 
   private async seconds(source: string): Promise<number> {

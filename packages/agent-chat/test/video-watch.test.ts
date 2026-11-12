@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { accountFailure, API_MODELS, ApiError, askGeminiApi, forgetGeminiModels, normalizeNotes, parseCuts, parseSilences, type Post } from '../src/host/video-watch';
+import { accountFailure, API_MODELS, ApiError, askGeminiApi, askGeminiLink, forgetGeminiModels, normalizeNotes, parseCuts, parseSilences, setVideoWatchAccess, VideoWatch, type Post } from '../src/host/video-watch';
 
 const KEY = 'test-key-that-must-never-leak';
 let dir: string | undefined;
@@ -61,6 +61,48 @@ describe('video watch notes', () => {
   it('drops what cannot be placed or read', () => {
     expect(normalizeNotes('nada', 0, 5, 1)).toEqual([]);
     expect(normalizeNotes([{ inicio: 'x', observacion: 'a' }, { inicio: 1, observacion: ' ' }, { inicio: 1, observacion: 'válida', severidad: 'rara' }], 0, 5, 1)).toEqual([{ inicio: 1, fin: 1, tipo: 'otro', severidad: 'menor', observacion: 'válida' }]);
+  });
+});
+
+describe('a YouTube link watched where it is', () => {
+  const LINK = 'https://www.youtube.com/watch?v=9hE5-98ZeCg';
+  const linkPost = (reply: (input: Record<string, unknown>) => unknown) => {
+    const inputs: Record<string, unknown>[] = [];
+    vi.stubGlobal('fetch', vi.fn(async () => json({})));
+    const post: Post = async (_url, key, body) => { expect(key).toBe(KEY); const input = (JSON.parse(body) as { input: Record<string, unknown>[] }).input[0]!; inputs.push(input); return reply(input); };
+    return { inputs, post };
+  };
+  it('sends the link itself, with no upload, and asks for agentic processing of the whole video', async () => {
+    const { inputs, post } = linkPost(ok);
+    expect(await askGeminiLink(KEY, LINK, 'mirá', {}, post)).toMatchObject({ text: answer, modelo: API_MODELS[0], modo: 'agentic' });
+    expect(inputs).toEqual([{ type: 'video', uri: LINK, processing: 'agentic' }]);
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes('/upload/'))).toBe(false);
+  });
+  it('asks for a range in static mode, the only one that takes start and end', async () => {
+    const { inputs, post } = linkPost(ok);
+    expect(await askGeminiLink(KEY, LINK, 'mirá', { start: 1200, end: 1500 }, post)).toMatchObject({ modo: 'static' });
+    expect(inputs).toEqual([{ type: 'video', uri: LINK, processing: { type: 'static', start_offset: '1200s', end_offset: '1500s' } }]);
+  });
+  it('falls back to static when Google refuses agentic for a link, and passes any other refusal on', async () => {
+    const refused = linkPost(input => { if (input.processing === 'agentic') throw new ApiError(400, 'agentic not supported for this uri'); return ok(); });
+    expect(await askGeminiLink(KEY, LINK, 'mirá', {}, refused.post)).toMatchObject({ modo: 'static' });
+    expect(refused.inputs.map(input => input.processing)).toEqual(['agentic', { type: 'static' }]);
+    forgetGeminiModels();
+    const denied = linkPost(() => { throw new ApiError(403, 'video is private'); });
+    await expect(askGeminiLink(KEY, LINK, 'mirá', {}, denied.post)).rejects.toMatchObject({ status: 403 });
+  });
+  it('returns notes in the times of the original, says nothing was measured, and gives way when there is no key or Google refuses', async () => {
+    const watcher = new VideoWatch(tmpdir(), {});
+    setVideoWatchAccess({ account: false });
+    expect(await watcher.callLink(LINK, { modo: 'contenido' })).toBeNull();
+    setVideoWatchAccess({ apiKey: KEY, account: false });
+    const seen: unknown[] = [];
+    const result = await watcher.callLink(LINK, { modo: 'contenido', start: 60, end: 900 }, async (_key, url, _ask, range) => { seen.push(url, range); return { text: JSON.stringify({ resumen: 'habla de precios', notas: [{ inicio: 75.5, fin: 80, tipo: 'repeticion', severidad: 'menor', observacion: 'repite la idea' }] }), resumen: '', notas: [], modelo: API_MODELS[0]!, modo: 'static' }; });
+    expect(seen).toEqual([LINK, { start: 60, end: 900 }]);
+    expect(result?.output).toMatchObject({ mediciones: null, vista: { via: 'enlace', procesamiento: 'static' }, resumen: 'habla de precios', notas: [{ inicio: 75.5, fin: 80 }], evidencia: [] });
+    expect(result?.images).toEqual([]);
+    expect(await watcher.callLink(LINK, { modo: 'contenido' }, async () => { throw new ApiError(403, 'private'); })).toBeNull();
+    setVideoWatchAccess({ account: false });
   });
 });
 
