@@ -12,7 +12,7 @@ import { isAbsolute, join, relative, sep } from 'node:path';
 
 export const MIXKIT_TOOL = {
   type: 'function', name: 'syka_mixkit',
-  description: 'Mixkit stock music, the first source for a new online piece (social, YouTube, online ads) when the user gave no track. action:search lists real tracks from Mixkit category pages (genre, mood, instrument or tag) with id, title, author, duration and tags; compare 3 or more by feel before choosing. action:download saves one track by id into the project (03 Assets reutilizables/Audio/Mixkit) and records title, author, page, licence and date in LICENCIAS-MIXKIT.md. Free under the Mixkit Stock Music Free License for web, social, YouTube and online ads; not for TV/radio broadcast, games or physical media. After downloading, measure its beats with syka_audio_analyze and cut at a strong bar. Use syka_music_create only when the user asked for an original composition or no Mixkit track fits.',
+  description: 'Mixkit stock music: real, licensed tracks for an online piece (social, YouTube, online ads). One source among others; choose by what the piece needs. action:search lists real tracks from Mixkit category pages (genre, mood, instrument or tag) with id, title, author, duration and tags; compare 3 or more by feel before choosing. action:download saves one track by id into the project (03 Assets reutilizables/Audio/Mixkit) and records title, author, page, licence and date in LICENCIAS-MIXKIT.md. Free under the Mixkit Stock Music Free License for web, social, YouTube and online ads; not for TV/radio broadcast, games or physical media. After downloading, measure its beats with syka_audio_analyze and cut at a strong bar.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     action: { type: 'string', enum: ['search', 'download'] },
     categories: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string', pattern: '^(genre|mood|instrument|tag):[a-z0-9-]{2,40}$' },
@@ -89,7 +89,7 @@ async function search(cwd: string, args: Args, signal?: AbortSignal) {
   const tracks = [...seen.values()].sort((a, b) => b.matches.length - a.matches.length).slice(0, 15)
     .map(track => ({ ...track, usedInThisProject: used.has(track.id) }));
   return { state: tracks.length ? 'found' : 'empty', categories, tracks, failures,
-    nextAction: tracks.length ? 'Compare at least three by feel, length and ending; prefer tracks not used in this project. Download the chosen id.' : 'Try other categories or a next page; only then consider syka_music_create.' };
+    nextAction: tracks.length ? 'Compare at least three by feel, length and ending; prefer tracks not used in this project. Download the chosen id.' : 'Try other categories or a next page, or get the music another way.' };
 }
 
 async function download(cwd: string, args: Args, signal?: AbortSignal) {

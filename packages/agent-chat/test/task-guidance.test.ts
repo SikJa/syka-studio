@@ -100,7 +100,10 @@ describe('progressive task guidance',()=>{
     const scope=chatInstructions('PROJECT_ROOT');
     expect(scope).toContain('Preview, worker, compiler, transcription or tool failure changes verification status');
     expect(scope).toContain('Current explicit user corrections take precedence');
-    expect(scope).toContain('Do not use Diffusion cloud accounts, credits or paid model APIs');
+    expect(scope).toContain('Do not use Diffusion cloud accounts or credits');
+    // The assistant chooses its means by the result; only spending the money of the person needs asking.
+    expect(scope).toContain('offered, not imposed');
+    expect(scope).toContain('Never spend the money of the person without asking');
   });
   it('keeps GSAP in 2D for HTML motion: a 3D tween is drawn in the corner of the <html> box',async()=>{
     // html-in-canvas draws a node promoted to its own layer at the box origin while the tween runs

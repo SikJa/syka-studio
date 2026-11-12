@@ -191,8 +191,9 @@ export class WorkspaceTools {
     }
     throw Error('Unknown file action');
   }
+  /** Where skills are looked for: Syka's own, the project's, and the ones the person installed for any assistant (HyperFrames, Remotion and others live under ~/.claude/skills). */
   private async skillRoots(){
-    const candidates=[...(this.extraSkillsDir?[this.extraSkillsDir]:[]),join(this.cwd,'.agents','skills'),join(this.cwd,'.codex','skills'),join(homedir(),'.agents','skills'),join(homedir(),'.codex','skills'),...(this.docsDir?[join(this.docsDir,'skills')]:[])];
+    const candidates=[...(this.extraSkillsDir?[this.extraSkillsDir]:[]),join(this.cwd,'.agents','skills'),join(this.cwd,'.codex','skills'),join(homedir(),'.agents','skills'),join(homedir(),'.codex','skills'),join(homedir(),'.claude','skills'),...(this.docsDir?[join(this.docsDir,'skills')]:[])];
     const roots:string[]=[];for(const path of candidates){try{roots.push(await realpath(path));}catch{/* optional skill root */}}return [...new Set(roots)];
   }
   private async discoverSkills(roots:string[],refresh=false){

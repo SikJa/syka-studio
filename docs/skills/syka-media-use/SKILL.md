@@ -47,7 +47,7 @@ no prometas que este modelo de personas los recorte bien.
 
 Por cada recurso elegido guardá en el proyecto un registro breve con tipo, propósito/beat, ruta importada, origen, variante, licencia conocida y estado (encontrado, generado, revisado). Enlazalo desde la receta para reutilizarlo sin repetir búsquedas; no marques como aprobado un archivo sólo porque existe. Separá una referencia visual del recurso que realmente se coloca en timeline. Un fragmento de inspiración puede explicar el movimiento sin autorizar redistribuir el video de otra persona.
 
-Buscá primero un recurso local que cumpla la intención. Si no sirve, probá otra variante o un proveedor conectado y autorizado, informando cuál se usa. No copies el fallback automático upstream hacia servicios con otro costo/cuenta. Para música guiando el montaje, cargá `syka-music-video`; para medios al servicio de escenas, `syka-visual-direction`. Reutilizá nombres estables y metadatos para que la persona pueda pedir el recurso por nombre desde el chat.
+Elegí el recurso por el resultado: uno de la biblioteca local, uno que fabriques vos (con ffmpeg, con código) o uno de un proveedor conectado y autorizado, informando cuál se usa. La biblioteca es una opción, no un paso obligatorio. No copies el fallback automático upstream hacia servicios con otro costo/cuenta. Para música guiando el montaje, cargá `syka-music-video`; para medios al servicio de escenas, `syka-visual-direction`. Reutilizá nombres estables y metadatos para que la persona pueda pedir el recurso por nombre desde el chat.
 
 ## Review
 

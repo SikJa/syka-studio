@@ -15,13 +15,17 @@ Leé sólo la fase necesaria. Las dependencias del índice son condicionales, nu
 
 ## Brief
 
-### Fuente preferida para motions y lanzamientos online
+### De dónde sale la música y el sonido
 
-Para una pieza nueva destinada a redes, YouTube o publicidad online, buscá
-primero música adecuada en **Mixkit** con `syka_mixkit` (`action:search` por
-género y ánimo, `action:download` del elegido, que deja la licencia registrada
-en el proyecto), además de los recursos propios elegidos por el usuario. Esta preferencia elige una fuente, no una canción fija ni un
-sonido universal. Compará opciones por carácter, desarrollo y cierre; conservá
+Elegí por cómo queda, no por de dónde viene. Las fuentes de Syka son opciones:
+**Mixkit** con `syka_mixkit` (`action:search` por género y ánimo,
+`action:download` del elegido, que deja la licencia registrada en el proyecto)
+da música real con licencia clara para redes, YouTube y publicidad online; la
+biblioteca (`syka_resources`) tiene efectos medidos; `syka_launch_audio` y
+`syka_music_create` los fabrican acá. También podés hacer el sonido vos (por
+ejemplo con ffmpeg o con código) o usar otra fuente que el usuario permita, si el
+resultado es mejor: traelo al proyecto y anotá su origen y licencia. Ninguna de
+estas fuentes es obligatoria ni es una canción fija o un sonido universal. Compará opciones por carácter, desarrollo y cierre; conservá
 el historial de variedad y la música aprobada al revisar la misma pieza.
 Leé [references/mixkit.md](references/mixkit.md) antes de descargar o reutilizar
 un recurso: música y SFX tienen licencias diferentes. Seleccioná sólo lo necesario

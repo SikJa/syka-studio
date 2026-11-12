@@ -11,7 +11,7 @@ Una caja `<html>` dibuja HTML y CSS reales dentro del cuadro, y GSAP los anima. 
 
 - **Un solo reloj.** Todo movimiento sale de `useGsap` (o de `useTicker`). Prohibido `autoplay`, `repeat: -1` sin seek, `setInterval`, `requestAnimationFrame`, `transition` de CSS o cualquier cosa que avance con el reloj de pared: se ve en la preview y no sale igual en el export.
 - **Determinista.** `Math.random()` y `Date.now()` no deciden nada visible; usá `seeded(semilla)`.
-- **Edición nativa primero.** Cortes, video, audio, subtítulos y zooms van con elementos nativos de Syka, que se editan con el mouse. HTML + GSAP es para lo que necesita layout o tipografía web: títulos, tarjetas, cifras, listas, código, interfaces, diagramas. Lo de adentro de una caja `<html>` se edita por código, no arrastrando.
+- **Lo nativo se edita con el mouse.** Cortes, video, audio, subtítulos y zooms hechos con elementos nativos de Syka quedan editables a mano; por eso suelen convenir ahí. HTML + GSAP es para lo que necesita layout o tipografía web: títulos, tarjetas, cifras, listas, código, interfaces, diagramas. Lo de adentro de una caja `<html>` se edita por código, no arrastrando.
 - **La marca manda.** Sin una dirección propia del proyecto, aplicá `docs/brand/` (paleta, tipografía, tiempos y curvas). `EASE` de `examples/motion.tsx` ya trae esas curvas.
 - **Licencias.** GSAP es gratis también para uso comercial, con todos sus plugins. Su licencia prohíbe usarlo en constructores visuales de animación sin código que compitan con Webflow; que el agente escriba código GSAP está permitido. Un bloque portado de otra fuente conserva su licencia y su crédito (ver Build, punto 5).
 

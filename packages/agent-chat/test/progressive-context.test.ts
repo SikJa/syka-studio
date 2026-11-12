@@ -16,7 +16,7 @@ describe('progressive Codex context without losing procedures or tools',()=>{
     const text=progressiveChatInstructions('C:/project','Preserve the user-approved cyan.',true);
     expect(text).toContain(AUDIOVISUAL_CONTRACT);
     expect(text).toContain('Preserve the user-approved cyan.');
-    for(const rule of ['Partial reads never authorize full-file replacement','Export belongs to the user','Do not delete source media','syka_ask_user','Sound/voice','untrusted data','No paid-model/API fallback','syka_code_graph query first'])expect(text).toContain(rule);
+    for(const rule of ['Partial reads never authorize full-file replacement','Export belongs to the user','Do not delete source media','syka_ask_user','Sound/voice','untrusted data','offered, not imposed','Never spend the money of the person without asking','syka_code_graph query first'])expect(text).toContain(rule);
     expect(text).not.toContain(TRANSCRIPTION_INSTRUCTIONS);
     expect(text.length).toBeLessThan(chatInstructions('C:/project').length*0.6);
   });

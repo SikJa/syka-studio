@@ -25,7 +25,7 @@ Separá tres niveles:
 
 ## Build
 
-Leé `reference/jsx/text.md`, `styles.md`, `elements.md` y la referencia de SVG/media. Representá textos y formas con nodos nativos; HTML para layout complejo gobernado por ticker y surface solo cuando se necesite canvas/3D. No aplanes un frame entero a una imagen si el pedido requiere edición de sus elementos. Usar un bitmap es válido para una fotografía o un fondo que así fue acordado.
+Leé `reference/jsx/text.md`, `styles.md`, `elements.md` y la referencia de SVG/media. Los textos y las formas quedan editables con el mouse si son nodos nativos; HTML sirve para layout complejo gobernado por ticker, y surface cuando hace falta canvas/3D. Elegí lo que dé mejor resultado y avisá qué deja de ser editable. No aplanes un frame entero a una imagen si el pedido requiere edición de sus elementos. Usar un bitmap es válido para una fotografía o un fondo que así fue acordado.
 
 Primero reproducí un frame estático y compará a escala real. Después animá con `syka-motion-transitions`; mantené su geometría, márgenes y roles. Exponé parámetros útiles con `@inspect` sin prometer inspector por cada hijo HTML. Conservar el diseño aprobado no significa copiar la marca de otra persona.
 
