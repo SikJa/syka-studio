@@ -9,6 +9,8 @@ import { DapiHttpServer } from "./http";
 import { instructions } from "./docs";
 import { RendererCalls } from "./renderer-calls";
 import { serveCatalog } from "./tools-session";
+import { exportLoudness } from "./export-loudness";
+import { stat } from "node:fs/promises";
 import { projectTarget, canonicalPreviewJob } from './project-target';
 import { ProjectPreviewQueue } from './preview-queue';
 import { InternalPreviewWorker } from './preview-worker';
@@ -47,6 +49,8 @@ export type DapiServerDeps = {
   /** The staged docs: INSTRUCTIONS.md, their path, and the skill headers, all for every session. Null when not staged. */
   docsDir: string | null;
   editorWindow?(): BrowserWindow | null;
+  /** FFmpeg, to measure and correct the loudness of an exported file. */
+  ffmpeg?(): string | undefined;
   preview?: PreviewWorkerOptions;
 };
 
@@ -58,6 +62,15 @@ export type DapiServerDeps = {
  * images inlined) before they go back out.
  */
 export class DapiServer {
+  /** The exported file measured and, unless asked to keep the mix, brought into the web range. */
+  private async withLoudness(result: unknown, args: unknown): Promise<unknown> {
+    const path = (result as { path?: unknown } | null)?.path;
+    if (typeof path !== "string") return result;
+    const mode = (args as { loudness?: unknown } | null)?.loudness === "keep" ? "keep" : "web";
+    const loudness = await exportLoudness(this.deps.ffmpeg?.(), path, mode);
+    const size = loudness.status === "normalized" ? await stat(path).then(info => info.size, () => undefined) : undefined;
+    return { ...(result as object), ...(size ? { size } : {}), loudness };
+  }
   private readonly deps: DapiServerDeps;
   private readonly renderer: RendererCalls;
   private readonly previewWorkers: InternalPreviewWorker[];
@@ -152,10 +165,11 @@ export class DapiServer {
     const session = new McpServer({ name: SERVER_NAME, title: "Syka Studio", version: this.deps.version }, { instructions: sessionInstructions });
     serveCatalog(session, async (tool, args, signal) => {
       if (tool.environment === "main") return this.runInMain(tool.name as MainToolName, args, signal);
+      if (!project && tool.name === "export") return this.withLoudness(await this.renderer.call(tool.name, args, signal), args);
       if (!project) return this.renderer.call(tool.name, args, signal);
       // The file is rendered by the editor the person sees (its progress shows there), never by the hidden
       // preview; the editor refuses when it is showing another project.
-      if (tool.name === "export") return this.renderer.call(tool.name, args, signal, project);
+      if (tool.name === "export") return this.withLoudness(await this.renderer.call(tool.name, args, signal, project), args);
       // The gate checks the video plan's lines too; the agent never has to pass them.
       if (tool.name === "gate") {
         const given = args as { lines?: unknown; stillMax?: unknown };

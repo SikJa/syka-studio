@@ -30,7 +30,7 @@ import { mainBridge } from "./main-manager";
 import { MAIN_CHANNELS } from "./main-channels";
 import { registerSykaAgentSettings } from "./syka-agent-settings";
 import { registerProviders } from './providers';
-import { registerSykaDependencies, ensurePackagedTools, dependenciesBusy } from "./syka-dependencies";
+import { registerSykaDependencies, ensurePackagedTools, dependenciesBusy, localToolPath } from "./syka-dependencies";
 import { applyLaunchRoots, runtimeDirectory } from "./runtime-paths";
 import { registerSykaResources } from "./syka-resources";
 import { registerDiagnostics } from "./diagnostics";
@@ -317,6 +317,7 @@ const dapi = new DapiServer({
   docsDir: docsDir(),
   onFirstConnection: enableHeadless,
   editorWindow: () => mainWindow,
+  ffmpeg: () => localToolPath('ffmpeg'),
   preview: {
     preload: join(app.getAppPath(), 'dist', 'preload.js'),
     pagePath: join(app.getAppPath(), 'web', 'preview-worker.html'),
