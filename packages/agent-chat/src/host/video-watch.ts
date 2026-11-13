@@ -413,16 +413,20 @@ export class VideoWatch {
     if (this.busy) throw Error('Ya hay un análisis de video en curso.');
     const start = typeof args.start === 'number' && args.start > 0 ? args.start : undefined, end = typeof args.end === 'number' && args.end > (start ?? 0) ? args.end : undefined;
     const text = [BRIEFS[args.modo as Modo], typeof args.pregunta === 'string' ? `${args.modo === 'momentos' ? 'Lo que se pide' : 'Lo que importa en este análisis'}: ${args.pregunta.slice(0, 600)}` : '',
-      `inicio y fin van en segundos desde el principio del video original, con un decimal. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`].filter(Boolean).join('\n\n');
+      `inicio y fin van en segundos desde el principio de lo que ves, con un decimal. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`].filter(Boolean).join('\n\n');
     this.busy = true;
     try {
       const vision = await ask(apiKey, url, text, { ...(start !== undefined ? { start } : {}), ...(end !== undefined ? { end } : {}) });
-      const answer = parseAnswer(vision.text);
+      let answer: ReturnType<typeof parseAnswer>;
+      try { answer = parseAnswer(vision.text); }
+      catch { return { sinEnlace: `Gemini (${vision.modelo}) respondió en un formato que no se pudo leer: ${vision.text.length} caracteres, termina en «${vision.text.slice(-80).replace(/s+/g, ' ')}».` }; }
       return { output: { video: { enlace: url, inicio: start ?? 0, ...(end !== undefined ? { fin: end } : {}), audio: true }, mediciones: null,
         vista: { via: 'enlace', modelo: vision.modelo, procesamiento: vision.modo, audio: true, ...(vision.tokens ? { tokens: vision.tokens } : {}), ...(vision.saturados ? { saturados: vision.saturados } : {}) },
-        resumen: answer.resumen, notas: normalizeNotes(answer.notas, 0, end ?? Number.MAX_SAFE_INTEGER, 1), evidencia: [],
+        resumen: answer.resumen, // Gemini counts from the start of the stretch it was given (measured 2026-11-12: a 600-780 s range came back as 10-160 s),
+        // so the start is added: the notes are in the times of the original video.
+        notas: normalizeNotes(answer.notas, start ?? 0, end ?? Number.MAX_SAFE_INTEGER, 1), evidencia: [],
         aviso: 'Gemini miró el video en YouTube, sin descargarlo: no hay cortes ni silencios medidos ni cuadros para confirmar, y los tiempos son aproximados. Sirve para decidir qué tramo conviene; antes de cortar o copiar algo, descargá ese tramo con syka_reference_video y medí el archivo.' }, images: [] };
-    } catch (error) { return { sinEnlace: apiFailure(error) }; }
+    } catch (error) { return { sinEnlace: error instanceof ApiError || (error instanceof Error && error.name === 'TimeoutError') ? apiFailure(error) : `Gemini: ${error instanceof Error ? error.message.slice(0, 300) : 'error desconocido'}` }; }
     finally { this.busy = false; }
   }
 
