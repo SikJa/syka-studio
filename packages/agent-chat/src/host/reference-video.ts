@@ -241,8 +241,16 @@ export class ReferenceVideos {
     // A cell of a sheet is small and carries its shot number and its time burned in.
     const label=font?`,drawtext=fontfile='${font.replace(':','\\:')}':text='${shot===undefined?'':`#${shot+1}  `}${clock(sourceStart+time)}':x=8:y=8:fontsize=24:fontcolor=white:box=1:boxcolor=black@0.65:boxborderw=6`:'';
     const filter=sheeted?`scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2${label}`:'scale=960:-2:force_original_aspect_ratio=decrease';
-    await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-n','-ss',String(offset+time),'-i',source,'-frames:v','1','-vf',filter,'-q:v','3',path],30000);
-    if(!(await stat(path)).size)throw Error('No se pudo extraer una captura.');frames.push({path,time:round(sourceStart+time),...(shot===undefined?{}:{shot})});
+    // The picture of a download can end a moment before the file does (the sound runs longer): a frame asked past
+    // the last picture gives ffmpeg nothing to encode, so it is asked again a little earlier instead of failing the whole reference.
+    let taken=time;
+    for(const back of [0,.5,2,5]){
+     taken=Math.max(0,time-back);
+     const done=await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-y','-ss',String(offset+taken),'-i',source,'-frames:v','1','-vf',filter,'-q:v','3',path],30000).then(()=>true,error=>{if(back===5||taken===0)throw error;return false;});
+     if(done&&await stat(path).then(info=>info.size>0,()=>false))break;
+     if(back===5||taken===0)throw Error('No se pudo extraer una captura.');
+    }
+    frames.push({path,time:round(sourceStart+taken),...(shot===undefined?{}:{shot})});
    }
    const sheets:NonNullable<ReferenceManifest['sheets']>=[];
    for(let first=0;sheeted&&first<frames.length;first+=SHEET_CELLS){
