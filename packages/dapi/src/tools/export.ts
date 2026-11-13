@@ -60,6 +60,7 @@ export const exportScene = defineTool({
     loudness: z
       .object({
         status: z.enum(["kept", "normalized", "silent", "no-audio", "unmeasured"]),
+        remix: z.boolean().optional().describe("true when the mix was so low that it has to be fixed in the project and exported again"),
         integratedLufs: z.number().optional().describe("of the file as it is now"),
         truePeakDb: z.number().optional(),
         before: z.object({ integratedLufs: z.number(), truePeakDb: z.number() }).optional().describe("as rendered, when it was corrected"),

@@ -14,7 +14,7 @@ import { rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 export type Loudness = { integratedLufs: number; truePeakDb: number };
-export type ExportLoudness = { status: "kept" | "normalized" | "silent" | "no-audio" | "unmeasured"; integratedLufs?: number; truePeakDb?: number; before?: Loudness; gainDb?: number; note: string };
+export type ExportLoudness = { status: "kept" | "normalized" | "silent" | "no-audio" | "unmeasured"; remix?: boolean; integratedLufs?: number; truePeakDb?: number; before?: Loudness; gainDb?: number; note: string };
 
 export type ExportSound = { verdict: string; score: number | null; fixFirst: string[]; tips: string[]; note: string };
 
@@ -51,6 +51,8 @@ export async function exportSound(binary: string | undefined, path: string, env:
 }
 
 /** The web range the critique of sound uses: quieter than -16 plays low next to others, louder than -9 gets turned down. */
+/** From this lift on, the mix is sent back to be fixed in the project instead of being left to the master. */
+export const REMIX_FROM_DB = 6;
 export const WEB_RANGE = { low: -16, high: -9, target: -14, ceilingDb: -1 };
 
 function ffmpeg(binary: string, args: string[], timeoutMs = 600_000): Promise<{ code: number | null; stderr: string }> {
@@ -110,7 +112,10 @@ export async function exportLoudness(binary: string | undefined, path: string, m
     if (!after) { await rm(temp, { force: true }); return { status: "kept", ...before, note: "The level could not be corrected (FFmpeg failed): the file is as mixed." }; }
     await rename(temp, path);
     const held = Math.round((before.integratedLufs + applied - after.integratedLufs) * 10) / 10;
-    return { status: "normalized", ...after, before, gainDb: applied, note: `The mix came out at ${before.integratedLufs} LUFS, outside the web range, so the whole sound was ${applied > 0 ? "raised" : "lowered"} ${Math.abs(applied)} dB, with a limiter that keeps the true peak near ${WEB_RANGE.ceilingDb} dBTP${held >= 3 ? ` and held back ${held} dB of peaks: the hits of this mix are much louder than its bed, so lower the loudest sounds or raise the music in the project for a cleaner result` : ""}. The balance between sounds was not changed and the picture was not re-encoded. Pass loudness: "keep" to leave a mix as it is.` };
+    // A master lift this large is a patch: the file plays at the right level, but a mix built this low has its bed far
+    // under its hits and the limiter flattens what stood out. The mix itself is to be fixed, in the project.
+    const remix = applied >= REMIX_FROM_DB || held >= 3;
+    return { status: "normalized", ...(remix ? { remix: true } : {}), ...after, before, gainDb: applied, note: `${remix ? `FIX THE MIX IN THE PROJECT AND EXPORT AGAIN: it came out ${Math.abs(applied)} dB too low. Raise the music or bed (volume is in dB) until the mix sits near ${WEB_RANGE.target} LUFS by itself, and bring the loudest hits down toward it; this file was levelled so it can be heard meanwhile. ` : ""}`+`The mix came out at ${before.integratedLufs} LUFS, outside the web range, so the whole sound was ${applied > 0 ? "raised" : "lowered"} ${Math.abs(applied)} dB, with a limiter that keeps the true peak near ${WEB_RANGE.ceilingDb} dBTP${held >= 3 ? ` and held back ${held} dB of peaks: the hits of this mix are much louder than its bed, so lower the loudest sounds or raise the music in the project for a cleaner result` : ""}. The balance between sounds was not changed and the picture was not re-encoded. Pass loudness: "keep" to leave a mix as it is.` };
   } catch (error) {
     return { status: "unmeasured", note: `The loudness could not be measured: ${error instanceof Error ? error.message.slice(0, 160) : "unknown error"}` };
   }
