@@ -20,7 +20,6 @@ Measured on 2026-11-12 against Earshot 0.4.1 on the same files:
 
 ## What is not ported
 
-- Earshot's timeline matcher. The fix for "sound on cuts" names the cuts with no new attack within 100 ms (Earshot's own fallback wording) instead of the cuts with no sound of any kind.
 - Scoring one of the seven reference films against the other six.
 - `describe`, `search`, `timeline`, `sheet`, `compare` and the gallery.
 
@@ -28,6 +27,7 @@ Measured on 2026-11-12 against Earshot 0.4.1 on the same files:
 
 - `signal.mjs`: measurements with no models. BS.1770 loudness, true peak, spectrum, onsets, beats, picture changes.
 - `match.mjs`: the calibrated match and real-or-synthesized, on CLAP.
+- `matcher.mjs`: which sound answers each cut (an attack, a whoosh that peaks on it, a level peak, or nothing). Against the original on five films: the same verdict for 22 of 22 cuts and the same 481 sound events.
 - `critique.mjs`: what is measured of a film, how it is judged, what it says.
 - `cli.mjs`: the command Syka's agent host runs.
 

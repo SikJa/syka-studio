@@ -3,14 +3,14 @@
 // Leon Lin): earshot/profile.py (what is measured) and earshot/critique.py (how it is judged and what it says).
 // launch_profile.json is Earshot's reference data, unchanged. The texts of the fixes are Earshot's.
 //
-// Not ported: Earshot's timeline matcher (which cuts get no sound at all, counting swells and level peaks). The
-// fix for "sound on cuts" therefore names the cuts with no new attack within 100 ms, which is Earshot's own
-// fallback wording. A file that is one of the seven reference films is not scored leave-one-out.
+// The fix for "sound on cuts" names the cuts that get no sound at all by the matcher of Earshot's timeline
+// (matcher.mjs), as the original does. Not ported: scoring one of the seven reference films against the other six.
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ASTForAudioClassification, AutoFeatureExtractor } from '@huggingface/transformers';
-import './match.mjs'; // sets where the models are read from, and that nothing is downloaded while listening
+import './match.mjs';
+import { detectEvents, sync } from './matcher.mjs'; // sets where the models are read from, and that nothing is downloaded while listening
 import { E2, HOP, HR, SR, attackTimes, beatTrack, decodeMono, decodeStereo, diffEvents, energyMean, frameDiff, frameRms, kPrefix, loudnessCurve, meanChannels, measure, onsetDetect, onsetEnvelope, percentile, probe, resample } from './signal.mjs';
 
 const here = path => fileURLToPath(new URL(path, import.meta.url));
@@ -335,6 +335,11 @@ function actionsFor(key, status, v, f, a, refs) {
     const gaps = merged((ev.music_windows ?? []).filter(([, mu]) => mu < MUSIC_P).map(([t]) => [t, Math.min(dur, t + AST_WIN)]));
     return [`music is heard in only ${(100 * v).toFixed(0)}% of 5 s windows (${rng}); no music at ${gaps.slice(0, 6).map(([x, y]) => `${fmtT(x)}-${fmtT(y)}`).join(', ')}: run one continuous track under the whole film and duck it under VO instead of stopping it`];
   }
+  if (key === 'cuts_with_sound' && f.cut_sync) {
+    const miss = missing(ev.visual, a.onsets), none = f.cut_sync.filter(item => item.status === 'no sound' || item.status === 'off').map(item => item.t), through = miss.length - none.length;
+    const where = none.length ? `no sound at all at ${times(none)}: add a whoosh into the transition (peak on the cut), a hit or a UI click there` : 'every one has some sound under it';
+    return [`${miss.length} of ${ev.visual.length} visual events have no onset (new attack) within +-100 ms (${rng}); ${where}${through > 0 ? `; ${through} have sound playing through them (a swell, music or a level peak) but no new attack: add an accent on the ones that matter` : ''}`];
+  }
   if (key === 'cuts_with_sound') { const miss = missing(ev.visual, a.onsets); return [`${miss.length} of ${ev.visual.length} visual events have no onset (new attack) within +-100 ms (${rng}): add a whoosh into the transition (peak on the cut), a hit or a UI click at ${times(miss)}`]; }
   if (key === 'lra' || key === 'crest_lu') {
     const { ts, Ls } = a; let quietest = -1, loudest = 0;
@@ -395,6 +400,8 @@ function actionsFor(key, status, v, f, a, refs) {
 
 function tipsFor(f, flagged, pReal) {
   const ev = f.events, m = f.metrics, out = [], hi = REALNESS.file_thresholds.hi;
+  const none = (f.cut_sync ?? []).filter(item => item.status === 'no sound' || item.status === 'off').map(item => item.t), peak = (f.cut_sync ?? []).filter(item => item.status === 'peak').map(item => item.t);
+  if (none.length && m.cuts_with_sound !== null && !flagged.has('cuts_with_sound')) out.push(`${none.length} of ${ev.visual.length} visual events get no sound at all (no onset within 100 ms, no whoosh / riser peak within 300 ms, no level peak within 150 ms): ${times(none)}; give the ones that matter a whoosh into the cut, a hit or a UI click, or keep one as a deliberate stop-down${peak.length ? `; ${peak.length} more are met only by a level peak (a soft swell, or just the bed: check ${times(peak, 4)})` : ''}`);
   if (pReal !== null && !flagged.has('p_real') && pReal < hi && quietRealnessMiss(f, pReal)) {
     const { segments } = realnessWindows(f), low = segments.length ? Math.min(...segments.map(q => q.p_real)) : null;
     out.push(`realness not confirmed (p_real ${pText(pReal, REALNESS.file_thresholds)}, under the ${hi.toFixed(2)} 'real or pro-produced' line) but nothing synthetic was found${low !== null ? ` (no 4 s window leans synthesized; lowest ${low.toFixed(2)})` : ''}: no layer to replace on this evidence; a finished mix is harder to judge than its sources, so check the stems one by one if you have them`);
@@ -452,6 +459,8 @@ export async function critique(path, { video, useAst = true, realness = null, pr
   if ((f.metrics.lufs_i ?? -70) <= -69.5) { const text = `${basename(path)} is silent (nothing above -70 LUFS): nothing to score against launch films.`; return { path, duration: f.duration, verdict: 'n.a.', score: null, actions: [], tips: [], metrics: [], summary: text, text }; }
   const values = { ...f.metrics, p_real: null };
   if (realness) { try { f.realness = await realness(path); values.p_real = f.realness.p_real; } catch (error) { f.realness = { error: String(error.message ?? error) }; } }
+  // Each visual event matched to the sound that answers it; the list of onsets is the fallback when this fails.
+  if (f.events.visual.length) { try { const { left, right } = decodeStereo(path, info.channels), heard = detectEvents(left, right); f.cut_sync = sync(f.events.visual, heard.events, heard.levels, f.fps ? 1 / f.fps : null); } catch { f.cut_sync = null; } }
   const card = scorecard(values, profile, f.chance, f.lossy), actions = [];
   for (const row of card.metrics) if (row.status === 'low' || row.status === 'high') {
     const w = W[row.weight], tol = SPEC[row.metric][1], limit = row.status === 'low' ? row.range[0] : row.range[1];
@@ -463,7 +472,7 @@ export async function critique(path, { video, useAst = true, realness = null, pr
   const { metrics, ...summary } = card, ev = f.events;
   const res = { path, video: f.video, duration: f.duration, profile_n: profile.n, lossy: f.lossy, profile: 'bundled launch films', ...summary, partial,
     actions: actions.map(({ weight, metric, action }) => ({ weight, metric, action })), tips: tipsFor(f, new Set(actions.map(x => x.metric)), values.p_real), metrics,
-    events: { visual: ev.visual, visual_without_onset: missing(ev.visual, a.onsets), visual_without_hit: missing(ev.visual, ev.hits), hits: ev.hits, stopdowns: ev.stopdowns },
+    events: { visual: ev.visual, visual_without_onset: missing(ev.visual, a.onsets), visual_without_any_sound: f.cut_sync ? f.cut_sync.filter(item => item.status === 'no sound' || item.status === 'off').map(item => item.t) : null, cut_sync: f.cut_sync ?? null, visual_without_hit: missing(ev.visual, ev.hits), hits: ev.hits, stopdowns: ev.stopdowns },
     arc: { film: f.arc, refs_median: profile.arc?.median, refs_p10: profile.arc?.p10, refs_p90: profile.arc?.p90 }, realness: f.realness ?? null };
   res.not_measured = {};
   for (const row of metrics) if (row.status === 'n.a.' && row.weight !== 'info') (res.not_measured[naReason(row.metric, f, useAst, Boolean(realness))] ??= []).push(row.metric);
