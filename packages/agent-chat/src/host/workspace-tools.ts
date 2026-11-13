@@ -1,7 +1,7 @@
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-import { readdir, realpath, mkdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { writePersonalSkill, skillRevision } from './skill-storage';
@@ -70,6 +70,8 @@ export const WORKSPACE_TOOLS = [
   {type:'function', name:'syka_files', description:'List project files, read bounded text with SHA/coverage/next, or create a new text file/component/skill. With no path, list shows the project root. Reads support outline, literal search, section, line range and legacy character offset/length; result default 24000 characters, hard ceiling 96000. Create never overwrites an existing file. Use reversible source tools for existing compositions.', inputSchema:schema({action:{type:'string',enum:['list','read','create']},path:{type:'string'},content:{type:'string'},...TEXT_READ_SCHEMA,length:{type:'integer',minimum:1,maximum:MAX_READ_CHARS}},['action'])},
   {type:'function', name:'syka_skills', description:'Search editor/personal skills (6 compact matches by default). Read by returned path or unique exact name; path wins. Bundled segmented skills return required contract plus section index; choose mode:section and sectionId or phase brief/build/review for relevant sections. Dependencies are suggestions, never loaded recursively. External skills keep complete reads unless explicitly ranged. Full skill replacement requires complete content and revision; partial skill reads cannot be saved. Optional file reads a support file. Create/save personal reusable skills after discussing workflow; prior versions are backed up.', inputSchema:schema({action:{type:'string',enum:['list','read','create','save']},path:{type:'string',description:'Skill directory from list; preferred when names repeat.'},file:{type:'string',description:'Support file relative to the skill directory. Defaults to its SKILL.md or listed Markdown entry.'},name:{type:'string',description:'For read: unique exact name from list. For create/save: personal skill name.'},content:{type:'string'},revision:{type:'string'},...TEXT_READ_SCHEMA,phase:{type:'string',enum:['contract','brief','build','review']},limit:{type:'integer',minimum:1,maximum:24}},['action'])},
 ];
+/** How the agent checks by itself what Gemini said about a video it watched by link. */
+const VERIFY_LINK = 'Gemini puede equivocarse: verificá por tu cuenta lo que vayas a usar. Lo que se dice: compará la nota con su campo subtitulos y con el archivo de transcripcion. Lo que se ve: pedí ese tramo con syka_reference_video (este enlace, start y end de la nota, pocos cuadros): se descarga solo ese tramo y lo mirás con tus propios ojos. Los cortes, los silencios y las palabras exactas se miden sobre el tramo descargado, nunca se toman de Gemini.';
 const within = (root:string, path:string) => {const rel=relative(root,path);return rel===''||(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep));};
 export class WorkspaceTools {
   private readonly musicJobs = new Set<Worker>();
@@ -113,7 +115,14 @@ export class WorkspaceTools {
       // reads them to decide. Gemini adds what is seen and heard.
       const [subtitles,watched]=await Promise.all([this.references.subtitles(remote.url,range).catch(()=>null),this.watcher.callLink(remote.url,raw)]);
       if(subtitles)transcripcion={...subtitles,origen:'Subtítulos que publica YouTube',aviso:'Leé el archivo para saber qué se dice y elegir momentos: una línea cada diez segundos con su tiempo, y en palabrasArchivo cada palabra con el suyo. Son los subtítulos de YouTube, no una transcripción propia: sin puntuación fiable y con nombres propios a veces mal escritos. Para subtítulos en pantalla, transcribí el tramo descargado.'};
-      if(!('sinEnlace' in watched))return transcripcion?{...watched,output:{...(watched.output as Record<string,unknown>),transcripcion}}:watched;
+      if(!('sinEnlace' in watched)){
+        const output=watched.output as Record<string,unknown>&{notas?:{inicio:number;fin:number}[]};
+        if(!subtitles)return watched;
+        // Each note of Gemini next to what the subtitles say in that stretch: the first check of a claim costs nothing.
+        const words=JSON.parse(await readFile(subtitles.palabrasArchivo,'utf8').catch(()=>'[]')) as {t:number;w:string}[];
+        const notas=(output.notas??[]).map(nota=>({...nota,subtitulos:words.filter(word=>word.t>=nota.inicio-1&&word.t<=Math.max(nota.fin,nota.inicio+8)).map(word=>word.w).join(' ').slice(0,280)}));
+        return{...watched,output:{...output,notas,transcripcion,verificacion:VERIFY_LINK}};
+      }
       sinEnlace=watched.sinEnlace;
     }
     const reference=await this.references.call({action:'analyze',source:args.path,focus:'Tramo descargado para syka_video_watch',frames:2,sampling:'uniform',keepSource:true,quality:'look',...range}).catch(error=>{throw sinEnlace?Error(`No se pudo mirar por enlace (${sinEnlace}) y la descarga también falló: ${error instanceof Error?error.message.slice(0,400):error}`):error;});
