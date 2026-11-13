@@ -42,10 +42,12 @@ const within=(root:string,path:string)=>{const r=relative(root,path);return !!r&
 const clockPlain=(seconds:number)=>Math.floor(seconds/60)+':'+(seconds%60).toFixed(1).padStart(4,'0');
 /** YouTube's json3 subtitles as words with their time in seconds, and as lines of about ten seconds for reading. */
 export function parseSubtitles(json:string,range:{start?:number;end?:number}={}):{words:{t:number;w:string}[];lines:{t:number;text:string}[]}{
- const events=(JSON.parse(json) as {events?:{tStartMs?:number;segs?:{utf8?:string;tOffsetMs?:number}[]}[]}).events??[],words:{t:number;w:string}[]=[];
+ const events=(JSON.parse(json) as {events?:{tStartMs?:number;dDurationMs?:number;segs?:{utf8?:string;tOffsetMs?:number}[]}[]}).events??[],words:{t:number;w:string}[]=[];
  for(const event of events)for(const seg of event.segs??[]){
-  const w=(seg.utf8??'').trim(),t=Math.round(((event.tStartMs??0)+(seg.tOffsetMs??0))/10)/100;
-  if(w&&t>=(range.start??0)&&t<=(range.end??Infinity))words.push({t,w});
+  // Automatic subtitles come word by word; the ones an author wrote come line by line, and the time of the line is
+  // spread evenly over its words.
+  const parts=(seg.utf8??'').trim().split(/\s+/).filter(Boolean),from=(event.tStartMs??0)+(seg.tOffsetMs??0),step=parts.length>1?(event.dDurationMs??0)/parts.length:0;
+  parts.forEach((w,i)=>{const t=Math.round((from+i*step)/10)/100;if(t>=(range.start??0)&&t<=(range.end??Infinity))words.push({t,w});});
  }
  const lines:{t:number;text:string}[]=[];
  for(const word of words){const last=lines.at(-1);if(last&&word.t-last.t<10)last.text+=' '+word.w;else lines.push({t:word.t,text:word.w});}
@@ -169,9 +171,16 @@ export class ReferenceVideos {
    const spoken=(await this.run(this.tools.ytDlp,[...this.base(),'--skip-download','--print','%(language)s','--',remote.url],90000).catch(()=>'')).trim().split(/\s+/).pop()??'';
    const language=/^[a-z]{2,3}(-[A-Za-z0-9]+)?$/.test(spoken)?spoken:'';
    // One language per request: asking for several at once is answered with 429.
-   for(const langs of [...(language?[language+'-orig',language]:[]),'es-orig','es','en-orig','en'].filter((value,i,all)=>all.indexOf(value)===i)){
-    await this.run(this.tools.ytDlp,[...this.base(),'--skip-download','--write-auto-subs','--write-subs','--sub-langs',langs,'--sub-format','json3','--output',join(temp,'sub'),'--',remote.url],90000).catch(()=>undefined);
-    const file=(await readdir(temp)).find(name=>name.endsWith('.json3'));if(!file)continue;
+   // The automatic ones of the language spoken first (word by word), then the ones the author wrote. A plain language
+   // code is asked without the automatic ones: those would be YouTube's machine translation of another language
+   // (measured: a video in English came back in translated Spanish). With the language unknown, every automatic
+   // original is asked and Spanish or English is preferred.
+   // YouTube names the language with its region (es-US) and the automatic subtitles without it (es-orig).
+   const base=language.split('-')[0]!;
+   const tries:[string,boolean][]=language?[[base+'-orig',true],[base+'.*',false]]:[['.*-orig',true],['es.*',false],['en.*',false]];
+   for(const [langs,automatic] of tries){
+    await this.run(this.tools.ytDlp,[...this.base(),'--skip-download',automatic?'--write-auto-subs':'--write-subs','--sub-langs',langs,'--sub-format','json3','--output',join(temp,'sub'),'--',remote.url],90000).catch(()=>undefined);
+    const found=(await readdir(temp)).filter(name=>name.endsWith('.json3')),file=found.find(name=>/\.es-orig\./.test(name))??found.find(name=>/\.en-orig\./.test(name))??found[0];if(!file)continue;
     const parsed=parseSubtitles(await readFile(join(temp,file),'utf8'),range);if(!parsed.words.length)return null;
     const id=new URL(remote.url).searchParams.get('v')??remote.url.split('/').filter(Boolean).pop()!,stem=join(folder,'subtitulos-'+id.replace(/[^\w-]/g,''));
     await writeFile(stem+'.txt',parsed.lines.map(line=>'['+clockPlain(line.t)+'] '+line.text).join('\n')+'\n');

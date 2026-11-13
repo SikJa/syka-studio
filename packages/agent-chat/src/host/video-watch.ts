@@ -54,6 +54,7 @@ const SEVERIDADES = ['bloqueante', 'visible', 'menor', 'estilo'] as const;
 const JSON_SHAPE = '\n\nRespondé únicamente con un objeto JSON, sin texto antes ni después, con esta forma exacta: {"resumen": texto, "notas": [{"inicio": segundos como número, "fin": segundos como número, "tipo": una o dos palabras, "severidad": "bloqueante" | "visible" | "menor" | "estilo", "observacion": texto}]}.';
 const MAX_MERGED_FRAMES = 12;
 
+const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 /** One answer out of the consecutive windows of a long video: measurements and notes in order, each window's summary kept apart. */
 export function mergeWatches(parts: { output: unknown; images: ToolImage[] }[]): { output: unknown; images: ToolImage[] } {
   type Part = { video: { inicio: number; fin: number; audio: boolean }; mediciones: { cortes: unknown[]; silencios: unknown[] }; vista?: unknown; resumen?: string; notas?: unknown[]; evidencia?: { nota: number; t: number; ref: string }[]; error?: string; aviso?: string };
@@ -69,8 +70,10 @@ export function mergeWatches(parts: { output: unknown; images: ToolImage[] }[]):
     video: { inicio: first.video.inicio, fin: last.video.fin, duracion: Math.round((last.video.fin - first.video.inicio) * 100) / 100, audio: first.video.audio },
     mediciones: { cortes: outs.flatMap(out => out.mediciones.cortes), silencios: outs.flatMap(out => out.mediciones.silencios) },
     vista: outs.find(out => out.vista)?.vista ?? null,
-    tramos: outs.map(out => ({ inicio: out.video.inicio, fin: out.video.fin, ...(out.resumen ? { resumen: out.resumen } : {}), ...(out.error ? { error: out.error } : {}) })),
-    resumen: outs.map(out => out.resumen).filter(Boolean).join('\n\n'), notas, evidencia,
+    tramos: outs.map(out => ({ inicio: out.video.inicio, fin: out.video.fin, ...(out.error ? { error: out.error } : {}) })),
+    // One summary per window, each said once and under the stretch it covers: each window was a separate request,
+    // so the later ones describe the format and the style again and none of them knows the whole video.
+    resumen: outs.filter(out => out.resumen).map(out => `De ${minutes(out.video.inicio)} a ${minutes(out.video.fin)}: ${out.resumen}`).join('\n\n'), notas, evidencia,
     aviso: `El video se miró en ${outs.length} tramos seguidos de hasta ${MAX_WINDOW / 60} minutos; cada tramo es un pedido aparte a Gemini. ${first.aviso ?? ''}`.trim(),
   }, images };
 }
@@ -116,6 +119,20 @@ export function parseSilences(log: string, offset: number, end: number): { inici
   }
   if (open !== null) found.push({ inicio: round(open), fin: round(end) });
   return found;
+}
+
+/**
+ * A stretch of a link: the model sometimes answers with the clock of the original video written as minutes.seconds
+ * (measured 2026-11-12: a 300-420 s stretch came back as 5.12, 5.21, 6.04, 7), not in seconds from the start of the
+ * stretch. When every time reads as such a clock inside the stretch, they are turned into seconds from its start.
+ */
+export function clockTimes(raw: unknown, start: number | undefined, end: number | undefined): unknown {
+  if (!Array.isArray(raw) || start === undefined || end === undefined || start < 60) return raw;
+  const seconds = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) * 60 + Math.round((value % 1) * 100) : NaN;
+  const clock = (value: unknown) => { const t = seconds(value); return typeof value === 'number' && (value % 1) < 0.6 && t >= start - 1 && t <= end + 1; };
+  const rows = raw as { inicio?: unknown; fin?: unknown }[], timed = rows.filter(row => row && typeof row.inicio === 'number' && row.inicio !== 0);
+  if (timed.length < 2 || !timed.every(row => clock(row.inicio) && (row.fin === undefined || row.fin === 0 || clock(row.fin)))) return raw;
+  return rows.map(row => ({ ...row, inicio: row.inicio === 0 ? 0 : seconds(row.inicio) - start, ...(typeof row.fin === 'number' ? { fin: row.fin === 0 ? 0 : seconds(row.fin) - start } : {}) }));
 }
 
 /** Notes in source seconds: the slow-motion factor undone, kept inside the window, the serious ones first. */
@@ -417,7 +434,7 @@ export class VideoWatch {
     if (this.busy) throw Error('Ya hay un análisis de video en curso.');
     const start = typeof args.start === 'number' && args.start > 0 ? args.start : undefined, end = typeof args.end === 'number' && args.end > (start ?? 0) ? args.end : undefined;
     const text = [BRIEFS[args.modo as Modo], typeof args.pregunta === 'string' ? `Lo que importa en este análisis: ${args.pregunta.slice(0, 600)}` : '',
-      `inicio y fin van en segundos desde el principio de lo que ves, con un decimal. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`].filter(Boolean).join('\n\n');
+      `inicio y fin son números en SEGUNDOS totales contados desde el principio de lo que ves, que es el segundo 0: dos minutos y cinco segundos se escribe 125, nunca 2.05 ni 2:05. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`].filter(Boolean).join('\n\n');
     this.busy = true;
     try {
       const vision = await ask(apiKey, url, text, { ...(start !== undefined ? { start } : {}), ...(end !== undefined ? { end } : {}) });
@@ -428,7 +445,7 @@ export class VideoWatch {
         vista: { via: 'enlace', modelo: vision.modelo, procesamiento: vision.modo, audio: true, ...(vision.tokens ? { tokens: vision.tokens } : {}), ...(vision.saturados ? { saturados: vision.saturados } : {}) },
         resumen: answer.resumen, // Gemini counts from the start of the stretch it was given (measured 2026-11-12: a 600-780 s range came back as 10-160 s),
         // so the start is added: the notes are in the times of the original video.
-        notas: normalizeNotes(answer.notas, start ?? 0, end ?? Number.MAX_SAFE_INTEGER, 1), evidencia: [],
+        notas: normalizeNotes(clockTimes(answer.notas, start, end), start ?? 0, end ?? Number.MAX_SAFE_INTEGER, 1), evidencia: [],
         aviso: 'Gemini miró el video en YouTube, sin descargarlo: no hay cortes ni silencios medidos ni cuadros para confirmar, y los tiempos son aproximados. Sirve para decidir qué tramo conviene; antes de cortar o copiar algo, descargá ese tramo con syka_reference_video y medí el archivo.' }, images: [] };
     } catch (error) { return { sinEnlace: error instanceof ApiError || (error instanceof Error && error.name === 'TimeoutError') ? apiFailure(error) : `Gemini: ${error instanceof Error ? error.message.slice(0, 300) : 'error desconocido'}` }; }
     finally { this.busy = false; }

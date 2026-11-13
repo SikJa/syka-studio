@@ -164,7 +164,21 @@ describe('a video longer than one window', () => {
     expect(out.mediciones).toEqual({ cortes: [1, 1801], silencios: [[3700, 3701]] });
     expect(out.notas).toHaveLength(3); expect(out.evidencia.map(item => [item.nota, item.ref])).toEqual([[0, 'a'], [1, 'b'], [2, 'c']]);
     expect(out.tramos).toHaveLength(3); expect(out.tramos[2]!.error).toBe('saturado');
-    expect(out.resumen).toBe('De 0 a 1800\n\nDe 1800 a 3600'); expect(out.aviso).toContain('3 tramos');
+    expect(out.resumen).toBe('De 0:00 a 30:00: De 0 a 1800\n\nDe 30:00 a 60:00: De 1800 a 3600'); expect(out.aviso).toContain('3 tramos');
     expect(merged.images.map(item => item.ref)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('the times of a stretch watched by link', () => {
+  it('are read as the clock of the original when every one is minutes.seconds inside the stretch', async () => {
+    const { clockTimes } = await import('../src/host/video-watch');
+    const clock = [{ inicio: 0, fin: 5.12 }, { inicio: 5.12, fin: 5.21 }, { inicio: 6.04, fin: 6.47 }, { inicio: 6.47, fin: 7 }];
+    expect(clockTimes(clock, 300, 420)).toEqual([{ inicio: 0, fin: 12 }, { inicio: 12, fin: 21 }, { inicio: 64, fin: 107 }, { inicio: 107, fin: 120 }]);
+  });
+  it('are left alone when they are seconds from the start of the stretch, or the whole video was asked', async () => {
+    const { clockTimes } = await import('../src/host/video-watch');
+    const seconds = [{ inicio: 9.9, fin: 12 }, { inicio: 57, fin: 107 }, { inicio: 139.8, fin: 144.5 }];
+    expect(clockTimes(seconds, 600, 780)).toBe(seconds);
+    expect(clockTimes(seconds, undefined, undefined)).toBe(seconds);
   });
 });
