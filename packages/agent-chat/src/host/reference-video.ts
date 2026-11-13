@@ -10,7 +10,7 @@ import {parseVideoToolJson, VideoToolOutput, YTDLP_METADATA_ARGS, YTDLP_FFMPEG_N
 import {addStorageJobOwner,createStorageJob,finishStorageJob,moveToStorageTrash,settleStorageOwners} from './storage-ledger';
 import {type FrameTrack,type Picture,detectShots,pictureOf,readFrameTrack} from './shot-detector';
 
-export const REFERENCE_VIDEO_TOOL={type:'function',name:'syka_reference_video',description:'Watch-style local evidence from a public Instagram, TikTok, X/Twitter, YouTube/Shorts URL or an existing local video. Briefly inspect representative frames before asking about an unspecified purpose; recommend a direction grounded in what you actually saw, then wait for syka_ask_user before deeper analysis or editing. For this initial pass set initialInspection: true; it clamps the excerpt to at most 20 seconds and four frames, without preparing audio or retaining the source. analyze downloads temporarily, returns timestamped frame images to vision and persists a small reference manifest in the project. The downloaded source is removed in finally; local originals are never deleted. includeAudio prepares a playable MP3 for requested speech/music analysis; use media_transcribe for real speech timestamps. keepSource is opt-in to retain an editable source when explicitly needed. Never insert music/video into the timeline without a preview and placement answer. Public only, no automatic cookies/login. There is no length limit: a long video is downloaded whole at a smaller picture (720p past 10 minutes, 480p past an hour) and its full shot list and chapters come back, and by default every shot gets a frame, up to 96, delivered as contact sheets when there are more than 24; To CHECK a render of yours before delivering it use sampling: review: one picture a second (8 to 24), each large enough to read; look at every one yourself for cut-off or unreadable text, elements on top of each other, bad crops and large empty areas, and say what you could not see between pictures. Read the sheets and the shot list first, then analyze the ranges that matter for detail, and say which parts you did not look at; to have the whole video watched use syka_video_watch when it is available. Frames follow the detected shots (at least one per shot while they fit) and the manifest lists every shot with its times and, when it does not start on a plain cut, its transition (jump, fade, dissolve, flash); sampling: "uniform" spreads them evenly instead. To copy a transition or an animated text, analyze again a range of a few seconds around that cut. breakdown (only where rea-video is installed, on a reference analyzed with keepSource: true) returns a finer shot list with the kind of each transition (cut, dissolve, jump, fade, wipe) and a storyboard; its guess of how each shot was produced is unreliable without a vision model, so do not repeat it as fact. read reopens persisted evidence; release removes only the disposable source; dispose removes this reference evidence only if the user explicitly asks.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['analyze','read','release','dispose','breakdown']},source:{type:'string'},initialInspection:{type:'boolean',description:'Bounded visual first look: up to 20 seconds from start (default 0), four frames, no prepared audio or retained source. Not an approved edit range.'},focus:{type:'string',description:'Specific inspection scope: a bounded initial visual inspection, or the aspect already specified by the user. An initial scope is not a chosen creative goal.'},id:{type:'string'},start:{type:'number',minimum:0},end:{type:'number',exclusiveMinimum:0},includeAudio:{type:'boolean'},keepSource:{type:'boolean'},frames:{type:'integer',minimum:2,maximum:96,description:'Default: one per detected shot, up to 96. Up to 24 come as separate pictures; more come as contact sheets of twelve small labelled cells (shot number and time), good for the whole picture of a video, not for reading detail.'},sampling:{type:'string',enum:['shots','uniform','review'],description:'shots (default): frames placed inside the detected shots, with the full shot list in the manifest. uniform: evenly spaced. review: one large picture a second, 8 to 24, to check a render by eye.'}},required:['action'],additionalProperties:false}};
+export const REFERENCE_VIDEO_TOOL={type:'function',name:'syka_reference_video',description:'Watch-style local evidence from a public Instagram, TikTok, X/Twitter, YouTube/Shorts URL or an existing local video. Briefly inspect representative frames before asking about an unspecified purpose; recommend a direction grounded in what you actually saw, then wait for syka_ask_user before deeper analysis or editing. For this initial pass set initialInspection: true; it clamps the excerpt to at most 20 seconds and four frames, without preparing audio or retaining the source. analyze downloads temporarily, returns timestamped frame images to vision and persists a small reference manifest in the project. The downloaded source is removed in finally; local originals are never deleted. includeAudio prepares a playable MP3 for requested speech/music analysis; use media_transcribe for real speech timestamps. keepSource is opt-in to retain an editable source when explicitly needed. Never insert music/video into the timeline without a preview and placement answer. Public only, no automatic cookies/login. There is no length limit: a long video is downloaded whole at a smaller picture (720p past 10 minutes, 480p past an hour) and its full shot list and chapters come back, and by default every shot gets a frame, up to 96, delivered as contact sheets when there are more than 24; times: [seconds] gives one large picture at each moment you name, the cheap way to see what a transcript or an index pointed at. To CHECK a render of yours before delivering it use sampling: review: one picture a second (8 to 24), each large enough to read; look at every one yourself for cut-off or unreadable text, elements on top of each other, bad crops and large empty areas, and say what you could not see between pictures. Read the sheets and the shot list first, then analyze the ranges that matter for detail, and say which parts you did not look at; to have the whole video watched use syka_video_watch when it is available. Frames follow the detected shots (at least one per shot while they fit) and the manifest lists every shot with its times and, when it does not start on a plain cut, its transition (jump, fade, dissolve, flash); sampling: "uniform" spreads them evenly instead. To copy a transition or an animated text, analyze again a range of a few seconds around that cut. breakdown (only where rea-video is installed, on a reference analyzed with keepSource: true) returns a finer shot list with the kind of each transition (cut, dissolve, jump, fade, wipe) and a storyboard; its guess of how each shot was produced is unreliable without a vision model, so do not repeat it as fact. read reopens persisted evidence; release removes only the disposable source; dispose removes this reference evidence only if the user explicitly asks.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['analyze','read','release','dispose','breakdown']},source:{type:'string'},initialInspection:{type:'boolean',description:'Bounded visual first look: up to 20 seconds from start (default 0), four frames, no prepared audio or retained source. Not an approved edit range.'},focus:{type:'string',description:'Specific inspection scope: a bounded initial visual inspection, or the aspect already specified by the user. An initial scope is not a chosen creative goal.'},id:{type:'string'},start:{type:'number',minimum:0},end:{type:'number',exclusiveMinimum:0},includeAudio:{type:'boolean'},keepSource:{type:'boolean'},times:{type:'array',minItems:1,maxItems:24,items:{type:'number',minimum:0},description:'Seconds of the video to see, one large picture each: the moments you chose from the transcript or the index. For a link only the stretch that holds them is downloaded.'},frames:{type:'integer',minimum:2,maximum:96,description:'Default: one per detected shot, up to 96. Up to 24 come as separate pictures; more come as contact sheets of twelve small labelled cells (shot number and time), good for the whole picture of a video, not for reading detail.'},sampling:{type:'string',enum:['shots','uniform','review'],description:'shots (default): frames placed inside the detected shots, with the full shot list in the manifest. uniform: evenly spaced. review: one large picture a second, 8 to 24, to check a render by eye.'}},required:['action'],additionalProperties:false}};
 /** In every chat's instructions: without it the agent has the tools but nothing says when a shared video calls for them. */
 export const REFERENCE_VIDEO_INSTRUCTIONS="VIDEO SHARED AS A REFERENCE (a YouTube, Instagram, TikTok or X link, or a video file): look at it with tools before answering, never from its title or memory. syka_reference_video (action: analyze) downloads it at any length and returns its real shots, chapters and pictures; with no stated purpose start with initialInspection: true, then ask. syka_video_watch with the same link has Gemini watch all of it, picture and sound, when enabled: use it for long videos, motion and speech. To make a video like it or explain how it was made, read the skill syka-video-recreate with syka_skills. Say which parts you did not look at.";
 type Tools={ytDlp?:string;ffmpeg?:string;ffprobe?:string;node?:string;env?:Record<string,string>;reaVideo?:string};
@@ -23,6 +23,8 @@ export const referenceHeight=(seconds:number,forEditing=false)=>forEditing?(seco
 export const SHEET_FROM=24,SHEET_CELLS=12,MAX_FRAMES=96;
 /** Bytes of pictures one answer carries: enough for six to eight contact sheets, and well inside what every assistant accepts in a tool result. */
 export const PICTURE_BUDGET=2_500_000;
+/** Two pictures whose 16x16 grey thumbnails differ by less than this share of the range are the same picture. */
+export const DISTINCT_FROM=0.015;
 /** A review by eye: how many pictures, and their size (1024 on the long side: a vertical frame stays readable and light). */
 export const REVIEW_MIN=8,REVIEW_MAX=24,REVIEW_FILTER="scale=w='if(gt(iw,ih),1024,-2)':h='if(gt(iw,ih),-2,1024)'";
 const PICTURES_NOTE='Se envió una muestra pareja de las imágenes. Todas están en la carpeta de la referencia (sheets o frames del manifiesto): para ver un tramo completo, analizá ese rango con start y end.';
@@ -159,6 +161,25 @@ export class ReferenceVideos {
  }
  private async folder(id:string){if(!/^ref-[a-f0-9-]{36}$/.test(id))throw Error('ID de referencia inválido.');const {folder}=await this.roots(),path=join(folder,id);if((await lstat(path)).isSymbolicLink()||!within(folder,await realpath(path)))throw Error('Referencia fuera del proyecto.');return path;}
  private base(){return ['--encoding','utf-8','--ignore-config','--no-plugin-dirs','--no-remote-components','--no-playlist','--no-cache-dir','--no-warnings','--socket-timeout','15','--retries','3','--fragment-retries','3',...(this.tools.node?['--js-runtimes',`node:${this.tools.node}`]:[])];}
+ /** The pictures that differ from the one kept before them: each is read as a 16x16 grey thumbnail and compared. */
+ private async distinct(paths:string[]):Promise<string[]>{
+  const thumbs:Buffer[]=[];
+  for(const path of paths)thumbs.push(await this.pixels(path));
+  const kept=[paths[0]!];let last=thumbs[0]!;
+  for(let i=1;i<paths.length;i++){
+   const now=thumbs[i]!;let sum=0;for(let k=0;k<256;k++)sum+=Math.abs(now[k]!-last[k]!);
+   // The first and the last are always kept; in between, a mean change under 1.5 % of the range is the same picture.
+   if(sum/256/255>=DISTINCT_FROM||i===paths.length-1){kept.push(paths[i]!);last=now;}
+  }
+  return kept;
+ }
+ private pixels(path:string):Promise<Buffer>{
+  return new Promise((done,fail)=>{
+   const child=spawn(this.tools.ffmpeg!,['-nostdin','-v','error','-i',path,'-vf','scale=16:16:flags=area,format=gray','-frames:v','1','-f','rawvideo','-'],{windowsHide:true,stdio:['ignore','pipe','ignore'],env:this.tools.env});
+   const chunks:Buffer[]=[];child.stdout.on('data',chunk=>chunks.push(chunk as Buffer));child.once('error',fail);
+   child.once('close',()=>{const data=Buffer.concat(chunks);if(data.length>=256)done(data.subarray(0,256));else fail(Error('thumbnail'));});
+  });
+ }
  /**
   * What is said in a YouTube video, from the subtitles YouTube publishes, without downloading the video: the ones
   * it writes by itself in the language spoken (word by word, each with its time) or, failing that, any in Spanish
@@ -194,7 +215,7 @@ export class ReferenceVideos {
  }
  async call(raw:unknown):Promise<{output:unknown;images?:ToolImage[]}>{
   if(!raw||typeof raw!=='object')throw Error('Faltan los argumentos.');
-  const a=raw as {action?:string;source?:string;focus?:string;id?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string;quality?:string};
+  const a=raw as {action?:string;source?:string;focus?:string;id?:string;start?:number;end?:number;frames?:number;times?:number[];includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string;quality?:string};
   if(a.action==='analyze'){
    if(this.busy)throw Error('Ya se está analizando una referencia. Esperá a que termine.');this.busy=true;this.cancelled=false;
    try{return await this.analyze(a)}finally{this.busy=false}
@@ -243,12 +264,17 @@ export class ReferenceVideos {
   this.picturesLeftOut=files.length-keep;return images;}
  /** Pictures of the last answer that did not travel with it: they are in the evidence folder. */
  private picturesLeftOut=0;
- private async analyze(a:{source?:string;focus?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string;quality?:string}):Promise<{output:unknown;images?:ToolImage[]}>{
+ private async analyze(a:{source?:string;focus?:string;start?:number;end?:number;frames?:number;times?:number[];includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string;quality?:string}):Promise<{output:unknown;images?:ToolImage[]}>{
   // A link alone is a complete request: look at the whole video. Refusing it cost two calls in every measured run.
   if(a.source&&!a.focus?.trim())a={...a,focus:'Vista general del video'};
   if(!a.source||!a.focus?.trim()||a.focus.length>1200)throw Error('Indicá el video (source) y, si querés, qué mirar (focus, hasta 1200 caracteres).');
   // A path inside the project works as written: only a link or an absolute path used to, which cost a failed call.
-  const sourceInput=publicVideoUrl(a.source)||isAbsolute(a.source)?a.source:join(this.cwd,a.source);
+  // Pictures at chosen times: of a link, only the stretch that holds them is downloaded.
+  if(a.times!==undefined){
+   if(!Array.isArray(a.times)||!a.times.length||a.times.length>24||!a.times.every(t=>typeof t==='number'&&Number.isFinite(t)&&t>=0))throw Error('times: de 1 a 24 segundos del video.');
+   const sorted=[...a.times].sort((x,y)=>x-y);a={...a,times:sorted,...(a.start===undefined&&a.end===undefined?{start:Math.max(0,sorted[0]!-2),end:sorted.at(-1)!+2}:{})};
+  }
+  const given=a.source as string,sourceInput=publicVideoUrl(given)||isAbsolute(given)?given:join(this.cwd,given);
   if(a.initialInspection!==undefined&&typeof a.initialInspection!=='boolean')throw Error('initialInspection debe ser booleano.');
   if(a.initialInspection)a={...a,frames:4,includeAudio:false,keepSource:false};
   if(a.frames!==undefined&&(!Number.isInteger(a.frames)||a.frames<2||a.frames>MAX_FRAMES))throw Error(`Usá de 2 a ${MAX_FRAMES} capturas.`);
@@ -280,14 +306,14 @@ export class ReferenceVideos {
    if(a.sampling!==undefined&&a.sampling!=='shots'&&a.sampling!=='uniform'&&a.sampling!=='review')throw Error("sampling debe ser 'shots', 'uniform' o 'review'.");
    // review: the pictures of a render to be checked by eye. One a second, eight to twenty-four, each on its own and
    // large enough to read its text (a contact sheet shrinks a vertical frame to a strip).
-   const review=a.sampling==='review';
+   const review=a.sampling==='review'||a.times!==undefined;
    // A first look stays cheap; otherwise the frames go where the shots are.
    const picture=pictureOf(probe.streams.find((stream:any)=>stream.codec_type==='video'));
    const boundaries=a.initialInspection||a.sampling==='uniform'||review||duration<1?[]:await this.cuts(source,offset,duration,picture);
    const cuts=boundaries.map(boundary=>boundary.time);
    // Unless asked otherwise, every shot is seen: one frame each, as many as fit in one answer.
    const count=a.frames??(review?Math.min(Math.max(Math.ceil(duration),REVIEW_MIN),REVIEW_MAX):cuts.length?Math.min(Math.max(cuts.length+1,12),MAX_FRAMES):12),sheeted=count>SHEET_FROM&&!review;
-   const plan:{time:number;shot?:number}[]=cuts.length?shotFrameTimes(cuts,duration,count):Array.from({length:count},(_,i)=>({time:duration<.1?0:(duration-.08)*i/(count-1)}));
+   const plan:{time:number;shot?:number}[]=a.times?a.times.map(t=>({time:Math.min(Math.max(t-sourceStart,0),Math.max(duration-.05,0))})):cuts.length?shotFrameTimes(cuts,duration,count):Array.from({length:count},(_,i)=>({time:duration<.1?0:(duration-.08)*i/(count-1)}));
    const font=sheeted?LABEL_FONTS.find(path=>existsSync(path)):undefined;
    for(const [i,{time,shot}] of plan.entries()){
     const path=join(evidence,`frame-${String(i).padStart(sheeted?3:2,'0')}.jpg`);
@@ -305,6 +331,13 @@ export class ReferenceVideos {
     }
     frames.push({path,time:round(sourceStart+taken),...(shot===undefined?{}:{shot})});
    }
+   // Pictures that came out the same as the one before (a person talking to camera, a held title) say nothing new:
+   // they are left out of the answer, not when the times were chosen one by one or the pictures go into sheets.
+   let repeated=0;
+   if(!sheeted&&!a.times&&frames.length>2){
+    const kept=await this.distinct(frames.map(frame=>frame.path)).catch(()=>null);
+    if(kept&&kept.length<frames.length){repeated=frames.length-kept.length;const keep=new Set(kept);for(let i=frames.length-1;i>=0;i--)if(!keep.has(frames[i]!.path))frames.splice(i,1);}
+   }
    const sheets:NonNullable<ReferenceManifest['sheets']>=[];
    for(let first=0;sheeted&&first<frames.length;first+=SHEET_CELLS){
     const path=join(evidence,`sheet-${String(sheets.length).padStart(2,'0')}.jpg`),cells=Math.min(SHEET_CELLS,frames.length-first);
@@ -312,7 +345,7 @@ export class ReferenceVideos {
     sheets.push({path,frames:Array.from({length:cells},(_,k)=>first+k)});
    }
    const bounds=[0,...cuts,duration],shots=cuts.length?bounds.slice(0,-1).map((start,i)=>({start:round(sourceStart+start),end:round(sourceStart+bounds[i+1]!),...(i>0&&boundaries[i-1]!.kind!=='cut'?{transition:boundaries[i-1]!.kind}:{})})):undefined;
-   const m:ReferenceManifest={version:1,id,source:remote?.url??source,focus:a.focus!.trim(),createdAt:new Date().toISOString(),duration,sourceStart,frames,...(shots?{shots}:{}),...(chapters.length?{chapters}:{}),...(sheets.length?{sheets}:{}),temporarySourceRemoved:downloaded&&!a.keepSource,sampling:shots?`${shots.length} shots detected frame by frame; a shot that does not start on a plain cut says how it starts in transition (jump: a cut inside the same take; fade; dissolve; flash). Wipes are not detected; frames sit in the middle of the shots named by their shot index, ${new Set(frames.map(f=>f.shot)).size} of ${shots.length} shots have a frame. Not full motion coverage: analyze a range of a few seconds around a cut to read a transition.`:'Uniform samples at requested approximate seek times; not frame-exact or full motion coverage. View every frame; request a narrower interval for fast animation.'};
+   const m:ReferenceManifest&{repeatedPicturesLeftOut?:number}={...(repeated?{repeatedPicturesLeftOut:repeated}:{}),version:1,id,source:remote?.url??source,focus:a.focus!.trim(),createdAt:new Date().toISOString(),duration,sourceStart,frames,...(shots?{shots}:{}),...(chapters.length?{chapters}:{}),...(sheets.length?{sheets}:{}),temporarySourceRemoved:downloaded&&!a.keepSource,sampling:shots?`${shots.length} shots detected frame by frame; a shot that does not start on a plain cut says how it starts in transition (jump: a cut inside the same take; fade; dissolve; flash). Wipes are not detected; frames sit in the middle of the shots named by their shot index, ${new Set(frames.map(f=>f.shot)).size} of ${shots.length} shots have a frame. Not full motion coverage: analyze a range of a few seconds around a cut to read a transition.`:'Uniform samples at requested approximate seek times; not frame-exact or full motion coverage. View every frame; request a narrower interval for fast animation.'};
    if(a.includeAudio&&probe.streams?.some((s:any)=>s.codec_type==='audio')){
     m.audioPath=join(evidence,'audio-preview.mp3');await this.run(this.tools.ffmpeg,['-nostdin','-hide_banner','-loglevel','error','-n','-ss',String(offset),'-i',source,'-t',String(duration),'-map','0:a:0','-vn','-ar','48000','-c:a','libmp3lame','-b:a','192k',m.audioPath]);
    }
