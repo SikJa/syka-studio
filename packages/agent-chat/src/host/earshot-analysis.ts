@@ -26,7 +26,8 @@ export function findListening(env: Record<string, string | undefined> = process.
   const cli = dir && join(dir, 'cli.mjs');
   return cli && isAbsolute(cli) && existsSync(cli) && existsSync(join(dir!, 'node_modules', '@huggingface', 'transformers')) ? { node: env.SYKA_LISTEN_NODE || env.SYKA_BACKGROUND_NODE || process.execPath, cli } : undefined;
 }
-async function listen(own:{node:string;cli:string},action:string,payload:unknown,tools:{ffmpeg:string;ffprobe:string},timeoutMs:number,search?:ToolSearch,signal?:AbortSignal) {
+/** Runs one command of the listening engine in its own process and returns its JSON answer. */
+export async function runListening(own:{node:string;cli:string},action:string,payload:unknown,tools:{ffmpeg:string;ffprobe:string},timeoutMs:number,search?:ToolSearch,signal?:AbortSignal) {
   const env={...process.env,...search?.env,ELECTRON_RUN_AS_NODE:'1',FFMPEG:tools.ffmpeg,FFPROBE:tools.ffprobe,SYKA_LISTEN_DOWNLOAD:'0'};
   return JSON.parse((await mediaProcess(own.node,[own.cli,action,JSON.stringify(payload)],400000,timeoutMs,signal,env)).stdout.toString());
 }
@@ -47,7 +48,7 @@ export async function optionalEarshotAnalysis(cwd:string,raw:unknown,search?:Too
     // The whole soundtrack of an export against Earshot's profile of professional films: its report is the evidence.
     if(!Array.isArray(args.sources)||args.sources.length!==1||typeof args.sources[0]!=='string')throw Error('La crítica toma un solo source: el video o la mezcla exportada.');
     const item=await analysisSource(cwd,args.sources[0],search);
-    if(own){const result=await listen(own,'critique',{file:item.path},item,600000,search,signal);return {state:'critiqued',verdict:result.verdict,score:result.score,report:String(result.text).slice(0,9000),seconds:result.seconds,offline:true,requiresListening:true};}
+    if(own){const result=await runListening(own,'critique',{file:item.path},item,600000,search,signal);return {state:'critiqued',verdict:result.verdict,score:result.score,report:String(result.text).slice(0,9000),seconds:result.seconds,offline:true,requiresListening:true};}
     const python=await realpath(configured);if(!(await stat(python)).isFile())throw Error('Python Earshot inválido.');
     const env={...process.env,...search?.env,...(found?.home?{EARSHOT_HOME:found.home}:{}),EARSHOT_OFFLINE:'1',HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1',HF_HUB_DISABLE_TELEMETRY:'1',CUDA_VISIBLE_DEVICES:'',EARSHOT_THREADS:'2',OMP_NUM_THREADS:'2',MKL_NUM_THREADS:'2',PYTHONUTF8:'1'};
     const result=await mediaProcess(python,['-m','earshot','critique',item.path,'--threads','2'],200000,600000,signal,env);
@@ -58,7 +59,7 @@ export async function optionalEarshotAnalysis(cwd:string,raw:unknown,search?:Too
     if(!own)throw Error('action:realness necesita el motor de escucha propio de Syka (tools/listening); con Earshot en Python usá action:critique sobre el video.');
     if(!Array.isArray(args.sources)||!args.sources.length||args.sources.length>4||!args.sources.every(p=>typeof p==='string'))throw Error('Elegí 1–4 archivos del proyecto.');
     const items=[];for(const source of args.sources)items.push(await analysisSource(cwd,source,search));
-    const result=await listen(own,'realness',{files:items.map(item=>item.path)},items[0],300000,search,signal);
+    const result=await runListening(own,'realness',{files:items.map(item=>item.path)},items[0],300000,search,signal);
     return {state:'judged',results:result.results,seconds:result.seconds,offline:true,requiresListening:true};
   }
   if(typeof args.query!=='string'||!args.query.trim()||args.query.length>240||!Array.isArray(args.sources)||!args.sources.length||args.sources.length>4||!args.sources.every(p=>typeof p==='string')||new Set(args.sources).size!==args.sources.length)throw Error('Elegí una consulta y 1–4 SFX distintos del proyecto.');
@@ -70,7 +71,7 @@ export async function optionalEarshotAnalysis(cwd:string,raw:unknown,search?:Too
     if(!stream||!Number.isFinite(duration)||duration<=0||duration>15)throw Error('Cada candidato debe tener audio y durar hasta 15 segundos.');
     paths.push(item.path);tools=item;
   }
-  if(own){const ranking=await listen(own,'rank',{query:args.query,files:paths},tools!,240000,search,signal);return {state:'ranked',ranking,modelsOptional:true,offline:true,subprocessFinished:true,requiresListening:true};}
+  if(own){const ranking=await runListening(own,'rank',{query:args.query,files:paths},tools!,240000,search,signal);return {state:'ranked',ranking,modelsOptional:true,offline:true,subprocessFinished:true,requiresListening:true};}
   const python=await realpath(configured);if(!(await stat(python)).isFile())throw Error('Python Earshot inválido.');
   const env={...process.env,...search?.env,...(found?.home?{EARSHOT_HOME:found.home}:{}),EARSHOT_OFFLINE:'1',HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1',HF_HUB_DISABLE_TELEMETRY:'1',CUDA_VISIBLE_DEVICES:'',EARSHOT_THREADS:'2',OMP_NUM_THREADS:'2',MKL_NUM_THREADS:'2',PYTHONUTF8:'1'};
   const result=await mediaProcess(python,['-m','earshot','rank',args.query,...paths,'--top',String(paths.length),'--threads','2','--json'],64000,240000,signal,env);

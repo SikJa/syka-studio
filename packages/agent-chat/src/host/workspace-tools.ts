@@ -26,6 +26,7 @@ import { TASK_GUIDANCE_TOOL, taskGuidance } from './task-guidance';
 import { DELIVERY_TOOL, projectDelivery } from './project-delivery';
 import { MUSIC_CREATE_TOOL, createMusic } from './music-create';
 import { MIXKIT_TOOL, mixkit } from './mixkit';
+import { OPENVERSE_TOOL, openverse } from './openverse';
 import { CAPTIONS_RETIME_TOOL, captionsRetime } from './caption-timing';
 import { PLAN_TOOL, RECETA_TOOL, planTool, recetaTool } from './plan/tools';
 import { REGLAS_TOOL, reglasTool } from './plan/correcciones';
@@ -51,6 +52,7 @@ export const WORKSPACE_TOOLS = [
   CREATIVE_SELECTION_TOOL,
   AUDIO_ANALYSIS_TOOL,
   MIXKIT_TOOL,
+  OPENVERSE_TOOL,
   MUSIC_CREATE_TOOL,
   CAPTIONS_RETIME_TOOL,
   ...SOUND_DESIGN_TOOLS,
@@ -157,6 +159,7 @@ export class WorkspaceTools {
     if(name==='syka_audio_analyze')return analyzeAudio(this.cwd,raw,this.toolEnv?{env:this.toolEnv}:undefined);
     if(name==='syka_captions_retime')return captionsRetime(this.cwd,raw);
     if(name==='syka_mixkit')return mixkit(this.cwd,raw,this.musicAbort.signal);
+    if(name==='syka_openverse')return openverse(this.cwd,raw,this.toolEnv?{env:this.toolEnv}:undefined,this.musicAbort.signal);
     if(name==='syka_music_create') {
       const task = this.musicQueue.catch(()=>undefined).then(async()=>{
         const result = await createMusic(this.cwd, this.docsDir, raw, await this.creative.recentMusicFamilies(), this.musicJobs, this.musicAbort.signal);
