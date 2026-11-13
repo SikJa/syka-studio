@@ -246,6 +246,13 @@ export const MEANS_RULE = 'MEANS: judge by the result, not by its origin. The li
 
 /** Who checks the picture: the assistant, on pictures. Only in the compact rules; the legacy set is at its size limit. */
 export const REVIEW_RULE = 'REVIEW BY EYE: before calling a video ready, look at it yourself: capture or check for a scene; for an exported file, syka_reference_video with sampling: review (one readable picture a second). In every picture look for text cut off or outside the frame, unreadable text, one element over another (a subtitle over other text), a bad crop, and large empty areas (the empty lower half of a vertical frame is the usual one). A defect you can see is yours to fix before you deliver: never hand over a list of things you noticed and left; the report holds only what you could not check. For the sound, export returns its critique (sound): fix its critical and major points, and call syka_earshot_analyze to choose each sound and to check a mix again. No other model does this for you.';
+/**
+ * SYKA_WORKFLOW=free: the assistant is not led through a recipe and a plan. It keeps every tool (the senses, the
+ * libraries, the editor) and decides how to work. It exists to measure what the recipe and the plan add: the same
+ * request is made with and without them and the person compares the videos.
+ */
+export const freeWorkflow = (env: Record<string, string | undefined> = process.env) => env.SYKA_WORKFLOW === 'free';
+export const FREE_RULE = 'HOW TO WORK is yours to decide: plan as much or as little as the piece needs, in the order you judge best. syka_receta and syka_plan exist if a recipe or a written plan helps you; nothing requires them. What is asked of you is the result: a video that looks and sounds finished.';
 export const RECIPE_RULE = 'A NEW video starts from a recipe: syka_receta listar/usar (a recipe the person dragged in wins), then syka_plan phase by phase; build only in phase construir; it is ready only with the plan done and a passing gate on the final source. A small correction of an existing piece delivers with correccion:true. Editing a recording (youtube, vertical) and cutting shorts from a long video (clips, one plan each) are different jobs.';
 
 /** Project, app and data folders here contain spaces; unquoted shell paths split on them. */

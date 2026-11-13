@@ -186,6 +186,8 @@ export async function ofertaDeReceta(cwd: string): Promise<{ mode: 'crear' | 'me
 
 /** For syka_delivery: why a new piece cannot be called ready yet, or null. */
 export async function entregaBloqueada(cwd: string, correccion: boolean): Promise<string | null> {
+  // Working free: a delivery is not held back for lacking a plan or a gate receipt.
+  if (process.env.SYKA_WORKFLOW === 'free') return null;
   const plan = await leerPlan(cwd);
   if (!plan && !correccion) return 'Una pieza nueva necesita su plan: syka_receta usar y syka_plan, fase por fase. Si esto fue una corrección chica de una pieza existente, entregá con correccion:true.';
   if (plan) {
