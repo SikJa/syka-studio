@@ -101,18 +101,10 @@ describe('bounded creative research', () => {
     await symlink(first, join(second, '.syka'), process.platform === 'win32' ? 'junction' : 'dir');
     await expect(new CreativeResearch(second).call({ action: 'status' })).rejects.toThrow('configured root');
   });
-  it('returns the real eight shipped music beds, relevant matches and excluded alternatives', async () => {
+  it('ships no music: the bundled beds were taken out, so a search for music in the library finds none', async () => {
+    // Sikora, 2026-11-13: none of the eight bundled beds was good enough to keep. Music comes from another source.
     const research = new CreativeResearch(first, join(repo, 'docs'), config);
-    const all = await research.resources({ ...query, query: '', limit: 12 });
-    expect(all.total).toBe(8);
-    expect(new Set(all.entries.map(entry => entry.id)).size).toBe(all.entries.length);
-    expect(JSON.stringify(all, null, 2).length).toBeLessThanOrEqual(6000);
-    const matched = await research.resources(query);
-    expect(matched.total).toBeGreaterThanOrEqual(2);
-    await research.call({ action: 'choose', id: matched.entries[0]!.id, role: 'music', reason: 'Prueba con el catálogo realmente distribuido.' });
-    const otherProject = new CreativeResearch(second, join(repo, 'docs'), config);
-    expect((await otherProject.resources(query)).entries[0]!.id).not.toBe(matched.entries[0]!.id);
-    const alternatives = await research.resources({ ...query, excludeIds: matched.entries.map(entry => entry.id!) });
-    expect(alternatives.entries.every(entry => !matched.entries.some(original => original.id === entry.id))).toBe(true);
+    expect((await research.resources({ ...query, query: '', limit: 12 })).total).toBe(0);
+    expect((await research.resources(query)).total).toBe(0);
   });
 });

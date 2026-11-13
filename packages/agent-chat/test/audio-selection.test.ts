@@ -104,7 +104,7 @@ describe('local composition lifecycle',()=>{
   });
   it('terminates an active synthesis worker on cancellation',async()=>{
     const jobs=new Set<Worker>(), abort=new AbortController(); let settled=false;
-    const pending=createMusic(root,resolve('docs'),{style:'pulse',duration:60},[],jobs,abort.signal).then(()=>({created:true}),()=>({created:false})).finally(()=>{settled=true;});
+    const pending=createMusic(root,resolve('docs'),{style:'bright',duration:60},[],jobs,abort.signal).then(()=>({created:true}),()=>({created:false})).finally(()=>{settled=true;});
     const deadline=Date.now()+10000;
     while(!jobs.size&&!settled&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,1));
     try {expect(jobs.size).toBe(1);} finally {abort.abort();}

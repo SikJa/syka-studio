@@ -104,7 +104,7 @@ Descubrí la carpeta con `syka_skills list` y leé sólo el soporte necesario co
 ```text
 node "audio-studio.mjs" --kind whoosh --variant 1 --duration 0.5 --seed 9 --output "Audio/whoosh.wav"
 node "audio-studio.mjs" --kind music --style editorial --bpm 96 --duration 24 --seed 29 --loop --stems --output "Audio/base-calida.wav"
-node "audio-studio.mjs" --kind music --style pulse --bpm 116 --duration 20 --stems --output "Audio/pulso-con-cierre.wav"
+node "audio-studio.mjs" --kind music --style bright --bpm 116 --duration 20 --stems --output "Audio/pulso-con-cierre.wav"
 ```
 
 - El script sintetiza `pop`, `click`, `tap`, `whoosh`, `swipe`, `impact`, `riser`, `downer`, `chime`, `success`, `notification` y `shimmer`. Música: seis estilos con armonías/motivos/arreglos distintos, BPM, duración, seed y loop/cierre. Los antiguos `--mood warm|pulse|ambient` siguen siendo compatibles. Son puntos de partida configurables, no generación musical universal por texto libre.

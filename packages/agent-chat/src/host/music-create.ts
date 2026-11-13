@@ -8,7 +8,7 @@ export const MUSIC_CREATE_TOOL = {
   type: 'function', name: 'syka_music_create',
   description: 'Compose an original instrumental bed on this computer: soft synthesized keys, plucks, pads and electronic percussion; it does not sound like a recorded band. Composes a genuinely new LOCAL instrumental bed (4–60 seconds) and separate WAV stems inside the project, using original procedural synthesis without network, paid services or model installation. Varies harmony, motif and rhythmic arrangement; avoids recently used harmony families. Supports soft synthesized keys/plucks/pads and electronic percussion, not realistic orchestral performances, vocals or arbitrary text-to-music. When those are needed or the user dislikes synthesis, ASK for an authorized source/provider; never silently reuse a recent stock bed. Returns files and composition metadata, not a timeline insertion or listening approval.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
-    style: { type: 'string', enum: ['editorial','ambient','pulse','lofi','cinematic','bright'] },
+    style: { type: 'string', enum: ['editorial','ambient','lofi','cinematic','bright'] },
     duration: { type: 'number', minimum: 4, maximum: 60 }, bpm: { type: 'number', minimum: 40, maximum: 180 },
     seed: { type: 'integer', minimum: 0, maximum: 4294967295 }, loop: { type: 'boolean' },
   }, required: ['style','duration'] },
@@ -17,7 +17,9 @@ const within = (root: string, path: string) => { const rel = relative(root, path
 export async function createMusic(cwd: string, docs: string | undefined, raw: unknown, avoidFamilies: string[], jobs = new Set<Worker>(), signal?: AbortSignal) {
   signal?.throwIfAborted();
   const args = raw as { style?: string; duration?: number; bpm?: number; seed?: number; loop?: boolean };
-  if (!args || Object.keys(args).some(key => !['style','duration','bpm','seed','loop'].includes(key)) || !['editorial','ambient','pulse','lofi','cinematic','bright'].includes(args.style!) || !Number.isFinite(args.duration) || args.duration! < 4 || args.duration! > 60 || args.bpm !== undefined && (!Number.isFinite(args.bpm) || args.bpm < 40 || args.bpm > 180) || args.seed !== undefined && (!Number.isInteger(args.seed) || args.seed < 0 || args.seed > 4294967295) || args.loop !== undefined && typeof args.loop !== 'boolean') throw Error('Elegí un estilo válido, 4–60 segundos y parámetros musicales válidos.');
+  // The 'pulse' style is retired for good: it is the bed the person asked never to hear again (Sikora, 2026-11-13).
+  if (args?.style === 'pulse') throw Error('El estilo pulse está retirado: la persona pidió no volver a usar esa música. Elegí otro estilo o buscá la música en otra fuente.');
+  if (!args || Object.keys(args).some(key => !['style','duration','bpm','seed','loop'].includes(key)) || !['editorial','ambient','lofi','cinematic','bright'].includes(args.style!) || !Number.isFinite(args.duration) || args.duration! < 4 || args.duration! > 60 || args.bpm !== undefined && (!Number.isFinite(args.bpm) || args.bpm < 40 || args.bpm > 180) || args.seed !== undefined && (!Number.isInteger(args.seed) || args.seed < 0 || args.seed > 4294967295) || args.loop !== undefined && typeof args.loop !== 'boolean') throw Error('Elegí un estilo válido, 4–60 segundos y parámetros musicales válidos.');
   if (!docs) throw Error('El generador local no está disponible. Preguntale al usuario por una fuente o proveedor; no repitas una base como fallback.');
   const script = join(await realpath(docs), 'skills/syka-local-audio/scripts/audio-studio.mjs');
   const scriptPath = await realpath(script);
