@@ -9,10 +9,46 @@
 // at -1 dBTP: the balance of the mix is not touched, the picture is copied as it is.
 
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { rename, rm, stat } from "node:fs/promises";
+import { join } from "node:path";
 
 export type Loudness = { integratedLufs: number; truePeakDb: number };
 export type ExportLoudness = { status: "kept" | "normalized" | "silent" | "no-audio" | "unmeasured"; integratedLufs?: number; truePeakDb?: number; before?: Loudness; gainDb?: number; note: string };
+
+export type ExportSound = { verdict: string; score: number | null; fixFirst: string[]; tips: string[]; note: string };
+
+/**
+ * The critique of the exported sound, by Syka's listening engine (packages/listening, installed under the tools
+ * folder). Measured on 2026-11-13: in three productions out of three the assistant had the tool and did not call it,
+ * and delivered saying it had not listened. So the file is listened to here, by itself, and the fixes come back
+ * with the export. Null when the engine is not installed or fails: the export never depends on it.
+ */
+export async function exportSound(binary: string | undefined, path: string, env: NodeJS.ProcessEnv = process.env): Promise<ExportSound | null> {
+  const dir = env.SYKA_LISTEN_DIR || (env.SYKA_RUNTIME_ROOT && join(env.SYKA_RUNTIME_ROOT, "tools", "listening"));
+  const cli = dir && join(dir, "cli.mjs");
+  if (!cli || !binary || !existsSync(cli) || !existsSync(join(dir, "node_modules", "@huggingface", "transformers"))) return null;
+  return new Promise(done => {
+    const child = spawn(env.SYKA_LISTEN_NODE || process.execPath, [cli, "critique", JSON.stringify({ file: path })], { windowsHide: true, stdio: ["ignore", "pipe", "ignore"], env: { ...env, ELECTRON_RUN_AS_NODE: "1", FFMPEG: binary, SYKA_LISTEN_DOWNLOAD: "0" } });
+    let out = "";
+    const timer = setTimeout(() => child.kill(), 180_000);
+    child.stdout.on("data", chunk => { out = (out + String(chunk)).slice(-400_000); });
+    child.once("error", () => { clearTimeout(timer); done(null); });
+    child.once("close", () => {
+      clearTimeout(timer);
+      try {
+        const report = JSON.parse(out) as { error?: string; verdict?: string; score?: number | null; actions?: { weight: string; metric: string; action: string }[]; tips?: string[] };
+        if (report.error || !report.verdict || report.verdict === "n.a.") { done(null); return; }
+        // The level is already corrected by the export itself: that fix is not handed back as work to do.
+        const fixes = (report.actions ?? []).filter(item => item.metric !== "lufs_i" && item.metric !== "true_peak");
+        done({ verdict: report.verdict, score: report.score ?? null, fixFirst: fixes.slice(0, 6).map(item => `[${item.weight}] ${item.action}`), tips: (report.tips ?? []).slice(0, 3),
+          note: fixes.some(item => item.weight === "critical" || item.weight === "major")
+            ? "This is the sound of the file you just exported, listened to and compared with professional launch films. Fix the critical and major ones in the project and export again; if one does not apply to this kind of piece (a talking clip is not a launch film), say which and why. The person still listens."
+            : "This is the sound of the file you just exported, listened to and compared with professional launch films: nothing critical or major. The person still listens." });
+      } catch { done(null); }
+    });
+  });
+}
 
 /** The web range the critique of sound uses: quieter than -16 plays low next to others, louder than -9 gets turned down. */
 export const WEB_RANGE = { low: -16, high: -9, target: -14, ceilingDb: -1 };

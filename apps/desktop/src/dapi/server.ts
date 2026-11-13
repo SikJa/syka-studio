@@ -9,7 +9,7 @@ import { DapiHttpServer } from "./http";
 import { instructions } from "./docs";
 import { RendererCalls } from "./renderer-calls";
 import { serveCatalog } from "./tools-session";
-import { exportLoudness } from "./export-loudness";
+import { exportLoudness, exportSound } from "./export-loudness";
 import { stat } from "node:fs/promises";
 import { projectTarget, canonicalPreviewJob } from './project-target';
 import { ProjectPreviewQueue } from './preview-queue';
@@ -69,7 +69,8 @@ export class DapiServer {
     const mode = (args as { loudness?: unknown } | null)?.loudness === "keep" ? "keep" : "web";
     const loudness = await exportLoudness(this.deps.ffmpeg?.(), path, mode);
     const size = loudness.status === "normalized" ? await stat(path).then(info => info.size, () => undefined) : undefined;
-    return { ...(result as object), ...(size ? { size } : {}), loudness };
+    const sound = loudness.status === "kept" || loudness.status === "normalized" ? await exportSound(this.deps.ffmpeg?.(), path) : null;
+    return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}) };
   }
   private readonly deps: DapiServerDeps;
   private readonly renderer: RendererCalls;
