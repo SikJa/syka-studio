@@ -165,3 +165,14 @@ describe('video reference lifecycle',()=>{
   await expect(service.call({action:'analyze',source:'https://x.com/user/status/1234',focus:'Demasiadas',frames:97})).rejects.toThrow('2 a 96');
  });
 });
+
+describe('YouTube subtitles',()=>{
+ it('become words with their time and lines of about ten seconds, inside the range asked',async()=>{
+  const {parseSubtitles}=await import('../src/host/reference-video');
+  const json=JSON.stringify({events:[{tStartMs:1640,segs:[{utf8:'me'},{utf8:' tenéis',tOffsetMs:120},{utf8:' una',tOffsetMs:480}]},{tStartMs:3429,segs:[{utf8:'\n'}]},{tStartMs:12000,segs:[{utf8:'semana'},{utf8:' más',tOffsetMs:300}]},{tStartMs:20000}]});
+  const all=parseSubtitles(json);
+  expect(all.words).toEqual([{t:1.64,w:'me'},{t:1.76,w:'tenéis'},{t:2.12,w:'una'},{t:12,w:'semana'},{t:12.3,w:'más'}]);
+  expect(all.lines).toEqual([{t:1.64,text:'me tenéis una'},{t:12,text:'semana más'}]);
+  expect(parseSubtitles(json,{start:10,end:12.1}).words).toEqual([{t:12,w:'semana'}]);
+ });
+});

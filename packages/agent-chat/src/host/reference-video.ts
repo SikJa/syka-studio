@@ -39,6 +39,18 @@ export function findReaVideo(env:Record<string,string|undefined>=process.env):st
 }
 export type ReferenceManifest={version:1;id:string;source:string;focus:string;createdAt:string;duration:number;sourceStart:number;frames:{path:string;time:number;shot?:number}[];shots?:{start:number;end:number;transition?:string}[];chapters?:{start:number;end:number;title:string}[];sheets?:{path:string;frames:number[]}[];audioPath?:string;sourcePath?:string;temporarySourceRemoved:boolean;sampling:string};
 const within=(root:string,path:string)=>{const r=relative(root,path);return !!r&&!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep)};
+const clockPlain=(seconds:number)=>Math.floor(seconds/60)+':'+(seconds%60).toFixed(1).padStart(4,'0');
+/** YouTube's json3 subtitles as words with their time in seconds, and as lines of about ten seconds for reading. */
+export function parseSubtitles(json:string,range:{start?:number;end?:number}={}):{words:{t:number;w:string}[];lines:{t:number;text:string}[]}{
+ const events=(JSON.parse(json) as {events?:{tStartMs?:number;segs?:{utf8?:string;tOffsetMs?:number}[]}[]}).events??[],words:{t:number;w:string}[]=[];
+ for(const event of events)for(const seg of event.segs??[]){
+  const w=(seg.utf8??'').trim(),t=Math.round(((event.tStartMs??0)+(seg.tOffsetMs??0))/10)/100;
+  if(w&&t>=(range.start??0)&&t<=(range.end??Infinity))words.push({t,w});
+ }
+ const lines:{t:number;text:string}[]=[];
+ for(const word of words){const last=lines.at(-1);if(last&&word.t-last.t<10)last.text+=' '+word.w;else lines.push({t:word.t,text:word.w});}
+ return{words,lines};
+}
 export function publicVideoUrl(raw:string):{url:string;platform:string}|null {
  try {const u=new URL(raw.trim());if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port)return null;
   const h=u.hostname.toLowerCase(),p=u.pathname;
@@ -143,6 +155,32 @@ export class ReferenceVideos {
  }
  private async folder(id:string){if(!/^ref-[a-f0-9-]{36}$/.test(id))throw Error('ID de referencia inválido.');const {folder}=await this.roots(),path=join(folder,id);if((await lstat(path)).isSymbolicLink()||!within(folder,await realpath(path)))throw Error('Referencia fuera del proyecto.');return path;}
  private base(){return ['--encoding','utf-8','--ignore-config','--no-plugin-dirs','--no-remote-components','--no-playlist','--no-cache-dir','--no-warnings','--socket-timeout','15','--retries','3','--fragment-retries','3',...(this.tools.node?['--js-runtimes',`node:${this.tools.node}`]:[])];}
+ /**
+  * What is said in a YouTube video, from the subtitles YouTube publishes, without downloading the video: the ones
+  * it writes by itself in the language spoken (word by word, each with its time) or, failing that, any in Spanish
+  * or English. They are saved in the project as text with times and as words; null when the video has none.
+  */
+ async subtitles(url:string,range:{start?:number;end?:number}={}):Promise<{archivo:string;palabrasArchivo:string;idioma:string;palabras:number;desde:number;hasta:number;muestra:string}|null>{
+  const remote=publicVideoUrl(url);if(remote?.platform!=='youtube'||!this.tools.ytDlp)return null;
+  const {folder}=await this.roots(),temp=join(folder,'subs-'+randomUUID());await mkdir(temp);
+  try{
+   // The language spoken, from YouTube's own data: a video can carry automatic subtitles marked as original in other
+   // languages too (measured: an Arabic one came first for a video in Spanish).
+   const spoken=(await this.run(this.tools.ytDlp,[...this.base(),'--skip-download','--print','%(language)s','--',remote.url],90000).catch(()=>'')).trim().split(/\s+/).pop()??'';
+   const language=/^[a-z]{2,3}(-[A-Za-z0-9]+)?$/.test(spoken)?spoken:'';
+   // One language per request: asking for several at once is answered with 429.
+   for(const langs of [...(language?[language+'-orig',language]:[]),'es-orig','es','en-orig','en'].filter((value,i,all)=>all.indexOf(value)===i)){
+    await this.run(this.tools.ytDlp,[...this.base(),'--skip-download','--write-auto-subs','--write-subs','--sub-langs',langs,'--sub-format','json3','--output',join(temp,'sub'),'--',remote.url],90000).catch(()=>undefined);
+    const file=(await readdir(temp)).find(name=>name.endsWith('.json3'));if(!file)continue;
+    const parsed=parseSubtitles(await readFile(join(temp,file),'utf8'),range);if(!parsed.words.length)return null;
+    const id=new URL(remote.url).searchParams.get('v')??remote.url.split('/').filter(Boolean).pop()!,stem=join(folder,'subtitulos-'+id.replace(/[^\w-]/g,''));
+    await writeFile(stem+'.txt',parsed.lines.map(line=>'['+clockPlain(line.t)+'] '+line.text).join('\n')+'\n');
+    await writeFile(stem+'.json',JSON.stringify(parsed.words));
+    return{archivo:stem+'.txt',palabrasArchivo:stem+'.json',idioma:file.replace(/^sub\./,'').replace(/\.json3$/,''),palabras:parsed.words.length,desde:parsed.words[0]!.t,hasta:parsed.words.at(-1)!.t,muestra:parsed.lines.slice(0,3).map(line=>line.text).join(' ').slice(0,240)};
+   }
+   return null;
+  }finally{await rm(temp,{recursive:true,force:true}).catch(()=>undefined);}
+ }
  async call(raw:unknown):Promise<{output:unknown;images?:ToolImage[]}>{
   if(!raw||typeof raw!=='object')throw Error('Faltan los argumentos.');
   const a=raw as {action?:string;source?:string;focus?:string;id?:string;start?:number;end?:number;frames?:number;includeAudio?:boolean;keepSource?:boolean;initialInspection?:boolean;sampling?:string;quality?:string};

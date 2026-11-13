@@ -23,10 +23,10 @@ import { detectShots, pictureOf, readFrameTrack } from './shot-detector';
 
 export const VIDEO_WATCH_TOOL = {
   type: 'function' as const, name: 'syka_video_watch',
-  description: 'A Gemini model WATCHES a video and returns timestamped notes, plus measured cuts and silences. path is a file in the project, a local path, or a public YouTube, Instagram, TikTok or X link. A YouTube link is watched where it is, with no download, whole or between start and end: it is the look BEFORE downloading, to know what the video is about, how it is made and which stretches are worth taking. It gives notes only, with no measured cuts and no frames; once a stretch is chosen, download it (syka_reference_video) and measure the file. Any other link is downloaded for the watch and its copy removed afterwards. It takes about one minute for every three of video, and more when Google is busy (another model is tried by itself): before a long one, tell the person it will take a few minutes. There is no length limit: a video longer than 30 minutes is watched in consecutive 30-minute windows and merged, each window being its own request on the key of the person, so prefer start/end when only a part matters. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom), momentos (the best stretches for what pregunta asks, ranked, each with its opening line and why it works: the way to choose clips from a long video before downloading). Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything.',
+  description: 'A Gemini model WATCHES a video and returns timestamped notes, plus measured cuts and silences. path is a file in the project, a local path, or a public YouTube, Instagram, TikTok or X link. A YouTube link is watched where it is, with no download, whole or between start and end: it is the look BEFORE downloading, to know what the video is about, how it is made and which stretches are worth taking. It gives notes only, with no measured cuts and no frames; once a stretch is chosen, download it (syka_reference_video) and measure the file, and transcribe that file when the words must be exact. Any other link is downloaded for the watch and its copy removed afterwards. It takes about one minute for every three of video, and more when Google is busy (another model is tried by itself): before a long one, tell the person it will take a few minutes. There is no length limit: a video longer than 30 minutes is watched in consecutive 30-minute windows and merged, each window being its own request on the key of the person, so prefer start/end when only a part matters. modo: estilo (how a reference is made), qa (defects of a render before showing it), contenido (what is said and shown, repetitions, filler, what to cut or zoom), indice (what is said, seen and heard in each stretch, in order, plus the format and the editing style: a description with no opinion, for you to decide on). Gemini is the eyes and ears here, not the judge: which moments are best, what to cut and any text that goes on screen are yours to decide, from the words. For a YouTube link the result also brings transcripcion: the subtitles YouTube publishes, saved in the project with the time of every word; read that file to choose moments. Runs on the person\'s API key (picture and sound) or, when enabled in Settings, their Google account (picture only). Gemini invents small text and its times are approximate: take cuts and silences from mediciones, and confirm each note on the returned frame before changing anything.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     path: { type: 'string' }, start: { type: 'number', minimum: 0 }, end: { type: 'number', minimum: 0 },
-    modo: { type: 'string', enum: ['estilo', 'qa', 'contenido', 'momentos'] },
+    modo: { type: 'string', enum: ['estilo', 'qa', 'contenido', 'indice'] },
     pregunta: { type: 'string', maxLength: 600, description: 'What this analysis must answer, in the person\'s terms.' },
   }, required: ['path', 'modo'] },
 };
@@ -36,8 +36,8 @@ let access: VideoWatchAccess = { account: false };
 /** Sent by the desktop app at start and whenever Settings change; held only in this process's memory. */
 export function setVideoWatchAccess(next: VideoWatchAccess): void { access = next; }
 
-type Modo = 'estilo' | 'qa' | 'contenido' | 'momentos';
-const MODOS: readonly string[] = ['estilo', 'qa', 'contenido', 'momentos'];
+type Modo = 'estilo' | 'qa' | 'contenido' | 'indice';
+const MODOS: readonly string[] = ['estilo', 'qa', 'contenido', 'indice'];
 export type Nota = { inicio: number; fin: number; tipo: string; severidad: 'bloqueante' | 'visible' | 'menor' | 'estilo'; observacion: string };
 type Vision = { resumen: string; notas: Nota[]; modelo: string; tokens?: number; saturados?: string[] };
 type Tools = { ffmpeg?: string; ffprobe?: string; env?: Record<string, string> };
@@ -86,12 +86,12 @@ const SCHEMA = { type: 'object', properties: {
 const BRIEFS: Record<Modo, string> = {
   estilo: 'Analizá este video para que otro editor pueda recrear su ESTILO, no su contenido: estructura y duración del gancho, ritmo de cortes, cómo entra cada texto (cuántas palabras, posición, tamaño, peso, colores, resaltados), imágenes y elementos, movimientos de cámara, transiciones (tipo, duración, easing), paleta y texturas, música y efectos de sonido si los oís. tipo: estructura, ritmo, texto, imagen, camara, transicion, color, sonido. severidad: estilo.',
   qa: 'Revisá este video como un editor exigente antes de entregarlo. Listá SOLO problemas: texto cortado o fuera del cuadro, elementos que desaparecen de golpe, saltos o glitches, audio desincronizado o efectos fuera de lugar, caras o sujetos recortados, silencios raros, errores de ortografía, frames negros, tramos sin nada que mirar. tipo: texto, encuadre, glitch, audio, sincronia, ritmo.',
-  momentos: 'Elegí los MEJORES MOMENTOS de este video para lo que se pide abajo; si no se pide nada, los mejores para clips cortos que se entiendan solos. Mirá y escuchá el video entero antes de elegir. No repartas notas parejas por todo el video ni describas el plano: devolvé solo los momentos que elegís, entre 3 y 10, cada uno un tramo completo que empieza donde arranca la idea y termina donde cierra. En observacion poné, en este orden: la frase textual con la que empieza, de qué trata, y por qué funciona (gancho, dato concreto, historia, polémica, emoción). severidad es tu ranking: bloqueante para el imprescindible, visible para los buenos, menor para los de relleno. tipo: gancho, historia, dato, consejo, polemica, humor. En resumen decí de qué trata el video y cuál es el mejor momento y por qué.',
+  indice: 'Hacé el ÍNDICE de este video para otro editor, que es quien va a decidir: vos solo describís lo que se ve y se oye. No elijas, no ordenes por importancia ni recomiendes. Una nota por tramo, en orden, cada vez que cambia el tema o lo que se ve (en un video largo, un tramo cada uno a tres minutos), cubriendo el video entero. En observacion poné, en este orden: de qué se habla; qué se ve (persona a cámara, pantalla compartida, gráfico, material de archivo, texto en pantalla y qué dice si es grande); cómo suena (voz sola, música de fondo, efectos, silencio). severidad: estilo en todas. tipo: una o dos palabras con el tema del tramo. En resumen poné tres cosas: de qué trata el video; el formato (vertical u horizontal, quién habla, idioma, calidad de imagen y de sonido); y el estilo de edición: ritmo de cortes, cómo entran y cómo se ven los textos, transiciones, paleta, música y efectos.',
   contenido: 'Actuá como editor. Listá con sus tiempos: repeticiones y arranques en falso con lo que se dice, muletillas y ruidos, ideas redundantes, tramos con la imagen quieta mientras se sigue hablando (no los marques para cortar: decí qué se dice y a qué zona del cuadro conviene acercarse), saltos accidentales y datos privados visibles. Si un texto no se lee con seguridad, decí que no se lee. tipo: repeticion, muletilla, ruido, redundancia, zoom, salto, privado.',
 };
 
 function prompt(modo: Modo, pregunta: string | undefined, seconds: number, slow: number, sound: boolean): string {
-  return [BRIEFS[modo], pregunta ? `${modo === 'momentos' ? 'Lo que se pide' : 'Lo que importa en este análisis'}: ${pregunta}` : '',
+  return [BRIEFS[modo], pregunta ? `Lo que importa en este análisis: ${pregunta}` : '',
     sound ? '' : 'Este archivo llega sin sonido a propósito: no opines sobre el audio ni digas que no hay; si algo depende de escuchar, no lo incluyas.',
     `El archivo dura ${seconds.toFixed(1)} s${slow > 1 ? `, ralentizado ${slow} veces a propósito para que se vea el movimiento` : ''}. inicio y fin van en segundos desde el principio del archivo, con un decimal. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`,
   ].filter(Boolean).join('\n\n');
@@ -378,7 +378,7 @@ export class VideoWatch {
     if (!this.tools.ffmpeg || !this.tools.ffprobe) throw Error('Falta FFmpeg o FFprobe para analizar el video.');
     const args = (raw ?? {}) as { path?: unknown; start?: unknown; end?: unknown; modo?: unknown; pregunta?: unknown };
     if (typeof args.path !== 'string' || !args.path.trim()) throw Error('Indicá la ruta del video.');
-    if (typeof args.modo !== 'string' || !MODOS.includes(args.modo)) throw Error('modo: estilo, qa, contenido o momentos.');
+    if (typeof args.modo !== 'string' || !MODOS.includes(args.modo)) throw Error('modo: estilo, qa, contenido o indice.');
     const modo = args.modo as Modo;
     const source = await realpath(isAbsolute(args.path) ? args.path : resolve(this.cwd, args.path)).catch(() => { throw Error(`No encuentro el video en ${args.path}.`); });
     if (!(await stat(source)).isFile()) throw Error(`${args.path} no es un archivo.`);
@@ -408,11 +408,11 @@ export class VideoWatch {
   async callLink(url: string, raw: unknown, ask: typeof askGeminiLink = askGeminiLink): Promise<{ output: unknown; images: ToolImage[] } | { sinEnlace: string }> {
     const args = (raw ?? {}) as { start?: unknown; end?: unknown; modo?: unknown; pregunta?: unknown };
     const { apiKey } = access;
-    if (typeof args.modo !== 'string' || !MODOS.includes(args.modo)) throw Error('modo: estilo, qa, contenido o momentos.');
+    if (typeof args.modo !== 'string' || !MODOS.includes(args.modo)) throw Error('modo: estilo, qa, contenido o indice.');
     if (!apiKey) return { sinEnlace: 'No hay una clave de Gemini cargada en Ajustes › Análisis de video: mirar YouTube sin descargar necesita la clave.' };
     if (this.busy) throw Error('Ya hay un análisis de video en curso.');
     const start = typeof args.start === 'number' && args.start > 0 ? args.start : undefined, end = typeof args.end === 'number' && args.end > (start ?? 0) ? args.end : undefined;
-    const text = [BRIEFS[args.modo as Modo], typeof args.pregunta === 'string' ? `${args.modo === 'momentos' ? 'Lo que se pide' : 'Lo que importa en este análisis'}: ${args.pregunta.slice(0, 600)}` : '',
+    const text = [BRIEFS[args.modo as Modo], typeof args.pregunta === 'string' ? `Lo que importa en este análisis: ${args.pregunta.slice(0, 600)}` : '',
       `inicio y fin van en segundos desde el principio de lo que ves, con un decimal. Máximo ${MAX_NOTES} notas, en castellano, describiendo solo lo que realmente ves u oís.`].filter(Boolean).join('\n\n');
     this.busy = true;
     try {
@@ -473,7 +473,7 @@ export class VideoWatch {
       ? 'No se encontró Antigravity CLI. Se devolvieron solo las mediciones locales.'
       : 'El análisis con Gemini no está activado: la persona puede cargar una clave o activar su cuenta de Google en Ajustes › Análisis de video. Se devolvieron solo las mediciones locales.' }, images: [] };
 
-    const slow = !apiKey && modo !== 'contenido' && modo !== 'momentos' && seconds <= SLOW_MAX_SECONDS ? SLOW_FACTOR : 1;
+    const slow = !apiKey && modo !== 'contenido' && modo !== 'indice' && seconds <= SLOW_MAX_SECONDS ? SLOW_FACTOR : 1;
     const proxy = join(dir, 'proxy.mp4');
     await this.ffmpeg(['-y', ...window, '-vf', `${slow > 1 ? `setpts=${slow}*PTS,` : ''}scale=-2:'min(720,ih)'`, '-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
       ...(apiKey && audio ? ['-c:a', 'aac', '-b:a', '96k'] : ['-an']), '-movflags', '+faststart', proxy]);
