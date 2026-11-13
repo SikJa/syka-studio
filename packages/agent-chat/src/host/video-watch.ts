@@ -181,6 +181,8 @@ const PROBE_TIMEOUT = 15000, PROBE_MEMORY = 15 * 60_000, BUSY_MEMORY = 5 * 60_00
 /** What this process learned about each model: until when it is left aside, and the last one that answered. */
 const aside = new Map<string, { until: number; quota: boolean; message?: string }>(), answered = new Map<string, number>();
 let lastGood: string | undefined;
+/** The models left aside as saturated get another chance; the ones out of quota stay aside. */
+function forgetBusyModels(): void { for (const [modelo, state] of aside) if (!state.quota) aside.delete(modelo); }
 /** For tests: nothing remembered. */
 export function forgetGeminiModels(): void { aside.clear(); answered.clear(); lastGood = undefined; }
 /**
@@ -260,7 +262,9 @@ export async function askGeminiLink(key: string, url: string, ask: string, range
   const fixed = { type: 'static', ...(range.start !== undefined ? { start_offset: `${range.start}s` } : {}), ...(range.end !== undefined ? { end_offset: `${range.end}s` } : {}) };
   if (!clipped) {
     try { return { ...await askModels(key, { type: 'video', uri: url, processing: 'agentic' }, ask, post, poll, pause, stall, probe), modo: 'agentic' }; }
-    catch (error) { if (!(error instanceof ApiError) || error.status !== 400) throw error; }
+    // Refused (400) or failed on every model (503): measured 2026-11-12, agentic on a link ended in 503 on all four
+    // models while the same models answered a moment later. Static is tried before giving the link up.
+    catch (error) { if (!(error instanceof ApiError) || (error.status !== 400 && error.status !== 503)) throw error; forgetBusyModels(); }
   }
   return { ...await askModels(key, { type: 'video', uri: url, processing: fixed }, ask, post, poll, pause, stall, probe), modo: 'static' };
 }
