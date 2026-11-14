@@ -72,6 +72,10 @@ button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, white);
 button.link { border: 0; background: none; color: var(--quiet); font: inherit; font-size: 13px; cursor: pointer; padding: 8px; }
 button.link:hover { color: var(--ink); }
 .open-now { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 13px; cursor: pointer; }
+.where { margin-top: 16px; font-size: 12.5px; color: var(--quiet); max-width: 560px; overflow-wrap: anywhere; }
+.where strong { color: var(--ink); font-weight: 500; }
+button.link.inline { padding: 0 2px; color: var(--accent); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
+button.link.inline:hover { color: color-mix(in srgb, var(--accent) 80%, white); }
 [hidden] { display: none !important; }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -90,6 +94,7 @@ button.link:hover { color: var(--ink); }
     <section class="screen center on" data-screen="hello">
       <div class="mascot" id="mascot-hello"></div>
       <div class="bubble"><h1 id="hello"></h1><p class="lead" data-t="intro"></p></div>
+      <div class="where"><span data-t="installsIn"></span> <strong id="where-path"></strong> <button class="link inline" id="change-where" data-t="changeWhere"></button></div>
       <div class="languages" role="group" aria-label="Idioma">
         <button data-lang="es" aria-pressed="true">Español</button><button data-lang="en">English</button><button data-lang="pt">Português</button>
       </div>
@@ -123,7 +128,6 @@ button.link:hover { color: var(--ink); }
   </main>
   <footer>
     <span class="grow" id="foot-note"></span>
-    <button class="link" id="customize" data-t="customize"></button>
     <button class="btn" id="back" data-t="back" hidden></button>
     <button class="btn primary" id="next"></button>
   </footer>
@@ -136,22 +140,22 @@ const TEXT = {
     dataHint: 'Ahí quedan tus videos, tu biblioteca y las herramientas. Podés cambiarla después.', change: 'Cambiar…', desktop: 'Acceso directo en el escritorio',
     startMenu: 'Acceso en el menú Inicio', autostart: 'Abrir Syka al iniciar Windows', autostartHint: 'Queda lista en la bandeja, sin ventanas.',
     installingTitle: 'Instalando Syka Studio', doneTitle: 'Syka Studio está listo', doneLead: 'Ya podés empezar. Tus asistentes se conectan solos.',
-    openNow: 'Abrir Syka ahora', customize: 'Personalizar', back: 'Atrás', install: 'Instalar', finish: 'Terminar', next: 'Siguiente', space: (need, free) => `Necesita ${need}. Libre: ${free}.`,
-    steps: ['Copiando Syka Studio', 'Preparando FFmpeg', 'Preparando yt-dlp', 'Preparando la escucha de Syka', 'Creando accesos directos'], quick: 'Se instala en tu usuario, sin pedir permisos de administrador.' },
+    openNow: 'Abrir Syka ahora', installsIn: 'Se instala en', changeWhere: 'Cambiar', back: 'Atrás', install: 'Instalar', finish: 'Terminar', next: 'Siguiente', space: (need, free) => `Necesita ${need}. Libre: ${free}.`,
+    steps: ['Copiando Syka Studio', 'Preparando FFmpeg', 'Preparando yt-dlp', 'Preparando la escucha de Syka', 'Creando accesos directos'], quick: 'No pide permisos de administrador.' },
   en: { hello: "Hi! Let's install Syka Studio", intro: "I'm Syka. I'll get everything ready to edit videos with your AI assistants.",
     optionsTitle: 'Where and how', optionsLead: 'Choose where Syka goes and how you want to open it.', appFolder: 'Install folder', dataFolder: 'Your projects and data',
     dataHint: 'Your videos, library and tools live there. You can change it later.', change: 'Change…', desktop: 'Desktop shortcut',
     startMenu: 'Start menu shortcut', autostart: 'Open Syka when Windows starts', autostartHint: 'It waits in the tray, with no windows.',
     installingTitle: 'Installing Syka Studio', doneTitle: 'Syka Studio is ready', doneLead: 'You can start now. Your assistants connect by themselves.',
-    openNow: 'Open Syka now', customize: 'Customize', back: 'Back', install: 'Install', finish: 'Finish', next: 'Next', space: (need, free) => `Needs ${need}. Free: ${free}.`,
-    steps: ['Copying Syka Studio', 'Preparing FFmpeg', 'Preparing yt-dlp', "Preparing Syka's listening", 'Creating shortcuts'], quick: 'It installs for your user, without administrator rights.' },
+    openNow: 'Open Syka now', installsIn: 'Installs in', changeWhere: 'Change', back: 'Back', install: 'Install', finish: 'Finish', next: 'Next', space: (need, free) => `Needs ${need}. Free: ${free}.`,
+    steps: ['Copying Syka Studio', 'Preparing FFmpeg', 'Preparing yt-dlp', "Preparing Syka's listening", 'Creating shortcuts'], quick: 'No administrator rights needed.' },
   pt: { hello: 'Olá! Vamos instalar o Syka Studio', intro: 'Eu sou o Syka. Deixo tudo pronto para editar vídeos com seus assistentes de IA.',
     optionsTitle: 'Onde e como', optionsLead: 'Escolha onde o Syka fica e como você quer abri-lo.', appFolder: 'Pasta de instalação', dataFolder: 'Seus projetos e dados',
     dataHint: 'Seus vídeos, biblioteca e ferramentas ficam ali. Dá para mudar depois.', change: 'Alterar…', desktop: 'Atalho na área de trabalho',
     startMenu: 'Atalho no menu Iniciar', autostart: 'Abrir o Syka ao iniciar o Windows', autostartHint: 'Fica na bandeja, sem janelas.',
     installingTitle: 'Instalando o Syka Studio', doneTitle: 'O Syka Studio está pronto', doneLead: 'Já dá para começar. Seus assistentes se conectam sozinhos.',
-    openNow: 'Abrir o Syka agora', customize: 'Personalizar', back: 'Voltar', install: 'Instalar', finish: 'Concluir', next: 'Próximo', space: (need, free) => `Precisa de ${need}. Livre: ${free}.`,
-    steps: ['Copiando o Syka Studio', 'Preparando o FFmpeg', 'Preparando o yt-dlp', 'Preparando a escuta do Syka', 'Criando atalhos'], quick: 'Instala para o seu usuário, sem pedir permissões de administrador.' },
+    openNow: 'Abrir o Syka agora', installsIn: 'Instala em', changeWhere: 'Alterar', back: 'Voltar', install: 'Instalar', finish: 'Concluir', next: 'Próximo', space: (need, free) => `Precisa de ${need}. Livre: ${free}.`,
+    steps: ['Copiando o Syka Studio', 'Preparando o FFmpeg', 'Preparando o yt-dlp', 'Preparando a escuta do Syka', 'Criando atalhos'], quick: 'Não pede permissões de administrador.' },
 };
 const host = window.sykaInstaller ?? {
   // A browser preview: the installer host is not there, so folders and progress are simulated.
@@ -181,7 +185,7 @@ function render() {
   document.querySelectorAll('.screen').forEach(node => node.classList.toggle('on', node.dataset.screen === state.screen));
   document.querySelectorAll('.dots i').forEach((dot, i) => { dot.className = i === index ? 'on' : i < index ? 'done' : ''; });
   if (state.info) $('#space').textContent = t().space(state.info.need, state.info.free);
-  $('#customize').hidden = state.screen !== 'hello';
+  $('#where-path').textContent = $('#app-folder').textContent;
   $('#back').hidden = state.screen !== 'options';
   $('#next').hidden = state.screen === 'installing';
   $('#next').textContent = state.screen === 'done' ? t().finish : t().install;
@@ -206,7 +210,7 @@ async function install() {
   go('done');
 }
 $('#next').onclick = () => state.screen === 'done' ? host.finish(state.options).then(() => host.close()) : void install();
-$('#customize').onclick = () => go('options');
+$('#change-where').onclick = () => go('options');
 $('#back').onclick = () => go('hello');
 $('#close').onclick = () => host.close();
 for (const node of document.querySelectorAll('[data-lang]')) node.onclick = () => { state.lang = node.dataset.lang; render(); typeHello(); };

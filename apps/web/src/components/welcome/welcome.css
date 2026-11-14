@@ -35,15 +35,14 @@
 .syka-welcome-title h2 { margin: 0; font-size: 18px; font-weight: 600; }
 .syka-welcome-title p { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); line-height: 1.5; }
 .syka-welcome-group { margin: 16px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
-.syka-welcome-tool { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.syka-welcome-tool { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .syka-welcome-tool strong { display: block; font-size: 13px; font-weight: 600; }
 .syka-welcome-tool small { display: block; font-size: 12px; color: var(--muted-foreground); overflow-wrap: anywhere; }
-.syka-welcome-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--foreground) 6%, transparent); border: 1px solid var(--border); }
-.syka-welcome-icon svg { width: 20px; height: 20px; color: var(--foreground); }
-.syka-welcome-status { display: inline-flex; align-items: center; gap: 4px; }
-.syka-welcome-tick { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 85%, white 0%); color: var(--primary-foreground); }
-.syka-welcome-tick svg { width: 22px; height: 22px; display: block; }
-.syka-welcome-tick svg path { fill: currentColor; }
+.syka-welcome-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--foreground) 6%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent); color: var(--foreground); }
+.syka-welcome-icon svg { width: 22px; height: 22px; display: block; }
+.syka-welcome-status { display: inline-flex; align-items: center; gap: 5px; }
+.syka-welcome-tick { display: block; color: hsl(145 63% 49%); }
+.syka-welcome-tick svg { width: 18px; height: 18px; display: block; fill: currentColor; }
 .syka-welcome-status { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
 .syka-welcome-status[data-ready="true"] { color: var(--foreground); }
 .syka-welcome-error { margin: 10px 0 0; font-size: 12px; color: var(--destructive); }

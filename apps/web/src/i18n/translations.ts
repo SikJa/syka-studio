@@ -11,6 +11,12 @@ export const sourceTranslations: readonly (readonly [string, string, string])[] 
 ];
 export const supplementalTranslations: readonly (readonly [string, string, string])[] = [
   ['Mostrar en el Explorador', 'Show in Explorer', 'Mostrar no Explorador'],
+  ["Instalada","Installed","Instalada"],
+  ["Se instala con Syka","Installed with Syka","Instalada com o Syka"],
+  ["Tus herramientas","Your tools","Suas ferramentas"],
+  ["Ya estaba en tu computadora: Syka usa ese.","It was already on your computer: Syka uses that one.","Já estava no seu computador: o Syka usa esse."],
+  ["Para efectos de fondo y algunas skills. No lo encontramos en tu computadora.","For background effects and some skills. We did not find it on your computer.","Para efeitos de fundo e algumas skills. Não o encontramos no seu computador."],
+  ["Las que vienen con Syka se instalan solas; si falta alguna, se instala ahora y ves el avance acá. Las opcionales las sumás cuando quieras, también después desde Configuración › Herramientas.","The ones included with Syka install by themselves; if one is missing, it installs now and you see the progress here. Add the optional ones whenever you want, also later in Settings › Tools.","As incluídas no Syka se instalam sozinhas; se faltar alguma, ela é instalada agora e você vê o progresso aqui. As opcionais você adiciona quando quiser, também depois em Configurações › Ferramentas."],
   ["Lista","Ready","Pronta"],
   ["Se prepara al instalar Syka","Prepared when Syka is installed","Preparada ao instalar o Syka"],
   ["Pendiente","Pending","Pendente"],

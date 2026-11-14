@@ -16,13 +16,15 @@ import { SykaOrganicMascot } from '@/mirel-chat/features/agents/syka-organic-mas
 import { SykaBrandOrb } from '@/components/ui/syka-brand-orb';
 import type { MascotActivity } from '@/lib/syka-mascot';
 import { closeWelcome, requestWelcome, shouldOpenWelcome, welcomeOpen, WELCOME_KEY } from './welcome-state';
-import ffmpegIcon from '@/assets/icons/film-video-export.svg?raw';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { RiCheckLine, RiFilmLine, RiEyeLine, RiVoiceprintLine } from '@remixicon/react';
 import youtubeIcon from '@/assets/icons/tool.youtube.svg?raw';
-import listenIcon from '@/assets/icons/audio.svg?raw';
-import visionIcon from '@/assets/icons/eye-on.svg?raw';
-import captionsIcon from '@/assets/icons/captions.svg?raw';
+import nvidiaIcon from '@/assets/icons/tool.nvidia.svg?raw';
 import pythonIcon from '@/assets/icons/tool.python.svg?raw';
-import checkIcon from '@/assets/icons/confirm-check.svg?raw';
+
+// Remix Icon (Apache 2.0, already in the app) for the tools without a brand mark; brand logos where there is one.
+const icon = (component: typeof RiFilmLine) => renderToStaticMarkup(createElement(component, { size: 22 }));
+const ffmpegIcon = icon(RiFilmLine), listenIcon = icon(RiVoiceprintLine), visionIcon = icon(RiEyeLine), checkIcon = icon(RiCheckLine);
 import './welcome.css';
 
 /** A trusted bundled SVG, drawn as markup (the provider logos are raw SVG text too). */
@@ -93,8 +95,8 @@ function Tools() {
   const preparing = (id: string) => deps()?.setup.phase === 'installing' && deps()?.setup.tool === id;
   const fixedState = (id: string, names: string[]) => {
     if (preparing(id)) return { ready: false, text: deps()?.setup.percent !== undefined ? `${t('Preparando…')} ${deps()!.setup.percent} %` : t('Preparando…') };
-    if (names.every(name => tool(name)?.path)) return { ready: true, text: t('Lista') };
-    return { ready: false, text: deps()?.packaged === false ? t('Se prepara al instalar Syka') : t('Pendiente') };
+    if (names.every(name => tool(name)?.path)) return { ready: true, text: t('Instalada') };
+    return { ready: false, text: deps()?.packaged === false ? t('Se instala con Syka') : t('Instalando…') };
   };
   const python = () => tool('python');
   const installPython = async () => {
@@ -105,7 +107,7 @@ function Tools() {
   const parakeetState = () => {
     const status = parakeet();
     if (!status) return { ready: false, text: t('Comprobando…') };
-    if (status.installed) return { ready: true, text: t('Lista') };
+    if (status.installed) return { ready: true, text: t('Instalada') };
     if (status.download && status.download.phase !== 'done') return { ready: false, text: status.download.totalBytes ? `${t('Descargando…')} ${Math.floor(status.download.receivedBytes * 100 / status.download.totalBytes)} %` : t('Descargando…') };
     return null;
   };
@@ -120,13 +122,13 @@ function Tools() {
         const state = () => fixedState(item.id, item.names);
         return <ToolRow icon={item.icon} title={item.title} what={item.what} ready={state().ready} status={state().text} />;
       }}</For>
-      <ToolRow icon={listenIcon} title={t('Escucha de Syka')} what={t('Elige sonidos por oído y critica la mezcla de cada video.')} ready status={t('Incluida')} />
-      <ToolRow icon={visionIcon} title={t('Visión')} what={t('Mira capturas del video para revisarlo antes de entregar.')} ready status={t('Incluida')} />
+      <ToolRow icon={listenIcon} title={t('Escucha de Syka')} what={t('Elige sonidos por oído y critica la mezcla de cada video.')} ready status={t('Instalada')} />
+      <ToolRow icon={visionIcon} title={t('Visión')} what={t('Mira capturas del video para revisarlo antes de entregar.')} ready status={t('Instalada')} />
 
       <p class="syka-welcome-group">{t('Opcionales')}</p>
-      <ToolRow icon={captionsIcon} title="Parakeet" what={`${t('Subtítulos sin internet, en tu computadora.')} · 600 MB`} ready={parakeetState()?.ready ?? false} status={parakeetState()?.text ?? ''}
+      <ToolRow icon={nvidiaIcon} title="Parakeet" what={`${t('Subtítulos sin internet, en tu computadora.')} · 600 MB`} ready={parakeetState()?.ready ?? false} status={parakeetState()?.text ?? ''}
         action={parakeetState() ? undefined : <button type="button" class="syka-welcome-button" disabled={!window.desktop} onClick={() => void mainBridge.call(MAIN_CHANNELS.SYKA_PARAKEET, { action: 'download' }).then(value => setParakeet(value as Parakeet))}>{t('Descargar')}</button>} />
-      <ToolRow icon={pythonIcon} title="Python" what={python()?.path ? t('Ya lo tenés en esta computadora.') : t('Para efectos de fondo y algunas skills.')} ready={!!python()?.path} status={t('Detectado')}
+      <ToolRow icon={pythonIcon} title="Python" what={python()?.path ? t('Ya estaba en tu computadora: Syka usa ese.') : t('Para efectos de fondo y algunas skills. No lo encontramos en tu computadora.')} ready={!!python()?.path} status={t('Instalada')}
         action={python()?.path ? undefined : <button type="button" class="syka-welcome-button" disabled={busy() === 'python' || !window.desktop} onClick={() => void installPython()}>{busy() === 'python' ? t('Instalando…') : t('Instalar')}</button>} />
       <Show when={deps()?.setup.phase === 'error'}><p class="syka-welcome-error" role="alert">{deps()!.setup.message}</p></Show>
       <Show when={parakeet()?.download?.totalBytes}><span class="sr-only">{megabytes(parakeet()!.download!.totalBytes!)}</span></Show>
@@ -184,7 +186,7 @@ export function SykaWelcome() {
 
             <Show when={step() === 1}>
               <section class="syka-welcome-section">
-                <div class="syka-welcome-title"><div><h2>{t('Preparando tus herramientas')}</h2><p>{t('Las que vienen con Syka se preparan solas. Las opcionales las podés sumar ahora o después desde Configuración › Herramientas.')}</p></div></div>
+                <div class="syka-welcome-title"><div><h2>{t('Tus herramientas')}</h2><p>{t('Las que vienen con Syka se instalan solas; si falta alguna, se instala ahora y ves el avance acá. Las opcionales las sumás cuando quieras, también después desde Configuración › Herramientas.')}</p></div></div>
                 <Tools />
               </section>
             </Show>
@@ -205,7 +207,7 @@ export function SykaWelcome() {
             <footer class="syka-welcome-foot">
               <Show when={step() > 0}><button type="button" class="syka-welcome-button" onClick={() => setStep(step() - 1)}>{t('Atrás')}</button></Show>
               <button type="button" class="syka-welcome-button syka-welcome-primary" onClick={() => step() < 2 ? setStep(step() + 1) : closeWelcome()}>
-                {step() === 0 ? t('Empezar') : step() === 1 ? t('Continuar') : t('Empezar a editar')}
+                {step() === 2 ? t('Empezar a editar') : t('Continuar')}
               </button>
             </footer>
           </div>
