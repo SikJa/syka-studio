@@ -17,12 +17,19 @@ Leé sólo la fase necesaria. Las dependencias del índice son condicionales, nu
 
 ### De dónde sale la música y el sonido
 
-Elegí por cómo queda, no por de dónde viene. Las fuentes de Syka son opciones:
-**Mixkit** con `syka_mixkit` (`action:search` por género y ánimo,
-`action:download` del elegido, que deja la licencia registrada en el proyecto)
-da música real con licencia clara para redes, YouTube y publicidad online; la
-biblioteca (`syka_resources`) tiene efectos medidos; `syka_launch_audio` y
-`syka_music_create` los fabrican acá. También podés hacer el sonido vos (por
+Elegí por cómo queda, no por de dónde viene. **Música, en este orden:** la pista
+que dio el usuario; si no hay, **componela para este video** con
+`syka_music_create` y `moments`: leé los momentos de la composición (gancho,
+revelación, remate, tarjeta final) y pasalos en segundos como `drop`, `build`,
+`hit`, `break` y `end`. El beat entra en el drop, los acentos caen en los hits
+y el acorde suena hasta el final desde el end: música escrita sobre el corte, no
+una base tirada abajo. Si cambian los tiempos de la animación, volvé a
+componerla con los momentos nuevos. **Efectos:** para sonidos reales (impactos,
+barridos, clics, materiales) probá primero `syka_openverse` (`action:find`,
+`kind:sfx`, la descripción en inglés), que los escucha y guarda los mejores con
+su licencia; la biblioteca (`syka_resources`) y `syka_launch_audio` completan.
+**Mixkit** (`syka_mixkit`) queda como fuente de reserva: usala solo si hace
+falta una grabación real que la composición no da y el usuario no aportó. También podés hacer el sonido vos (por
 ejemplo con ffmpeg o con código) o usar otra fuente que el usuario permita, si el
 resultado es mejor: traelo al proyecto y anotá su origen y licencia. Ninguna de
 estas fuentes es obligatoria ni es una canción fija o un sonido universal. Compará opciones por carácter, desarrollo y cierre; conservá
@@ -52,8 +59,8 @@ Leé `musicDecision`: si faltan candidatos adecuados o solo quedan familias
 recientes, ampliá la búsqueda a la fuente preferida cuando el destino lo permita;
 no recicles una base como salida silenciosa. Cuando el brief pida o admita
 una composición sintetizada, usá **`syka_music_create`**: estilo editorial,
-ambient, pulse, lofi, cinematic o bright; duración exacta de 4–60 segundos;
-BPM opcional. Produce un WAV y stems con armonía, motivo y arreglo nuevos,
+ambient, lofi, cinematic o bright; duración exacta de 4–60 segundos;
+BPM opcional; `moments` para escribirla sobre los momentos del video. Produce un WAV y stems con armonía, motivo y arreglo nuevos,
 registra su familia/elección y termina el worker al acabar. El agente todavía
 debe escucharlo en contexto e insertar pistas nativas; no suma mix y stems.
 La semilla hace reproducible la composición, no demuestra variedad por sí sola.
@@ -96,7 +103,7 @@ ajustar duración/cierre y preservar sus créditos. Estos recibos no certifican 
 - Buscá recursos del proyecto y `syka_resources` con `action:list`, `kind:sounds`, `query` en español o inglés y, si sirve, `audioType:sfx`, `music` o `stem`. `audioCategories` devuelve las familias con cantidades; `audioFamily:pop`, `whoosh`, `click`, etc. limita las variantes al gesto buscado. La biblioteca incluida tiene Kenney CC0, Cuelume MIT, efectos originales y bases/capas Syka MIT; las carpetas personales siguen siendo opcionales. Evaluá candidatos por su función y escuchalos en Biblioteca, no elijas el primer nombre por defecto.
 - Para demos de apps, botones, menús, escritura y resultados, leé [references/cuelume.md](references/cuelume.md): 14 cues × 4 materiales × 3 arreglos de intensidad, ya renderizados como WAV locales. Buscá `query:Cuelume` o `query:"Cuelume press"`, elegí por evento/material, importá con `copy:true` y colocá `<audio>` nativo. No uses `bind()`/`play()` en HTML para sonorizar un video: esos eventos de interfaz no se conservan en seek/export. No reemplaces los sonidos de la aplicación por los del video.
 - Para foley, impactos o una mezcla exigente, leé [references/sound-layer.md](references/sound-layer.md). Elegí por material y función, usando `brightness`/`attack` y `soundProfile` cuando existan. Conservá una familia sonora coherente y variá repeticiones. No conviertas una preferencia por grabaciones en una prohibición universal de síntesis.
-- Si el brief pide o admite música sintetizada original, usá `syka_music_create`: registra automáticamente la composición y consulta historial. Conservá la preferencia de Mixkit para piezas online y los medios aprobados; no confundas ausencia en el catálogo local con ausencia de música autorizada. Para trabajo avanzado por CLI, obtené **ambos** `scripts/audio-studio.mjs` y `scripts/music-composition.mjs` mediante `syka_skills read`, guardalos juntos en el proyecto y ejecutá con Node. No necesita Python, modelos, red ni paquetes npm. Produce WAV estéreo a 48 kHz, metadata, variantes reproducibles y capas separadas opcionales. El CLI aislado no conoce el historial entre proyectos: ese control lo aplica la herramienta nativa.
+- Para la música de un video usá `syka_music_create` con `moments`: registra automáticamente la composición y consulta historial. Conservá los medios aprobados; no confundas ausencia en el catálogo local con ausencia de música autorizada. Para trabajo avanzado por CLI, obtené **ambos** `scripts/audio-studio.mjs` y `scripts/music-composition.mjs` mediante `syka_skills read`, guardalos juntos en el proyecto y ejecutá con Node. No necesita Python, modelos, red ni paquetes npm. Produce WAV estéreo a 48 kHz, metadata, variantes reproducibles y capas separadas opcionales. El CLI aislado no conoce el historial entre proyectos: ese control lo aplica la herramienta nativa.
 - El generador previo `scripts/synthesize.py` sigue disponible como alternativa Python estándar para cues y bases sencillas; no es el camino principal para una música más desarrollada.
 
 Descubrí la carpeta con `syka_skills list` y leé sólo el soporte necesario con `path` y `file` relativo. `syka_read_reference` lee documentación del motor, no estos scripts. Los scripts rechazan sobrescrituras; elegí otra salida para una variación.
