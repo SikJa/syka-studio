@@ -1,0 +1,229 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. -->
+<!-- Syka Studio's installer: the page the installer shows in WebView2. Open it in a browser to preview it; with
+     ?demo=1 the install runs as a simulation. The installer host answers window.sykaInstaller calls. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar Syka Studio</title>
+<style>
+:root {
+  --bg: hsl(0 0% 7%); --panel: hsl(0 0% 9%); --line: hsl(0 0% 100% / .07); --ink: hsl(0 0% 95%); --quiet: hsl(0 0% 95% / .62);
+  --accent: #008cff; --accent-ink: #fff;
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; user-select: none; }
+.shell { display: flex; flex-direction: column; height: 100%; }
+.titlebar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); -webkit-app-region: drag; }
+.titlebar img { width: 20px; height: 20px; }
+.titlebar strong { font-size: 13px; font-weight: 600; }
+.titlebar .version { font-size: 12px; color: var(--quiet); }
+.dots { display: flex; gap: 6px; margin: 0 auto; }
+.dots i { width: 6px; height: 6px; border-radius: 999px; background: hsl(0 0% 100% / .18); transition: width 220ms cubic-bezier(.22,1,.36,1), background-color 220ms; }
+.dots i.on { width: 22px; background: var(--accent); }
+.dots i.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.close { -webkit-app-region: no-drag; width: 36px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--quiet); font-size: 16px; cursor: pointer; }
+.close:hover { background: hsl(0 0% 100% / .07); color: var(--ink); }
+main { flex: 1; position: relative; overflow: hidden; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 22px 36px 12px; overflow-y: auto; opacity: 0; transform: translateX(16px); pointer-events: none; transition: opacity 260ms ease, transform 320ms cubic-bezier(.22,1,.36,1); }
+.screen.on { opacity: 1; transform: none; pointer-events: auto; }
+.center { align-items: center; text-align: center; justify-content: center; padding-bottom: 20px; }
+.mascot { width: 168px; height: 168px; }
+.mascot.small { width: 120px; height: 120px; }
+.bubble { position: relative; margin-top: 10px; padding: 12px 18px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); max-width: 460px; }
+.bubble::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; translate: -50% 0; rotate: 45deg; background: inherit; border-left: inherit; border-top: inherit; }
+h1 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+p.lead { margin: 4px 0 0; font-size: 13.5px; color: var(--quiet); line-height: 1.5; }
+.caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: blink 1s steps(1) infinite; }
+.languages { display: flex; gap: 6px; margin-top: 16px; }
+.languages button { border: 1px solid var(--line); background: none; color: var(--quiet); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.languages button[aria-pressed="true"] { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.field { margin-top: 10px; }
+.field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+.path { display: flex; gap: 8px; }
+.path span { flex: 1; min-width: 0; padding: 7px 12px; border-radius: 10px; background: hsl(0 0% 100% / .04); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint { margin-top: 4px; font-size: 11.5px; color: var(--quiet); }
+.options { margin-top: 12px; border-top: 1px solid var(--line); }
+.option { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.option div { flex: 1; }
+.option small { display: block; color: var(--quiet); font-size: 12px; margin-top: 1px; }
+.switch { position: relative; width: 34px; height: 20px; flex: none; border-radius: 999px; background: hsl(0 0% 100% / .14); transition: background-color 180ms; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 200ms cubic-bezier(.22,1,.36,1); }
+.option[aria-checked="true"] .switch { background: var(--accent); }
+.option[aria-checked="true"] .switch::after { transform: translateX(14px); }
+.progress { width: min(440px, 100%); height: 6px; margin-top: 22px; border-radius: 99px; background: hsl(0 0% 100% / .08); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 300ms ease; }
+.steps { margin: 16px 0 0; padding: 0; list-style: none; text-align: left; width: min(440px, 100%); font-size: 13px; }
+.steps li { display: flex; align-items: center; gap: 10px; padding: 5px 0; color: var(--quiet); }
+.steps li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid hsl(0 0% 100% / .25); flex: none; }
+.steps li.doing { color: var(--ink); }
+.steps li.doing::before { border-color: var(--accent); border-right-color: transparent; animation: spin 800ms linear infinite; }
+.steps li.done { color: var(--ink); }
+.steps li.done::before { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.9' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; }
+footer { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
+footer .grow { flex: 1; font-size: 12px; color: var(--quiet); }
+button.btn { border: 1px solid var(--line); background: hsl(0 0% 100% / .03); color: var(--ink); border-radius: 10px; padding: 8px 16px; font: inherit; font-size: 13px; cursor: pointer; transition: background-color 150ms; }
+button.btn:hover { background: hsl(0 0% 100% / .08); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, white); }
+button.link { border: 0; background: none; color: var(--quiet); font: inherit; font-size: 13px; cursor: pointer; padding: 8px; }
+button.link:hover { color: var(--ink); }
+.open-now { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 13px; cursor: pointer; }
+[hidden] { display: none !important; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .screen { transition: none; } .caret { animation: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="titlebar">
+    <img src="../../syka-assets/icon.svg" alt="">
+    <strong>Syka Studio</strong><span class="version" id="version">0.213</span>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button class="close" id="close" aria-label="Cerrar">✕</button>
+  </div>
+  <main>
+    <section class="screen center on" data-screen="hello">
+      <div class="mascot" id="mascot-hello"></div>
+      <div class="bubble"><h1 id="hello"></h1><p class="lead" data-t="intro"></p></div>
+      <div class="languages" role="group" aria-label="Idioma">
+        <button data-lang="es" aria-pressed="true">Español</button><button data-lang="en">English</button><button data-lang="pt">Português</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="options">
+      <h2 data-t="optionsTitle"></h2>
+      <p class="lead" data-t="optionsLead"></p>
+      <div class="field"><label data-t="appFolder"></label><div class="path"><span id="app-folder">C:\Users\Sika\AppData\Local\Programs\Syka Studio</span><button class="btn" data-pick="app" data-t="change"></button></div><div class="hint" id="space"></div></div>
+      <div class="field"><label data-t="dataFolder"></label><div class="path"><span id="data-folder">C:\Users\Sika\Documents\Syka Studio</span><button class="btn" data-pick="data" data-t="change"></button></div><div class="hint" data-t="dataHint"></div></div>
+      <div class="options">
+        <div class="option" role="switch" aria-checked="true" tabindex="0" data-option="desktop"><div><span data-t="desktop"></span></div><span class="switch"></span></div>
+        <div class="option" role="switch" aria-checked="true" tabindex="0" data-option="startMenu"><div><span data-t="startMenu"></span></div><span class="switch"></span></div>
+        <div class="option" role="switch" aria-checked="false" tabindex="0" data-option="autostart"><div><span data-t="autostart"></span> <small data-t="autostartHint" style="display:inline"></small></div><span class="switch"></span></div>
+      </div>
+    </section>
+
+    <section class="screen center" data-screen="installing">
+      <div class="mascot small" id="mascot-work"></div>
+      <h2 data-t="installingTitle"></h2>
+      <div class="progress"><i id="bar"></i></div>
+      <ul class="steps" id="steps"></ul>
+    </section>
+
+    <section class="screen center" data-screen="done">
+      <div class="mascot" id="mascot-done"></div>
+      <h1 data-t="doneTitle"></h1>
+      <p class="lead" data-t="doneLead"></p>
+      <div class="open-now option" role="switch" aria-checked="true" tabindex="0" data-option="openNow"><span class="switch"></span><span data-t="openNow"></span></div>
+    </section>
+  </main>
+  <footer>
+    <span class="grow" id="foot-note"></span>
+    <button class="link" id="customize" data-t="customize"></button>
+    <button class="btn" id="back" data-t="back" hidden></button>
+    <button class="btn primary" id="next"></button>
+  </footer>
+</div>
+<script src="mascot.js"></script>
+<script>
+const TEXT = {
+  es: { hello: '¡Hola! Vamos a instalar Syka Studio', intro: 'Soy Syka. Te dejo todo listo para editar videos con tus asistentes de IA.',
+    optionsTitle: 'Dónde y cómo', optionsLead: 'Elegí dónde va Syka y cómo querés abrirla.', appFolder: 'Carpeta de instalación', dataFolder: 'Tus proyectos y datos',
+    dataHint: 'Ahí quedan tus videos, tu biblioteca y las herramientas. Podés cambiarla después.', change: 'Cambiar…', desktop: 'Acceso directo en el escritorio',
+    startMenu: 'Acceso en el menú Inicio', autostart: 'Abrir Syka al iniciar Windows', autostartHint: 'Queda lista en la bandeja, sin ventanas.',
+    installingTitle: 'Instalando Syka Studio', doneTitle: 'Syka Studio está listo', doneLead: 'Ya podés empezar. Tus asistentes se conectan solos.',
+    openNow: 'Abrir Syka ahora', customize: 'Personalizar', back: 'Atrás', install: 'Instalar', finish: 'Terminar', next: 'Siguiente', space: (need, free) => `Necesita ${need}. Libre: ${free}.`,
+    steps: ['Copiando Syka Studio', 'Preparando FFmpeg', 'Preparando yt-dlp', 'Preparando la escucha de Syka', 'Creando accesos directos'], quick: 'Se instala en tu usuario, sin pedir permisos de administrador.' },
+  en: { hello: "Hi! Let's install Syka Studio", intro: "I'm Syka. I'll get everything ready to edit videos with your AI assistants.",
+    optionsTitle: 'Where and how', optionsLead: 'Choose where Syka goes and how you want to open it.', appFolder: 'Install folder', dataFolder: 'Your projects and data',
+    dataHint: 'Your videos, library and tools live there. You can change it later.', change: 'Change…', desktop: 'Desktop shortcut',
+    startMenu: 'Start menu shortcut', autostart: 'Open Syka when Windows starts', autostartHint: 'It waits in the tray, with no windows.',
+    installingTitle: 'Installing Syka Studio', doneTitle: 'Syka Studio is ready', doneLead: 'You can start now. Your assistants connect by themselves.',
+    openNow: 'Open Syka now', customize: 'Customize', back: 'Back', install: 'Install', finish: 'Finish', next: 'Next', space: (need, free) => `Needs ${need}. Free: ${free}.`,
+    steps: ['Copying Syka Studio', 'Preparing FFmpeg', 'Preparing yt-dlp', "Preparing Syka's listening", 'Creating shortcuts'], quick: 'It installs for your user, without administrator rights.' },
+  pt: { hello: 'Olá! Vamos instalar o Syka Studio', intro: 'Eu sou o Syka. Deixo tudo pronto para editar vídeos com seus assistentes de IA.',
+    optionsTitle: 'Onde e como', optionsLead: 'Escolha onde o Syka fica e como você quer abri-lo.', appFolder: 'Pasta de instalação', dataFolder: 'Seus projetos e dados',
+    dataHint: 'Seus vídeos, biblioteca e ferramentas ficam ali. Dá para mudar depois.', change: 'Alterar…', desktop: 'Atalho na área de trabalho',
+    startMenu: 'Atalho no menu Iniciar', autostart: 'Abrir o Syka ao iniciar o Windows', autostartHint: 'Fica na bandeja, sem janelas.',
+    installingTitle: 'Instalando o Syka Studio', doneTitle: 'O Syka Studio está pronto', doneLead: 'Já dá para começar. Seus assistentes se conectam sozinhos.',
+    openNow: 'Abrir o Syka agora', customize: 'Personalizar', back: 'Voltar', install: 'Instalar', finish: 'Concluir', next: 'Próximo', space: (need, free) => `Precisa de ${need}. Livre: ${free}.`,
+    steps: ['Copiando o Syka Studio', 'Preparando o FFmpeg', 'Preparando o yt-dlp', 'Preparando a escuta do Syka', 'Criando atalhos'], quick: 'Instala para o seu usuário, sem pedir permissões de administrador.' },
+};
+const host = window.sykaInstaller ?? {
+  // A browser preview: the installer host is not there, so folders and progress are simulated.
+  info: async () => ({ version: '0.213', need: '1,2 GB', free: '412 GB', language: (navigator.language || 'es').slice(0, 2) }),
+  pick: async () => null,
+  install: async (_options, onProgress) => { for (let i = 0; i <= 100; i += 2) { await new Promise(r => setTimeout(r, 70)); onProgress(i); } },
+  finish: async () => {}, close: () => {},
+};
+const SCREENS = ['hello', 'options', 'installing', 'done'];
+const state = { screen: 'hello', lang: 'es', options: { desktop: true, startMenu: true, autostart: false, openNow: true }, info: null };
+const $ = s => document.querySelector(s);
+const t = () => TEXT[state.lang] ?? TEXT.es;
+
+function typeHello() {
+  const node = $('#hello'), text = t().hello;
+  clearInterval(typeHello.timer);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { node.textContent = text; return; }
+  let i = 0; node.innerHTML = '<span class="caret"></span>';
+  typeHello.timer = setInterval(() => { i++; node.innerHTML = text.slice(0, i).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '<span class="caret"></span>'; if (i >= text.length) clearInterval(typeHello.timer); }, 34);
+}
+function render() {
+  document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : state.lang;
+  for (const node of document.querySelectorAll('[data-t]')) { const value = t()[node.dataset.t]; if (typeof value === 'string') node.textContent = value; }
+  for (const node of document.querySelectorAll('[data-lang]')) node.setAttribute('aria-pressed', String(node.dataset.lang === state.lang));
+  for (const node of document.querySelectorAll('[data-option]')) node.setAttribute('aria-checked', String(state.options[node.dataset.option]));
+  const index = SCREENS.indexOf(state.screen);
+  document.querySelectorAll('.screen').forEach(node => node.classList.toggle('on', node.dataset.screen === state.screen));
+  document.querySelectorAll('.dots i').forEach((dot, i) => { dot.className = i === index ? 'on' : i < index ? 'done' : ''; });
+  if (state.info) $('#space').textContent = t().space(state.info.need, state.info.free);
+  $('#customize').hidden = state.screen !== 'hello';
+  $('#back').hidden = state.screen !== 'options';
+  $('#next').hidden = state.screen === 'installing';
+  $('#next').textContent = state.screen === 'done' ? t().finish : t().install;
+  $('#foot-note').textContent = state.screen === 'hello' ? t().quick : '';
+  $('#steps').innerHTML = t().steps.map((step, i) => `<li data-i="${i}">${step}</li>`).join('');
+  if (state.screen === 'installing') paintProgress(render.percent ?? 0);
+}
+function paintProgress(percent) {
+  render.percent = percent;
+  $('#bar').style.width = `${percent}%`;
+  const steps = document.querySelectorAll('#steps li'), each = 100 / steps.length;
+  steps.forEach((step, i) => { step.className = percent >= (i + 1) * each ? 'done' : percent >= i * each ? 'doing' : ''; });
+}
+function go(screen) {
+  state.screen = screen; render();
+  if (screen === 'installing') window.sykaMascot?.($('#mascot-work'), 'thinking', 120);
+  if (screen === 'done') window.sykaMascot?.($('#mascot-done'), 'ready', 168);
+}
+async function install() {
+  go('installing');
+  await host.install({ ...state.options, appFolder: $('#app-folder').textContent, dataFolder: $('#data-folder').textContent, language: state.lang }, paintProgress);
+  go('done');
+}
+$('#next').onclick = () => state.screen === 'done' ? host.finish(state.options).then(() => host.close()) : void install();
+$('#customize').onclick = () => go('options');
+$('#back').onclick = () => go('hello');
+$('#close').onclick = () => host.close();
+for (const node of document.querySelectorAll('[data-lang]')) node.onclick = () => { state.lang = node.dataset.lang; render(); typeHello(); };
+for (const node of document.querySelectorAll('[data-option]')) {
+  const toggle = () => { state.options[node.dataset.option] = !state.options[node.dataset.option]; render(); };
+  node.onclick = toggle; node.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
+}
+for (const node of document.querySelectorAll('[data-pick]')) node.onclick = async () => { const path = await host.pick(node.dataset.pick); if (path) $(`#${node.dataset.pick}-folder`).textContent = path; };
+(async () => {
+  state.info = await host.info();
+  state.lang = TEXT[state.info.language] ? state.info.language : 'es';
+  $('#version').textContent = state.info.version;
+  render(); typeHello();
+  window.sykaMascot?.($('#mascot-hello'), 'ready', 168);
+  const jump = new URLSearchParams(location.search).get('screen');
+  if (jump === 'installing') { go('installing'); paintProgress(58); } else if (SCREENS.includes(jump)) go(jump);
+})();
+</script>
+</body>
+</html>
