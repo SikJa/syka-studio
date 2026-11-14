@@ -31,7 +31,7 @@ describe('progressive task guidance',()=>{
     expect(instructions).toContain('Only deliver planning when the user requested planning');
     expect(instructions).toContain('preview playback');
     expect(instructions).toContain('Export belongs to the user');
-    expect(instructions).toContain('syka_patch_source');
+    expect(instructions).toContain('your own file tools');
     expect(instructions).toContain('A small correction uses the source and existing decisions, not all phases');
     expect(instructions).toContain('Do not reread a full brief, recipe, production prompt or workflow');
     expect(instructions).toContain('Store a new inference as proposed, not as a user answer');

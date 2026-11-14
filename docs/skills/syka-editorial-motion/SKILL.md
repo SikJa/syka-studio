@@ -57,7 +57,7 @@ Son puntos de partida, no presets obligatorios. Cambiá composición, material y
 
 ### Capacidades y revisión
 
-La terminal nativa está disponible para crear componentes/scripts, instalar dependencias de proyecto, preparar SVG/imágenes, sintetizar audio local y medir exports. Las herramientas `syka_files`/`syka_skills` tienen rutas acotadas; ese límite del helper no significa que la terminal esté deshabilitada. Para modificar la composición existente preferí SourceTools con hash e historial.
+La terminal nativa está disponible para crear componentes/scripts, instalar dependencias de proyecto, preparar SVG/imágenes, sintetizar audio local y medir exports. Las herramientas `syka_files`/`syka_skills` tienen rutas acotadas; ese límite del helper no significa que la terminal esté deshabilitada. La composición existente se modifica con tus propias herramientas de archivos: el cambio entra al Deshacer compartido del editor.
 
 Probá seek hacia atrás y adelante al mismo instante, captura/export y el overlay sobre footage. Revisá recortes, costuras, colisiones y duración de lectura; un `check` exitoso no mide calidad de diseño. La pieza debe sostener la comparación con la referencia pedida, explicando lo que aún falta, sin declarar equivalencia artística automática.
 

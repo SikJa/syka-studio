@@ -327,10 +327,10 @@ describe("Codex app-server bridge without provider calls", () => {
     expect(start.developerInstructions).toContain('syka_task_guidance');
     expect(start.developerInstructions).not.toContain('03 Assets reutilizables/Transcripciones');
     expect(start.dynamicTools).toEqual(expect.arrayContaining([expect.objectContaining({name:'syka_task_guidance',deferLoading:false})]));
-    expect(start.developerInstructions).toContain('syka_patch_source');
+    expect(start.developerInstructions).toContain('every change enters the shared Undo');
     expect(start.developerInstructions).toContain('do not reread the full brief, recipe or workflow');
     expect(start.developerInstructions).not.toContain('Read the bundled syka-editing-basics workflow for general edits');
-    expect(start.dynamicTools).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'syka_patch_source' })]));
+    expect(start.dynamicTools).toEqual(expect.arrayContaining([expect.objectContaining({name:'syka_sources',tools:expect.arrayContaining([expect.objectContaining({ name: 'syka_patch_source', deferLoading:true })])})]));
     expect(start.dynamicTools).toEqual(expect.arrayContaining([expect.objectContaining({name:'syka_sources',tools:expect.arrayContaining([expect.objectContaining({ name: 'syka_read_transcript', deferLoading:true })])})]));
     expect(state.calls.some((call) => call.method === "thread/resume")).toBe(true);
     await expect(session.send("Make a reversible edit", "account-model", event => events.push(event), "high")).resolves.toEqual({ status: "completed" });

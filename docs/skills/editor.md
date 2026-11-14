@@ -22,8 +22,8 @@ For nontrivial work, maintain a short editing brief inside the project so change
 
 - All 19 editor MCP tools are exposed, including assets, open, export and diagnostics. Provider-dependent tools can still report unavailable capabilities.
 - Use assets list/import/folder/rename for the library; use the returned library path in JSX. Imported originals stay intact.
-- Use syka_files to list/read/create project components, scripts and workflows; use syka_skills to discover/read project, personal and bundled editor workflows. Relative skill paths resolve against the project.
-- Native shell/apply_patch are enabled for trusted local work, including multi-file changes and dependencies. Keep outputs in the configured project folders. Such changes are outside the single-file shared undo journal.
+- Read, list, create and edit project components, scripts and workflows with your own file tools and shell; use syka_skills to discover/read project, personal and bundled editor workflows. Relative skill paths resolve against the project.
+- Native shell/apply_patch are enabled for trusted local work, including multi-file changes and dependencies. Keep outputs in the configured project folders. An edit to a composition the editor already tracks enters its shared Undo as "Cambio externo" (consecutive saves of one file are one step); new files are outside it. syka_read_source/syka_patch_source remain for assistants without file tools.
 
 ## Compositing and control
 

@@ -15,9 +15,10 @@ import { harnessTraceFor, registerTraceTools } from './harness-telemetry';
 /**
  * Claude Code defers MCP tools behind its tool search; a deferred ask-user
  * tool is one the model forgets it has, so it stops consulting. These stay
- * loaded, as the core Codex keeps in deferTaskTools plus the skill reader.
+ * loaded, as the core Codex keeps in deferTaskTools. Reading and editing files is not here: the
+ * assistant does that with its own tools, and those edits enter the editor's shared Undo as well.
  */
-export const ALWAYS_LOADED = new Set(['syka_ask_user', 'syka_task_guidance', 'syka_read_source', 'syka_patch_source', 'syka_skills', 'syka_receta', 'syka_plan', 'syka_delivery']);
+export const ALWAYS_LOADED = new Set(['syka_ask_user', 'syka_task_guidance', 'syka_receta', 'syka_plan', 'syka_delivery']);
 
 /** Reads a tool's full description and parameters when a brief listing left them out. */
 export const TOOL_HELP_TOOL = {
