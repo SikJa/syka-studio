@@ -116,4 +116,10 @@ describe('local composition lifecycle',()=>{
     expect(result.state).toBe('needs_direction');
     expect(await readdir(join(root,'03 Assets reutilizables','Audio','Musica creada'))).toEqual([]);
   });
+  it('still composes music written to the video moments when every harmony family was used recently, and says so',async()=>{
+    const result=await createMusic(root,resolve('docs'),{style:'bright',duration:8,bpm:120,moments:[{t:1,kind:'drop'},{t:6,kind:'end'}]},HARMONIES.map((entry:{id:string})=>'syka-harmony:'+entry.id));
+    expect(result.state).toBe('created');
+    expect((result as {repeatedFamily?:boolean}).repeatedFamily).toBe(true);
+    expect((result as unknown as {composition:{gridStart:number}}).composition.gridStart).toBe(1);
+  },30000);
 });

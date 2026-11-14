@@ -28,6 +28,25 @@ describe('original audio synthesis',()=>{
     }
     expect(measure(result.samples).clippedSamples).toBe(0);
   });
+  it('writes music to the video moments: quiet before the drop, an accent on each hit, the chord ringing out from the end',()=>{
+    const rms=(samples:Float32Array[],from:number,to:number)=>{let sum=0,n=0;for(const c of samples)for(let i=Math.round(from*48000);i<Math.round(to*48000);i++){sum+=c[i]*c[i];n++;}return Math.sqrt(sum/n);};
+    const result=synthMusic({style:'bright',bpm:120,duration:12,seed:3,moments:[{t:2,kind:'drop'},{t:6,kind:'hit'},{t:7,kind:'build'},{t:9,kind:'end'}]});
+    expect(result.duration).toBe(12);
+    expect(result.composition.gridStart).toBe(2);
+    expect(rms(result.samples,.2,1.8)).toBeLessThan(rms(result.samples,2.2,3.8)*.7);
+    expect(rms(result.samples,6,6.15)).toBeGreaterThan(rms(result.samples,5.6,5.75));
+    expect(rms(result.stems.fx,8.4,9)).toBeGreaterThan(rms(result.stems.fx,7,7.5));
+    const drums=result.stems.drums;expect(rms(drums,10,11.5)).toBeLessThan(rms(drums,3,4.5)*.2);
+    expect(rms(result.samples,9.5,10.5)).toBeGreaterThan(0);
+    expect(measure(result.samples).clippedSamples).toBe(0);
+    for(let channel=0;channel<2;channel++)for(const index of [1000,150000,300000,500000]){
+      const reconstructed=Object.values(result.stems).reduce((sum:number,pair:any)=>sum+pair[channel][index],0);
+      expect(reconstructed).toBeCloseTo(result.samples[channel][index],6);
+    }
+    expect(()=>synthMusic({duration:8,moments:[{t:9,kind:'drop'}]})).toThrow();
+    expect(()=>synthMusic({duration:8,moments:[{t:1,kind:'swell'}]})).toThrow();
+    expect(()=>synthMusic({duration:8,loop:true,moments:[{t:1,kind:'drop'}]})).toThrow();
+  });
   it('refuses invalid duration/tempo and never overwrites an existing output',async()=>{
     expect(()=>synthEffect({kind:'pop',duration:NaN})).toThrow();
     expect(()=>synthMusic({bpm:0})).toThrow();
