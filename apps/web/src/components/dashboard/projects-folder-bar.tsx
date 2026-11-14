@@ -8,6 +8,7 @@ import { toast } from "somoto";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { revealPath } from "@/lib/shell";
+import { t } from "@/i18n";
 import { isDesktop, pickProjectsRoot, projectsRoot } from "@/projects";
 
 /**
@@ -16,14 +17,14 @@ import { isDesktop, pickProjectsRoot, projectsRoot } from "@/projects";
  * browser build (see @/projects).
  */
 export function DashboardProjectsFolderBar() {
-  const rootLabel = () => projectsRoot() ?? "No folder selected";
+  const rootLabel = () => projectsRoot() ?? t("Ninguna carpeta elegida");
   const hasRoot = () => !!projectsRoot();
 
   const handleChange = async () => {
     try {
       await pickProjectsRoot();
     } catch (e) {
-      toast.error("Failed to choose projects folder", { description: (e as Error).message });
+      toast.error(t("No se pudo elegir la carpeta de proyectos"), { description: (e as Error).message });
     }
   };
 
@@ -34,7 +35,7 @@ export function DashboardProjectsFolderBar() {
     try {
       await revealPath(root);
     } catch (e) {
-      toast.error("Failed to reveal projects folder", { description: (e as Error).message });
+      toast.error(t("No se pudo mostrar la carpeta de proyectos"), { description: (e as Error).message });
     }
   };
 
@@ -50,7 +51,7 @@ export function DashboardProjectsFolderBar() {
               />
             </span>
             <div class="flex min-w-0 flex-1 flex-col justify-center gap-1">
-              <p class="h-4 text-xs text-foreground">Projects folder</p>
+              <p class="h-4 text-xs text-foreground">{t("Carpeta de proyectos")}</p>
               <p class="min-w-0 truncate text-xs text-muted-foreground">
                 {rootLabel()}
               </p>
@@ -59,11 +60,11 @@ export function DashboardProjectsFolderBar() {
           <div class="flex shrink-0 items-center gap-2">
             <Show when={hasRoot()}>
               <Button variant="ghost" class="text-muted-foreground" onClick={handleReveal}>
-                Reveal in finder
+                {t("Mostrar en el Explorador")}
               </Button>
             </Show>
             <Button variant="secondary" onClick={handleChange}>
-              {hasRoot() ? "Change..." : "Choose folder..."}
+              {t(hasRoot() ? "Cambiar..." : "Elegir carpeta...")}
             </Button>
           </div>
         </div>

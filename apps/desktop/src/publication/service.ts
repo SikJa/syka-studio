@@ -111,8 +111,11 @@ export class PublicationService {
   }
   async overview(): Promise<PublicationOverview> {
     const s = await this.store.snapshot();
+    // One credential that cannot be read (written by another install, a damaged file) marks its connection,
+    // never the whole page: before, the overview failed and the settings showed no connection at all.
     const connections = await Promise.all(s.connections.map(async c => {
-      const key = await this.store.credential(c.id);
+      const key = await this.store.credential(c.id).catch(() => undefined);
+      if (key === undefined) return { ...c, configured: false, pending: false, error: 'No se pudo leer la credencial guardada de esta conexión. Desconectala y volvé a conectarla.' };
       return { ...c, configured: !!key && (key.method === 'api_key' || !!key.tokens), pending: this.oauth.isPending(c.id) };
     }));
     // Payloads and idempotency keys are main-only, even though stored records use one type.

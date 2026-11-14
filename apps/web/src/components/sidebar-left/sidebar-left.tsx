@@ -21,6 +21,7 @@ import { isWindowsDesktop } from "@/projects";
 import { WindowsTitleBar } from "../ui/windows-title-bar";
 import { EditorExportButton } from './editor-export-button';
 import { EditorShortcuts } from '../canvas/editor-shortcuts';
+import { t } from "@/i18n";
 
 export function SidebarLeft() {
   let chatMount!: HTMLDivElement;
@@ -162,7 +163,7 @@ function ProjectNameInput(props: ProjectNameInputProps) {
       onFocus={handleFocusNameInput}
       onBlur={handleBlurNameInput}
       onKeyDown={handleKeyDownNameInput}
-      placeholder="Project name"
+      placeholder={t("Nombre del proyecto")}
       class={cx("w-full bg-transparent focus-ring px-1 h-5 ml-1 rounded text-xs text-muted-foreground font-450 outline-none", props.class)}
     />
   )

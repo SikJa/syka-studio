@@ -71,6 +71,14 @@ describe('publication boundaries and persistence (local fixtures only)', () => {
     expect(await f.store.credential(id)).toMatchObject({ key });
     expect(JSON.stringify(await f.service.overview())).not.toContain(key);
   });
+  it('marks a connection whose credential cannot be read instead of failing the whole page', async () => {
+    const f = await setup(); const good = await f.service.addConnection('Brand A', key); const bad = await f.service.addConnection('Brand B', key);
+    await writeFile(join(f.dir, 'data', `${bad}.credential`), Buffer.from('not a credential written by this install'));
+    const overview = await f.service.overview();
+    expect(overview.secureStorage).toBe(true);
+    expect(overview.connections.find(c => c.id === good)).toMatchObject({ configured: true, error: null });
+    expect(overview.connections.find(c => c.id === bad)).toMatchObject({ configured: false, error: expect.stringMatching(/volvé a conectarla/) });
+  });
   it('blocks credential saving without secure storage, including any plaintext fallback', async () => {
     const f = await setup(); const store = new PublicationStore(join(f.dir, 'blocked'), { ...f.codec, available: () => false });
     await expect(new PublicationService(store, async () => {}).addConnection('A', key)).rejects.toThrow('seguro');

@@ -21,6 +21,7 @@ import { DashboardCardButton, DashboardCardPreview, DashboardProjectThumbnail } 
 import { formatEditedAt } from "./utils";
 import { ProjectTokenUsageLabel } from './project-token-usage';
 import { prefetchProjectChats } from '@/agent-chat/store';
+import { t } from "@/i18n";
 
 type DashboardProjectCardProps = {
   project: ProjectRecord;
@@ -173,15 +174,16 @@ export function DashboardProjectCard(props: DashboardProjectCardProps) {
                     onInput={handleRenameInput}
                     onBlur={handleBlurRenameInput}
                     onKeyDown={handleKeyDownRenameInput}
-                    placeholder="Project name"
+                    placeholder={t("Nombre del proyecto")}
                     aria-label="Nombre del proyecto"
                     class="absolute inset-x-0 top-1/2 h-5 w-full -translate-y-1/2 border border-ring bg-input px-1 py-0 ring-1 ring-inset ring-ring"
                   />
                 </TextField>
               </Show>
             </div>
-            <div class="flex min-w-0 items-center justify-between gap-2">
-              <p class="min-w-0 truncate text-xs text-muted-foreground">{formatEditedAt(props.project.modifiedAt)}</p>
+            {/* A narrow card puts the usage under the date instead of cutting the date down to one letter. */}
+            <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+              <p class="min-w-0 max-w-full truncate text-xs text-muted-foreground">{formatEditedAt(props.project.modifiedAt)}</p>
               <ProjectTokenUsageLabel projectId={props.project.id} />
             </div>
           </div>

@@ -34,7 +34,7 @@ export function ZernioSettingsView() {
             <a href="https://docs.zernio.com/" target="_blank" rel="noopener noreferrer">Guía oficial de conexión</a>
           </details>
           <Show when={state.error()}><p role="alert" class="syka-settings-error">{state.error()}</p></Show>
-          <Show when={!state.loading() && !state.data()?.secureStorage}><p role="alert" class="syka-settings-error">El almacenamiento seguro del sistema no está disponible.</p></Show>
+          <Show when={!state.loading() && state.data() && !state.data()!.secureStorage}><p role="alert" class="syka-settings-error">El almacenamiento seguro del sistema no está disponible.</p></Show>
           <div class="syka-provider-methods" role="group" aria-label="Método de conexión">
             <button type="button" aria-pressed={method() === 'oauth'} disabled={state.busy()} onClick={() => { setMethod('oauth'); setKey(''); setVisible(false); }}>Iniciar sesión</button>
             <button type="button" aria-pressed={method() === 'api_key'} disabled={state.busy()} onClick={() => { setMethod('api_key'); setVisible(false); }}>API key</button>
