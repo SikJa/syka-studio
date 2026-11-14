@@ -24,6 +24,7 @@ import { DesktopNotificationBridge } from '@/components/desktop-notification-bri
 import { UpdateCardHost } from '@/components/whats-new/UpdateCard';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
 import { openSettings } from '@/components/settings/state';
+import { SykaWelcomeHost } from '@/components/welcome/welcome';
 
 function BootSplash() {
   const auth = useAuth();
@@ -61,6 +62,7 @@ function App() {
               <DesktopNotificationBridge />
               <UpdateCardHost />
               <WhatsNewHost onOpenSettings={openSettings} />
+              <SykaWelcomeHost />
               <BootSplash />
               <EditorApi />
             </AuthProvider>

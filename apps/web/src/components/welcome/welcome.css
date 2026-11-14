@@ -1,0 +1,64 @@
+.syka-welcome {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  backdrop-filter: blur(6px);
+  animation: syka-welcome-in 260ms cubic-bezier(.22,1,.36,1);
+}
+.syka-welcome-card {
+  width: min(640px, 100%); max-height: calc(100vh - 48px); overflow: auto;
+  display: flex; flex-direction: column; border-radius: 22px;
+  background: var(--popover); color: var(--foreground);
+  border: 1px solid var(--border); box-shadow: 0 24px 80px #0007;
+}
+.syka-welcome-head { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.syka-welcome-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+.syka-welcome-steps { display: flex; gap: 6px; margin: 0 auto; padding: 0; list-style: none; }
+.syka-welcome-steps li { width: 6px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 22%, transparent); transition: width 220ms cubic-bezier(.22,1,.36,1), background-color 220ms; }
+.syka-welcome-steps li[data-on="true"] { width: 22px; background: var(--primary); }
+.syka-welcome-steps li[data-done="true"] { background: color-mix(in srgb, var(--primary) 55%, transparent); }
+.syka-welcome-skip { border: 0; background: none; color: var(--muted-foreground); font-size: 12px; cursor: pointer; }
+.syka-welcome-skip:hover { color: var(--foreground); }
+
+.syka-welcome-hello { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 32px 28px 12px; }
+.syka-welcome-mascot { flex: none; }
+.syka-welcome-bubble { position: relative; padding: 14px 18px; border-radius: 16px; background: color-mix(in srgb, var(--primary) 12%, var(--popover)); border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border)); max-width: 440px; }
+.syka-welcome-bubble::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; translate: -50% 0; rotate: 45deg; background: inherit; border-left: inherit; border-top: inherit; }
+.syka-welcome-hi { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.syka-welcome-line { margin: 6px 0 0; font-size: 14px; color: var(--muted-foreground); line-height: 1.5; max-width: 440px; }
+.syka-welcome-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: syka-welcome-blink 1s steps(1) infinite; }
+.syka-welcome-languages { display: flex; gap: 6px; margin-top: 4px; }
+.syka-welcome-languages button { border: 1px solid var(--border); background: none; color: var(--muted-foreground); border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+.syka-welcome-languages button[aria-pressed="true"] { color: var(--foreground); border-color: color-mix(in srgb, var(--primary) 60%, var(--border)); }
+
+.syka-welcome-section { padding: 22px 24px 8px; }
+.syka-welcome-title { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.syka-welcome-title h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.syka-welcome-title p { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); line-height: 1.5; }
+.syka-welcome-group { margin: 16px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); }
+.syka-welcome-tool { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.syka-welcome-tool strong { display: block; font-size: 13px; font-weight: 600; }
+.syka-welcome-tool small { display: block; font-size: 12px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.syka-welcome-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--foreground) 6%, transparent); border: 1px solid var(--border); }
+.syka-welcome-icon svg { width: 20px; height: 20px; color: var(--foreground); }
+.syka-welcome-status { display: inline-flex; align-items: center; gap: 4px; }
+.syka-welcome-tick { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 85%, white 0%); color: var(--primary-foreground); }
+.syka-welcome-tick svg { width: 22px; height: 22px; display: block; }
+.syka-welcome-tick svg path { fill: currentColor; }
+.syka-welcome-status { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+.syka-welcome-status[data-ready="true"] { color: var(--foreground); }
+.syka-welcome-error { margin: 10px 0 0; font-size: 12px; color: var(--destructive); }
+
+.syka-welcome-agents { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.syka-welcome-agent { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; }
+.syka-welcome-agent-logo svg { width: 18px; height: 18px; display: block; }
+
+.syka-welcome-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px; margin-top: 12px; border-top: 1px solid var(--border); }
+.syka-welcome-button { border: 1px solid var(--border); background: none; color: var(--foreground); border-radius: 10px; padding: 7px 14px; font-size: 13px; cursor: pointer; transition: background-color 150ms; }
+.syka-welcome-button:hover:not(:disabled) { background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.syka-welcome-button:disabled { opacity: .5; cursor: default; }
+.syka-welcome-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.syka-welcome-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 88%, white); }
+
+@keyframes syka-welcome-in { from { opacity: 0; } }
+@keyframes syka-welcome-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .syka-welcome, .syka-welcome-caret { animation: none; } }
