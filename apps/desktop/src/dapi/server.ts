@@ -10,7 +10,7 @@ import { instructions } from "./docs";
 import { RendererCalls } from "./renderer-calls";
 import { serveCatalog } from "./tools-session";
 import { exportLoudness, exportSound } from "./export-loudness";
-import { stat } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { projectTarget, canonicalPreviewJob } from './project-target';
 import { ProjectPreviewQueue } from './preview-queue';
@@ -66,6 +66,13 @@ export type DapiServerDeps = {
  * A piece built from a SPEC is not delivered until its review note exists: the agent kept skipping it, and the
  * next turn reads it before changing anything (syka-oficio, review).
  */
+/** Whether the project's music was composed here (syka_music_create leaves its composition beside the WAV). */
+async function composedMusic(dir: string): Promise<boolean> {
+  const folder = join(dir, "03 Assets reutilizables", "Audio", "Musica creada");
+  const names = await readdir(folder).catch(() => [] as string[]);
+  return names.some(name => name.endsWith(".json"));
+}
+
 async function missingReview(dir: string): Promise<string | null> {
   const has = (name: string) => stat(join(dir, "00 Plan", name)).then(info => info.isFile(), () => false);
   if (!await has("SPEC.md") || await has("REVISION.md")) return null;
@@ -80,7 +87,8 @@ export class DapiServer {
     const mode = (args as { loudness?: unknown } | null)?.loudness === "keep" ? "keep" : "web";
     const loudness = await exportLoudness(this.deps.ffmpeg?.(), path, mode);
     const size = loudness.status === "normalized" ? await stat(path).then(info => info.size, () => undefined) : undefined;
-    const sound = loudness.status === "kept" || loudness.status === "normalized" ? await exportSound(this.deps.ffmpeg?.(), path) : null;
+    const composed = projectDir ? await composedMusic(projectDir) : false;
+    const sound = loudness.status === "kept" || loudness.status === "normalized" ? await exportSound(this.deps.ffmpeg?.(), path, process.env, composed) : null;
     const revision = projectDir ? await missingReview(projectDir) : null;
     return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}), ...(revision ? { revision } : {}) };
   }

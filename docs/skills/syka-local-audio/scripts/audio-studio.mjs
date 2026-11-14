@@ -82,6 +82,22 @@ export function synthEffect({kind='pop',variant=0,seed=7,duration=EFFECTS[kind],
   return {samples:finish(samples,peakDb),rate:RATE,kind,seed,variant,duration:samples[0].length/RATE,loop:false};
 }
 
+/** A small room for pads and melodies (Schroeder: four combs, two allpasses), mixed in place; stems stay additive. */
+function room(stem, mix=.2) {
+  for(let c=0;c<stem.length;c++) {
+    const input=stem[c],count=input.length,wet=new Float32Array(count),spread=c*23;
+    for(const [ms,fb] of [[29.7,.78],[37.1,.76],[41.1,.74],[43.7,.72]]) {
+      const d=Math.round(ms*RATE/1000)+spread,buf=new Float32Array(d);let k=0,lp=0;
+      for(let i=0;i<count;i++){const out=buf[k];lp=.6*out+.4*lp;buf[k]=input[i]+lp*fb;k=(k+1)%d;wet[i]+=out*.25;}
+    }
+    for(const ms of [5,1.7]) {
+      const d=Math.round(ms*RATE/1000)+spread,buf=new Float32Array(d);let k=0;
+      for(let i=0;i<count;i++){const b=buf[k],x=wet[i],y=-.7*x+b;buf[k]=x+.7*y;wet[i]=y;k=(k+1)%d;}
+    }
+    for(let i=0;i<count;i++)input[i]+=mix*wet[i];
+  }
+}
+
 function voice(stem, start, duration, frequency, type, gain, pan, rng, wrap=false) {
   const from=Math.round(start*RATE),count=Math.round(duration*RATE),gL=Math.sqrt((1-pan)/2)*gain,gR=Math.sqrt((1+pan)/2)*gain;
   let low=0,phase=0;
@@ -89,19 +105,25 @@ function voice(stem, start, duration, frequency, type, gain, pan, rng, wrap=fals
     const raw=from+n,i=wrap?((raw%stem[0].length)+stem[0].length)%stem[0].length:raw;if(i<0||i>=stem[0].length)continue;
     const t=n/RATE,u=n/Math.max(1,count-1);let v=0;
     if(type==='pad') {
+      // Two detuned saw-like voices with their upper harmonics rolled off: a warm, moving pad instead of three sines.
       const env=smooth(t/.3)*smooth((duration-t)/.45);
-      v=env*(Math.sin(TAU*frequency*t)+.32*Math.sin(TAU*frequency*1.0025*t)+.13*Math.sin(TAU*frequency*2*t));
+      let s=0;for(let k=1;k<=6;k++)s+=(Math.sin(TAU*frequency*k*t)+Math.sin(TAU*frequency*1.004*k*t+k))*(1/k)*Math.exp(-(k-1)*.35);
+      v=env*.55*s;
     } else if(type==='keys') {
-      v=smooth(t/.009)*Math.exp(-t/.48)*smooth((duration-t)/.12)*(Math.sin(TAU*frequency*t)+.19*Math.sin(TAU*frequency*2*t)*Math.exp(-t/.12)+.06*Math.sin(TAU*frequency*3*t)*Math.exp(-t/.06));
+      v=smooth(t/.009)*Math.exp(-t/.48)*smooth((duration-t)/.12)*(Math.sin(TAU*frequency*t)+.3*Math.sin(TAU*frequency*2*t)*Math.exp(-t/.15)+.12*Math.sin(TAU*frequency*3*t)*Math.exp(-t/.08)+.05*Math.sin(TAU*frequency*4.01*t)*Math.exp(-t/.05));
     } else if(type==='bell') {
       v=smooth(t/.006)*Math.exp(-t/.65)*smooth((duration-t)/.16)*(Math.sin(TAU*frequency*t)+.16*Math.sin(TAU*frequency*2.01*t)*Math.exp(-t/.25));
     } else if(type==='pluck') {
       const env=smooth(t/.004)*Math.exp(-t/.24)*smooth((duration-t)/.09);
-      v=env*(Math.sin(TAU*frequency*t)+.23*Math.sin(TAU*frequency*2*t)*Math.exp(-t/.09)+.1*Math.sin(TAU*frequency*3*t)*Math.exp(-t/.05));
+      v=env*(Math.sin(TAU*frequency*t)+.35*Math.sin(TAU*frequency*2*t)*Math.exp(-t/.1)+.18*Math.sin(TAU*frequency*3*t)*Math.exp(-t/.06)+.08*Math.sin(TAU*frequency*5*t)*Math.exp(-t/.03));
     } else if(type==='bass') {
-      v=smooth(t/.012)*smooth((duration-t)/.055)*Math.exp(-t/.48)*(Math.sin(TAU*frequency*t)+.12*Math.sin(TAU*frequency*2*t));
+      // Gently saturated, with harmonics that let it read on a phone speaker, not only on a subwoofer.
+      v=smooth(t/.012)*smooth((duration-t)/.055)*Math.exp(-t/.48)*Math.tanh(1.6*(Math.sin(TAU*frequency*t)+.35*Math.sin(TAU*frequency*2*t)+.15*Math.sin(TAU*frequency*3*t)))*.8;
     } else if(type==='kick') {
-      phase+=TAU*(48+95*Math.exp(-t/.023))/RATE;v=Math.sin(phase)*Math.exp(-t/.065)*smooth(t/.002)*smooth((duration-t)/.025);
+      // A longer body that drops from 160 to 48 Hz, plus a short click so it cuts through the mix.
+      phase+=TAU*(48+112*Math.exp(-t/.03))/RATE;
+      const click=(rng()*2-1)*Math.exp(-t/.0025)*.35;
+      v=(Math.tanh(1.4*Math.sin(phase))*Math.exp(-t/.16)+click)*smooth(t/.0015)*smooth((duration-t)/.025);
     } else if(type==='crash') {
       const noise=rng()*2-1;low+=.35*(noise-low);
       v=(noise-low)*Math.exp(-t/.7)*smooth(t/.002)*smooth((duration-t)/.2);
@@ -111,8 +133,9 @@ function voice(stem, start, duration, frequency, type, gain, pan, rng, wrap=fals
       v=(noise-low)*u**2.2*smooth((duration-t)/.01);
     } else {
       const noise=rng()*2-1;low+=.12*(noise-low);
-      v=(noise-low)*Math.exp(-t/(type==='hat'?.013:.045))*smooth(t/.001)*smooth(1-u);
-      if(type==='snare')v=.5*v+.25*Math.sin(TAU*180*t)*Math.exp(-t/.03);
+      v=(noise-low)*Math.exp(-t/(type==='hat'?.018:.07))*smooth(t/.001)*smooth(1-u);
+      // A snare with a tuned body under its noise, like a real shell.
+      if(type==='snare')v=.65*v+.35*(Math.sin(TAU*190*t)+.5*Math.sin(TAU*330*t))*Math.exp(-t/.045);
     }
     stem[0][i]+=v*gL;stem[1][i]+=v*gR;
   }
@@ -190,6 +213,7 @@ function synthMoments({style,bpm,seed,peakDb,seconds,avoidFamilies,harmony,momen
   for(const name of ['harmony','melody','bass'])for(const c of stems[name])for(let i=0;i<count;i++)c[i]*=duck[i];
   const delay=Math.round(beat*.75*RATE),melody=stems.melody;
   for(let i=melody[0].length-1;i>=delay;i--){melody[0][i]+=.18*melody[1][i-delay];melody[1][i]+=.18*melody[0][i-delay];}
+  room(stems.harmony,.22);room(stems.melody,.18);
   const sliced=Object.fromEntries(Object.entries(stems).filter(([,pair])=>pair.some(c=>c.some(v=>v!==0))));
   const mix=channels(count);
   for(const pair of Object.values(sliced))for(let c=0;c<2;c++)for(let i=0;i<count;i++)mix[c][i]+=pair[c][i];
@@ -229,7 +253,7 @@ export function synthMusic({mood='warm',style=mood==='warm'?'editorial':mood,bpm
   // Tempo-derived stereo delays. Keep the middle period to preserve looping tails.
   const delay=Math.round(beat*.75*RATE),melody=stems.melody;
   if(loop){const dry=melody.map(channel=>channel.slice());for(let i=0;i<count;i++){const at=(i-delay+count)%count;melody[0][i]+=.18*dry[1][at];melody[1][i]+=.18*dry[0][at];}}
-  else for(let i=melody[0].length-1;i>=delay;i--) { melody[0][i]+=.18*melody[1][i-delay];melody[1][i]+=.18*melody[0][i-delay]; }
+  else { for(let i=melody[0].length-1;i>=delay;i--) { melody[0][i]+=.18*melody[1][i-delay];melody[1][i]+=.18*melody[0][i-delay]; } room(stems.harmony,.22);room(stems.melody,.18); }
   const sliced=Object.fromEntries(Object.entries(stems).filter(([,pair])=>pair.some(c=>c.some(v=>v!==0))));
   const mix=channels(count);
   for(const pair of Object.values(sliced))for(let c=0;c<2;c++)for(let i=0;i<count;i++)mix[c][i]+=pair[c][i];

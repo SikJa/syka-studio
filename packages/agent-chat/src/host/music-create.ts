@@ -4,6 +4,12 @@ import { pathToFileURL } from 'node:url';
 import { randomInt, randomUUID } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
 
+/**
+ * Where a composed bed peaks. At -9 dBFS it came out at -21 to -23 LUFS and every mix started 9 dB short, so the
+ * agent raised the music by hand (measured 14/11/2026). At -3 it lands near -15 to -17 LUFS: a bed that, with the
+ * effects on top, sits near the web's -14 without the export lifting it.
+ */
+export const MUSIC_PEAK_DB = -3;
 export const MUSIC_CREATE_TOOL = {
   type: 'function', name: 'syka_music_create',
   description: 'Compose original music for THIS video, written to its moments: pass moments (seconds from the start of the music) and the beat comes in on the drop, accents land on the hits, tension rises over a build and the chord rings out from the end. Music written to the cut is what makes a piece feel finished; a bed laid under it is not. Read the moments off the composition before calling (the hook, the reveal, the payoff, the end card); duration is the video length. On this computer: soft synthesized keys, plucks, pads and electronic percussion; it does not sound like a recorded band. Composes a genuinely new LOCAL instrumental bed (4–60 seconds) and separate WAV stems inside the project, using original procedural synthesis without network, paid services or model installation. Varies harmony, motif and rhythmic arrangement; avoids recently used harmony families. Supports soft synthesized keys/plucks/pads and electronic percussion, not realistic orchestral performances, vocals or arbitrary text-to-music. When those are needed or the user dislikes synthesis, ASK for an authorized source/provider; never silently reuse a recent stock bed. Returns files and composition metadata, not a timeline insertion or listening approval.',
@@ -45,7 +51,7 @@ export async function createMusic(cwd: string, docs: string | undefined, raw: un
   const workerPath = await realpath(join(dirname(scriptPath), 'music-worker.mjs'));
   if (!within(await realpath(docs), workerPath)) throw Error('Worker fuera de los recursos de Syka.');
   signal?.throwIfAborted();
-  const worker = new Worker(pathToFileURL(workerPath), { workerData: { path, avoidFamilies, options: { style: args.style, duration: args.duration, bpm: args.bpm, seed, loop: Boolean(args.loop), avoidFamilies, peakDb: -9, ...(args.moments ? { moments: args.moments } : {}) } }, resourceLimits: { maxOldGenerationSizeMb: 128 } });
+  const worker = new Worker(pathToFileURL(workerPath), { workerData: { path, avoidFamilies, options: { style: args.style, duration: args.duration, bpm: args.bpm, seed, loop: Boolean(args.loop), avoidFamilies, peakDb: MUSIC_PEAK_DB, ...(args.moments ? { moments: args.moments } : {}) } }, resourceLimits: { maxOldGenerationSizeMb: 128 } });
   jobs.add(worker);
   const abort = () => { void worker.terminate(); };
   signal?.addEventListener('abort',abort,{once:true});

@@ -24,7 +24,12 @@ export type ExportSound = { verdict: string; score: number | null; fixFirst: str
  * and delivered saying it had not listened. So the file is listened to here, by itself, and the fixes come back
  * with the export. Null when the engine is not installed or fails: the export never depends on it.
  */
-export async function exportSound(binary: string | undefined, path: string, env: NodeJS.ProcessEnv = process.env): Promise<ExportSound | null> {
+/**
+ * The sound critique of an exported file. With `composedMusic` (the project's music was written here to the video's
+ * moments), sounding synthesized is the choice, not a defect: the realness point becomes a tip, so no agent swaps a
+ * composed bed for an amateur loop to please it. The music of the video that won the blind test also read as synthesized.
+ */
+export async function exportSound(binary: string | undefined, path: string, env: NodeJS.ProcessEnv = process.env, composedMusic = false): Promise<ExportSound | null> {
   const dir = env.SYKA_LISTEN_DIR || (env.SYKA_RUNTIME_ROOT && join(env.SYKA_RUNTIME_ROOT, "tools", "listening"));
   const cli = dir && join(dir, "cli.mjs");
   if (!cli || !binary || !existsSync(cli) || !existsSync(join(dir, "node_modules", "@huggingface", "transformers"))) return null;
@@ -40,8 +45,9 @@ export async function exportSound(binary: string | undefined, path: string, env:
         const report = JSON.parse(out) as { error?: string; verdict?: string; score?: number | null; actions?: { weight: string; metric: string; action: string }[]; tips?: string[] };
         if (report.error || !report.verdict || report.verdict === "n.a.") { done(null); return; }
         // The level is already corrected by the export itself: that fix is not handed back as work to do.
-        const fixes = (report.actions ?? []).filter(item => item.metric !== "lufs_i" && item.metric !== "true_peak");
-        done({ verdict: report.verdict, score: report.score ?? null, fixFirst: fixes.slice(0, 6).map(item => `[${item.weight}] ${item.action}`), tips: (report.tips ?? []).slice(0, 3),
+        const fixes = (report.actions ?? []).filter(item => item.metric !== "lufs_i" && item.metric !== "true_peak" && !(composedMusic && item.metric === "p_real"));
+        const composedTip = composedMusic && (report.actions ?? []).some(item => item.metric === "p_real") ? ["The music reads as synthesized, as composed music does here: keep it unless the person asks for a recorded track."] : [];
+        done({ verdict: report.verdict, score: report.score ?? null, fixFirst: fixes.slice(0, 6).map(item => `[${item.weight}] ${item.action}`), tips: [...composedTip, ...(report.tips ?? [])].slice(0, 3),
           note: fixes.some(item => item.weight === "critical" || item.weight === "major")
             ? "This is the sound of the file you just exported, listened to and compared with professional launch films. Fix the critical and major ones in the project and export again; if one does not apply to this kind of piece (a talking clip is not a launch film), say which and why. The person still listens."
             : "This is the sound of the file you just exported, listened to and compared with professional launch films: nothing critical or major. The person still listens." });
