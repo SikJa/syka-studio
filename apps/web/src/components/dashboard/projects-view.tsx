@@ -40,6 +40,7 @@ import {
 } from "@/projects";
 
 import type { ProjectSortOption } from "./types";
+import { t } from "@/i18n";
 
 export function DashboardProjectsView() {
   const navigate = useNavigate();
@@ -114,7 +115,7 @@ export function DashboardProjectsView() {
       refetchProjects();
       openProject(project);
     } catch (e) {
-      toast.error("Failed to create project", { description: (e as Error).message });
+      toast.error(t("No se pudo crear el proyecto"), { description: (e as Error).message });
     } finally {
       setCreating(false);
     }

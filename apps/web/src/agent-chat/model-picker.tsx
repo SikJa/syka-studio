@@ -23,6 +23,7 @@ import { Icon } from "@/components/ui/icon";
 import type { HarnessId, HarnessInfo, ModelRef } from "@diffusionstudio/agent-chat";
 
 import { chatState, ensureConnected, modelLabel, refreshHarnesses, authenticateHarness, pickerHarnesses } from "./store";
+import { t } from "@/i18n";
 
 /** The icons `lib/agents.ts` used, by harness. */
 export const harnessIcon = (harness: HarnessId | null | undefined): string =>
@@ -57,7 +58,7 @@ export function ModelPicker(props: ModelPickerProps) {
       <DropdownMenuTrigger
         as="button"
         type="button"
-        aria-label="Choose the agent and model"
+        aria-label={t("Elegir el asistente y el modelo")}
         data-tour-target="model-picker"
         class={`flex h-7 shrink-0 items-center rounded-md pl-0.5 pr-2 text-xs font-450 text-muted-foreground hover:bg-muted focus-ring ${props.class ?? ""}`}
       >

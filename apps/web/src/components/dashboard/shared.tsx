@@ -21,6 +21,7 @@ import { drainProjectEdits } from '@/projects/edits';
 import { track } from "@/lib/analytics";
 import { forgetProjectBundle, generateProjectName } from "@/lib/db";
 import { prefetchProjectChats } from "@/agent-chat/store";
+import { t } from "@/i18n";
 import {
   checkProject,
   createProject,
@@ -173,7 +174,7 @@ export function DashboardFormModal(props: DashboardFormModalProps) {
                 >
                   <Icon name="close-remove" class="text-foreground" />
                 </TooltipTrigger>
-                <TooltipContent>Close</TooltipContent>
+                <TooltipContent>{t("Cerrar")}</TooltipContent>
               </Tooltip>
             </div>
 
@@ -461,7 +462,7 @@ export function createBackgroundClickHandler(onCLick: () => void): JSX.EventHand
  */
 export async function createNewProject(): Promise<ProjectInfo | null> {
   if (!isDesktop()) {
-    toast.error("Projects on disk are only available in the desktop app");
+    toast.error(t("Los proyectos en disco solo están en la aplicación de escritorio"));
     return null;
   }
   // Waits for the roots to come back from the database, and asks for one
@@ -494,7 +495,7 @@ export async function openProjectFromList(project: ProjectInfo): Promise<Project
       label: "Remove from list",
       onClick: () => {
         forgetProject(project.dir).catch((e) => {
-          toast.error("Failed to remove project", { description: (e as Error).message });
+          toast.error(t("No se pudo quitar el proyecto"), { description: (e as Error).message });
         });
       },
     },

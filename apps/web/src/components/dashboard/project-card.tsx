@@ -78,7 +78,7 @@ export function DashboardProjectCard(props: DashboardProjectCardProps) {
       track("project_duplicated");
       props.onChanged();
     } catch (e) {
-      toast.error("Failed to duplicate project", { description: (e as Error).message });
+      toast.error(t("No se pudo duplicar el proyecto"), { description: (e as Error).message });
     }
   };
 
@@ -123,7 +123,7 @@ export function DashboardProjectCard(props: DashboardProjectCardProps) {
         try {
           await renameProject(props.project.dir, trimmedName);
         } catch (e) {
-          toast.error("Failed to rename project", { description: (e as Error).message });
+          toast.error(t("No se pudo renombrar el proyecto"), { description: (e as Error).message });
         }
       }
 
@@ -191,12 +191,12 @@ export function DashboardProjectCard(props: DashboardProjectCardProps) {
       </ContextMenuTrigger>
       <ContextMenuPortal>
         <ContextMenuContent class="w-45 gap-0">
-          <ContextMenuItem onSelect={handleOpen}>Open</ContextMenuItem>
+          <ContextMenuItem onSelect={handleOpen}>{t("Abrir")}</ContextMenuItem>
           <ContextMenuSeparator class="my-2" />
-          <ContextMenuItem onSelect={startRenaming}>Rename</ContextMenuItem>
-          <ContextMenuItem onSelect={handleDuplicate}>Duplicate</ContextMenuItem>
+          <ContextMenuItem onSelect={startRenaming}>{t("Renombrar")}</ContextMenuItem>
+          <ContextMenuItem onSelect={handleDuplicate}>{t("Duplicar")}</ContextMenuItem>
           <ContextMenuSeparator class="my-2" />
-          <ContextMenuItem onSelect={props.onDelete}>Delete</ContextMenuItem>
+          <ContextMenuItem onSelect={props.onDelete}>{t("Eliminar")}</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenuPortal>
     </ContextMenu>

@@ -23,6 +23,7 @@ import { Icon } from "@/components/ui/icon";
 import type { ChatSummary } from "@diffusionstudio/agent-chat";
 
 import { chatState, deleteChat, refreshChats } from "./store";
+import { t } from "@/i18n";
 
 type HistoryMenuProps = {
   projectId: string;
@@ -49,7 +50,7 @@ export function HistoryMenu(props: HistoryMenuProps) {
   const remove = (event: MouseEvent, chat: ChatSummary) => {
     event.stopPropagation();
     event.preventDefault();
-    deleteChat(props.projectId, chat.id).catch((error: Error) => toast.error("Could not delete the chat", { description: error.message }));
+    deleteChat(props.projectId, chat.id).catch((error: Error) => toast.error(t("No se pudo borrar el chat"), { description: error.message }));
   };
 
   return (

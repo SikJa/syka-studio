@@ -10,7 +10,10 @@ export const sourceTranslations: readonly (readonly [string, string, string])[] 
   ...translations2,
 ];
 export const supplementalTranslations: readonly (readonly [string, string, string])[] = [
-  ['Mostrar en el Explorador', 'Show in Explorer', 'Mostrar no Explorador'], ['Ninguna carpeta elegida', 'No folder selected', 'Nenhuma pasta escolhida'],
+  ['Mostrar en el Explorador', 'Show in Explorer', 'Mostrar no Explorador'],
+  ["Elegir el asistente y el modelo", "Choose the agent and model", "Escolher o assistente e o modelo"],
+  ["No se pudieron actualizar los asistentes", "Could not update the agents", "Não foi possível atualizar os assistentes"],
+  ["Los proyectos en disco solo están en la aplicación de escritorio", "Projects on disk are only available in the desktop app", "Os projetos em disco só estão no aplicativo de desktop"], ['Ninguna carpeta elegida', 'No folder selected', 'Nenhuma pasta escolhida'],
   ['No se pudo elegir la carpeta de proyectos', 'Could not choose the projects folder', 'Não foi possível escolher a pasta de projetos'], ['No se pudo mostrar la carpeta de proyectos', 'Could not show the projects folder', 'Não foi possível mostrar a pasta de projetos'],
   ['Agrandar interfaz', 'Larger interface', 'Aumentar interface'], ['Reducir interfaz', 'Smaller interface', 'Reduzir interface'], ['Interfaz al 100%', 'Interface at 100%', 'Interface em 100%'],
   ['Acercar lienzo', 'Zoom canvas in', 'Aproximar a tela'], ['Alejar lienzo', 'Zoom canvas out', 'Afastar a tela'], ['Lienzo al 100%', 'Canvas at 100%', 'Tela em 100%'],

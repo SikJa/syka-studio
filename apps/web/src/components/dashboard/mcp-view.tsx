@@ -17,6 +17,7 @@ import {
 } from "@/lib/mcp";
 import { isDesktop } from "@/projects";
 import { ProviderSettings } from './provider-settings';
+import { t } from "@/i18n";
 
 import {
   DashboardDividedStack,
@@ -89,7 +90,7 @@ function DashboardAgentsSection() {
         });
       }
     } catch (e) {
-      toast.error("Could not update the agents", { description: (e as Error).message });
+      toast.error(t("No se pudieron actualizar los asistentes"), { description: (e as Error).message });
     } finally {
       await refetch();
       setPending((current) => {
@@ -159,7 +160,7 @@ function DashboardMcpServerSection() {
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(() => setCopied(false), COPIED_LABEL_MS);
     } catch (e) {
-      toast.error("Failed to copy", { description: (e as Error).message });
+      toast.error(t("No se pudo copiar"), { description: (e as Error).message });
     }
   };
 

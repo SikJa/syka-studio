@@ -26,7 +26,6 @@ export function StudioModelMenu({ id, panelRef, models, providers: suppliedProvi
   const provider = providers.find(p => p.id === providerId);
   const hasFree = models.some(model => model.free === true && modelProviderId(model) === providerId);
   const visible = filterPickerModels(models, providerId, search, favoritesOnly, favorites, freeOnly && hasFree);
-  const showingSelectedProvider = provider?.ready === true && selectedModel !== undefined && modelProviderId(selectedModel) === providerId;
   // Like Syka Code: the selected model's effort stays in its column whatever tab is open, and a
   // model without levels (Claude Code's Haiku 4.5) shows the control disabled, not nothing.
   const showEffort = selectedModel !== undefined;

@@ -83,6 +83,7 @@ import { RESOURCE_DRAG_TYPE, RESOURCE_PREVIEW_DRAG_TYPE } from '@/components/sid
 import { getEditorResources } from '@/components/sidebar-right/resources';
 import { linkedReferenceInstruction, referenceInChat, selectionContext } from './visual-context';
 import { generalPrefs, takeAlternateSubmit } from '@/lib/general-prefs';
+import { t } from "@/i18n";
 
 export function ChatPanel() {
   const project = useProject();
@@ -326,7 +327,7 @@ export function ChatPanel() {
   const handleStop = () => {
     const id = chatId();
     if (!id) return;
-    interrupt(id).catch((error: Error) => toast.error("Could not stop", { description: error.message }));
+    interrupt(id).catch((error: Error) => toast.error(t("No se pudo detener"), { description: error.message }));
   };
 
   const answer = (answers: Record<string, string[]> | "skip") => {
@@ -334,7 +335,7 @@ export function ChatPanel() {
     const request = transcript().pending;
     if (!id || !request) return;
     respond(id, request.id, answers === "skip" ? "skip" : { answers }).catch((error: Error) =>
-      toast.error("Could not answer", { description: error.message }),
+      toast.error(t("No se pudo responder"), { description: error.message }),
     );
   };
 

@@ -12,6 +12,7 @@ import { useDerived } from "@/engine/hooks";
 import { applyClipPaths, cancelClipPath, getClipPathPicks, getClipPathTarget } from "@/engine/clip-path";
 
 import type { Entity } from "koota";
+import { t } from "@/i18n";
 
 /**
  * The clip path tool's action bar, over the canvas while the tool is up: how
@@ -44,7 +45,7 @@ export function ClipPathBar() {
             <TooltipTrigger as={Button} variant="ghost" class="text-muted-foreground" onClick={() => cancelClipPath(world)}>
               Cancel
             </TooltipTrigger>
-            <TooltipContent shortcut="Esc">Cancel</TooltipContent>
+            <TooltipContent shortcut="Esc">{t("Cancelar")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger as={Button} disabled={picks().length === 0} onClick={() => applyClipPaths(world)}>

@@ -37,6 +37,7 @@ import {
 import type { JSX } from "solid-js";
 import type { Sam2Model, Sam2ModelId } from "@diffusionstudio/sam2/models";
 import type { ObjectMaskMode, ObjectMaskModelLoad, ObjectMaskOp, ObjectTrackStatus } from "@/engine/object-mask";
+import { t } from "@/i18n";
 
 const MODES = [
   { value: "points", label: "Point", icon: "object-mask.point", shortcut: "P" },
@@ -123,7 +124,7 @@ export function ObjectMaskBar() {
         <TooltipTrigger as={Button} variant="ghost" class="text-muted-foreground" onClick={() => cancelObjectMask(world)}>
           Cancel
         </TooltipTrigger>
-        <TooltipContent shortcut="Esc">Cancel</TooltipContent>
+        <TooltipContent shortcut="Esc">{t("Cancelar")}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger as={Button} disabled={state()?.status !== "seeded"} onClick={() => trackObjectMask(world)}>
