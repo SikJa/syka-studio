@@ -1,7 +1,7 @@
 {
   "version": 1,
   "engine": "diffusion",
-  "count": 29,
+  "count": 30,
   "skills": [
     {
       "name": "editor.md",
@@ -9,7 +9,7 @@
       "category": "Edición y revisión",
       "path": "skills/editor.md",
       "description": "Default to one main composition: add all footage, captions, audio and motion graphics inside the existing active scene. Do not create a second scene or activate a demo just to fulfill an editing request. Additional independent compositions require an explicit user request. The editor shows a single composition by default and provides an optional overview.",
-      "sha256": "8eb4fd9de765de53c9d83a20092b3ac627fa78c6d9f3c731c969c56e6bbf3daf",
+      "sha256": "98540cb8092b7b736b7c4b4e484d21123763f7e019bfa41125859a0b1181b0ce",
       "delivery": "bundled"
     },
     {
@@ -45,7 +45,7 @@
       "category": "Edición y revisión",
       "path": "skills/syka-design-import/SKILL.md",
       "description": "Traducir un diseño, export de Figma, SVG o styleframe aportado por el usuario a capas y motion editables de Diffusion. Usar cuando la referencia tiene diseño resuelto; no implica una conexión autenticada con Figma.",
-      "sha256": "ef1a475205d65826a73ce35d841df38495220987beeb8f90ba2d25e3aa98c771",
+      "sha256": "0b0090e67d9d7b929fd85c816db2fd46db4de2c52f94d5e3e1f5d557bc7e6748",
       "delivery": "bundled"
     },
     {
@@ -72,7 +72,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-editorial-motion/SKILL.md",
       "description": "Crear tarjetas, comparaciones y callouts de calidad editorial sobre video real en Syka, con jerarquía tipográfica, espacio seguro y continuidad animada. Adaptar referencias HyperFrames al motor Diffusion; usar cuando un overlay se vea básico o se pida motion explicativo.",
-      "sha256": "b0d456db72aa977e9657b4b912294a298fd6493b2bd0fe531e7509787271aad8",
+      "sha256": "fa71b5db18fc3efdce432d32b6c6cd226603fcfe3b2c531a0e8c92adbaec36dc",
       "delivery": "bundled"
     },
     {
@@ -99,7 +99,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-html-motion/SKILL.md",
       "description": "Animar gráficos, títulos, tarjetas, cifras, listas, código o interfaces con HTML y GSAP dentro de una caja <html> de Syka, sincronizados con el playhead para que preview, captura y export coincidan. Usar cuando el motion necesite layout de CSS, texto por letras o palabras (SplitText), SVG dibujado, contadores, clip-path, blur o 3D, o cuando se porte un bloque de HyperFrames u otra librería web.",
-      "sha256": "5368cdb86567b25998c172c39f9ad04500bee45a6663f08fece69e333faad1f5",
+      "sha256": "bf1826d112092af1dc9a196195ccaf8f53364814a338324ca7a7f72b9999f349",
       "delivery": "bundled"
     },
     {
@@ -118,7 +118,7 @@
       "category": "Música y sonido",
       "path": "skills/syka-local-audio/SKILL.md",
       "description": "Diseñar música y SFX en Syka: elegir sonidos por material/ataque/brillo, alinear cues medidos, proponer volumen contra la base real y revisar el mix exportado con fingerprints. Usar al pedir audio o mejorar una mezcla; conserva Diffusion y edición nativa.",
-      "sha256": "aa2e334eb74d7bf6cc7f569ac7705fa58ff42dc9ad0e1659da1e253102956352",
+      "sha256": "a2bba0cf15c8e406bf82407fdc3ca1660d2e49a4b6a59fb6426c31c628d220e2",
       "delivery": "bundled"
     },
     {
@@ -127,7 +127,7 @@
       "category": "Referencias y recursos",
       "path": "skills/syka-media-use/SKILL.md",
       "description": "Planear y resolver imágenes, logos, footage, música y SFX reales para una edición Syka. Usar cuando una idea necesita recursos visuales o sonoros, sin prometer proveedores no configurados.",
-      "sha256": "79e599276440c9a889d3c2293cd894c1142c1a65c474b6db52b916407980b666",
+      "sha256": "17fe026131de5bce7be3e5a9ee8001f9e0bba0b7ba651fe9209e1941e2dc5333",
       "delivery": "bundled"
     },
     {
@@ -203,6 +203,15 @@
       "delivery": "bundled"
     },
     {
+      "name": "syka-oficio",
+      "title": "Oficio: números, prohibidos y revisión",
+      "category": "Dirección y motion",
+      "path": "skills/syka-oficio/SKILL.md",
+      "description": "Oficio de un video nuevo: SPEC con números en vez de adjetivos, la lista de prohibidos (lo que hace que un video se vea generado), los números de movimiento y la revisión como director. Usar al construir y al revisar cualquier pieza nueva de motion, lanzamiento o vertical.",
+      "sha256": "bac1cc2837f02bdc174a24780c41d760f2917206c885b689359cd33cad27d64e",
+      "delivery": "bundled"
+    },
+    {
       "name": "syka-pr-to-video",
       "title": "Explicar un cambio, no inventar un lanzamiento",
       "category": "Dirección y motion",
@@ -217,7 +226,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-product-launch/SKILL.md",
       "description": "Producir anuncios y demos de lanzamiento en Diffusion con producto real, doce criterios editoriales, voz sincronizada por palabras, sonido de microacciones, componentes editables y variantes elegidas desde el brief.",
-      "sha256": "759aa483222ff8a7486cc4180fe1ced7b8b985c6419f92f22cbee694ba2e0043",
+      "sha256": "19a7084fb3c0249eb83164dd88e68c7f9f65d72560229e6a3e1ae89fb563e078",
       "delivery": "bundled"
     },
     {

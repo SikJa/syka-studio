@@ -3,12 +3,11 @@
   "slug": "vertical",
   "nombre": "Video vertical",
   "tipo": "vertical",
-  "revision": 1,
+  "revision": 2,
   "descripcion": "Un video vertical corto para TikTok, Reels o Shorts: gancho en el primer segundo, subtítulos grandes y ritmo rápido.",
   "cuandoUsar": "Para un video de 15 a 90 s en 9:16, desde una grabación o desde cero. Para un video largo horizontal usá la receta de YouTube.",
   "origen": { "tipo": "fabrica", "detalle": "Receta de fábrica de Syka Studio 0.211, armada a partir de las skills de reels, subtítulos y dirección de motion de Syka." },
-  "formato": { "ancho": 1080, "alto": 1920, "fps": 30, "duracion": { "min": 15, "max": 90 },
-    "zonaSegura": { "arriba": 0.08, "abajo": 0.2, "izquierda": 0.06, "derecha": 0.15 } },
+  "formato": { "ancho": 1080, "alto": 1920, "fps": 30, "duracion": { "min": 15, "max": 90 }, "zonaSegura": { "arriba": 0.0875, "abajo": 0.3073, "izquierda": 0.06, "derecha": 0.15 }, "quietoMaximo": 3 },
   "fases": { "historias": false, "storyboard": false, "desdeTranscripcion": false },
   "brief": {
     "preguntas": [
@@ -26,23 +25,34 @@
   ],
   "estilo": [
     { "texto": "Subtítulos grandes (7 a 9 % del alto), de 1 a 3 palabras por vez, centrados en el tercio medio, nunca en la franja inferior ni pegados a la derecha donde están los botones de la app.", "confianza": "propuesta" },
-    { "texto": "La persona o el objeto principal llena el cuadro; nada importante en el 20 % inferior ni en el 15 % derecho.", "confianza": "aprobada" },
+    { "texto": "La persona o el objeto principal llena la franja útil (de 168 a 1330 px): ni texto ni producto debajo de 1330 px ni en el 15 % derecho, donde están los botones y el texto de la app.", "confianza": "aprobada", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
     { "texto": "Frases en pantalla de hasta 6 palabras, con una palabra destacada en el acento.", "confianza": "aprobada" },
-    { "texto": "Si el material es horizontal, se recompone para vertical (reencuadre o pantalla partida); nunca un horizontal chico con barras.", "confianza": "aprobada" }
+    { "texto": "Si el material es horizontal, se recompone para vertical (reencuadre o pantalla partida); nunca un horizontal chico con barras.", "confianza": "aprobada" },
+    { "texto": "Títulos del 6 al 9 % del alto (unos 115 a 170 px), hasta 5 palabras por línea, una línea a la vez; nada que haya que leer por debajo de 28 px. Se cortan palabras, nunca se achica la letra.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
+    { "texto": "El cuadro 0 ya es el gancho y la miniatura: una cara, el resultado o una frase fuerte en pantalla; nunca negro ni un logo, y se entiende sin sonido.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
+    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
   ],
   "sonido": [
-    { "texto": "Si hay voz, la voz manda; si no, música de Mixkit con ritmo marcado (compará al menos tres temas con syka_mixkit) y los cortes en sus golpes.", "confianza": "propuesta" },
-    { "texto": "Medí los golpes del tema con syka_audio_analyze y colgá los cambios de plano de ahí.", "confianza": "aprobada" }
+    { "texto": "Si hay voz, la voz manda. Si no, música compuesta para el video con syka_music_create y sus momentos (el drop cuando se resuelve el gancho, hits en los cambios, end en el cierre); efectos reales de syka_openverse en las acciones reales.", "confianza": "aprobada", "fuente": "Sikora, 13/11/2026" },
+    { "texto": "Con un tema dado por la persona, medí sus golpes con syka_audio_analyze y colgá los cambios de plano de ahí.", "confianza": "aprobada" }
   ],
   "ritmo": [
-    { "texto": "Un cambio visual cada 1 a 3 s: corte, acercamiento, texto nuevo o gráfico.", "confianza": "propuesta" },
+    { "texto": "Planos de 1 a 2 s y un momento nuevo cada 2 a 4 s: corte, acercamiento, texto nuevo o gráfico; el remate antes de que pase el dedo.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
     { "texto": "Sin pausas muertas: se recorta todo silencio de más de 0,3 s.", "confianza": "propuesta" },
-    { "texto": "El cuadro entero nunca queda quieto más de 1,5 s salvo el cierre.", "confianza": "aprobada" }
+    { "texto": "Un título que aterrizó queda quieto mientras se lee (0,5 s + 0,3 s por palabra). Un tramo sin cambios de más de 3 s se resuelve con el próximo momento o se corta, nunca con decoración (brillos, barridos de luz, pulsos).", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
   ],
   "referencias": [],
   "fijo": [ "Formato 9:16", "Zona segura de los botones de la red", "Colores y fuentes de la marca" ],
   "variable": [ "El gancho", "Los pasos del desarrollo", "El tema musical", "El llamado final" ],
   "controles": [
     { "id": "gancho-inmediato", "regla": "La primera escena dura hasta 3 s y tiene una frase.", "confianza": "aprobada" }
+  ],
+  "prohibidos": [
+    "Texto o producto debajo de 1330 px o bajo la columna de botones de la derecha.",
+    "La mitad de abajo vacía porque el contenido quedó chico arriba: se agranda el sujeto o la letra, no se agrega relleno abajo.",
+    "Un video horizontal achicado con barras.",
+    "Paneles lado a lado o gráficos anchos sin rearmar como secuencia vertical.",
+    "Un logo dibujado a mano o inventado, o el nombre en texto de una marca cuyo logo está en la biblioteca.",
+    "Rellenar la franja de abajo (debajo de 1330 px) con bandas, barras o texturas en movimiento para que no se vea vacía."
   ]
 }

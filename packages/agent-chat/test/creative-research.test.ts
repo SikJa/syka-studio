@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { CreativeResearch } from '../src/host/creative-research';
-import { resourceScore, smallResponse } from '../src/host/creative-search';
+import { logoScore, resourceScore, smallResponse } from '../src/host/creative-search';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 let root: string, docs: string, config: string, first: string, second: string;
@@ -33,6 +33,24 @@ describe('bounded creative research', () => {
     expect(resourceScore('metal suave', 'metallic soft')).toBeGreaterThan(0);
     expect(resourceScore('Cuelume press', 'Cuelume success')).toBe(0);
     expect(resourceScore('2', 'whoosh-1')).toBe(0);
+  });
+  it('finds a logo by what the query contains, not by its exact name', () => {
+    // several brands in one query: each is found, others are not
+    expect(logoScore('codex openai', 'Codex', 'codex codex_dark.svg')).toBeGreaterThan(0);
+    expect(logoScore('codex openai', 'OpenAI', 'openai openai_dark.svg')).toBeGreaterThan(0);
+    expect(logoScore('codex openai', 'Figma', 'figma figma.svg')).toBe(0);
+    // words that only say "a logo" do not count
+    expect(logoScore('logo de figma', 'Figma', 'figma figma.svg')).toBeGreaterThan(0);
+    expect(logoScore('ícono de claude', 'Claude AI', 'claude ai claude-ai-icon.svg')).toBeGreaterThan(0);
+    // part of the name, or the name inside a longer word
+    expect(logoScore('claud', 'Claude AI', 'claude ai claude-ai-icon.svg')).toBeGreaterThan(0);
+    expect(logoScore('figmadesign', 'Figma', 'figma figma.svg')).toBeGreaterThan(0);
+    // one typo
+    expect(logoScore('gemnini', 'Gemini', 'gemini gemini.svg')).toBeGreaterThan(0);
+    expect(logoScore('cluade', 'Claude AI', 'claude ai claude-ai-icon.svg')).toBeGreaterThan(0);
+    // the exact brand still ranks above a loose match
+    expect(logoScore('figma', 'Figma', 'figma figma.svg')).toBeGreaterThan(logoScore('figmadesign', 'Figma', 'figma figma.svg'));
+    expect(logoScore('zzzz', 'Figma', 'figma figma.svg')).toBe(0);
   });
   it('holds the serialized budget, paginates without gaps and rejects a single oversized payload', () => {
     const result = smallResponse({ entries: Array.from({ length: 8 }, (_, id) => ({ id, content: 'x'.repeat(900) })), nextOffset: null }, 3000, 5);

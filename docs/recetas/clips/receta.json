@@ -3,12 +3,11 @@
   "slug": "clips",
   "nombre": "Clip de un video largo",
   "tipo": "clips",
-  "revision": 1,
+  "revision": 2,
   "descripcion": "Sacar un clip vertical que se sostenga solo de un video largo ya grabado (podcast, directo, charla, video de YouTube): gancho, una idea completa y cierre.",
   "cuandoUsar": "Cuando el material es un video largo y la persona quiere shorts o reels con sus mejores momentos. No es editar el video completo: para eso están las recetas de YouTube y vertical. Un plan por clip: después de transcribir, las tres historias son tres momentos candidatos (nombre, recurso = tramo del original con inicio y fin, forma, inicio = frase de gancho, recorrido = por qué se sostiene solo) y la persona elige cuál se arma.",
   "origen": { "tipo": "fabrica", "detalle": "Receta de fábrica de Syka Studio 0.212: separa sacar clips de editar un video completo." },
-  "formato": { "ancho": 1080, "alto": 1920, "fps": 30, "duracion": { "min": 15, "max": 90 }, "quietoMaximo": 6,
-    "zonaSegura": { "arriba": 0.08, "abajo": 0.2, "izquierda": 0.06, "derecha": 0.15 } },
+  "formato": { "ancho": 1080, "alto": 1920, "fps": 30, "duracion": { "min": 15, "max": 90 }, "quietoMaximo": 6, "zonaSegura": { "arriba": 0.0875, "abajo": 0.3073, "izquierda": 0.06, "derecha": 0.15 } },
   "fases": { "historias": true, "storyboard": false, "desdeTranscripcion": true },
   "brief": {
     "preguntas": [
@@ -26,7 +25,8 @@
     { "texto": "Reencuadre a 9:16 siguiendo la cara: la cara y la boca quedan siempre dentro del cuadro, también cuando la persona se inclina o se mueve.", "confianza": "aprobada" },
     { "texto": "Subtítulos grandes de 1 a 3 palabras por vez en el tercio medio, fuera de la franja inferior y del lado derecho donde están los botones de la app.", "confianza": "propuesta" },
     { "texto": "Texto del gancho en pantalla durante los primeros 2 a 3 s, hasta 6 palabras.", "confianza": "propuesta" },
-    { "texto": "Poco motion: el clip se sostiene por lo que se dice; los gráficos solo refuerzan una palabra o un dato.", "confianza": "propuesta" }
+    { "texto": "Poco motion: el clip se sostiene por lo que se dice; los gráficos solo refuerzan una palabra o un dato.", "confianza": "propuesta" },
+    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
   ],
   "sonido": [
     { "texto": "La voz original manda, nivelada; sin música encima salvo que la persona la pida.", "confianza": "aprobada" }
@@ -43,5 +43,11 @@
     { "id": "sin-contexto", "regla": "El clip se entiende sin haber visto el video completo.", "confianza": "aprobada" },
     { "id": "frase-cerrada", "regla": "Empieza y termina en una frase completa.", "confianza": "aprobada" },
     { "id": "cara-en-cuadro", "regla": "La cara queda dentro del cuadro en todo el clip.", "confianza": "aprobada" }
+  ],
+  "prohibidos": [
+    "Arrancar en silencio o a mitad de palabra.",
+    "Subtítulos que tapan la boca o caen bajo los botones de la app.",
+    "Un clip que necesita el video completo para entenderse.",
+    "Un logo dibujado a mano o inventado, o el nombre en texto de una marca cuyo logo está en la biblioteca."
   ]
 }

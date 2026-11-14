@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "required": [
+    "contract"
+  ],
+  "sections": [
+    {
+      "id": "contract",
+      "heading": "Contract",
+      "description": "Para qué sirven el SPEC, los prohibidos y la revisión de oficio",
+      "dependencies": []
+    },
+    {
+      "id": "brief",
+      "heading": "Brief",
+      "description": "Plantilla de 00 Plan/SPEC.md y la lista de prohibidos de fábrica",
+      "dependencies": []
+    },
+    {
+      "id": "build",
+      "heading": "Build",
+      "description": "Números de movimiento, qué hacer con un tramo quieto y el archivo de cada tipo",
+      "dependencies": [
+        {
+          "name": "syka-oficio",
+          "sectionId": "build",
+          "file": "references/vertical.md",
+          "when": "Solo piezas verticales 9:16 para redes"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "heading": "Review",
+      "description": "Revisión de director: describir, nombrar lo genérico, notas P0/P1/P2 y nota de entrega",
+      "dependencies": []
+    }
+  ]
+}

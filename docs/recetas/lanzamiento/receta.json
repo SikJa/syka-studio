@@ -3,11 +3,11 @@
   "slug": "lanzamiento",
   "nombre": "Lanzamiento de producto",
   "tipo": "lanzamiento",
-  "revision": 1,
+  "revision": 2,
   "descripcion": "Un film corto que presenta un producto o una función con su UI real: problema, demo, resultado y logo.",
   "cuandoUsar": "Para lanzar una app, una función, un changelog o una demo de producto con capturas o grabaciones reales. Para editar material grabado de una persona hablando, usá la receta de YouTube.",
   "origen": { "tipo": "fabrica", "detalle": "Receta de fábrica de Syka Studio 0.211: skill syka-product-launch, reglas de cámara y encuadre, gate y lo aprendido comparando con films de lanzamiento." },
-  "formato": { "ancho": 1920, "alto": 1080, "fps": 30, "duracion": { "min": 15, "max": 40 } },
+  "formato": { "ancho": 1920, "alto": 1080, "fps": 30, "duracion": { "min": 15, "max": 40 }, "quietoMaximo": 3 },
   "fases": { "historias": true, "storyboard": false, "desdeTranscripcion": false },
   "brief": {
     "preguntas": [
@@ -32,18 +32,19 @@
     { "texto": "Tres distancias alternadas: ventana entera solo para ubicar, un panel lleno, y primer plano del control. La mayor parte del film vive en panel y primer plano.", "confianza": "aprobada" },
     { "texto": "Frases de hasta 6 palabras, del 4 al 9 % del alto, una palabra destacada con el acento. El título que aterrizó queda quieto.", "confianza": "aprobada" },
     { "texto": "La UI va plana y frontal; la profundidad sale de sombra, escala y desenfoque del fondo.", "confianza": "aprobada" },
-    { "texto": "Los colores, radios y jerarquía del producto se conservan; un acento de marca, no un arcoíris.", "confianza": "aprobada" }
+    { "texto": "Los colores, radios y jerarquía del producto se conservan; un acento de marca, no un arcoíris.", "confianza": "aprobada" },
+    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
   ],
   "sonido": [
-    { "texto": "Música primero: el tema de la persona; si no hay, Mixkit comparando al menos tres por carácter, largo y cierre; componer es el último recurso.", "confianza": "aprobada" },
-    { "texto": "Medí los golpes del tema con syka_audio_analyze antes de animar; cortes, clics y logo caen en golpes.", "confianza": "aprobada" },
-    { "texto": "Efectos chicos solo en acciones reales (clic, aparición del resultado, logo), agrupados y con espacio para la música.", "confianza": "propuesta" }
+    { "texto": "Música primero: el tema de la persona; si no hay, compuesta para el video con syka_music_create y los momentos del corte (drop en la presentación, hits en la demo, end en la marca). Mixkit queda de reserva para cuando hace falta una grabación real.", "confianza": "aprobada", "fuente": "Sikora, 13/11/2026" },
+    { "texto": "Con un tema dado, medí sus golpes con syka_audio_analyze antes de animar; cortes, clics y logo caen en golpes.", "confianza": "aprobada" },
+    { "texto": "Efectos chicos y reales (syka_openverse primero) solo en acciones reales (clic, aparición del resultado, logo), agrupados y con espacio para la música.", "confianza": "propuesta" }
   ],
   "ritmo": [
     { "texto": "Cada movimiento de cámara dura 0,4 a 0,7 s, acelera y frena, y llega a un control o a un resultado.", "confianza": "aprobada" },
     { "texto": "Nada de zoom lento continuo ni respiraciones en loop: o algo se mueve de verdad o queda quieto.", "confianza": "aprobada" },
     { "texto": "Los cortes caen en movimiento (mismo sentido a ambos lados) o en el rebote de un clic; como máximo un tercio de cortes secos.", "confianza": "aprobada" },
-    { "texto": "Algo cambia en pantalla al menos cada 2,5 s; el cuadro entero nunca queda congelado más de 1,5 s salvo el cierre.", "confianza": "aprobada" }
+    { "texto": "Una demo puede sostener un encuadre de 7 a 10 s mientras la UI actúa. Un tramo sin cambios de más de 3 s se resuelve con el próximo momento o se corta, nunca con decoración (brillos, barridos de luz, pulsos).", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
   ],
   "referencias": [],
   "fijo": [ "Logo real de la marca, nunca redibujado", "Datos, clientes y métricas solo si son verdaderos", "Fuentes y colores de la marca" ],
@@ -52,5 +53,12 @@
     { "id": "ui-legible", "regla": "Cada escena de demo tiene al menos un plano panel o primer plano.", "confianza": "aprobada" },
     { "id": "logo-al-final", "regla": "La escena marca es la última o la anteúltima.", "confianza": "aprobada" },
     { "id": "cortes-en-movimiento", "regla": "Como máximo un tercio de las costuras son cortes secos.", "confianza": "aprobada" }
+  ],
+  "prohibidos": [
+    "Abrir con alguien escribiendo en una caja de texto vacía.",
+    "Pantallas, clientes o métricas inventadas.",
+    "El logo redibujado, inventado o pegado en una esquina.",
+    "Tarjetas o paneles flotando sobre un fondo vacío en lugar de la UI real.",
+    "Un logo dibujado a mano o inventado, o el nombre en texto de una marca cuyo logo está en la biblioteca."
   ]
 }

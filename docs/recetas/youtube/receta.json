@@ -3,7 +3,7 @@
   "slug": "youtube",
   "nombre": "Video de YouTube",
   "tipo": "youtube",
-  "revision": 1,
+  "revision": 2,
   "descripcion": "Editar una grabación de una persona hablando en un video de YouTube: recortes, ritmo, b-roll, títulos y subtítulos.",
   "cuandoUsar": "Cuando hay una grabación (cámara, pantalla o ambas) con alguien explicando algo y querés el video editado para YouTube. Para un film corto de producto sin grabación, usá la receta de lanzamiento; para reels, la vertical.",
   "origen": { "tipo": "fabrica", "detalle": "Receta de fábrica de Syka Studio 0.211, armada a partir de las skills de edición, subtítulos y explicadores de Syka." },
@@ -29,11 +29,12 @@
     { "texto": "Subtítulos por frases cortas (hasta 2 líneas, unas 6 palabras por línea), en el tercio inferior, palabra activa destacada con el acento.", "confianza": "propuesta" },
     { "texto": "Título de capítulo al empezar cada bloque, hasta 6 palabras, quieto mientras se lee.", "confianza": "propuesta" },
     { "texto": "Acercamiento (punch-in) a primer plano en las frases clave, como corte, no como zoom lento.", "confianza": "propuesta" },
-    { "texto": "B-roll, capturas o gráficos solo cuando la voz los nombra; vuelven a la persona cuando termina la idea.", "confianza": "propuesta" }
+    { "texto": "B-roll, capturas o gráficos solo cuando la voz los nombra; vuelven a la persona cuando termina la idea.", "confianza": "propuesta" },
+    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
   ],
   "sonido": [
     { "texto": "La voz manda: limpia, nivelada y siempre por encima de todo.", "confianza": "aprobada" },
-    { "texto": "Música de Mixkit tranquila bajo la voz: buscá con syka_mixkit, bajá y compará al menos tres temas por carácter y largo, y dejá el elegido entre 18 y 24 dB por debajo de la voz.", "confianza": "propuesta" },
+    { "texto": "Música bajo la voz solo si suma: el tema de la persona o una compuesta para el video con syka_music_create, entre 18 y 24 dB por debajo de la voz.", "confianza": "propuesta" },
     { "texto": "Efectos chicos solo en gráficos que entran; nunca sobre la voz.", "confianza": "propuesta" }
   ],
   "ritmo": [
@@ -44,5 +45,13 @@
   "referencias": [],
   "fijo": [ "La voz original y lo que dice la persona", "Los colores y fuentes de la marca", "El estilo de subtítulos una vez aprobado" ],
   "variable": [ "Los recortes", "Los títulos de cada bloque", "El b-roll y los gráficos", "El tema musical" ],
-  "controles": []
+  "controles": [
+    { "id": "cara-libre", "regla": "Ningún gráfico ni subtítulo tapa la cara o la boca.", "confianza": "aprobada" }
+  ],
+  "prohibidos": [
+    "Zoom lento y continuo sobre la persona: el acercamiento es un corte.",
+    "Música que compite con la voz.",
+    "Gráficos que repiten palabra por palabra lo que se dice.",
+    "Un logo dibujado a mano o inventado, o el nombre en texto de una marca cuyo logo está en la biblioteca."
+  ]
 }

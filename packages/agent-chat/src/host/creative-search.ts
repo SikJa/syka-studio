@@ -21,7 +21,43 @@ export function logoBrandKey(brand: string) {
   const key = normalize(brand).replace(/[^a-z0-9]/g, '');
   return key === 'hermesagent' ? 'hermes' : key === 'claudeai' ? 'claude' : key === 'googlegemini' ? 'gemini' : key;
 }
-export function logoScore(query: string, brand: string, searchable: string) {
+/** Words that say what is wanted, not which brand: "claude logo", "ícono de figma". */
+const LOGO_FILLER = new Set(['logo', 'logos', 'icon', 'icons', 'icono', 'iconos', 'svg', 'de', 'del', 'la', 'el', 'the', 'of', 'app', 'and', 'y']);
+/** At most one letter added, dropped or changed: "gemnini", "cluade" (a swap counts as one). */
+function nearlySame(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length === b.length && a[i + 1] === b[j] && a[i] === b[j + 1]) { i += 2; j += 2; continue; }
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+/**
+ * A logo is found by what the query contains, not by its exact name: several brands in one query ("codex
+ * openai") find each of them, a part of the name ("claud", "googlegemini") or one typo finds the brand, and
+ * words such as "logo" or "ícono" do not count. Requiring every word exactly returned nothing, and the agent
+ * gave up on a logo the library has.
+ */
+export function logoScore(query: string, brand: string, searchable: string): number {
+  const words = (normalize(query).match(/[\p{L}\p{N}]{2,}/gu) ?? []).filter(word => !LOGO_FILLER.has(word));
+  // A query of filler words alone ("logo") is searched as written.
+  if (!words.length) return oneLogoScore(query, brand, searchable);
+  const whole = oneLogoScore(words.join(' '), brand, searchable);
+  if (whole) return whole + (words.length > 1 ? 20 : 0);
+  const key = logoBrandKey(brand), aliases = (brandAliases[key] ?? []).map(logoBrandKey);
+  return Math.max(0, ...words.map(word => {
+    const exact = oneLogoScore(word, brand, searchable);
+    if (exact) return exact;
+    const names = [key, ...aliases].filter(name => name.length >= 3);
+    // A short brand inside a longer word ("lua" in "cluade") is a coincidence, not a match.
+    if (word.length >= 3 && names.some(name => name.includes(word) || name.length >= 4 && word.includes(name))) return 8;
+    return word.length >= 4 && names.some(name => nearlySame(word, name)) ? 6 : 0;
+  }));
+}
+function oneLogoScore(query: string, brand: string, searchable: string) {
   const key = logoBrandKey(brand), aliases = brandAliases[key] ?? [];
   const score = resourceScore(query, searchable + ' ' + aliases.join(' '));
   if (!score || !query.trim()) return score;

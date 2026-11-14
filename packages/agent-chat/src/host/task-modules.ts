@@ -1,6 +1,7 @@
 /** Discovery hints, not classifiers: select from the complete task and current context. */
 export const TASK_MODULES = [
   ['syka-editing-basics', 'general editing, execution and source/history'],
+  ['syka-oficio', 'SPEC with numbers, banned defaults, motion numbers and director review for every new piece'],
   ['syka-motion-brief', 'new motion consultation and a shared native production plan'],
   ['syka-visual-direction', 'brand, reference matching and composition'],
   ['syka-editorial-motion', 'editable cards, callouts and comparisons'],
