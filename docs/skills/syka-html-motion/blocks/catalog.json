@@ -1,20 +1,460 @@
 {
-  "version": 1,
-  "runtime": "gsap",
-  "base": "motion/motion.tsx",
-  "blocks": [
-    { "id": "titulo-letras", "file": "titulo-letras.tsx", "title": "Título letra por letra", "category": "texto", "minDuration": 1.5, "use": "Apertura o cambio de capítulo", "props": ["titulo", "bajada", "tamano"], "origin": "syka" },
-    { "id": "frase-mascara", "file": "frase-mascara.tsx", "title": "Frase por palabras desde máscara", "category": "texto", "minDuration": 1.2, "use": "Frase corta a pantalla completa", "props": ["frase", "tamano"], "origin": "syka" },
-    { "id": "texto-tipeado", "file": "texto-tipeado.tsx", "title": "Texto tipeado con cursor", "category": "texto", "minDuration": 1.5, "use": "Prompts, chat, frases técnicas", "props": ["frase", "tamano", "acento", "segundosPorLetra"], "origin": "syka" },
-    { "id": "frase-subrayada", "file": "frase-subrayada.tsx", "title": "Frase con subrayado", "category": "texto", "minDuration": 1.4, "use": "Remarcar la última palabra", "props": ["frase", "sinPuntoFinal", "tamano", "acento"], "origin": "syka" },
-    { "id": "texto-descifrado", "file": "texto-descifrado.tsx", "title": "Texto que se descifra", "category": "texto", "minDuration": 2, "use": "Revelar un nombre o código", "props": ["texto", "duracionRevelado", "tamano"], "origin": "hyperframes", "source": "registry/components/scramble-reveal" },
-    { "id": "lower-third-barrido", "file": "lower-third-barrido.tsx", "title": "Lower-third con barrido", "category": "overlay", "minDuration": 2, "use": "Nombre y rol sobre una toma", "props": ["nombre", "rol", "left", "bottom", "acento"], "origin": "hyperframes", "source": "registry/blocks/lt-mask-reveal" },
-    { "id": "anillo-progreso", "file": "anillo-progreso.tsx", "title": "Anillo de progreso", "category": "datos", "minDuration": 2, "use": "Un porcentaje con fuente", "props": ["progreso", "etiqueta", "x", "y", "size", "grosor", "acento"], "origin": "hyperframes", "source": "registry/components/conic-progress-ring" },
-    { "id": "grafico-barras", "file": "grafico-barras.tsx", "title": "Tarjeta con barras", "category": "datos", "minDuration": 2, "use": "Evolución de una cifra", "props": ["titulo", "cifra", "valores", "x", "y", "width", "height", "acento"], "origin": "hyperframes", "source": "registry/components/animated-bar-chart" },
-    { "id": "tres-cifras", "file": "tres-cifras.tsx", "title": "Tres cifras que cuentan", "category": "datos", "minDuration": 2.2, "use": "Resumen de resultados", "props": ["titulo", "cifras"], "origin": "syka" },
-    { "id": "lista-pasos", "file": "lista-pasos.tsx", "title": "Lista de pasos", "category": "estructura", "minDuration": 3, "use": "Proceso de hasta 5 pasos", "props": ["titulo", "pasos", "x", "y", "acento"], "origin": "syka" },
-    { "id": "ventana-codigo", "file": "ventana-codigo.tsx", "title": "Ventana de código tipeado", "category": "interfaz", "minDuration": 2, "use": "Mostrar código o comandos", "props": ["archivo", "lineas", "x", "y", "tamano", "segundosPorLetra"], "origin": "syka" },
-    { "id": "logo-puntos", "file": "logo-puntos.tsx", "title": "Logo armado con puntos", "category": "marca", "minDuration": 2, "use": "Apertura o cierre de marca", "props": ["puntos", "lado", "semilla", "x", "y", "size", "color"], "origin": "syka" },
-    { "id": "cortina", "file": "cortina.tsx", "title": "Cortina de barras", "category": "transicion", "minDuration": 0.8, "use": "Pasar entre dos tomas; la mitad cae en el corte", "props": ["barras", "color"], "origin": "syka" }
-  ]
+ "version": 1,
+ "runtime": "gsap",
+ "base": "motion/motion.tsx",
+ "blocks": [
+  {
+   "id": "titulo-letras",
+   "file": "titulo-letras.tsx",
+   "title": "Título letra por letra",
+   "category": "texto",
+   "minDuration": 1.5,
+   "use": "Apertura o cambio de capítulo",
+   "props": [
+    "titulo",
+    "bajada",
+    "tamano"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "frase-mascara",
+   "file": "frase-mascara.tsx",
+   "title": "Frase por palabras desde máscara",
+   "category": "texto",
+   "minDuration": 1.2,
+   "use": "Frase corta a pantalla completa",
+   "props": [
+    "frase",
+    "tamano"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "texto-tipeado",
+   "file": "texto-tipeado.tsx",
+   "title": "Texto tipeado con cursor",
+   "category": "texto",
+   "minDuration": 1.5,
+   "use": "Prompts, chat, frases técnicas",
+   "props": [
+    "frase",
+    "tamano",
+    "acento",
+    "segundosPorLetra"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "frase-subrayada",
+   "file": "frase-subrayada.tsx",
+   "title": "Frase con subrayado",
+   "category": "texto",
+   "minDuration": 1.4,
+   "use": "Remarcar la última palabra",
+   "props": [
+    "frase",
+    "sinPuntoFinal",
+    "tamano",
+    "acento"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "texto-descifrado",
+   "file": "texto-descifrado.tsx",
+   "title": "Texto que se descifra",
+   "category": "texto",
+   "minDuration": 2,
+   "use": "Revelar un nombre o código",
+   "props": [
+    "texto",
+    "duracionRevelado",
+    "tamano"
+   ],
+   "origin": "hyperframes",
+   "source": "registry/components/scramble-reveal"
+  },
+  {
+   "id": "lower-third-barrido",
+   "file": "lower-third-barrido.tsx",
+   "title": "Lower-third con barrido",
+   "category": "overlay",
+   "minDuration": 2,
+   "use": "Nombre y rol sobre una toma",
+   "props": [
+    "nombre",
+    "rol",
+    "left",
+    "bottom",
+    "acento"
+   ],
+   "origin": "hyperframes",
+   "source": "registry/blocks/lt-mask-reveal"
+  },
+  {
+   "id": "anillo-progreso",
+   "file": "anillo-progreso.tsx",
+   "title": "Anillo de progreso",
+   "category": "datos",
+   "minDuration": 2,
+   "use": "Un porcentaje con fuente",
+   "props": [
+    "progreso",
+    "etiqueta",
+    "x",
+    "y",
+    "size",
+    "grosor",
+    "acento"
+   ],
+   "origin": "hyperframes",
+   "source": "registry/components/conic-progress-ring"
+  },
+  {
+   "id": "grafico-barras",
+   "file": "grafico-barras.tsx",
+   "title": "Tarjeta con barras",
+   "category": "datos",
+   "minDuration": 2,
+   "use": "Evolución de una cifra",
+   "props": [
+    "titulo",
+    "cifra",
+    "valores",
+    "x",
+    "y",
+    "width",
+    "height",
+    "acento"
+   ],
+   "origin": "hyperframes",
+   "source": "registry/components/animated-bar-chart"
+  },
+  {
+   "id": "tres-cifras",
+   "file": "tres-cifras.tsx",
+   "title": "Tres cifras que cuentan",
+   "category": "datos",
+   "minDuration": 2.2,
+   "use": "Resumen de resultados",
+   "props": [
+    "titulo",
+    "cifras"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "lista-pasos",
+   "file": "lista-pasos.tsx",
+   "title": "Lista de pasos",
+   "category": "estructura",
+   "minDuration": 3,
+   "use": "Proceso de hasta 5 pasos",
+   "props": [
+    "titulo",
+    "pasos",
+    "x",
+    "y",
+    "acento"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "ventana-codigo",
+   "file": "ventana-codigo.tsx",
+   "title": "Ventana de código tipeado",
+   "category": "interfaz",
+   "minDuration": 2,
+   "use": "Mostrar código o comandos",
+   "props": [
+    "archivo",
+    "lineas",
+    "x",
+    "y",
+    "tamano",
+    "segundosPorLetra"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "logo-puntos",
+   "file": "logo-puntos.tsx",
+   "title": "Logo armado con puntos",
+   "category": "marca",
+   "minDuration": 2,
+   "use": "Apertura o cierre de marca",
+   "props": [
+    "puntos",
+    "lado",
+    "semilla",
+    "x",
+    "y",
+    "size",
+    "color"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "cortina",
+   "file": "cortina.tsx",
+   "title": "Cortina de barras",
+   "category": "transicion",
+   "minDuration": 0.8,
+   "use": "Pasar entre dos tomas; la mitad cae en el corte",
+   "props": [
+    "barras",
+    "color"
+   ],
+   "origin": "syka"
+  },
+  {
+   "id": "agent-run",
+   "file": "externos/agent-run.tsx",
+   "title": "Agente de IA trabajando",
+   "category": "ui",
+   "minDuration": 10.4,
+   "use": "Mostrar un agente que piensa, llama herramientas y escribe su respuesta (producto de IA, demo de agente)",
+   "props": [
+    "vars",
+    "run",
+    "theme",
+    "accent_color",
+    "compression",
+    "seed",
+    "speed"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/agent-run/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "command-menu",
+   "file": "externos/command-menu.tsx",
+   "title": "Paleta de comandos",
+   "category": "ui",
+   "minDuration": 4,
+   "use": "Una búsqueda ⌘K que se tipea, filtra y elige: mostrar rapidez o atajos de una app",
+   "props": [
+    "vars",
+    "query",
+    "items",
+    "mode",
+    "speed",
+    "transparent"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn-ui/command-menu/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "dropdown-menu",
+   "file": "externos/dropdown-menu.tsx",
+   "title": "Menú desplegable con puntero",
+   "category": "ui",
+   "minDuration": 4.5,
+   "use": "Un puntero abre un menú y elige una opción: cuentas, perfiles, ajustes",
+   "props": [
+    "vars",
+    "label",
+    "items",
+    "highlighted_index",
+    "mode",
+    "speed",
+    "transparent"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn-ui/dropdown-menu/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "infinite-bento-pan",
+   "file": "externos/infinite-bento-pan.tsx",
+   "title": "Paneo sobre grilla bento",
+   "category": "fondo",
+   "minDuration": 10,
+   "use": "Fondo vivo de tarjetas con gráficos y cifras para un tramo de producto o datos (sin cifras reales: es decorado)",
+   "props": [
+    "vars",
+    "pan_speed",
+    "accent_color",
+    "speed"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/infinite-bento-pan/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "inline-word-roll",
+   "file": "externos/inline-word-roll.tsx",
+   "title": "Palabra que rota en la frase",
+   "category": "texto",
+   "minDuration": 3.5,
+   "use": "Un prefijo fijo y una palabra que cambia rodando: \"Hecho para creadores / equipos / marcas\"",
+   "props": [
+    "vars",
+    "prefix",
+    "text",
+    "suffix",
+    "font_size",
+    "font_weight",
+    "interval",
+    "acceleration",
+    "transition_frames",
+    "color"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/inline-word-roll/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "iris-wipe",
+   "file": "externos/iris-wipe.tsx",
+   "title": "Transición iris",
+   "category": "transicion",
+   "minDuration": 1.2,
+   "use": "Cierre en círculo a color y apertura de la escena siguiente",
+   "props": [
+    "vars",
+    "color",
+    "center_x",
+    "center_y",
+    "hold_radius"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/iris-wipe/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "logo-enter",
+   "file": "externos/logo-enter.tsx",
+   "title": "Logos que entran en fila",
+   "category": "logos",
+   "minDuration": 3,
+   "use": "Los logos REALES de las apps o servicios del video entrando uno por uno (variable logos)",
+   "props": [
+    "vars",
+    "count",
+    "diameter",
+    "overlap",
+    "ring_color",
+    "orientation",
+    "stagger",
+    "speed",
+    "logos"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/logo-enter/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "notification-stack",
+   "file": "externos/notification-stack.tsx",
+   "title": "Notificaciones apiladas y cierre",
+   "category": "ui",
+   "minDuration": 14,
+   "use": "Avisos que llegan y se apilan, y una tarjeta final con titular y sitio",
+   "props": [
+    "vars",
+    "notif_title",
+    "message_1",
+    "message_2",
+    "message_3",
+    "message_4",
+    "app_name",
+    "headline_top",
+    "headline_accent",
+    "footer_text",
+    "accent",
+    "end_accent",
+    "backdrop_light",
+    "backdrop_dark"
+   ],
+   "origin": "hyperframes",
+   "license": "Apache-2.0",
+   "source": "heygen-com/hyperframes/blob/bd6cff8157a1a0ed5075527e673cc4f321fe9123/registry/blocks/notification-cascade/notification-cascade.html",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "period-drop",
+   "file": "externos/period-drop.tsx",
+   "title": "Palabra con punto que cae",
+   "category": "cierre",
+   "minDuration": 2.5,
+   "use": "Cierre de marca: la palabra sube y un punto de color cae y rebota",
+   "props": [
+    "vars",
+    "text",
+    "color",
+    "dot_color",
+    "font_size",
+    "font_weight",
+    "dot_size",
+    "speed"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/period-drop/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "simulated-cursor",
+   "file": "externos/simulated-cursor.tsx",
+   "title": "Cursor que recorre y hace clic",
+   "category": "overlay",
+   "minDuration": 5,
+   "use": "Un puntero encima de una captura o UI que va de punto a punto y hace clic",
+   "props": [
+    "vars",
+    "points",
+    "frame_width",
+    "frame_height",
+    "color",
+    "size",
+    "speed"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/simulated-cursor/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "slide-swap",
+   "file": "externos/slide-swap.tsx",
+   "title": "Cambio de escena por empuje",
+   "category": "transicion",
+   "minDuration": 7,
+   "use": "Una escena empuja a la otra fuera de cuadro, sin superponerse",
+   "props": [
+    "vars",
+    "axis",
+    "in_distance",
+    "out_distance",
+    "slide_frames"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/slide-swap/index.tsx",
+   "via": "usemosio/blocks (MIT)",
+   "needs": "externos/bloque-externo.tsx"
+  }
+ ],
+ "externos": "Bloques de remocn y HyperFrames que corren tal cual por bloque-externo.tsx. Sus textos, colores y tiempos van en props.vars (variables listadas en props). Verificados en el rasterizador de Syka el 14/11/2026; los que dibujaban cuadros vacíos quedaron afuera."
 }

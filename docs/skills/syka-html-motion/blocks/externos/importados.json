@@ -1,0 +1,591 @@
+[
+ {
+  "name": "agent-run",
+  "duration": 10.433,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "run",
+    "type": "string",
+    "default": "{\"title\": \"Checkout conversion drop\", \"prompt\": \"Why did checkout conversion drop last week?\", \"plan\": [\"Compare the checkout funnel with the week before\", \"Break the drop down by browser and step\", \"Check what shipped and what the error logs say\"], \"steps\": [{\"icon\": \"chart\", \"name\": \"Query analytics\", \"detail\": \"checkout funnel, last 7 days vs prior 7\", \"duration\": 1.4}, {\"icon\": \"database\", \"name\": \"Run SQL\", \"detail\": \"conversion by browser and step\", \"duration\": 2.3}, {\"icon\": \"search\", \"name\": \"Search logs\", \"detail\": \"Wallet payment errors on Safari\", \"duration\": 1.1}, {\"icon\": \"book\", \"name\": \"Read 12 sources\", \"duration\": 3.2, \"sources\": [\"Checkout funnel\", \"Browser report\", \"Release 4.12\", \"PR #2186\", \"webkit.org\", \"developer.mozilla.org\", \"Payments runbook\", \"Error log\", \"Incident notes\", \"Wallet payments guide\", \"Support tickets\", \"Status page\"]}], \"answer\": \"## Wallet payments broke on Safari in release 4.12\\n\\nCheckout conversion fell from 3.4% to 2.7% last week, a 21% drop [1]. All of it comes from the payment step on Safari, 41% of checkouts [2].\\n\\n- Safari conversion halved, from 3.5% to 1.8%\\n- Chrome and Firefox held steady at 3.3%\\n- 4.12 moved the card form into an iframe without `allow=\\\"payment\\\"` [3]\\n\\n```tsx\\n<iframe\\n  src={cardFormUrl}\\n  allow=\\\"payment\\\"\\n/>\\n```\\n\\n**Fix:** add the attribute and ship 4.12.1 today.\"}",
+    "description": "JSON of the agent run: title, prompt, plan (list of strings), steps (name, detail, duration in seconds, icon of chart, database, search, book, globe, terminal or file, optional sources list) and answer (short markdown: heading, bullets, code fence, bold, inline code, citations like [1])."
+   },
+   {
+    "id": "theme",
+    "type": "enum",
+    "default": "light",
+    "options": [
+     "light",
+     "dark"
+    ],
+    "description": "Light or dark panel."
+   },
+   {
+    "id": "accent_color",
+    "type": "color",
+    "default": "#2563eb",
+    "description": "The one accent color."
+   },
+   {
+    "id": "compression",
+    "type": "number",
+    "default": 3,
+    "description": "How many real seconds one second of video stands for; sets the timer and the tool durations."
+   },
+   {
+    "id": "seed",
+    "type": "number",
+    "default": 1,
+    "description": "Seed for the streaming bursts."
+   },
+   {
+    "id": "speed",
+    "type": "number",
+    "default": 1,
+    "description": "Playback speed multiplier."
+   }
+  ],
+  "description": "A brand-neutral AI agent run that thinks, calls tools against a real-seconds timer and streams a markdown answer in bursts. Rewritten as DOM layout driven by the timeline; the streaming schedule, timer and spinner follow remocn's design.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/agent-run/index.tsx"
+  ]
+ },
+ {
+  "name": "command-menu",
+  "duration": 4,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "query",
+    "type": "string",
+    "default": "settings",
+    "description": "Text typed into the palette."
+   },
+   {
+    "id": "items",
+    "type": "string",
+    "default": "[{\"icon\": \"user\", \"label\": \"Profile\", \"shortcut\": \"⌘ P\"}, {\"icon\": \"settings\", \"label\": \"Settings\", \"shortcut\": \"⌘ S\"}, {\"icon\": \"file\", \"label\": \"New File\", \"shortcut\": \"⌘ N\"}, {\"icon\": \"search\", \"label\": \"Search docs\"}]",
+    "description": "JSON array of {\"icon\",\"label\",\"shortcut\"}. Icons: user, settings, file, search."
+   },
+   {
+    "id": "mode",
+    "type": "enum",
+    "default": "light",
+    "options": [
+     "light",
+     "dark"
+    ],
+    "description": "Light or dark neutral theme."
+   },
+   {
+    "id": "speed",
+    "type": "number",
+    "default": 1,
+    "description": "Playback speed of the scripted interaction. 2 plays it twice as fast and holds the end."
+   },
+   {
+    "id": "transparent",
+    "type": "boolean",
+    "default": false,
+    "description": "Leave the background clear so the control sits over your own scene."
+   }
+  ],
+  "description": "A keyboard-driven command palette: the backdrop dims, a query types itself, the list filters, and the first row is picked.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn-ui/command-menu/index.tsx"
+  ]
+ },
+ {
+  "name": "dropdown-menu",
+  "duration": 4.5,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "label",
+    "type": "string",
+    "default": "Options",
+    "description": "Trigger text."
+   },
+   {
+    "id": "items",
+    "type": "string",
+    "default": "Profile, Billing, Settings, Log out",
+    "description": "Comma-separated option labels."
+   },
+   {
+    "id": "highlighted_index",
+    "type": "number",
+    "default": 1,
+    "description": "Which row the pointer picks (0 is the first)."
+   },
+   {
+    "id": "mode",
+    "type": "enum",
+    "default": "light",
+    "options": [
+     "light",
+     "dark"
+    ],
+    "description": "Light or dark (shadcn neutral tokens)."
+   },
+   {
+    "id": "speed",
+    "type": "number",
+    "default": 1,
+    "description": "Playback speed of the interaction. Above 1 it finishes early and holds the last state."
+   },
+   {
+    "id": "transparent",
+    "type": "boolean",
+    "default": false,
+    "description": "Skip the theme background so the control sits on your own scene."
+   }
+  ],
+  "description": "An action menu: a pointer clicks the trigger, the menu drops open, a row is hovered and pressed, then the menu closes.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn-ui/dropdown-menu/index.tsx"
+  ]
+ },
+ {
+  "name": "infinite-bento-pan",
+  "duration": 10,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "pan_speed",
+    "type": "number",
+    "default": 1,
+    "description": "Share of the grid the camera crosses (1 = the whole diagonal)."
+   },
+   {
+    "id": "accent_color",
+    "type": "color",
+    "default": "#7c3aed",
+    "description": "Colour of charts, bars and logo tiles."
+   },
+   {
+    "id": "speed",
+    "type": "number",
+    "default": 1,
+    "description": "Playback speed multiplier."
+   }
+  ],
+  "description": "A hypnotic diagonal camera glide over an oversized grid of bento cards (charts, counters, code, gradients) with a vignette. All figures are filler.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/infinite-bento-pan/index.tsx"
+  ]
+ },
+ {
+  "name": "inline-word-roll",
+  "duration": 3.5,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "prefix",
+    "type": "string",
+    "default": "Looking for",
+    "description": "Text that stays in place before the rolling word."
+   },
+   {
+    "id": "text",
+    "type": "string",
+    "default": "leads | customers | subscribers | appointments | demos | quotes | registrants | trials | conversions",
+    "description": "Words or phrases separated by |."
+   },
+   {
+    "id": "suffix",
+    "type": "string",
+    "default": "?",
+    "description": "Text attached to every word."
+   },
+   {
+    "id": "font_size",
+    "type": "number",
+    "default": 60,
+    "description": "Text size in pixels at full size. Wide lines scale down to fit."
+   },
+   {
+    "id": "font_weight",
+    "type": "enum",
+    "default": "400",
+    "options": [
+     "400",
+     "700"
+    ],
+    "description": "Weight of the text."
+   },
+   {
+    "id": "interval",
+    "type": "number",
+    "default": 12,
+    "description": "Frames the first word holds (30 fps)."
+   },
+   {
+    "id": "acceleration",
+    "type": "number",
+    "default": 0.9,
+    "description": "Each following hold is multiplied by this; 1 keeps a steady pace."
+   },
+   {
+    "id": "transition_frames",
+    "type": "number",
+    "default": 6,
+    "description": "Frames each roll takes (30 fps)."
+   },
+   {
+    "id": "color",
+    "type": "color",
+    "default": "#f5f5f5",
+    "description": "Text color."
+   }
+  ],
+  "description": "Switch words beside a fixed prefix with an accelerating vertical roll; the whole line recenters as word lengths change.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/inline-word-roll/index.tsx"
+  ]
+ },
+ {
+  "name": "iris-wipe",
+  "duration": 1.2,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "color",
+    "type": "color",
+    "default": "#000000",
+    "description": "Fill shown outside the iris while it is closed."
+   },
+   {
+    "id": "center_x",
+    "type": "number",
+    "default": 0.5,
+    "description": "Horizontal iris center, 0 to 1."
+   },
+   {
+    "id": "center_y",
+    "type": "number",
+    "default": 0.5,
+    "description": "Vertical iris center, 0 to 1."
+   },
+   {
+    "id": "hold_radius",
+    "type": "number",
+    "default": 12,
+    "description": "Radius of the held dot as a percentage of the frame diagonal."
+   }
+  ],
+  "description": "A classic iris: the outgoing scene closes to a small dot on a solid color, then the incoming scene opens from the same point.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/iris-wipe/index.tsx"
+  ]
+ },
+ {
+  "name": "logo-enter",
+  "duration": 3,
+  "fonts": [],
+  "vars": [
+   {
+    "id": "count",
+    "type": "number",
+    "default": 4,
+    "description": "How many chips (1 to 6). Each shows a generic placeholder mark."
+   },
+   {
+    "id": "diameter",
+    "type": "number",
+    "default": 118,
+    "description": "Chip diameter in pixels on a 1280x720 frame."
+   },
+   {
+    "id": "overlap",
+    "type": "number",
+    "default": 38,
+    "description": "How far each chip tucks under the previous one."
+   },
+   {
+    "id": "ring_color",
+    "type": "color",
+    "default": "#ffffff",
+    "description": "Colour of the ring around each chip."
+   },
+   {
+    "id": "orientation",
+    "type": "enum",
+    "default": "horizontal",
+    "options": [
+     "horizontal",
+     "vertical"
+    ],
+    "description": "Stack direction."
+   },
+   {
+    "id": "stagger",
+    "type": "number",
+    "default": 7,
+    "description": "Frames between one chip and the next (30 fps)."
+   },
+   {
+    "id": "speed",
+    "type": "number",
+    "default": 1,
+    "description": "Playback speed multiplier."
+   },
+   {
+    "id": "logos",
+    "type": "string",
+    "description": "JSON array of {\"svg\": \"<svg>…</svg>\", \"bg\": \"#hex\"}: the real logos, read from the library (syka_resources kind logos). Their number replaces count."
+   }
+  ],
+  "description": "A stacked, overlapping group of round chips that spring in one by one, then hold. Ships with generic placeholder marks; set the chip count and colours to match your own.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/logo-enter/index.tsx"
+  ]
+ },
+ {
+  "name": "notification-stack",
+  "duration": 14,
+  "fonts": [
+   "Inter",
+   "Instrument Serif"
+  ],
+  "vars": [
+   {
+    "id": "notif_title",
+    "type": "string",
+    "default": "New render",
+    "description": "Bold first line on every banner."
+   },
+   {
+    "id": "message_1",
+    "type": "string",
+    "default": "Your video is ready.",
+    "description": "Subtitle of the first banner to land."
+   },
+   {
+    "id": "message_2",
+    "type": "string",
+    "default": "All checks passed.",
+    "description": "Subtitle of the second banner."
+   },
+   {
+    "id": "message_3",
+    "type": "string",
+    "default": "Export finished in 92s.",
+    "description": "Subtitle of the third banner."
+   },
+   {
+    "id": "message_4",
+    "type": "string",
+    "default": "Published to your page.",
+    "description": "Subtitle of the fourth banner."
+   },
+   {
+    "id": "app_name",
+    "type": "string",
+    "default": "Studio",
+    "description": "Credit in the corner of every banner."
+   },
+   {
+    "id": "headline_top",
+    "type": "string",
+    "default": "ALL DONE",
+    "description": "First line of the closing card."
+   },
+   {
+    "id": "headline_accent",
+    "type": "string",
+    "default": "RIGHT ON TIME",
+    "description": "Accented second line of the closing card."
+   },
+   {
+    "id": "footer_text",
+    "type": "string",
+    "default": "example.com",
+    "description": "Line under the end-card headline, such as a web address."
+   },
+   {
+    "id": "accent",
+    "type": "color",
+    "default": "#0a9c6b",
+    "description": "Banner icon colour."
+   },
+   {
+    "id": "end_accent",
+    "type": "color",
+    "default": "#3ce6ac",
+    "description": "Accent line, mark and footer colour on the closing card."
+   },
+   {
+    "id": "backdrop_light",
+    "type": "color",
+    "default": "#f3e3cd",
+    "description": "Light end of the warm backdrop."
+   },
+   {
+    "id": "backdrop_dark",
+    "type": "color",
+    "default": "#c99a68",
+    "description": "Dark end of the warm backdrop."
+   }
+  ],
+  "description": "Four notification banners land one after another and restack upward over a warm backdrop, then a dark end card with a two-line headline fades in.",
+  "source": [
+   "https://github.com/heygen-com/hyperframes/blob/bd6cff8157a1a0ed5075527e673cc4f321fe9123/registry/blocks/notification-cascade/notification-cascade.html"
+  ]
+ },
+ {
+  "name": "period-drop",
+  "duration": 2.5,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "text",
+    "type": "string",
+    "default": "studio",
+    "description": "Word that rises, then gets its period."
+   },
+   {
+    "id": "color",
+    "type": "color",
+    "default": "#fafafa",
+    "description": "Color of the word."
+   },
+   {
+    "id": "dot_color",
+    "type": "color",
+    "default": "#ff4d1a",
+    "description": "Color of the falling period."
+   },
+   {
+    "id": "font_size",
+    "type": "number",
+    "default": 160,
+    "description": "Text size in reference pixels (720 high stage); long words shrink to fit."
+   },
+   {
+    "id": "font_weight",
+    "type": "number",
+    "default": 800,
+    "description": "Font weight, 100 to 900."
+   },
+   {
+    "id": "dot_size",
+    "type": "number",
+    "default": 0.2,
+    "description": "Dot diameter in em."
+   },
+   {
+    "id": "speed",
+    "type": "number",
+    "default": 1,
+    "description": "Playback speed multiplier."
+   }
+  ],
+  "description": "A word rises out of its line, then a colored dot falls from above the frame, bounces with squash and stretch, and settles as the period.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/period-drop/index.tsx"
+  ]
+ },
+ {
+  "name": "simulated-cursor",
+  "duration": 5,
+  "fonts": [],
+  "vars": [
+   {
+    "id": "points",
+    "type": "string",
+    "default": "[{\"x\":200,\"y\":150,\"hold\":20},{\"x\":800,\"y\":360,\"hold\":25,\"click\":true},{\"x\":1050,\"y\":560,\"hold\":20}]",
+    "description": "JSON array of {x, y, hold, click} in the reference frame (1280×720 by default): x and y are where the cursor rests, hold is frames to rest there, click fires a ripple on arrival."
+   },
+   {
+    "id": "frame_width",
+    "type": "number",
+    "default": 1280,
+    "description": "Width of the reference frame the waypoints live in; it is scaled to fit."
+   },
+   {
+    "id": "frame_height",
+    "type": "number",
+    "default": 720,
+    "description": "Height of the reference frame the waypoints live in."
+   },
+   {
+    "id": "color",
+    "type": "color",
+    "default": "#ffffff",
+    "description": "Cursor fill color."
+   },
+   {
+    "id": "size",
+    "type": "number",
+    "default": 32,
+    "description": "Cursor size in reference pixels."
+   },
+   {
+    "id": "speed",
+    "type": "number",
+    "default": 1,
+    "description": "Playback speed multiplier."
+   }
+  ],
+  "description": "A synthetic mouse cursor that travels between waypoints and fires a click ripple, for narrating a UI on screen.",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/simulated-cursor/index.tsx"
+  ]
+ },
+ {
+  "name": "slide-swap",
+  "duration": 7,
+  "fonts": [
+   "Inter"
+  ],
+  "vars": [
+   {
+    "id": "axis",
+    "type": "enum",
+    "default": "x",
+    "options": [
+     "x",
+     "y"
+    ],
+    "description": "Direction scenes travel along."
+   },
+   {
+    "id": "in_distance",
+    "type": "number",
+    "default": 0.28,
+    "description": "How far the incoming scene starts away, as a fraction of the frame size."
+   },
+   {
+    "id": "out_distance",
+    "type": "number",
+    "default": 0.1,
+    "description": "How far the outgoing scene is shoved, as a fraction of the frame size."
+   },
+   {
+    "id": "slide_frames",
+    "type": "number",
+    "default": 30,
+    "description": "Frames (at 30 fps) the entrance slide lasts."
+   }
+  ],
+  "description": "Scenes swap on one canvas, never overlapping: the old scene is shoved off under power and the next one springs in and brakes into place. Plays three scenes (A, B, C).",
+  "source": [
+   "https://github.com/Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/slide-swap/index.tsx"
+  ]
+ }
+]

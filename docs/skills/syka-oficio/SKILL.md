@@ -79,6 +79,7 @@ Es donde cae un video generado cuando nadie decidió nada. Cada uno queda prohib
 - **Cortes:** en el cuadro más rápido de un movimiento, con la misma dirección y velocidad de los dos lados. Un clic que abre otra pantalla corta en el rebote del clic; la pantalla nueva entra apenas grande y se asienta.
 - **Con música:** cuadros por beat = fps × 60 / BPM; calculá cada beat por su índice y redondealo, nunca sumes un beat redondeado. Cortá en el beat; cambiá el diseño en el compás.
 - **Movimiento continuo que sí funciona:** la UI del producto trabajando, un video que se reproduce, una órbita lenta del fondo (3 a 5° por segundo). Lo que no: respirar, flotar o pulsar en loop.
+- **Piezas probadas antes que dibujadas:** para UI que actúa (un agente de IA trabajando, una paleta de comandos, un menú con puntero, un cursor que hace clic, notificaciones, logos que entran), usá los bloques externos de syka-html-motion (`externos/` en su catálogo) con los textos y logos del proyecto. Una captura real del producto le gana a cualquier maqueta.
 
 ### Logos e íconos: siempre los reales
 
