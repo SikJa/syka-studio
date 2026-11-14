@@ -65,5 +65,6 @@ export async function createMusic(cwd: string, docs: string | undefined, raw: un
   signal?.throwIfAborted();
   if (output.state === 'needs_direction') return output;
   if (!(await stat(path)).isFile()) throw Error('No se pudo guardar la composición.');
-  return { ...output, seed, relativePath: relative(root, path), evidence: 'New original procedural composition and stems; no external call. Inspect/listen in context and insert native audio nodes. Not a claim of realistic instruments or artistic approval.' };
+  // The bed already sits at its level; turned down by habit (-3 to -8 dB) it left mixes 7 dB short (14/11/2026).
+  return { ...output, seed, relativePath: relative(root, path), level: 'Already at bed level (about -15 LUFS, peak -3 dBFS): place it at volume 0. Lower it only under a voice; the effects go on top of it.', evidence: 'New original procedural composition and stems; no external call. Inspect/listen in context and insert native audio nodes. Not a claim of realistic instruments or artistic approval.' };
 }

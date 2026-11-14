@@ -6,7 +6,7 @@ import { planTool, recetaTool, ofertaDeReceta } from '../src/host/plan/tools';
 import { validarReceta } from '../src/host/plan/receta';
 import { reglasTool } from '../src/host/plan/correcciones';
 import { leerPlan } from '../src/host/plan/plan';
-import { writeGateReceipt, planZone } from '../src/host/plan/gate-receipt';
+import { writeGateReceipt, planZone, withPlanIssue } from '../src/host/plan/gate-receipt';
 import { projectDelivery } from '../src/host/project-delivery';
 
 const docs = resolve(__dirname, '../../../docs');
@@ -159,5 +159,22 @@ describe('recetas y planes', () => {
     expect(await planTool(project, { action: 'estado' }, personal)).toMatchObject({ reglasDeLaPersona: ['Cortar carraspeos y respiraciones fuertes siempre'] });
     const listed = await recetaTool(project, docs, personal, { action: 'listar' }) as { recetas: { slug: string }[] };
     expect(listed.recetas.map(r => r.slug)).not.toContain('syka-reglas');
+  });
+});
+
+describe('gate y plan', () => {
+  it('a piece without BRIEF or SPEC fails the gate with plan-missing', async () => {
+    const result = await withPlanIssue(project, { passed: true, issues: [] }) as { passed: boolean; issues: { code: string; severity: string }[] };
+    expect(result.passed).toBe(false);
+    expect(result.issues[0]).toMatchObject({ code: 'plan-missing', severity: 'error' });
+  });
+  it('a piece with its SPEC keeps the gate result as it was', async () => {
+    await mkdir(join(project, '00 Plan'), { recursive: true });
+    await writeFile(join(project, '00 Plan', 'SPEC.md'), '# SPEC\n');
+    const original = { passed: true, issues: [{ code: 'frozen', severity: 'warning' }] };
+    expect(await withPlanIssue(project, original)).toBe(original);
+  });
+  it('a result that is not a gate result passes through', async () => {
+    expect(await withPlanIssue(project, { error: 'no scene' })).toEqual({ error: 'no scene' });
   });
 });

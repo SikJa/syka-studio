@@ -74,6 +74,25 @@ export async function planStillMax(dir: string): Promise<number | undefined> {
   } catch { return undefined; }
 }
 
+/**
+ * A piece built without its plan. In the production of 14/11/2026 the assistant went straight to the scene: no
+ * recipe, no BRIEF or SPEC, so none of the craft rules reached the video. The gate is the one step every new
+ * piece goes through, so it is where the missing plan is caught: an error, fixed by starting the documents.
+ */
+export const PLAN_FILES = ['SPEC.md', 'BRIEF.md'] as const;
+export async function planIssue(dir: string): Promise<{ code: 'plan-missing'; severity: 'error'; message: string } | null> {
+  for (const name of PLAN_FILES) if (await readFile(join(dir, PLAN_DIR, name)).then(() => true, () => false)) return null;
+  return { code: 'plan-missing', severity: 'error', message: `This piece has no plan: there is no ${PLAN_DIR}/SPEC.md or BRIEF.md. Call syka_receta usar (it starts BRIEF, HISTORIAS and SPEC from the recipe that fits), read syka-oficio, complete SPEC with its numbers and PROHIBIDOS, check the scene against it and run gate again.` };
+}
+
+/** The gate's result with the plan check added: a missing plan fails it like any other error. */
+export async function withPlanIssue(dir: string, result: unknown): Promise<unknown> {
+  const value = result as GateResult;
+  if (!value || typeof value.passed !== 'boolean' || !Array.isArray(value.issues)) return result;
+  const issue = await planIssue(dir);
+  return issue ? { ...value, passed: false, issues: [issue, ...value.issues] } : result;
+}
+
 /** Why the current source has no passing gate, or null when it has one. */
 export async function gateBlocker(dir: string): Promise<string | null> {
   const receipt = await readGateReceipt(dir);

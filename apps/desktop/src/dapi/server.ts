@@ -17,7 +17,7 @@ import { ProjectPreviewQueue } from './preview-queue';
 import { InternalPreviewWorker } from './preview-worker';
 import { availableParallelism, totalmem } from 'node:os';
 import { previewCapacity } from './preview-capacity';
-import { planZone, planStillMax, writeGateReceipt } from '@diffusionstudio/agent-chat/host/gate-receipt';
+import { planZone, planStillMax, withPlanIssue, writeGateReceipt } from '@diffusionstudio/agent-chat/host/gate-receipt';
 import type { PreviewWorkerOptions } from './preview-worker';
 import type { BrowserWindow } from 'electron';
 
@@ -198,7 +198,9 @@ export class DapiServer {
         const stillMax = given.stillMax === undefined ? await planStillMax(project.dir) : undefined;
         if (safeZone || stillMax !== undefined) args = { ...(args as object), ...(safeZone ? { safeZone } : {}), ...(stillMax !== undefined ? { stillMax } : {}) };
       }
-      const result = await this.runInPreview({ project, tool: tool.name, args }, signal);
+      const rendered = await this.runInPreview({ project, tool: tool.name, args }, signal);
+      // A new piece is judged against its plan, so a piece without one does not pass.
+      const result = tool.name === "gate" ? await withPlanIssue(project.dir, rendered) : rendered;
       // The receipt is what lets a delivery be called ready: it names the exact source the gate judged.
       if (tool.name === "gate") await writeGateReceipt(project.dir, String((args as { id?: unknown }).id ?? ""), result)
         .catch(error => console.warn(`[syka] gate receipt not written: ${(error as Error).message}`));
