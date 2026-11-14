@@ -3,17 +3,16 @@
 Un film corto (15–40 s) que presenta un producto o una función con su UI real:
 gancho, presentación, demo, resultado y cierre con logo.
 
-Se usa con `syka_receta action:usar slug:lanzamiento`. Después, `syka_plan`
-lleva el video fase por fase:
+Se usa con `syka_receta action:usar slug:lanzamiento`, que arma en `00 Plan` los documentos que el agente completa y cambia a su manera: `BRIEF.md`, `HISTORIAS.md` y `SPEC.md`:
 
-1. **Brief**: la idea, el producto, antes y después, el cierre y el canal.
-2. **Tres historias** distintas para elegir (recurso y forma diferentes). Si la
-   persona dijo que no preguntes, se elige la recomendada.
-3. **Escenas**: frase de hasta 6 palabras, imagen, planos con destino, costura,
-   assets y música con sus golpes medidos.
-4. **Storyboard**, solo si está activado.
-5. **Construir y gate**: la entrega se marca lista solo con el plan completo y
-   un gate aprobado sobre la versión final.
+- **Brief**: la idea, el producto, antes y después, el cierre y el canal.
+- **Tres historias** distintas (mundo, recurso y forma diferentes), la
+  recomendada primero. Si la persona dijo que no preguntes, se construye la
+  recomendada.
+- **SPEC**: la pieza en números (look, movimiento, planos y sonido), con los
+  prohibidos de fábrica, de la receta y de la persona.
+- **Revisión** después de cada render, en `REVISION.md`, con los controles de
+  la receta comprobados.
 
 Las reglas completas (estilo, sonido, ritmo y controles) están en
 `receta.json`. Para tu propia versión, copiala con otro nombre: las recetas de

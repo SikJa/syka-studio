@@ -72,10 +72,41 @@ export function judgeLines(readings: FrameReading[], step: number, lines: PlanLi
 }
 
 /**
+ * Every native text inside the recipe's safe zone, for at least 0.4 s at a time (an entrance may slide in
+ * from outside). Above or below it the app's own interface covers the text (status bar, caption, buttons):
+ * an error. Past a side it may be a wide title on purpose: a warning, kept or fixed with a reason.
+ */
+export function judgeZone(readings: FrameReading[], step: number, zone: { top: number; bottom: number; left: number; right: number }): GateIssue[] {
+  const issues: GateIssue[] = [];
+  const at = (index: number) => Math.round(index * step * 1000) / 1000;
+  const outside = (reading: FrameReading, side: "vertical" | "horizontal") => reading.drawn.filter(item => {
+    if (!item.text || !item.chars?.trim()) return false;
+    const { width: w, height: h } = reading;
+    return side === "vertical"
+      ? item.box.minY < h * zone.top - 1 || item.box.maxY > h * (1 - zone.bottom) + 1
+      : item.box.minX < w * zone.left - 1 || item.box.maxX > w * (1 - zone.right) + 1;
+  });
+  for (const side of ["vertical", "horizontal"] as const) {
+    const found = runs(readings.length, i => outside(readings[i]!, side).length > 0).filter(run => (run.end - run.start + 1) * step >= 0.4 - 1e-6);
+    if (!found.length) continue;
+    const first = outside(readings[found[0]!.start]!, side)[0]!;
+    const text = first.chars!.trim().replace(/\s+/g, " ").slice(0, 40);
+    issues.push({
+      code: "text-unsafe", severity: side === "vertical" ? "error" : "warning", ...(first.stamp ? { node: first.stamp } : {}),
+      message: side === "vertical"
+        ? `«${text}» sits above or below the recipe's safe zone, where the app's own interface covers it. Move every line inside it (top ${Math.round(zone.top * 100)} %, bottom ${Math.round(zone.bottom * 100)} %).`
+        : `«${text}» reaches past the side of the recipe's safe zone (left ${Math.round(zone.left * 100)} %, right ${Math.round(zone.right * 100)} %, where a social app's buttons sit). Bring it in, or keep a wide title on purpose and say why.`,
+      ranges: found.map(run => ({ start: at(run.start), end: at(run.end + 1) })),
+    });
+  }
+  return issues;
+}
+
+/**
  * Turns the frame readings into issues. Exported for tests: the thresholds
  * are the gate's contract, independent of how frames are drawn.
  */
-export function judgeFrames(readings: FrameReading[], step: number, finalHold: number, stillMax = 1.6): GateIssue[] {
+export function judgeFrames(readings: FrameReading[], step: number, finalHold: number, stillMax = 3): GateIssue[] {
   const issues: GateIssue[] = [];
   const at = (index: number) => Math.round(index * step * 1000) / 1000;
   const span = (run: Run) => ({ start: at(run.start), end: at(run.end + 1) });
@@ -88,7 +119,9 @@ export function judgeFrames(readings: FrameReading[], step: number, finalHold: n
   const still = runs(readings.length, i => i > 0 && readings[i]!.change < 0.2)
     .map(run => ({ start: run.start - 1, end: run.end }))
     .filter(run => run.end === last ? (run.end - run.start + 1) * step > Math.max(finalHold, stillMax) + 1e-6 : long(run, stillMax));
-  if (still.length) issues.push({ code: "frozen", severity: "error", message: "The whole frame stands still too long: give it a move or shorten the hold.", ranges: still.map(span) });
+  // A still stretch is a question, not an order: a title being read or a pause before the payoff holds on
+  // purpose. Made an error, it was answered with decoration (a light sweep across the cards) the person hated.
+  if (still.length) issues.push({ code: "frozen", severity: "warning", message: "Nothing changes for a while here. If it is a hold on purpose (a line being read, the pause before the payoff), keep it and say why; otherwise bring the next moment forward or cut the stretch. Never fill it with decoration: no light sweeps, glow, pulsing or floating.", ranges: still.map(span) });
 
   // The product shown as a small card in the middle of a bare frame reads as
   // unfinished: the camera should push in or the picture grow.

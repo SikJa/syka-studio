@@ -16,10 +16,10 @@ Leé sólo la fase necesaria. Las dependencias del índice son condicionales, nu
 ## Brief
 
 **Un lanzamiento nuevo empieza con la receta:** `syka_receta action:usar
-slug:lanzamiento` (o la receta propia que la persona arrastró), y sigue
-`syka_plan` fase por fase: brief, tres historias, escenas, storyboard si está
-activado, y recién entonces construir. La entrega queda lista solo con el plan
-completo y un gate aprobado sobre la versión final. Reutilizá respuestas, marca
+slug:lanzamiento` (o la receta propia que la persona arrastró), que arma en
+`00 Plan` el brief, las tres historias y el SPEC. Completalos con tus propias
+herramientas en el orden que pida la pieza, y después de cada render revisá con
+`syka-oficio` en `REVISION.md`. Reutilizá respuestas, marca
 y decisiones aprobadas. Una corrección no reinicia la entrevista. El anuncio principal comunica una promesa;
 el recorrido largo y los clips por función desarrollan lo demás.
 
@@ -46,12 +46,14 @@ para la pieza completa conservá `productionPrompt`. No escribas una segunda mar
 
 ### Sonido y palabras
 
-**Música, en este orden:** la pista que dio el usuario; si no hay, Mixkit con
-`syka_mixkit action:search` (2–3 categorías por género y ánimo, compará al menos
-tres temas por carácter, largo y cierre) y `action:download` del elegido; recién
-si ningún tema encaja o el usuario pidió música original, `syka_music_create`,
-diciendo qué categorías probaste. Medí los beats del tema con
+**Música, en este orden:** la pista que dio el usuario; si no hay, compuesta
+para este video con `syka_music_create` y `moments`: con la animación armada,
+pasá en segundos el gancho que se resuelve (`drop`), los golpes (`hit`), la
+subida antes del remate (`build`) y la tarjeta final (`end`). Si cambian los
+tiempos, volvé a componerla. Mixkit (`syka_mixkit`) queda de reserva, solo si
+hace falta una grabación real. Con una pista dada, medí sus beats con
 `syka_audio_analyze` antes de animar y colgá cortes, clics y el logo de esos beats.
+Para efectos reales, probá primero `syka_openverse`.
 
 Para lanzamientos con música, leé
 `syka-local-audio/references/earshot-launch.md` y prepará el kit con

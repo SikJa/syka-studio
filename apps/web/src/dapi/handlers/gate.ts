@@ -19,7 +19,7 @@ import { createCapture } from "@/engine/capture";
 import { awaitProjectReady } from "@/projects/readiness";
 import { sceneToInspect } from "../lib/scene";
 
-import { area, judgeFrames, judgeLines, type Drawn, type FrameReading } from "./gate-judge";
+import { area, judgeFrames, judgeLines, judgeZone, type Drawn, type FrameReading } from "./gate-judge";
 import type { Entity, World } from "koota";
 import type { ToolHandler } from "../handler";
 
@@ -84,7 +84,7 @@ function samplePixels(canvas: HTMLCanvasElement, sampler: CanvasRenderingContext
   return { content: differing / pixels, change: previous ? change / pixels : Infinity, grey };
 }
 
-export const gate: ToolHandler<"gate"> = async ({ id, fps, finalHold, lines, stillMax }, ctx) => {
+export const gate: ToolHandler<"gate"> = async ({ id, fps, finalHold, lines, stillMax, safeZone }, ctx) => {
   const { world, project } = ctx.requireSession();
   await awaitProjectReady(world, ctx.signal);
   if (ctx.requireSession().world !== world) throw new DapiError("canceled", "El proyecto cambió durante la revisión.");
@@ -128,6 +128,6 @@ export const gate: ToolHandler<"gate"> = async ({ id, fps, finalHold, lines, sti
     target.dispose();
   }
 
-  const issues = [...judgeFrames(readings, step, finalHold ?? 3, stillMax), ...judgeLines(readings, step, lines ?? [])];
+  const issues = [...judgeFrames(readings, step, finalHold ?? 3, stillMax), ...judgeLines(readings, step, lines ?? []), ...(safeZone ? judgeZone(readings, step, safeZone) : [])];
   return { passed: !issues.some(issue => issue.severity === "error"), duration: Math.round(duration * 1000) / 1000, framesChecked: readings.length, issues };
 };

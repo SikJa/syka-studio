@@ -29,7 +29,7 @@ export type Receta = {
   formato: { ancho: number; alto: number; fps: number; duracion: { min: number; max: number };
     /** Share of the frame each side keeps clear for lines, like a social app's buttons and captions; 5% when unset. */
     zonaSegura?: { arriba: number; abajo: number; izquierda: number; derecha: number };
-    /** Seconds the whole frame may stand still mid-film; a screen recording with voice holds longer than a motion film. 1.6 when unset. */
+    /** Seconds the whole frame may stand still mid-film; a screen recording with voice holds longer than a motion film. 3 when unset. */
     quietoMaximo?: number };
   fases: { historias: boolean; storyboard: boolean; desdeTranscripcion: boolean };
   brief: { preguntas: { id: string; pregunta: string }[]; resuelto: Record<string, string> };
@@ -38,6 +38,8 @@ export type Receta = {
   referencias: { fuente: string; tomar: string }[];
   fijo: string[]; variable: string[];
   controles: Control[];
+  /** What this kind of video must never fall into, on top of the factory list in syka-oficio. */
+  prohibidos?: string[];
 };
 
 type Row = Record<string, unknown>;
@@ -74,7 +76,7 @@ const regla = (value: unknown, path: string): Regla => {
 };
 
 export function validarReceta(raw: unknown): Receta {
-  const r = obj(raw, '', ['version', 'slug', 'nombre', 'tipo', 'revision', 'descripcion', 'cuandoUsar', 'origen', 'formato', 'fases', 'brief', 'estructura', 'estilo', 'sonido', 'ritmo', 'referencias', 'fijo', 'variable', 'controles']);
+  const r = obj(raw, '', ['version', 'slug', 'nombre', 'tipo', 'revision', 'descripcion', 'cuandoUsar', 'origen', 'formato', 'fases', 'brief', 'estructura', 'estilo', 'sonido', 'ritmo', 'referencias', 'fijo', 'variable', 'controles', 'prohibidos']);
   if (r.version !== 1) fail('version', 'debe ser 1.');
   const origen = obj(r.origen, 'origen', ['tipo', 'detalle']);
   const formato = obj(r.formato, 'formato', ['ancho', 'alto', 'fps', 'duracion', 'zonaSegura', 'quietoMaximo']);
@@ -111,6 +113,7 @@ export function validarReceta(raw: unknown): Receta {
     referencias: list(r.referencias, 'referencias', 16, (item, path) => { const ref = obj(item, path, ['fuente', 'tomar']); return { fuente: str(ref.fuente, path + '.fuente', 600), tomar: str(ref.tomar, path + '.tomar', 600) }; }),
     fijo: list(r.fijo, 'fijo', 24, (item, path) => str(item, path, 400)), variable: list(r.variable, 'variable', 24, (item, path) => str(item, path, 400)),
     controles: list(r.controles, 'controles', 24, (item, path) => { const c = obj(item, path, ['id', 'regla', 'confianza']); return { id: unique(slugOf(c.id, path + '.id'), path), regla: str(c.regla, path + '.regla', 400), confianza: oneOf(c.confianza, path + '.confianza', CONFIANZAS) }; }),
+    ...(r.prohibidos === undefined ? {} : { prohibidos: list(r.prohibidos, 'prohibidos', 40, (item, path) => str(item, path, 300)) }),
   };
   if (!receta.estructura.length) fail('estructura', 'se necesita al menos una sección.');
   return receta;
@@ -147,7 +150,7 @@ export const recetaHash = (receta: Receta) => createHash('sha256').update(JSON.s
 export function recetaSkill(receta: Receta): string {
   const lines = (title: string, rules: Regla[]) => rules.length ? `\n## ${title}\n${rules.map(rule => `- ${rule.texto} (${rule.confianza})`).join('\n')}\n` : '';
   return `---\nname: ${receta.slug}\ndescription: ${JSON.stringify(`Receta «${receta.nombre}»: ${receta.descripcion}`)}\n---\n\n# Receta: ${receta.nombre}\n\n${receta.cuandoUsar}\n\n` +
-    `Para un video nuevo con esta receta: \`syka_receta action:usar slug:${receta.slug}\`, después seguí \`syka_plan\` fase por fase. La receta completa está en ${RECETA_FILE}; este archivo es un resumen.\n\n` +
+    `Para un video nuevo con esta receta: \`syka_receta action:usar slug:${receta.slug}\`, que arma los documentos de 00 Plan (BRIEF, HISTORIAS, SPEC) que después completás a tu manera. La receta completa está en ${RECETA_FILE}; este archivo es un resumen.\n\n` +
     `## Estructura\n${receta.estructura.map(s => `- **${s.nombre}** (${s.duracion.min}–${s.duracion.max} s): ${s.proposito}`).join('\n')}\n` +
     lines('Estilo', receta.estilo) + lines('Sonido', receta.sonido) + lines('Ritmo', receta.ritmo) +
     (receta.controles.length ? `\n## Controles\n${receta.controles.map(c => `- ${c.regla}`).join('\n')}\n` : '');

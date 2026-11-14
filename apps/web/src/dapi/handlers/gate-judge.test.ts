@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judgeFrames, judgeLines, type Drawn, type FrameReading } from './gate-judge';
+import { judgeFrames, judgeLines, judgeZone, type Drawn, type FrameReading } from './gate-judge';
 
 const W = 480, H = 270, STEP = 0.2;
 const plate: Drawn = { stamp: 'plate', box: { minX: 40, minY: 20, maxX: 440, maxY: 250 }, order: 0, text: false };
@@ -10,6 +10,17 @@ const frame = (index: number, drawn: Drawn[] = [plate, caption()], overrides: Pa
 const film = (count: number, at: (index: number) => FrameReading = i => frame(i)) => Array.from({ length: count }, (_, i) => at(i));
 
 describe('film gate', () => {
+  it('keeps every text inside the recipe safe zone: below it is an error, past a side a warning, a short entrance is fine', () => {
+    const zone = { top: 0.0875, bottom: 0.31, left: 0.06, right: 0.15 };
+    const low: Drawn = { stamp: 'low', box: { minX: 140, minY: 200, maxX: 340, maxY: 230 }, order: 1, text: true, chars: 'Seguinos' };
+    const inside: Drawn = { ...low, stamp: 'ok', box: { minX: 140, minY: 60, maxX: 340, maxY: 90 } };
+    const wide: Drawn = { ...low, stamp: 'wide', box: { minX: 10, minY: 60, maxX: 470, maxY: 90 }, chars: 'Un título ancho' };
+    expect(judgeZone(film(20, i => frame(i, [plate, { ...inside, chars: 'Listo' }])), STEP, zone)).toEqual([]);
+    expect(judgeZone(film(20, i => frame(i, [plate, low])), STEP, zone)).toEqual([expect.objectContaining({ code: 'text-unsafe', severity: 'error', node: 'low' })]);
+    expect(judgeZone(film(20, i => frame(i, [plate, wide])), STEP, zone)).toEqual([expect.objectContaining({ code: 'text-unsafe', severity: 'warning', node: 'wide' })]);
+    expect(judgeZone(film(20, i => frame(i, i < 1 ? [plate, low] : [plate, { ...inside, chars: 'Seguinos' }])), STEP, zone)).toEqual([]);
+  });
+
   it('passes a film where something is always on screen and moving', () => {
     expect(judgeFrames(film(60), STEP, 3)).toEqual([]);
   });
@@ -24,9 +35,11 @@ describe('film gate', () => {
     expect(judgeFrames(readings, STEP, 3)).toEqual([]);
   });
 
-  it('fails a frozen stretch mid-film but allows the final hold', () => {
-    const midFreeze = film(60, i => i >= 10 && i < 20 ? frame(i, undefined, { change: 0 }) : frame(i));
-    expect(judgeFrames(midFreeze, STEP, 3)).toEqual([expect.objectContaining({ code: 'frozen', ranges: [{ start: 1.8, end: 4 }] })]);
+  it('warns on a still stretch over 3 s mid-film, lets a shorter hold be, and allows the final hold', () => {
+    const midFreeze = film(60, i => i >= 10 && i < 28 ? frame(i, undefined, { change: 0 }) : frame(i));
+    expect(judgeFrames(midFreeze, STEP, 3)).toEqual([expect.objectContaining({ code: 'frozen', severity: 'warning', ranges: [{ start: 1.8, end: 5.6 }] })]);
+    const readingHold = film(60, i => i >= 10 && i < 20 ? frame(i, undefined, { change: 0 }) : frame(i));
+    expect(judgeFrames(readingHold, STEP, 3)).toEqual([]);
     const finalHold = film(60, i => i >= 50 ? frame(i, undefined, { change: 0 }) : frame(i));
     expect(judgeFrames(finalHold, STEP, 3)).toEqual([]);
   });

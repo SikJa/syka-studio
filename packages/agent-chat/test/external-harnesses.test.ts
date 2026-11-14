@@ -223,7 +223,7 @@ describe('shared editor MCP bridge', () => {
     const call = async (name: string, args: unknown) => (await fetch(bridge.url, { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) })).json();
     try {
       const base = JSON.parse(await readFile(join(docs, 'recetas/lanzamiento/receta.json'), 'utf8'));
-      const saved = await call('syka_receta', { action: 'guardar', receta: { ...base, slug: 'mi-lanzamiento', nombre: 'Mi lanzamiento', origen: { tipo: 'video-aprobado', detalle: 'x' } }, nota: 'Desde Claude.' });
+      const saved = await call('syka_receta', { action: 'guardar', receta: { ...base, revision: 1, slug: 'mi-lanzamiento', nombre: 'Mi lanzamiento', origen: { tipo: 'video-aprobado', detalle: 'x' } }, nota: 'Desde Claude.' });
       expect(saved.result.isError).toBeUndefined();
       expect(await readFile(join(runtime, 'profile', 'skills', 'mi-lanzamiento', 'SKILL.md'), 'utf8')).toMatch(/^---\nname: mi-lanzamiento/);
       const listed = JSON.parse((await call('syka_receta', { action: 'listar' })).result.content[0].text);

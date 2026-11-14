@@ -55,19 +55,14 @@ export async function readGateReceipt(dir: string): Promise<GateReceipt | null> 
   catch { return null; }
 }
 
-/** The plan's scene lines for the gate to find on screen; none without a plan. */
-type Margins = { top: number; bottom: number; left: number; right: number };
-export async function planLines(dir: string): Promise<{ id: string; text: string; start: number; end: number; layer?: string; margins?: Margins }[]> {
+/** Share of the frame each side keeps clear for every text, from the plan's recipe; none without a plan. */
+export type Margins = { top: number; bottom: number; left: number; right: number };
+export async function planZone(dir: string): Promise<Margins | undefined> {
   try {
-    const plan = JSON.parse(await readFile(join(dir, PLAN_DIR, 'plan.json'), 'utf8')) as {
-      escenas?: { id: string; frase: string; inicio: number; fin: number; capa?: string }[];
-      formato?: { zonaSegura?: { arriba: number; abajo: number; izquierda: number; derecha: number } };
-    };
+    const plan = JSON.parse(await readFile(join(dir, PLAN_DIR, 'plan.json'), 'utf8')) as { formato?: { zonaSegura?: { arriba: number; abajo: number; izquierda: number; derecha: number } } };
     const zone = plan.formato?.zonaSegura;
-    const margins = zone ? { top: zone.arriba, bottom: zone.abajo, left: zone.izquierda, right: zone.derecha } : undefined;
-    return (plan.escenas ?? []).filter(scene => typeof scene.frase === 'string' && scene.frase.trim())
-      .map(scene => ({ id: scene.id, text: scene.frase, start: scene.inicio, end: scene.fin, ...(scene.capa ? { layer: scene.capa } : {}), ...(margins ? { margins } : {}) }));
-  } catch { return []; }
+    return zone ? { top: zone.arriba, bottom: zone.abajo, left: zone.izquierda, right: zone.derecha } : undefined;
+  } catch { return undefined; }
 }
 
 /** How long the plan's recipe lets the whole frame stand still; undefined keeps the gate's default. */

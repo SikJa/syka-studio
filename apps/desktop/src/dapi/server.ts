@@ -11,12 +11,13 @@ import { RendererCalls } from "./renderer-calls";
 import { serveCatalog } from "./tools-session";
 import { exportLoudness, exportSound } from "./export-loudness";
 import { stat } from "node:fs/promises";
+import { join } from "node:path";
 import { projectTarget, canonicalPreviewJob } from './project-target';
 import { ProjectPreviewQueue } from './preview-queue';
 import { InternalPreviewWorker } from './preview-worker';
 import { availableParallelism, totalmem } from 'node:os';
 import { previewCapacity } from './preview-capacity';
-import { planLines, planStillMax, writeGateReceipt } from '@diffusionstudio/agent-chat/host/gate-receipt';
+import { planZone, planStillMax, writeGateReceipt } from '@diffusionstudio/agent-chat/host/gate-receipt';
 import type { PreviewWorkerOptions } from './preview-worker';
 import type { BrowserWindow } from 'electron';
 
@@ -61,16 +62,27 @@ export type DapiServerDeps = {
  * forwarded over IPC and their results presented (files written, small
  * images inlined) before they go back out.
  */
+/**
+ * A piece built from a SPEC is not delivered until its review note exists: the agent kept skipping it, and the
+ * next turn reads it before changing anything (syka-oficio, review).
+ */
+async function missingReview(dir: string): Promise<string | null> {
+  const has = (name: string) => stat(join(dir, "00 Plan", name)).then(info => info.isFile(), () => false);
+  if (!await has("SPEC.md") || await has("REVISION.md")) return null;
+  return "Write 00 Plan/REVISION.md before you reply (syka-oficio, review): the creative calls you made, what you measured and what you only looked at, what nobody checked (the sound was measured, not heard), the weakest shot and what you would change, and the warnings you kept on purpose.";
+}
+
 export class DapiServer {
   /** The exported file measured and, unless asked to keep the mix, brought into the web range. */
-  private async withLoudness(result: unknown, args: unknown): Promise<unknown> {
+  private async withLoudness(result: unknown, args: unknown, projectDir?: string): Promise<unknown> {
     const path = (result as { path?: unknown } | null)?.path;
     if (typeof path !== "string") return result;
     const mode = (args as { loudness?: unknown } | null)?.loudness === "keep" ? "keep" : "web";
     const loudness = await exportLoudness(this.deps.ffmpeg?.(), path, mode);
     const size = loudness.status === "normalized" ? await stat(path).then(info => info.size, () => undefined) : undefined;
     const sound = loudness.status === "kept" || loudness.status === "normalized" ? await exportSound(this.deps.ffmpeg?.(), path) : null;
-    return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}) };
+    const revision = projectDir ? await missingReview(projectDir) : null;
+    return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}), ...(revision ? { revision } : {}) };
   }
   private readonly deps: DapiServerDeps;
   private readonly renderer: RendererCalls;
@@ -170,13 +182,13 @@ export class DapiServer {
       if (!project) return this.renderer.call(tool.name, args, signal);
       // The file is rendered by the editor the person sees (its progress shows there), never by the hidden
       // preview; the editor refuses when it is showing another project.
-      if (tool.name === "export") return this.withLoudness(await this.renderer.call(tool.name, args, signal, project), args);
-      // The gate checks the video plan's lines too; the agent never has to pass them.
+      if (tool.name === "export") return this.withLoudness(await this.renderer.call(tool.name, args, signal, project), args, project.dir);
+      // The gate checks every text against the recipe's safe zone; the agent never has to pass it.
       if (tool.name === "gate") {
-        const given = args as { lines?: unknown; stillMax?: unknown };
-        const lines = given.lines ? undefined : await planLines(project.dir);
+        const given = args as { safeZone?: unknown; stillMax?: unknown };
+        const safeZone = given.safeZone ? undefined : await planZone(project.dir);
         const stillMax = given.stillMax === undefined ? await planStillMax(project.dir) : undefined;
-        if (lines?.length || stillMax !== undefined) args = { ...(args as object), ...(lines?.length ? { lines } : {}), ...(stillMax !== undefined ? { stillMax } : {}) };
+        if (safeZone || stillMax !== undefined) args = { ...(args as object), ...(safeZone ? { safeZone } : {}), ...(stillMax !== undefined ? { stillMax } : {}) };
       }
       const result = await this.runInPreview({ project, tool: tool.name, args }, signal);
       // The receipt is what lets a delivery be called ready: it names the exact source the gate judged.
