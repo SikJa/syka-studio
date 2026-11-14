@@ -5,7 +5,7 @@
 // models (481 MB, fetched once from Hugging Face). --models-from copies models already on disk instead.
 // The agent host finds it there (SYKA_RUNTIME_ROOT) or wherever SYKA_LISTEN_DIR points.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,12 @@ for (const name of readdirSync(source)) {
 }
 const npm = spawnSync('npm install --omit=dev --no-audit --no-fund', { cwd: target, stdio: 'inherit', shell: true });
 if (npm.status !== 0) { console.error('npm install failed; the engine files were copied but cannot run yet.'); process.exit(1); }
+// What npm installs that the engine never loads: transformers.js bundles the parts of onnxruntime-web it uses into
+// its own build, and onnxruntime-node ships native binaries for every system. About 300 of 936 MB (14/11/2026).
+const prune = [join(target, 'node_modules', 'onnxruntime-web')];
+const binaries = join(target, 'node_modules', 'onnxruntime-node', 'bin');
+if (existsSync(binaries)) for (const napi of readdirSync(binaries)) for (const system of readdirSync(join(binaries, napi))) if (system !== process.platform) prune.push(join(binaries, napi, system));
+for (const path of prune) rmSync(path, { recursive: true, force: true });
 const from = args.includes('--models-from') ? args[args.indexOf('--models-from') + 1] : null;
 if (from) cpSync(resolve(from), join(target, 'models'), { recursive: true });
 if (args.includes('--models')) {
