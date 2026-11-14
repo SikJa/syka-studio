@@ -76,6 +76,8 @@ button.link:hover { color: var(--ink); }
 .where strong { color: var(--ink); font-weight: 500; }
 button.link.inline { padding: 0 2px; color: var(--accent); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
 button.link.inline:hover { color: color-mix(in srgb, var(--accent) 80%, white); }
+.install-error { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid hsl(0 70% 55% / .4); background: hsl(0 70% 55% / .08); max-width: 440px; text-align: left; font-size: 13px; }
+.install-error p { margin: 4px 0 10px; color: var(--quiet); overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -117,6 +119,7 @@ button.link.inline:hover { color: color-mix(in srgb, var(--accent) 80%, white); 
       <h2 data-t="installingTitle"></h2>
       <div class="progress"><i id="bar"></i></div>
       <ul class="steps" id="steps"></ul>
+      <div class="install-error" id="install-error" hidden><strong data-t="failed"></strong><p id="install-error-text"></p><button class="btn" id="retry" data-t="retry"></button></div>
     </section>
 
     <section class="screen center" data-screen="done">
@@ -140,29 +143,29 @@ const TEXT = {
     dataHint: 'Ahí quedan tus videos, tu biblioteca y las herramientas. Podés cambiarla después.', change: 'Cambiar…', desktop: 'Acceso directo en el escritorio',
     startMenu: 'Acceso en el menú Inicio', autostart: 'Abrir Syka al iniciar Windows', autostartHint: 'Queda lista en la bandeja, sin ventanas.',
     installingTitle: 'Instalando Syka Studio', doneTitle: 'Syka Studio está listo', doneLead: 'Ya podés empezar. Tus asistentes se conectan solos.',
-    openNow: 'Abrir Syka ahora', installsIn: 'Se instala en', changeWhere: 'Cambiar', back: 'Atrás', install: 'Instalar', finish: 'Terminar', next: 'Siguiente', space: (need, free) => `Necesita ${need}. Libre: ${free}.`,
-    steps: ['Copiando Syka Studio', 'Preparando FFmpeg', 'Preparando yt-dlp', 'Preparando la escucha de Syka', 'Creando accesos directos'], quick: 'No pide permisos de administrador.' },
+    openNow: 'Abrir Syka ahora', installsIn: 'Se instala en', changeWhere: 'Cambiar', back: 'Atrás', install: 'Instalar', finish: 'Terminar', next: 'Siguiente', space: (need, free) => `Necesita ${need}. Libre en ese disco: ${free}.`,
+    steps: ['Copiando Syka Studio', 'Preparando la escucha de Syka', 'Creando accesos directos', 'Registrando Syka en Windows'], failed: 'No se pudo instalar', retry: 'Volver', quick: 'No pide permisos de administrador.' },
   en: { hello: "Hi! Let's install Syka Studio", intro: "I'm Syka. I'll get everything ready to edit videos with your AI assistants.",
     optionsTitle: 'Where and how', optionsLead: 'Choose where Syka goes and how you want to open it.', appFolder: 'Install folder', dataFolder: 'Your projects and data',
     dataHint: 'Your videos, library and tools live there. You can change it later.', change: 'Change…', desktop: 'Desktop shortcut',
     startMenu: 'Start menu shortcut', autostart: 'Open Syka when Windows starts', autostartHint: 'It waits in the tray, with no windows.',
     installingTitle: 'Installing Syka Studio', doneTitle: 'Syka Studio is ready', doneLead: 'You can start now. Your assistants connect by themselves.',
-    openNow: 'Open Syka now', installsIn: 'Installs in', changeWhere: 'Change', back: 'Back', install: 'Install', finish: 'Finish', next: 'Next', space: (need, free) => `Needs ${need}. Free: ${free}.`,
-    steps: ['Copying Syka Studio', 'Preparing FFmpeg', 'Preparing yt-dlp', "Preparing Syka's listening", 'Creating shortcuts'], quick: 'No administrator rights needed.' },
+    openNow: 'Open Syka now', installsIn: 'Installs in', changeWhere: 'Change', back: 'Back', install: 'Install', finish: 'Finish', next: 'Next', space: (need, free) => `Needs ${need}. Free on that drive: ${free}.`,
+    steps: ['Copying Syka Studio', "Preparing Syka's listening", 'Creating shortcuts', 'Registering Syka in Windows'], failed: 'Could not install', retry: 'Back', quick: 'No administrator rights needed.' },
   pt: { hello: 'Olá! Vamos instalar o Syka Studio', intro: 'Eu sou o Syka. Deixo tudo pronto para editar vídeos com seus assistentes de IA.',
     optionsTitle: 'Onde e como', optionsLead: 'Escolha onde o Syka fica e como você quer abri-lo.', appFolder: 'Pasta de instalação', dataFolder: 'Seus projetos e dados',
     dataHint: 'Seus vídeos, biblioteca e ferramentas ficam ali. Dá para mudar depois.', change: 'Alterar…', desktop: 'Atalho na área de trabalho',
     startMenu: 'Atalho no menu Iniciar', autostart: 'Abrir o Syka ao iniciar o Windows', autostartHint: 'Fica na bandeja, sem janelas.',
     installingTitle: 'Instalando o Syka Studio', doneTitle: 'O Syka Studio está pronto', doneLead: 'Já dá para começar. Seus assistentes se conectam sozinhos.',
-    openNow: 'Abrir o Syka agora', installsIn: 'Instala em', changeWhere: 'Alterar', back: 'Voltar', install: 'Instalar', finish: 'Concluir', next: 'Próximo', space: (need, free) => `Precisa de ${need}. Livre: ${free}.`,
-    steps: ['Copiando o Syka Studio', 'Preparando o FFmpeg', 'Preparando o yt-dlp', 'Preparando a escuta do Syka', 'Criando atalhos'], quick: 'Não pede permissões de administrador.' },
+    openNow: 'Abrir o Syka agora', installsIn: 'Instala em', changeWhere: 'Alterar', back: 'Voltar', install: 'Instalar', finish: 'Concluir', next: 'Próximo', space: (need, free) => `Precisa de ${need}. Livre nesse disco: ${free}.`,
+    steps: ['Copiando o Syka Studio', 'Preparando a escuta do Syka', 'Criando atalhos', 'Registrando o Syka no Windows'], failed: 'Não foi possível instalar', retry: 'Voltar', quick: 'Não pede permissões de administrador.' },
 };
 const host = window.sykaInstaller ?? {
   // A browser preview: the installer host is not there, so folders and progress are simulated.
-  info: async () => ({ version: '0.213', need: '1,2 GB', free: '412 GB', language: (navigator.language || 'es').slice(0, 2) }),
+  info: async () => ({ version: '0.213', needBytes: 1.3e9, freeBytes: 412e9, language: (navigator.language || 'es').slice(0, 2), appFolder: 'C:\Users\Sika\AppData\Local\Programs\Syka Studio', dataFolder: 'C:\Users\Sika\Documents\Syka Studio' }),
   pick: async () => null,
-  install: async (_options, onProgress) => { for (let i = 0; i <= 100; i += 2) { await new Promise(r => setTimeout(r, 70)); onProgress(i); } },
-  finish: async () => {}, close: () => {},
+  install: async (_options, onProgress) => { for (let i = 0; i <= 100; i += 2) { await new Promise(r => setTimeout(r, 70)); onProgress(i, i < 70 ? 0 : i < 90 ? 1 : i < 96 ? 2 : 3); } },
+  finish: async () => {}, close: () => {}, drag: () => {},
 };
 const SCREENS = ['hello', 'options', 'installing', 'done'];
 const state = { screen: 'hello', lang: 'es', options: { desktop: true, startMenu: true, autostart: false, openNow: true }, info: null };
@@ -184,20 +187,20 @@ function render() {
   const index = SCREENS.indexOf(state.screen);
   document.querySelectorAll('.screen').forEach(node => node.classList.toggle('on', node.dataset.screen === state.screen));
   document.querySelectorAll('.dots i').forEach((dot, i) => { dot.className = i === index ? 'on' : i < index ? 'done' : ''; });
-  if (state.info) $('#space').textContent = t().space(state.info.need, state.info.free);
+  if (state.info) $('#space').textContent = t().space(size(state.info.needBytes), size(state.info.freeBytes));
   $('#where-path').textContent = $('#app-folder').textContent;
   $('#back').hidden = state.screen !== 'options';
   $('#next').hidden = state.screen === 'installing';
   $('#next').textContent = state.screen === 'done' ? t().finish : t().install;
   $('#foot-note').textContent = state.screen === 'hello' ? t().quick : '';
   $('#steps').innerHTML = t().steps.map((step, i) => `<li data-i="${i}">${step}</li>`).join('');
-  if (state.screen === 'installing') paintProgress(render.percent ?? 0);
+  if (state.screen === 'installing') paintProgress(render.percent ?? 0, render.stage ?? 0);
 }
-function paintProgress(percent) {
-  render.percent = percent;
+function size(bytes) { const gb = bytes / 1e9; return `${new Intl.NumberFormat(state.lang === 'en' ? 'en' : state.lang === 'pt' ? 'pt-BR' : 'es', { maximumFractionDigits: gb < 10 ? 1 : 0 }).format(gb)} GB`; }
+function paintProgress(percent, stage = 0) {
+  render.percent = percent; render.stage = stage;
   $('#bar').style.width = `${percent}%`;
-  const steps = document.querySelectorAll('#steps li'), each = 100 / steps.length;
-  steps.forEach((step, i) => { step.className = percent >= (i + 1) * each ? 'done' : percent >= i * each ? 'doing' : ''; });
+  document.querySelectorAll('#steps li').forEach((step, i) => { step.className = i < stage ? 'done' : i === stage ? 'doing' : ''; });
 }
 function go(screen) {
   state.screen = screen; render();
@@ -205,11 +208,17 @@ function go(screen) {
   if (screen === 'done') window.sykaMascot?.($('#mascot-done'), 'ready', 168);
 }
 async function install() {
-  go('installing');
-  await host.install({ ...state.options, appFolder: $('#app-folder').textContent, dataFolder: $('#data-folder').textContent, language: state.lang }, paintProgress);
-  go('done');
+  go('installing'); $('#install-error').hidden = true;
+  try {
+    await host.install({ ...state.options, appFolder: $('#app-folder').textContent, dataFolder: $('#data-folder').textContent, language: state.lang }, paintProgress);
+    go('done');
+  } catch (error) {
+    $('#install-error').hidden = false; $('#install-error-text').textContent = String(error.message || error);
+  }
 }
-$('#next').onclick = () => state.screen === 'done' ? host.finish(state.options).then(() => host.close()) : void install();
+$('#next').onclick = () => state.screen === 'done' ? host.finish({ ...state.options, appFolder: $('#app-folder').textContent }).then(() => host.close()) : void install();
+$('#retry').onclick = () => go('hello');
+document.querySelector('.titlebar').addEventListener('mousedown', event => { if (event.button === 0 && !event.target.closest('button')) host.drag?.(); });
 $('#change-where').onclick = () => go('options');
 $('#back').onclick = () => go('hello');
 $('#close').onclick = () => host.close();
@@ -218,9 +227,17 @@ for (const node of document.querySelectorAll('[data-option]')) {
   const toggle = () => { state.options[node.dataset.option] = !state.options[node.dataset.option]; render(); };
   node.onclick = toggle; node.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
 }
-for (const node of document.querySelectorAll('[data-pick]')) node.onclick = async () => { const path = await host.pick(node.dataset.pick); if (path) $(`#${node.dataset.pick}-folder`).textContent = path; };
+for (const node of document.querySelectorAll('[data-pick]')) node.onclick = async () => {
+  const kind = node.dataset.pick, picked = await host.pick(kind, $(`#${kind}-folder`).textContent);
+  if (!picked) return;
+  $(`#${kind}-folder`).textContent = picked.path;
+  if (kind === 'app' && state.info) state.info.freeBytes = picked.freeBytes;
+  render();
+};
 (async () => {
   state.info = await host.info();
+  if (state.info.appFolder) $('#app-folder').textContent = state.info.appFolder;
+  if (state.info.dataFolder) $('#data-folder').textContent = state.info.dataFolder;
   state.lang = TEXT[state.info.language] ? state.info.language : 'es';
   $('#version').textContent = state.info.version;
   render(); typeHello();
