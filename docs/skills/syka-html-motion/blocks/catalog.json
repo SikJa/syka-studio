@@ -1566,6 +1566,252 @@
    ]
   },
   {
+   "id": "remocn/achievement-pop",
+   "file": "remocn/achievement-pop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Achievement Pop",
+   "category": "interfaz",
+   "minDuration": 5,
+   "usarCuando": [
+    "A milestones or gamification beat showing a user unlocking several achievements in sequence.",
+    "A launch recap where three accomplishments each carry a rarity label and a point value.",
+    "A playful moment that ends on a total score and a brand mark."
+   ],
+   "evitarCuando": [
+    "A single big milestone number is the point — use `milestone-roll`.",
+    "You want a lightweight notification sliding in and out — use `toast`.",
+    "The beat is about ranking people or items rather than unlocking — use `leaderboard-climb`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/achievement-pop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/achievement-pop.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/animated-bar-chart",
+   "file": "remocn/animated-bar-chart.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de barras animado",
+   "category": "interfaz",
+   "minDuration": 3,
+   "usarCuando": [
+    "Showing comparative categorical metrics in a product demo — feature usage, plan distribution, benchmark scores.",
+    "A business KPI or results slide needs a \\\"data revealed\\\" moment rather than a static screenshot.",
+    "The dataset has a clear winner bar to build to (stagger naturally draws attention to the tallest last)."
+   ],
+   "evitarCuando": [
+    "The data represents change over time — continuous trends belong in `animated-line-chart`, not bars.",
+    "You have a single data point; one bar springing up looks degenerate — embed a number counter or use a text animation."
+   ],
+   "props": [
+    "barColor",
+    "gap",
+    "staggerFrames"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/animated-bar-chart",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/animated-bar-chart.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/animated-line-chart",
+   "file": "remocn/animated-line-chart.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de líneas animado",
+   "category": "interfaz",
+   "minDuration": 3,
+   "usarCuando": [
+    "Showing growth or trend over time — revenue curve, DAU climb, error-rate drop.",
+    "A SaaS demo needs a \\\"hockey stick\\\" moment where the line visibly inflects upward.",
+    "You want a single continuous reveal motion rather than per-bar stagger."
+   ],
+   "evitarCuando": [
+    "The data is categorical (not time-ordered) — use `animated-bar-chart` to compare discrete values side by side.",
+    "You have only 2–3 data points; a near-straight line adds little; use a number counter or a headline stat instead."
+   ],
+   "props": [
+    "strokeColor",
+    "strokeWidth",
+    "gridColor",
+    "showDot"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/animated-line-chart",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/animated-line-chart.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/border-beam",
+   "file": "remocn/border-beam.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Haz que recorre el borde",
+   "category": "interfaz",
+   "minDuration": 6,
+   "usarCuando": [
+    "A version or release announcement card that should feel premium and lit from the edge.",
+    "A hero card that reveals a logo, a title, a one-line pitch and an install command in order.",
+    "A closing beat for a launch video where the beam draws attention before the text lands."
+   ],
+   "evitarCuando": [
+    "The beam should run as a shader on any frame rather than around a card — use `shader-pulsing-border`.",
+    "The card is a settings form that fills with fields — use `rim-draw-card`.",
+    "You want counted stats instead of a title and command — use `stat-sequence`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "description",
+    "command",
+    "showLogo",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, description, command",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/border-beam",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/border-beam.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/card-fan",
+   "file": "remocn/card-fan.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Abanico de tarjetas",
+   "category": "interfaz",
+   "minDuration": 4.4,
+   "usarCuando": [
+    "Presenting a handful of formats, templates or plans as a hand of cards with one highlighted.",
+    "A stats beat where a short title and caption frame which option is the most popular.",
+    "A playful, tactile way to introduce two to six named options."
+   ],
+   "evitarCuando": [
+    "The options should swipe through one at a time like a deck — use `swipe-deck`.",
+    "You need a dense grid of feature tiles rather than a fan — use `bento-build`.",
+    "Three feature headings in a row are enough — use `feature-trio`."
+   ],
+   "props": [
+    "theme",
+    "title",
+    "caption",
+    "accentWord",
+    "pick"
+   ],
+   "textosDeEjemplo": "en inglés: title, caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/card-fan",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/card-fan.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/card-push-line",
+   "file": "remocn/card-push-line.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fila de tarjetas que se empujan",
+   "category": "interfaz",
+   "minDuration": 4.8,
+   "usarCuando": [
+    "An AI product beat that pairs a short headline with the prompt box it describes, such as a promise followed by proof.",
+    "A prompt card needs a slash command chip, an attached file tile and a typed request with a send button that arms.",
+    "You want a calm camera push rather than a dramatic zoom on the text."
+   ],
+   "evitarCuando": [
+    "You want the camera to ride the caret and punch in on a phrase — use `caret-dolly`, the dolly twin of this scene.",
+    "The prompt should continue into a full chat conversation — use `ai-prompt-flow`.",
+    "Several files drop into the box — use `multi-file-drop`."
+   ],
+   "props": [
+    "theme",
+    "line",
+    "command",
+    "prompt",
+    "placeholder",
+    "modelLabel",
+    "chipLabel",
+    "attachName",
+    "attachMeta"
+   ],
+   "textosDeEjemplo": "en inglés: line, command, prompt, placeholder, modelLabel, chipLabel, attachName, attachMeta",
+   "marcas": [
+    "Remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/card-push-line",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/card-push-line.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
    "id": "remocn/caret-letter",
    "file": "remocn/caret-letter.tsx",
    "isla": true,
@@ -1602,6 +1848,52 @@
     "remocn/isla/",
     "remocn/caret-letter.remocn.js",
     "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/checkout-flow",
+   "file": "remocn/checkout-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Flujo de pago",
+   "category": "interfaz",
+   "minDuration": 4,
+   "usarCuando": [
+    "Demoing a SaaS payment or upgrade UX end-to-end with cursor navigation and toast confirmation.",
+    "A product video needs a complete purchase journey (plan select → card entry → pay → success) in one scene.",
+    "Showing the full checkout funnel without assembling the individual primitives manually."
+   ],
+   "evitarCuando": [
+    "You only need a payment form without cursor animation — compose `field`, `input`, `button` manually.",
+    "The flow is a multi-step onboarding (not payment) — use `onboarding-stepper-flow` instead.",
+    "You need custom timing control over individual steps — orchestrate the primitives directly."
+   ],
+   "props": [
+    "title",
+    "description",
+    "plans",
+    "cardLabel",
+    "cardPlaceholder",
+    "termsLabel",
+    "payLabel",
+    "toastTitle",
+    "theme"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/checkout-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/checkout-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
    ]
   },
   {
@@ -1681,6 +1973,135 @@
    ]
   },
   {
+   "id": "remocn/drop-upload",
+   "file": "remocn/drop-upload.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Subida al soltar",
+   "category": "interfaz",
+   "minDuration": 5.4,
+   "usarCuando": [
+    "A feature beat about importing a document, with the full drop, progress and success arc.",
+    "A dashboard or docs tool needs a clean upload moment with the file name, type and size visible.",
+    "A portrait cut should also show recent uploads under the active one."
+   ],
+   "evitarCuando": [
+    "Several files go in at once and each resolves in turn — use `multi-file-drop`.",
+    "You need a full dropzone UI with a list of results — use `file-dropzone`.",
+    "Only a progress bar filling is needed with no file — use `progress`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "fileName",
+    "fileKind",
+    "fileSize",
+    "hint"
+   ],
+   "textosDeEjemplo": "en inglés: title, fileName, fileKind, fileSize, hint",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/drop-upload",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/drop-upload.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/glow-born-card",
+   "file": "remocn/glow-born-card.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tarjeta que nace de un brillo",
+   "category": "interfaz",
+   "minDuration": 4.53,
+   "usarCuando": [
+    "A feature beat introducing an import or connect flow, where the headline splits open to make room for the dialog.",
+    "A dialog should feel born from light rather than slid in, with a typed field and a confirm press.",
+    "A product launch video needs one polished form moment with a clear before and after headline."
+   ],
+   "evitarCuando": [
+    "The dialog should simply appear inside a live UI flow — use `dialog`.",
+    "You want a multi-step sign-up with several screens — use `signup-flow`.",
+    "A file is the thing being added, not a text field — use `drop-upload`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "primary",
+    "before",
+    "after",
+    "title",
+    "label",
+    "value",
+    "hint",
+    "branch"
+   ],
+   "textosDeEjemplo": "en inglés: before, after, title, label, value, hint, branch",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/glow-born-card",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/glow-born-card.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/keycap-press",
+   "file": "remocn/keycap-press.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tecla que se presiona",
+   "category": "interfaz",
+   "minDuration": 4.5,
+   "usarCuando": [
+    "A shortcut or command-palette feature, such as a two-key chord that opens everything.",
+    "A launch beat that needs a tactile, physical object rather than a flat UI.",
+    "Teaching a keyboard-first product where the keys themselves are the hero."
+   ],
+   "evitarCuando": [
+    "You only need typed key labels appearing as text — use `keystroke`.",
+    "The shortcut opens a palette you want to show in full — use `command-menu`.",
+    "A button being clicked by a pointer is the story — use `button`."
+   ],
+   "props": [
+    "accent",
+    "label",
+    "material",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/keycap-press",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/keycap-press.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
    "id": "remocn/keystroke",
    "file": "remocn/keystroke.tsx",
    "isla": true,
@@ -1716,6 +2137,129 @@
     "remocn/isla-react.tsx",
     "remocn/isla/",
     "remocn/keystroke.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/launch-days",
+   "file": "remocn/launch-days.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cuenta de días al lanzamiento",
+   "category": "interfaz",
+   "minDuration": 3.5,
+   "usarCuando": [
+    "A launch-week announcement where one day is spotlighted among a week of upcoming features.",
+    "A schedule or roadmap beat needing an editorial feel: numbered day, big title, short description.",
+    "Chaining several days in a row, using `from` to move the highlight from one panel to the next."
+   ],
+   "evitarCuando": [
+    "You are listing release notes as a scrolling feed — use `changelog-scroll`.",
+    "The beat is about one date, not a week — use `launch-date`.",
+    "You only need three feature headings side by side — use `feature-trio`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "week",
+    "label",
+    "revealUpcoming",
+    "active",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: week, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/launch-days",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/launch-days.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/macro-tab-name",
+   "file": "remocn/macro-tab-name.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Pestaña en macro",
+   "category": "interfaz",
+   "minDuration": 3.6,
+   "usarCuando": [
+    "A feature beat about naming or renaming a document, project or workspace, shot as an extreme close-up of the tab.",
+    "A collaboration or file-management demo needs a quick save confirmation: typing, a brief spinner, then the resolved title.",
+    "You want a tight, product-detail shot between wider UI scenes."
+   ],
+   "evitarCuando": [
+    "You need a full browser window with an address bar and page content — use `url-bar-cta`.",
+    "The point is a big typed headline, not a UI chip — use `typewriter`.",
+    "You only need a pointer gliding and clicking on your own UI — use `simulated-cursor`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "docMeta"
+   ],
+   "textosDeEjemplo": "en inglés: name, docMeta",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/macro-tab-name",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/macro-tab-name.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/menu-pick",
+   "file": "remocn/menu-pick.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Elección en menú",
+   "category": "interfaz",
+   "minDuration": 4,
+   "usarCuando": [
+    "A choose-your-path beat where the answer is obviously the last option, such as three ways to ship a launch.",
+    "A funny or punchy comparison where the cursor hesitates between rows before picking one.",
+    "A retro console-menu feel with a Back and Select hint in the footer."
+   ],
+   "evitarCuando": [
+    "You want a real dropdown opening from a button — use `dropdown-menu`.",
+    "The menu is a searchable command palette — use `command-menu`.",
+    "You only need a segmented switch between views — use `toggle-group`."
+   ],
+   "props": [
+    "theme",
+    "prompt",
+    "pick",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prompt",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/menu-pick",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/menu-pick.remocn.js",
     "remocn/LICENSE-remocn.txt"
    ]
   },
@@ -1761,6 +2305,49 @@
    ]
   },
   {
+   "id": "remocn/onboarding-stepper-flow",
+   "file": "remocn/onboarding-stepper-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Onboarding por pasos",
+   "category": "interfaz",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "Demoing a multi-step onboarding experience — account setup, plan choice, preferences — in one scene",
+    "Showing progressive form completion with a stepper indicator advancing across panels",
+    "A product video needs a complete new-user flow from first input to success without custom orchestration"
+   ],
+   "evitarCuando": [
+    "The flow is a payment checkout — use `checkout-flow`, which is cursor-driven with card entry and a toast",
+    "It is a single account sign-up (email and password, then success) — use `signup-flow`",
+    "You need custom panel content like images or code blocks — the panels render fixed primitives, so orchestrate manually"
+   ],
+   "props": [
+    "steps",
+    "name",
+    "plans",
+    "nextLabel",
+    "finishLabel",
+    "theme"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/onboarding-stepper-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/onboarding-stepper-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
    "id": "remocn/photo-caret",
    "file": "remocn/photo-caret.tsx",
    "isla": true,
@@ -1798,6 +2385,275 @@
    ]
   },
   {
+   "id": "remocn/pill-morph",
+   "file": "remocn/pill-morph.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Píldora que se transforma",
+   "category": "interfaz",
+   "minDuration": 8,
+   "usarCuando": [
+    "A product intro that goes from brand mark to product window to feature list to app icon in one continuous shape.",
+    "A launch beat that lists exactly three features as pills before resolving into the product identity.",
+    "You want a gooey, liquid sense of one object transforming through several states."
+   ],
+   "evitarCuando": [
+    "You only need a brand mark revealing — use `logo-enter`.",
+    "The transform should carry the video between two scenes — use `gooey-morph`.",
+    "More than three features need showing as cards — use `bento-build`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/pill-morph",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/pill-morph.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/rim-draw-card",
+   "file": "remocn/rim-draw-card.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tarjeta con borde que se dibuja",
+   "category": "interfaz",
+   "minDuration": 4.6,
+   "usarCuando": [
+    "A feature beat about saving reusable instructions or a custom skill, shown as a card that builds itself.",
+    "A settings or configuration card should be introduced with a dramatic edge-light draw before its fields appear.",
+    "A short headline plus a slash command needs to hand off to the form it opens."
+   ],
+   "evitarCuando": [
+    "The card is already on screen and you only want a light orbiting its edge — use `border-beam`.",
+    "You need a full multi-screen settings flow with toggles — use `settings-toggle-flow`.",
+    "A plain modal opening is enough — use `dialog`."
+   ],
+   "props": [
+    "theme",
+    "line",
+    "command",
+    "title",
+    "subtitle",
+    "label",
+    "instructions",
+    "action",
+    "done",
+    "preview"
+   ],
+   "textosDeEjemplo": "en inglés: line, command, title, subtitle, label, instructions, action, done, preview",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/rim-draw-card",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/rim-draw-card.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/rotary-dial",
+   "file": "remocn/rotary-dial.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Dial giratorio",
+   "category": "interfaz",
+   "minDuration": 4.17,
+   "usarCuando": [
+    "A performance or intensity claim such as render speed going from 1 to 10.",
+    "A feature beat where turning something up should feel physical and satisfying.",
+    "A hardware-flavored product moment with a big number and a unit."
+   ],
+   "evitarCuando": [
+    "The number should just roll up without a control — use `rolling-number`.",
+    "You want a flat UI slider rather than a physical knob — use `slider`.",
+    "A boolean on and off is the point — use `toggle-on`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "unit",
+    "label",
+    "from",
+    "to",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: unit, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/rotary-dial",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/rotary-dial.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/search-reveal",
+   "file": "remocn/search-reveal.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Búsqueda que revela",
+   "category": "interfaz",
+   "minDuration": 3.6,
+   "usarCuando": [
+    "A product introduction should begin with a search for its name.",
+    "A short geometric opening should resolve into a familiar interface element.",
+    "A search scene needs editable copy and palette without external assets."
+   ],
+   "evitarCuando": [
+    "Words should fly and morph between phrases — use `kinetic-morph-text`.",
+    "The opening should stay entirely abstract — use `radial-burst`.",
+    "Typing should resemble a command-line session — use `terminal-simulator`."
+   ],
+   "props": [
+    "text",
+    "fieldWidth",
+    "fontSize",
+    "framesPerCharacter",
+    "showPanel",
+    "showGuides",
+    "color",
+    "fieldColor",
+    "ringColor",
+    "panelColor"
+   ],
+   "textosDeEjemplo": "en inglés: text",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/search-reveal",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/search-reveal.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/settings-toggle-flow",
+   "file": "remocn/settings-toggle-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Ajustes con interruptores",
+   "category": "interfaz",
+   "minDuration": 4,
+   "usarCuando": [
+    "Showing a complete settings interaction walkthrough for a product demo — zero assembly required.",
+    "Demonstrating multiple UI primitives orchestrated in sequence: switch, select, slider, then toast.",
+    "You need a production-ready settings scene and the default layout matches your content."
+   ],
+   "evitarCuando": [
+    "You need only one control type — use `switch`, `select`, or `slider` individually instead.",
+    "Your settings layout differs from the default two-column card — compose primitives manually for full control.",
+    "You need custom cursor timing or interaction order — wire `cursor` directly with individual primitives instead."
+   ],
+   "props": [
+    "title",
+    "description",
+    "rows",
+    "selectItems",
+    "saveLabel",
+    "toastTitle",
+    "theme"
+   ],
+   "marcas": [
+    "Apple",
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/settings-toggle-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/settings-toggle-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/signup-flow",
+   "file": "remocn/signup-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Flujo de registro",
+   "category": "interfaz",
+   "minDuration": 4,
+   "usarCuando": [
+    "Showing a full onboarding or signup flow in a product launch or demo video.",
+    "Demonstrating a realistic form-fill interaction with animated cursor and field progression.",
+    "You need a production-ready auth scene with zero assembly and the default field layout fits."
+   ],
+   "evitarCuando": [
+    "You need a generic form with custom fields — compose `input` + `button` + `cursor` manually instead.",
+    "You only need the success notification — use `toast` directly.",
+    "You need a settings interaction walkthrough — use `settings-toggle-flow` instead."
+   ],
+   "props": [
+    "title",
+    "description",
+    "fullName",
+    "email",
+    "password",
+    "createLabel",
+    "googleLabel",
+    "signinText",
+    "toastTitle",
+    "theme"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/signup-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/signup-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
    "id": "remocn/simulated-cursor",
    "file": "remocn/simulated-cursor.tsx",
    "isla": true,
@@ -1832,6 +2688,47 @@
    ]
   },
   {
+   "id": "remocn/toggle-on",
+   "file": "remocn/toggle-on.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Interruptor que se enciende",
+   "category": "interfaz",
+   "minDuration": 3.5,
+   "usarCuando": [
+    "A feature beat about a single setting being enabled, such as auto-captions or dark mode.",
+    "A short, punchy proof that a feature is one click away.",
+    "A tight cutaway between wider UI scenes that needs an unmistakable on state."
+   ],
+   "evitarCuando": [
+    "The toggle is part of a real settings screen with several rows — use `settings-toggle-flow`.",
+    "You want a small switch inside a live UI rather than a hero object — use `switch`.",
+    "The value is a number that turns up, not a boolean — use `rotary-dial`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "state",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label, state",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/toggle-on",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/toggle-on.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
    "id": "remocn/token-tags",
    "file": "remocn/token-tags.tsx",
    "isla": true,
@@ -1862,6 +2759,137 @@
     "remocn/isla-react.tsx",
     "remocn/isla/",
     "remocn/token-tags.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/toolbar-unfurl",
+   "file": "remocn/toolbar-unfurl.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barra de herramientas que se despliega",
+   "category": "interfaz",
+   "minDuration": 5,
+   "usarCuando": [
+    "A feature beat introducing a set of editor tools, one caption per tool, such as select, text, draw and comment.",
+    "A product demo needs a toolbar that grows out of a single button and hops from tool to tool.",
+    "The closing line of a feature scene should land after a short guided tour of controls."
+   ],
+   "evitarCuando": [
+    "You are presenting more than four features or want them as cards in a grid — use `bento-build`.",
+    "Only one control flips state and you want the whole stage to react — use `toggle-on`.",
+    "The beat is a typed prompt rather than a tool strip — use `caret-dolly`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "finalLine"
+   ],
+   "textosDeEjemplo": "en inglés: finalLine",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/toolbar-unfurl",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/toolbar-unfurl.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ui-callout",
+   "file": "remocn/ui-callout.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Señalador de interfaz",
+   "category": "interfaz",
+   "minDuration": 5,
+   "usarCuando": [
+    "Explaining three or so parts of a screen, each with a short title and body.",
+    "A walkthrough over a static screenshot where annotations should arrive on a fixed beat.",
+    "A tidy, editorial annotation look in either tooltip cards or compact pills."
+   ],
+   "evitarCuando": [
+    "The camera should travel into each region instead of annotating — use `screenshot-tour`.",
+    "A single detail needs a framed highlight — use `bracket-focus`.",
+    "You want a live tooltip inside a UI flow — use `tooltip`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "variant",
+    "stagger",
+    "speed"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ui-callout",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/ui-callout.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/url-bar-cta",
+   "file": "remocn/url-bar-cta.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barra de URL con llamado a la acción",
+   "category": "interfaz",
+   "minDuration": 4,
+   "usarCuando": [
+    "A call-to-action beat that ends on a web address and the page it opens.",
+    "A launch video that should show the site actually loading, with a headline, body and primary button.",
+    "A closing scene that pairs a landing page with an install command."
+   ],
+   "evitarCuando": [
+    "You only need an address-like search pill that types and reveals a panel — use `search-reveal`.",
+    "The destination is a mobile app listing, not a web page — use `app-store-listing`.",
+    "You want to tour inside an existing page screenshot — use `screenshot-tour`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "url",
+    "suggestionTitle",
+    "headline",
+    "body",
+    "cta",
+    "command",
+    "clipName",
+    "showCursor"
+   ],
+   "textosDeEjemplo": "en inglés: url, suggestionTitle, headline, body, cta, command, clipName",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/url-bar-cta",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/url-bar-cta.remocn.js",
     "remocn/LICENSE-remocn.txt"
    ]
   },
@@ -2711,6 +3739,2449 @@
     "remocn/isla-react.tsx",
     "remocn/isla/",
     "remocn/venn-merge.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/analytics-funnel",
+   "file": "remocn/analytics-funnel.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Embudo de analítica",
+   "category": "producto",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "An analytics or growth product launch that needs to show a conversion funnel with real-looking drop-off per step.",
+    "An experiment beat where a cursor flips a toggle and the bars morph from the control to the new variant, with an uplift badge.",
+    "A feature video that ends on a tooltip with a per-platform breakdown of one funnel step."
+   ],
+   "evitarCuando": [
+    "You want a single chart line growing to a headline value — use `chart-morph` instead.",
+    "The story is a live revenue dashboard with a feed, not a funnel — use `live-dashboard` instead.",
+    "You only need big count-up numbers with no chart — use `stat-sequence` instead."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "variantLabel",
+    "dateRange",
+    "tooltipStep",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, variantLabel, dateRange",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/analytics-funnel",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/analytics-funnel.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/app-store-listing",
+   "file": "remocn/app-store-listing.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Ficha de App Store",
+   "category": "producto",
+   "minDuration": 6.67,
+   "usarCuando": [
+    "A mobile app launch video that needs the now-on-the-store beat with rating, rank and screenshots.",
+    "A vertical cut where off-device lines narrate each step: discover, install, open.",
+    "A feature tour that starts from discovery and install before the in-app scenes."
+   ],
+   "evitarCuando": [
+    "You want the app's home screen and a placed widget after install — use `home-widget`.",
+    "You need a scrolling in-app screen, not a store page — use `phone-scroll`.",
+    "You need several phones in one frame — use `phone-trio`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "appName",
+    "subtitle",
+    "developer",
+    "ratingCount",
+    "ageRating",
+    "category",
+    "rating",
+    "chartRank"
+   ],
+   "textosDeEjemplo": "en inglés: appName, subtitle, developer, ratingCount, ageRating, category",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/app-store-listing",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/app-store-listing.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/audit-boxes",
+   "file": "remocn/audit-boxes.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cajas de auditoría",
+   "category": "producto",
+   "minDuration": 2.77,
+   "usarCuando": [
+    "A design linting, QA or accessibility tool should show the problems it finds on a real screen.",
+    "A redesign story needs a before beat where the old UI is visibly full of small mistakes.",
+    "The count of issues found matters and should tick up as they are flagged."
+   ],
+   "evitarCuando": [
+    "The marks should be neutral measurements rather than problems — use `redline-measure`.",
+    "The next beat should be the screen getting fixed — use `scan-fix`.",
+    "The camera should tour regions of a screenshot with captions — use `screenshot-tour`."
+   ],
+   "props": [
+    "color",
+    "background",
+    "counterLabel",
+    "stagger"
+   ],
+   "textosDeEjemplo": "en inglés: counterLabel",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/audit-boxes",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/audit-boxes.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/bento-build",
+   "file": "remocn/bento-build.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Grilla bento que se arma",
+   "category": "producto",
+   "minDuration": 5.67,
+   "usarCuando": [
+    "A features overview where many capabilities need to read as one organized product.",
+    "A launch beat that calls out a few headline features in sequence.",
+    "A vertical cut where the grid reflows to at most two columns on tall frames."
+   ],
+   "evitarCuando": [
+    "You only have three short feature words — use `feature-trio`.",
+    "You want pills streaming around a logo — use `feature-chips-flow`.",
+    "You want an existing screen annotated instead of a grid — use `ui-callout`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "eyebrow",
+    "heading",
+    "columns",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: eyebrow, heading",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bento-build",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/bento-build.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/bracket-win",
+   "file": "remocn/bracket-win.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Llave de torneo hasta el ganador",
+   "category": "producto",
+   "minDuration": 4.17,
+   "usarCuando": [
+    "A launch hook framed as a competition, where the product wins every round and ends on a champion plate.",
+    "A short poster-style beat celebrating a win, award or number one result with a bold gradient burst.",
+    "A video that needs a quick, high-energy payoff after a build-up of rivals or alternatives."
+   ],
+   "evitarCuando": [
+    "The win is a ranking climb up a list, not a bracket — use `upvote-burst` instead.",
+    "You want bracket-shaped framing around a product name with no match play — use `bracket-index` instead.",
+    "You need a data-rich dashboard to prove results — use `live-dashboard` instead."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bracket-win",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/bracket-win.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/browser-extension",
+   "file": "remocn/browser-extension.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Extensión de navegador",
+   "category": "producto",
+   "minDuration": 6.67,
+   "usarCuando": [
+    "A browser-extension, web-clipper or AI-summarizer launch where the value is acting on the page you are already on.",
+    "A three-step payoff scene: highlight, summarize, save.",
+    "A reading or research workflow video where the article is your own copy, passed as `paragraphs`."
+   ],
+   "evitarCuando": [
+    "The product is a web app with its own UI, not an overlay on another page — use `url-bar-cta`.",
+    "You want a zoom tour over a screenshot — use `screenshot-tour`.",
+    "You want a data table with filters and bulk actions — use `table-filter`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "url",
+    "siteName",
+    "kicker",
+    "title",
+    "dek",
+    "author",
+    "date",
+    "extensionName"
+   ],
+   "textosDeEjemplo": "en inglés: url, siteName, kicker, title, dek, author, date, extensionName",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/browser-extension",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/browser-extension.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/button-to-card",
+   "file": "remocn/button-to-card.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Botón que se abre en tarjeta",
+   "category": "producto",
+   "minDuration": 5.4,
+   "usarCuando": [
+    "A storefront-builder launch beat showing how an Add item button becomes a finished product listing.",
+    "A catalogue or inventory tool demo where a new item is created, given an image and goes live.",
+    "A hero morph where a single pill button transforms into a full row of product cards."
+   ],
+   "evitarCuando": [
+    "You want the product grid to grow into a full admin app with sidebar — use `grid-to-app`.",
+    "The beat is a shopper adding to a cart rather than a merchant adding a product — use `cart-add`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "buttonLabel",
+    "name",
+    "price",
+    "storeName"
+   ],
+   "textosDeEjemplo": "en inglés: buttonLabel, name, price, storeName",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/button-to-card",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/button-to-card.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/calendar-booking",
+   "file": "remocn/calendar-booking.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Reserva en calendario",
+   "category": "producto",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A scheduling or booking product beat: pick a day, pick a time, get confirmed.",
+    "A demo-booking flow shown start to finish in under five seconds.",
+    "A short success moment where the confirmation card is the payoff."
+   ],
+   "evitarCuando": [
+    "You want a calendar that tags launch dates with event labels — use `calendar-pick`.",
+    "You want a heat-themed launch calendar — use `heat-drain-reveal`.",
+    "You want a team timeline with draggable bars — use `roadmap-timeline`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "day",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/calendar-booking",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/calendar-booking.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/card-create",
+   "file": "remocn/card-create.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Alta de tarjeta",
+   "category": "producto",
+   "minDuration": 12.33,
+   "usarCuando": [
+    "A fintech launch beat showing how fast a user can issue and personalise a virtual or physical card.",
+    "A mobile banking or spend-management demo that needs a tactile, step-by-step card setup.",
+    "A vertical or square social cut where a phone mockup carries the story, with a caption line per step."
+   ],
+   "evitarCuando": [
+    "The moment is sending money, not issuing a card — use `money-send`, which confirms a payment with a receipt.",
+    "You want the phone to land on a subscription upsell — use `mobile-paywall`, which selects a plan and confirms."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "holder",
+    "last4",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: holder, last4",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/card-create",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/card-create.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/cart-add",
+   "file": "remocn/cart-add.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Agregar al carrito",
+   "category": "producto",
+   "minDuration": 6.67,
+   "usarCuando": [
+    "An e-commerce or storefront-builder launch beat showing a product page turning into a sale.",
+    "A checkout-flow demo that should show variant selection, add to cart and a free-shipping progress bar.",
+    "A product-photo-led ad where your own images swap in per color option."
+   ],
+   "evitarCuando": [
+    "The story starts at payment, not the product page — use `coupon-apply`, which works on an order summary.",
+    "You want a store admin or catalogue view instead of the shopper side — use `grid-to-app`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brand",
+    "product",
+    "category",
+    "description",
+    "reviews",
+    "currency",
+    "rating",
+    "startColor"
+   ],
+   "textosDeEjemplo": "en inglés: brand, product, category, description, reviews, currency",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/cart-add",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/cart-add.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/channel-reactions",
+   "file": "remocn/channel-reactions.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Reacciones en un canal",
+   "category": "producto",
+   "minDuration": 7.33,
+   "usarCuando": [
+    "A social-proof beat where a launch announcement in a team chat collects emoji reactions and replies.",
+    "A collaboration product demo showing how a message gets noticed and discussed in a channel.",
+    "A launch-day video that needs the celebration moment inside a workspace app."
+   ],
+   "evitarCuando": [
+    "You want several collaborators moving around a shared canvas — use `multiplayer-cursors`.",
+    "The beat is a video call with participants and controls — use `video-call`.",
+    "You want a hero stat or leaderboard moment instead of chat — use `leaderboard-climb`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "message",
+    "workspace",
+    "channel",
+    "headline",
+    "replyCount",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: message, workspace, channel, headline",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/channel-reactions",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/channel-reactions.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/chaos-to-order",
+   "file": "remocn/chaos-to-order.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Del caos al orden",
+   "category": "producto",
+   "minDuration": 4,
+   "usarCuando": [
+    "A problem-then-solution opener: too many tools and tabs, then one organized workspace.",
+    "A project-management or consolidation product where everything-in-one-place is the pitch.",
+    "A beat where an unread counter and clutter build tension before a clean reveal."
+   ],
+   "evitarCuando": [
+    "The chaos is only notifications on a phone — use `notification-avalanche`.",
+    "You want a wireframe that resolves into the finished UI — use `wireframe-to-final`.",
+    "You want a calm tour of a finished screen — use `screenshot-tour`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "speed"
+   ],
+   "marcas": [
+    "Figma",
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/chaos-to-order",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/chaos-to-order.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/coupon-apply",
+   "file": "remocn/coupon-apply.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Aplicar cupón",
+   "category": "producto",
+   "minDuration": 6,
+   "usarCuando": [
+    "A billing or subscription launch beat where a discount code visibly lowers the order total.",
+    "Showing a checkout that handles errors gracefully, with a rejected code before the valid one lands.",
+    "A promo or launch-offer video that needs the discount moment shown on a real payment form."
+   ],
+   "evitarCuando": [
+    "The story is the shopper picking a product and adding it to a cart — use `cart-add`.",
+    "You only need a settled invoice with a PAID stamp, no code entry — use `invoice-paid`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "merchant",
+    "invalidCode",
+    "code",
+    "currency",
+    "payLabel",
+    "email",
+    "cardholder",
+    "percentOff"
+   ],
+   "textosDeEjemplo": "en inglés: merchant, invalidCode, code, currency, payLabel, email, cardholder",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/coupon-apply",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/coupon-apply.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/deploy-pipeline",
+   "file": "remocn/deploy-pipeline.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Pipeline de despliegue",
+   "category": "producto",
+   "minDuration": 6,
+   "usarCuando": [
+    "A developer-platform launch beat showing a deploy going from build to Ready.",
+    "A CI or hosting demo where streaming build logs sell the speed of the pipeline.",
+    "A release announcement that ends on a live site preview and a Visit button."
+   ],
+   "evitarCuando": [
+    "You want a typed terminal session instead of a deployment page — use `terminal-simulator`.",
+    "The story is a pull request being merged — use `pr-merge`.",
+    "You need a status page with uptime strips — use `status-page`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "project",
+    "deploymentId",
+    "commitMessage",
+    "commitSha",
+    "branch",
+    "domain",
+    "buildSeconds",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: project, deploymentId, commitMessage, commitSha, branch, domain",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/deploy-pipeline",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/deploy-pipeline.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/design-audit",
+   "file": "remocn/design-audit.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Auditoría de diseño",
+   "category": "producto",
+   "minDuration": 11.33,
+   "usarCuando": [
+    "A design tool, UI kit or design system launch needs a hero sequence that tells the whole review story.",
+    "A redesign or v2 release should show what was wrong, the fix landing, and how the new build is specified.",
+    "A single eleven-second scene should carry audit, layout, component and token beats with a step bar on top."
+   ],
+   "evitarCuando": [
+    "Only the before-to-after sweep is needed — use `scan-fix`.",
+    "Only the flagged problems are needed — use `audit-boxes`.",
+    "The camera should tour several regions of a screenshot with captions — use `screenshot-tour`."
+   ],
+   "props": [
+    "brand",
+    "auditColor",
+    "fixColor",
+    "scanColor",
+    "background"
+   ],
+   "textosDeEjemplo": "en inglés: brand",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/design-audit",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/design-audit.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/device-grows-around",
+   "file": "remocn/device-grows-around.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Dispositivo que crece alrededor",
+   "category": "producto",
+   "minDuration": 6.2,
+   "usarCuando": [
+    "A creator or media analytics launch that zooms out from one metric card to reveal the full app screen around it.",
+    "A beat that types a project name and subtitle, then shows a big counter with a delta and chart.",
+    "A portrait or landscape reveal where a phone bezel appears around a screen and the camera pulls back."
+   ],
+   "evitarCuando": [
+    "You want a phone screen scrolling through several app states — use `phone-scroll` instead.",
+    "The focus is a funnel or breakdown chart rather than a growing device — use `analytics-funnel` instead.",
+    "You want a fast headline counter with no device frame — use `live-ticker` instead."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "badge",
+    "subtitle",
+    "delta",
+    "metric",
+    "total",
+    "gain"
+   ],
+   "textosDeEjemplo": "en inglés: name, badge, subtitle, delta",
+   "marcas": [
+    "Remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/device-grows-around",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/device-grows-around.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/feature-flag-rollout",
+   "file": "remocn/feature-flag-rollout.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Despliegue gradual de función",
+   "category": "producto",
+   "minDuration": 6.2,
+   "usarCuando": [
+    "A release-engineering beat showing a gradual rollout: toggle on, drag the percentage up, watch guardrails hold.",
+    "A launch video for a feature-flag or experimentation tool that must prove rollouts are safe.",
+    "A shipped-safely scene where live metric charts and an audit trail sell the confidence."
+   ],
+   "evitarCuando": [
+    "You want a build-and-deploy story with logs ending in Ready — use `deploy-pipeline`.",
+    "The point is merging code with passing checks, not controlling exposure — use `pr-merge`.",
+    "You need a plain live-metrics wall without a rollout interaction — use `live-dashboard`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "flagName",
+    "flagKey",
+    "environment",
+    "actor",
+    "totalUsers",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: flagName, flagKey, environment, actor",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/feature-flag-rollout",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/feature-flag-rollout.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/file-dropzone",
+   "file": "remocn/file-dropzone.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Zona para soltar archivos",
+   "category": "producto",
+   "minDuration": 6.5,
+   "usarCuando": [
+    "A document, knowledge-base or asset-management launch where upload is the first action.",
+    "A beat showing several file types arriving with believable progress.",
+    "A confirmation moment: files appear in the list and a toast confirms."
+   ],
+   "evitarCuando": [
+    "You want one file card filling an upload bar on a plain stage — use `drop-upload`.",
+    "Files go into a prompt box as chips — use `multi-file-drop`.",
+    "You want a table with filtering rather than uploads — use `table-filter`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "destination",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, destination",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/file-dropzone",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/file-dropzone.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/graph-relayout",
+   "file": "remocn/graph-relayout.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Grafo que se reacomoda",
+   "category": "producto",
+   "minDuration": 5.27,
+   "usarCuando": [
+    "A beat explaining how one prompt fans out into many outputs, with the pipeline reshaping at each step.",
+    "A node-based workflow product showing the same graph adapting to different use cases.",
+    "A feature video where a cursor drags nodes and the whole flow visibly re-lays itself out."
+   ],
+   "evitarCuando": [
+    "You only need one prompt trailing dotted lines into a fixed chain of steps — use `node-trail`.",
+    "The nodes should be a build-it-yourself canvas rather than a re-layout — use `flow-builder`.",
+    "The result should be an actual app being generated — use `prompt-to-app`."
+   ],
+   "props": [
+    "theme",
+    "kicker",
+    "cursorName"
+   ],
+   "textosDeEjemplo": "en inglés: kicker, cursorName",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/graph-relayout",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/graph-relayout.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/grid-to-app",
+   "file": "remocn/grid-to-app.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "De la grilla a la app",
+   "category": "producto",
+   "minDuration": 4.4,
+   "usarCuando": [
+    "A commerce-platform launch beat that zooms from a few product tiles into the full admin dashboard.",
+    "Introducing a merchant back office with navigation, a product table and a publish action.",
+    "A camera-pull reveal where a simple grid of images turns out to be a real app."
+   ],
+   "evitarCuando": [
+    "You want a single button to morph into a new product card — use `button-to-card`.",
+    "The story is a payments or stats dashboard rather than a catalogue — use `live-dashboard`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "storeName",
+    "pageTitle"
+   ],
+   "textosDeEjemplo": "en inglés: storeName, pageTitle",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/grid-to-app",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/grid-to-app.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/heat-drain-reveal",
+   "file": "remocn/heat-drain-reveal.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Revelado por mapa de calor",
+   "category": "producto",
+   "minDuration": 4.2,
+   "usarCuando": [
+    "A planning or scheduling product beat that ends on launch day being marked.",
+    "A moody dark hero where the calendar is the only UI and the headline sets the promise.",
+    "A launch-week announcement with a short list of upcoming events."
+   ],
+   "evitarCuando": [
+    "You want a plain calendar picking a day and tagging dates — use `calendar-pick`.",
+    "You want a calendar that draws itself with a glowing ring on the date — use `launch-date`.",
+    "You want a booking flow with time slots — use `calendar-booking`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "headline",
+    "monthLabel",
+    "firstDay",
+    "daysInPrevMonth",
+    "daysInMonth"
+   ],
+   "textosDeEjemplo": "en inglés: headline, monthLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/heat-drain-reveal",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/heat-drain-reveal.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/home-widget",
+   "file": "remocn/home-widget.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Widget de pantalla de inicio",
+   "category": "producto",
+   "minDuration": 9.67,
+   "usarCuando": [
+    "A launch for an app with a home-screen widget where setup should look effortless.",
+    "A feature announcement that ends on live data (a counter and weekly bars) instead of a static icon.",
+    "A short vertical clip with three off-device lines: edit, pick a size, glance."
+   ],
+   "evitarCuando": [
+    "You want a lock-screen status that counts down in real time — use `live-activity`.",
+    "The scene is a store page and install flow — use `app-store-listing`.",
+    "You want incoming alerts piling up instead — use `notification-avalanche`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "appName",
+    "widgetName",
+    "widgetDescription",
+    "size",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: appName, widgetName, widgetDescription",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/home-widget",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/home-widget.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/invite-team",
+   "file": "remocn/invite-team.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Invitar al equipo",
+   "category": "producto",
+   "minDuration": 7.17,
+   "usarCuando": [
+    "An onboarding or collaboration beat where a teammate invite is typed and sent in a few seconds.",
+    "A team-plan launch video showing how easy it is to add people to a workspace.",
+    "A product tour moment that ends on a confirmation toast over a project list."
+   ],
+   "evitarCuando": [
+    "You want several people working live on one canvas — use `multiplayer-cursors`.",
+    "The confirmation is a payment or checkout, not an invite — use `invoice-paid`.",
+    "You need a cursor opening a card from a button — use `button-to-card`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "role",
+    "workspace",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: role, workspace",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/invite-team",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/invite-team.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/invoice-paid",
+   "file": "remocn/invoice-paid.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Factura pagada",
+   "category": "producto",
+   "minDuration": 6,
+   "usarCuando": [
+    "A finance or billing launch beat showing an invoice moving from sent to viewed to paid.",
+    "A freelancer or invoicing app demo that ends on a payout notification landing.",
+    "A \\\"get paid faster\\\" feature announcement that needs a visual payoff."
+   ],
+   "evitarCuando": [
+    "You want a checkout total changing with a promo code — use `coupon-apply`.",
+    "The money moves phone to phone instead of a document being settled — use `money-send`.",
+    "You need live revenue numbers and a recent activity feed — use `live-dashboard`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "sender",
+    "customer",
+    "customerEmail",
+    "customerAddress",
+    "number",
+    "issued",
+    "due",
+    "payoutAccount"
+   ],
+   "textosDeEjemplo": "en inglés: sender, customer, customerEmail, customerAddress, number, issued, due, payoutAccount",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/invoice-paid",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/invoice-paid.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/layout-guides",
+   "file": "remocn/layout-guides.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Guías de diseño",
+   "category": "producto",
+   "minDuration": 2.7,
+   "usarCuando": [
+    "A layout, grid or responsive feature should show the structure under a screen.",
+    "A calendar, timeline or schedule product needs its columns and current time called out.",
+    "A design review beat should end on the grid rather than on individual values."
+   ],
+   "evitarCuando": [
+    "Single distances and sizes should be measured — use `redline-measure`.",
+    "Elements should be tagged with design token names — use `token-tags`.",
+    "The beat should be a gray wireframe filling in — use `wireframe-to-final`."
+   ],
+   "props": [
+    "color",
+    "nowColor",
+    "background"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/layout-guides",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/layout-guides.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/leaderboard-climb",
+   "file": "remocn/leaderboard-climb.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Subida en el ranking",
+   "category": "producto",
+   "minDuration": 4,
+   "usarCuando": [
+    "A launch recap showing the product climbing a daily ranking after a launch day push.",
+    "A social-proof beat where a highlighted row passes competitors one by one while its score counts up.",
+    "A vertical or landscape clip that ends on a rank-up badge such as how many places gained."
+   ],
+   "evitarCuando": [
+    "You want the climb to end with a number one badge stamp — use `upvote-burst` instead.",
+    "You need a bracket-style elimination story, not a ranked list — use `bracket-win` instead.",
+    "You want large animated stats with no table — use `stat-sequence` instead."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "subtitle",
+    "toRank"
+   ],
+   "textosDeEjemplo": "en inglés: title, subtitle",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/leaderboard-climb",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/leaderboard-climb.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/live-activity",
+   "file": "remocn/live-activity.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Actividad en vivo",
+   "category": "producto",
+   "minDuration": 9.5,
+   "usarCuando": [
+    "A launch for an app with a live status (render, delivery, deploy) that lives on the lock screen.",
+    "A beat where an ETA counts down and the activity flips to a done state with a check.",
+    "A vertical cut with captions explaining what the live activity gives users."
+   ],
+   "evitarCuando": [
+    "You want a home-screen widget with a chart — use `home-widget`.",
+    "You want a map and a driver arriving — use `ride-tracking`.",
+    "You want a stack of incoming alerts — use `notification-avalanche`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "date",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: date",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/live-activity",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/live-activity.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/live-dashboard",
+   "file": "remocn/live-dashboard.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tablero en vivo",
+   "category": "producto",
+   "minDuration": 6.33,
+   "usarCuando": [
+    "A payments or SaaS launch that needs a believable revenue dashboard with a growing chart and KPI cards.",
+    "A beat showing new payments landing live, each bumping the chart, headline total and activity feed.",
+    "A product tour opener that establishes a metrics home screen before zooming into details."
+   ],
+   "evitarCuando": [
+    "The story is conversion drop-off between steps — use `analytics-funnel` instead.",
+    "You want a single big counter ticking up with no dashboard chrome — use `live-ticker` instead.",
+    "You need to show a deploy or build running rather than metrics — use `deploy-pipeline` instead."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "workspace",
+    "currency",
+    "change",
+    "visitors",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, workspace, currency",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/live-dashboard",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/live-dashboard.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/macro-click",
+   "file": "remocn/macro-click.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Clic en macro",
+   "category": "producto",
+   "minDuration": 5,
+   "usarCuando": [
+    "A publishing or site-builder launch where one click is the pitch.",
+    "A macro-style opener that starts tight on a control and pulls back to reveal the result.",
+    "A one-line promise overlaid on the finished page, set through `title`."
+   ],
+   "evitarCuando": [
+    "You want a browser window with a landing page whose CTA is clicked — use `url-bar-cta`.",
+    "You want the whole editor with a timeline and export — use `timeline-editor`.",
+    "You want a build log and deploy status — use `deploy-pipeline`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "docTitle",
+    "publishLabel",
+    "busyLabel",
+    "liveLabel",
+    "url",
+    "toast",
+    "heroLine"
+   ],
+   "textosDeEjemplo": "en inglés: title, docTitle, publishLabel, busyLabel, liveLabel, url, toast, heroLine",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/macro-click",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/macro-click.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/mobile-paywall",
+   "file": "remocn/mobile-paywall.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Paywall de app móvil",
+   "category": "producto",
+   "minDuration": 8.33,
+   "usarCuando": [
+    "A subscription app launch beat showing the paywall, plan pick and trial start.",
+    "A mobile product video that needs to show how easy upgrading to Pro is.",
+    "A pricing or monetization update where the free-trial confirmation is the payoff."
+   ],
+   "evitarCuando": [
+    "You want a full pricing table comparing several tiers on a web page — use `pricing-reveal`.",
+    "The flow is a payment amount and receipt rather than a plan upgrade — use `money-send`.",
+    "You need a web checkout with a promo code — use `coupon-apply`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "appName",
+    "title",
+    "cta",
+    "account",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: appName, title, cta, account",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/mobile-paywall",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/mobile-paywall.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/money-send",
+   "file": "remocn/money-send.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Envío de dinero",
+   "category": "producto",
+   "minDuration": 8.67,
+   "usarCuando": [
+    "A fintech or payments launch beat showing how fast sending money is.",
+    "A mobile product demo that types an amount, adds a note and ends on a receipt.",
+    "A peer-to-peer payments announcement where \\\"sent in a second\\\" is the message."
+   ],
+   "evitarCuando": [
+    "The scene is a subscription upgrade with plan cards — use `mobile-paywall`.",
+    "You are settling a business invoice on a desktop layout — use `invoice-paid`.",
+    "You need a stock or portfolio screen with a chart — use `stock-scrub`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "recipient",
+    "currency",
+    "note",
+    "amount",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: recipient, currency, note",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/money-send",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/money-send.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/notification-avalanche",
+   "file": "remocn/notification-avalanche.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Avalancha de notificaciones",
+   "category": "producto",
+   "minDuration": 4.17,
+   "usarCuando": [
+    "An inbox, alerts or notification-management product where the problem is overload.",
+    "A before-and-after beat: chaos first with a runaway unread counter, calm right after.",
+    "A vertical or square cut where the phone sits beside a big counter."
+   ],
+   "evitarCuando": [
+    "The chaos is desktop windows and chat toasts resolving into an app — use `chaos-to-order`.",
+    "You want a single ongoing status, not a pile — use `live-activity`.",
+    "You want a screen to scroll rather than alerts to arrive — use `phone-scroll`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "clearLabel",
+    "clearSubLabel",
+    "counterLabel",
+    "surface",
+    "total",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: clearLabel, clearSubLabel, counterLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/notification-avalanche",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/notification-avalanche.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/now-playing",
+   "file": "remocn/now-playing.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Sonando ahora",
+   "category": "producto",
+   "minDuration": 10,
+   "usarCuando": [
+    "A music, podcast or audio-app launch where the player UI plus lyrics carry the story.",
+    "A product video that wants a warm gradient background tied to the cover-art color via `tint`.",
+    "A vertical or square cut using the `mini` variant that expands a mini player into the full view."
+   ],
+   "evitarCuando": [
+    "You want incoming alerts instead of playback — use `notification-avalanche`.",
+    "You want a video player with subscribe and like — use `video-watch-page`.",
+    "You need a lock-screen status with a progress bar — use `live-activity`."
+   ],
+   "props": [
+    "tint",
+    "accent",
+    "title",
+    "artist",
+    "playlist",
+    "variant",
+    "duration",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, artist, playlist",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/now-playing",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/now-playing.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/phone-scroll",
+   "file": "remocn/phone-scroll.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Scroll en teléfono",
+   "category": "producto",
+   "minDuration": 4,
+   "usarCuando": [
+    "A mobile product beat showing a long feed or page being scrolled, with a one-line promise beside the phone.",
+    "A square or vertical clip where a tall screenshot passed as `src` needs to scroll naturally.",
+    "A quick hero beat for an app landing section where `label` carries the value proposition."
+   ],
+   "evitarCuando": [
+    "You want three phones for a notification, a feed and a profile — use `phone-trio`.",
+    "The story is install and Open rather than scrolling — use `app-store-listing`.",
+    "You need the camera to tour regions of a desktop screenshot — use `screenshot-tour`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "labelAccent",
+    "eyebrow",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label, labelAccent, eyebrow",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/phone-scroll",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/phone-scroll.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/phone-trio",
+   "file": "remocn/phone-trio.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Trío de teléfonos",
+   "category": "producto",
+   "minDuration": 4.4,
+   "usarCuando": [
+    "A portfolio, creator or personal-brand launch that needs profile, feed and notification in one frame.",
+    "A premium editorial hero with a bold headline and one accent-colored word.",
+    "A reveal that ends on a we-are-live banner dropping onto a phone."
+   ],
+   "evitarCuando": [
+    "You only need one phone and a long scrolling screen — use `phone-scroll`.",
+    "The story is install and download progress — use `app-store-listing`.",
+    "The product is a desktop web app, not mobile — use `url-bar-cta`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "handle",
+    "role",
+    "headline",
+    "accentWord",
+    "liveLabel"
+   ],
+   "textosDeEjemplo": "en inglés: name, handle, role, headline, accentWord, liveLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/phone-trio",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/phone-trio.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/pr-merge",
+   "file": "remocn/pr-merge.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Merge de un pull request",
+   "category": "producto",
+   "minDuration": 7,
+   "usarCuando": [
+    "A developer-tool launch beat about code review: checks go green, one click merges, the status flips to Merged.",
+    "A ship-faster scene that shows a CI pipeline gating a merge instead of describing it.",
+    "A changelog video for a git workflow feature where the merge confirmation is the payoff."
+   ],
+   "evitarCuando": [
+    "You want a build streaming logs and flipping to Ready — use `deploy-pipeline`.",
+    "The story is a gradual percentage rollout with metric charts — use `feature-flag-rollout`.",
+    "You only need a short typed-code-to-UI moment, not a review flow — use `live-code-compilation`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "repo",
+    "title",
+    "author",
+    "reviewer",
+    "branch",
+    "base",
+    "mergeSha",
+    "number"
+   ],
+   "textosDeEjemplo": "en inglés: repo, title, author, reviewer, branch, base, mergeSha",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/pr-merge",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/pr-merge.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/pricing-reveal",
+   "file": "remocn/pricing-reveal.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Revelado de precios",
+   "category": "producto",
+   "minDuration": 3.5,
+   "usarCuando": [
+    "A pricing-page announcement where a launch discount replaces the old price.",
+    "A SaaS launch beat that presents three tiers and spotlights the one you want picked.",
+    "A \\\"simple pricing\\\" scene that ends with a free trial button being pressed."
+   ],
+   "evitarCuando": [
+    "You only need one plan on a phone with a trial flow — use `mobile-paywall`.",
+    "The pricing is a single huge statement rather than a table — use `price-page`.",
+    "The point is a checkout total dropping after a code — use `coupon-apply`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "currency",
+    "discountLabel",
+    "badgeLabel",
+    "eyebrow",
+    "heading",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: currency, discountLabel, badgeLabel, eyebrow, heading",
+   "marcas": [
+    "Discord"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/pricing-reveal",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/pricing-reveal.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/redline-measure",
+   "file": "remocn/redline-measure.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Medidas de diseño (redline)",
+   "category": "producto",
+   "minDuration": 3,
+   "usarCuando": [
+    "A design tool, design system or UI kit launch should show that the spacing is measured, not eyeballed.",
+    "A before beat needs a screen marked up like a design review: paddings, gaps, heights and corner radii.",
+    "Your own UI or screenshot should get a quick spec pass with values you choose."
+   ],
+   "evitarCuando": [
+    "The marks should flag what is wrong with the fix next to it — use `audit-boxes`.",
+    "The scene should move from the marked-up screen to the fixed one — use `scan-fix`.",
+    "A product object, not a UI, should turn into a technical drawing — use `blueprint`."
+   ],
+   "props": [
+    "color",
+    "background",
+    "dim",
+    "stagger"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/redline-measure",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/redline-measure.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ride-tracking",
+   "file": "remocn/ride-tracking.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Seguimiento de viaje",
+   "category": "producto",
+   "minDuration": 9,
+   "usarCuando": [
+    "A mobility, delivery or logistics launch where the beat is watch-it-come-to-you.",
+    "A vertical cut with three captions: book, track, arrive.",
+    "A scene where an ETA counting down is the hook."
+   ],
+   "evitarCuando": [
+    "You want a lock-screen countdown instead of a map — use `live-activity`.",
+    "You want a payment confirmation with a receipt — use `money-send`.",
+    "You want a store listing and install flow — use `app-store-listing`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "pickup",
+    "eta",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: pickup",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ride-tracking",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/ride-tracking.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/roadmap-timeline",
+   "file": "remocn/roadmap-timeline.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Hoja de ruta en línea de tiempo",
+   "category": "producto",
+   "minDuration": 6.33,
+   "usarCuando": [
+    "A planning or project-management launch where rescheduling must feel effortless.",
+    "A beat that shows dependencies reacting automatically when a date moves.",
+    "A half-year roadmap for a customer or investor update video."
+   ],
+   "evitarCuando": [
+    "You want a launch-date calendar, not a Gantt chart — use `calendar-pick`.",
+    "You want a video editor timeline — use `timeline-editor`.",
+    "You want a ranked list that reorders itself — use `leaderboard-climb`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "today",
+    "dragProject",
+    "title",
+    "workspace",
+    "dragDays",
+    "startMonth",
+    "monthCount",
+    "year"
+   ],
+   "textosDeEjemplo": "en inglés: today, dragProject, title, workspace",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/roadmap-timeline",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/roadmap-timeline.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/scan-fix",
+   "file": "remocn/scan-fix.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Escaneo y corrección",
+   "category": "producto",
+   "minDuration": 4.23,
+   "usarCuando": [
+    "A release should show the old build turning into the new one in a single sweep.",
+    "A design review story needs its payoff: every flagged problem fixed at once.",
+    "Two frames with the same layout should swap top to bottom rather than side to side."
+   ],
+   "evitarCuando": [
+    "A divider should sweep sideways across an image — use `before-after`.",
+    "A gray wireframe should fill in with the finished UI — use `wireframe-to-final`.",
+    "The whole review, from audit to tokens, should play as one scene — use `design-audit`."
+   ],
+   "props": [
+    "brand",
+    "scanColor",
+    "beforeColor",
+    "afterColor",
+    "background"
+   ],
+   "textosDeEjemplo": "en inglés: brand",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/scan-fix",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/scan-fix.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/send-fountain",
+   "file": "remocn/send-fountain.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fuente de envíos",
+   "category": "producto",
+   "minDuration": 4.8,
+   "usarCuando": [
+    "A launch beat where one prompt turns into a finished dashboard filled with a video, a metric and asset tiles.",
+    "An AI builder or no-code product demo that needs to show a single request producing a whole workspace.",
+    "A vertical or landscape hero shot of a product generating its own launch board."
+   ],
+   "evitarCuando": [
+    "You want a prompt to become a full app screen, not a dashboard of tiles — use `prompt-to-app`.",
+    "The beat is only about a live stats panel with a chart and activity feed — use `live-dashboard`.",
+    "You just need a cursor click to expand a card — use `button-to-card`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prompt",
+    "appTitle",
+    "heroTitle",
+    "statLabel",
+    "statDelta",
+    "stat"
+   ],
+   "textosDeEjemplo": "en inglés: prompt, appTitle, heroTitle, statLabel, statDelta",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/send-fountain",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/send-fountain.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/sheet-formula",
+   "file": "remocn/sheet-formula.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fórmula de planilla",
+   "category": "producto",
+   "minDuration": 9.67,
+   "usarCuando": [
+    "A spreadsheet, analytics or no-code data product where type-once, fill-down, chart-it is the pitch.",
+    "A data beat that goes from raw columns to a chart in three clear steps.",
+    "A vertical cut with three captions matching type, fill and chart."
+   ],
+   "evitarCuando": [
+    "The chart is the star and no spreadsheet is needed — use `animated-bar-chart`.",
+    "You want a filtered table with bulk actions — use `table-filter`.",
+    "You want a dashboard with live stats and a feed — use `live-dashboard`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "formula",
+    "formulaHeader",
+    "title",
+    "chartTitle",
+    "valueFormat",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: formula, formulaHeader, title, chartTitle",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/sheet-formula",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/sheet-formula.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/social-scheduler",
+   "file": "remocn/social-scheduler.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Programador de redes",
+   "category": "producto",
+   "minDuration": 7.6,
+   "usarCuando": [
+    "A social-media management or content-scheduling launch where schedule-in-a-click is the pitch.",
+    "A creator-tool beat that shows compose, schedule and queue in one continuous flow.",
+    "A weekly-queue scene whose slots carry hints like Best time."
+   ],
+   "evitarCuando": [
+    "You want a phone video feed with a double-tap heart — use `reels-feed`.",
+    "You want emoji reactions on a team message — use `channel-reactions`.",
+    "You want a meeting booking flow — use `calendar-booking`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brand",
+    "handle",
+    "weekLabel",
+    "pick",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: brand, handle, weekLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/social-scheduler",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/social-scheduler.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/status-page",
+   "file": "remocn/status-page.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Página de estado",
+   "category": "producto",
+   "minDuration": 8,
+   "usarCuando": [
+    "A reliability or infrastructure launch beat that needs to show transparent uptime history.",
+    "A trust-and-security scene where two incidents are inspected and the banner flips to resolved.",
+    "A product-update video for a hosted service where the status page itself is the proof point."
+   ],
+   "evitarCuando": [
+    "You want live, ticking metrics and an activity feed — use `live-dashboard`.",
+    "The story is a deploy going live, not an incident history — use `deploy-pipeline`.",
+    "You need a rollout with guardrail charts and a toggle — use `feature-flag-rollout`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brand",
+    "url",
+    "year",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: brand, url",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/status-page",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/status-page.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/stock-scrub",
+   "file": "remocn/stock-scrub.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Recorrido por gráfico de acciones",
+   "category": "producto",
+   "minDuration": 9,
+   "usarCuando": [
+    "A trading or investing app launch beat showing live price data and a quick buy.",
+    "A fintech demo that drags through an intraday chart, switches to the 1Y range and opens a buy sheet.",
+    "A data-forward mobile video where the chart interaction is the hero."
+   ],
+   "evitarCuando": [
+    "The data lives in a desktop analytics chart with tooltips — use `analytics-funnel`.",
+    "You want a payments dashboard with stats and a feed — use `live-dashboard`.",
+    "The flow is sending money rather than buying an asset — use `money-send`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "ticker",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: ticker, name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/stock-scrub",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/stock-scrub.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/streak-reward",
+   "file": "remocn/streak-reward.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Premio por racha",
+   "category": "producto",
+   "minDuration": 6,
+   "usarCuando": [
+    "A learning, fitness or habit app launch where retention is the pitch.",
+    "A celebratory beat with counters rolling up, such as XP, accuracy and time.",
+    "A vertical clip with two captions: the streak, then the reward."
+   ],
+   "evitarCuando": [
+    "You want a gesture-driven card interaction — use `swipe-deck`.",
+    "You want an achievement popup in a game-style UI, not a phone app — use `achievement-pop`.",
+    "You want concentric rings and metrics counting up instead — use `activity-rings`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "subtitle",
+    "cta",
+    "streak",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, subtitle, cta",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/streak-reward",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/streak-reward.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/swipe-deck",
+   "file": "remocn/swipe-deck.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Mazo para deslizar",
+   "category": "producto",
+   "minDuration": 6,
+   "usarCuando": [
+    "A discovery or matching app launch where swiping is the core mechanic.",
+    "A product that curates options (templates, styles, tools) and ends in a clear pick.",
+    "A vertical cut with three captions, one per swipe beat."
+   ],
+   "evitarCuando": [
+    "You want a store page and install flow — use `app-store-listing`.",
+    "You want a reward screen with counters — use `streak-reward`.",
+    "You want a stack that fans out of a pile without gestures — use `card-fan`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "matchWith",
+    "initials",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: matchWith, initials",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/swipe-deck",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/swipe-deck.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/table-filter",
+   "file": "remocn/table-filter.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Filtro de tabla",
+   "category": "producto",
+   "minDuration": 7.33,
+   "usarCuando": [
+    "A CRM, database or ops-tool launch where filter, select, act is the loop to show.",
+    "A beat proving the product handles bulk actions across many rows.",
+    "A data-heavy scene that needs structure rather than a chart."
+   ],
+   "evitarCuando": [
+    "You want to compute and chart columns — use `sheet-formula`.",
+    "You want a ranking that reorders on its own — use `leaderboard-climb`.",
+    "You want stats and a chart feed that update live — use `live-dashboard`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "filterAttribute",
+    "filterValue",
+    "bulkAction",
+    "workspace",
+    "selectCount",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, filterAttribute, filterValue, bulkAction, workspace",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/table-filter",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/table-filter.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/tilt-settle-list",
+   "file": "remocn/tilt-settle-list.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Lista que se inclina y asienta",
+   "category": "producto",
+   "minDuration": 4.2,
+   "usarCuando": [
+    "A beat that shows a player card with a ranked list of the user's most used items beside it.",
+    "A product recap or wrapped-style moment listing top scenes, tracks or projects with a featured item.",
+    "A premium feature walkthrough where a checklist advances line by line next to a hero card."
+   ],
+   "evitarCuando": [
+    "The point is a leaderboard where one row climbs to first place — use `leaderboard-climb`.",
+    "You need only a ranked list reordering with no hero card — use `rank-climb`.",
+    "You want a sequence of phone screens rather than a card and list — use `phone-trio`."
+   ],
+   "props": [
+    "theme",
+    "title",
+    "heroTitle",
+    "heroMeta",
+    "accentWord"
+   ],
+   "textosDeEjemplo": "en inglés: title, heroTitle, heroMeta",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/tilt-settle-list",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/tilt-settle-list.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/timeline-editor",
+   "file": "remocn/timeline-editor.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Editor con línea de tiempo",
+   "category": "producto",
+   "minDuration": 12,
+   "usarCuando": [
+    "A video-editing or motion tool launch where the editor UI itself is the demo.",
+    "A beat that goes from empty tracks to an exported film in one continuous take.",
+    "A scene showing layered tracks: video, title and audio."
+   ],
+   "evitarCuando": [
+    "You want a project roadmap with draggable bars — use `roadmap-timeline`.",
+    "You want one big publish click and a camera pull-back — use `macro-click`.",
+    "You want a player page with subscribe and like — use `video-watch-page`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "projectName",
+    "title",
+    "audioName",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: projectName, title, audioName",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/timeline-editor",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/timeline-editor.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/video-call",
+   "file": "remocn/video-call.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Videollamada",
+   "category": "producto",
+   "minDuration": 10,
+   "usarCuando": [
+    "A team-collaboration launch beat where people join a call and one presenter shares a dashboard.",
+    "Showing a live, social product moment where viewers send emoji reactions during a demo.",
+    "A webinar or meetings tool teaser that needs a believable multi-person grid."
+   ],
+   "evitarCuando": [
+    "The product is a chat, not a call — use `channel-reactions`, which shows reactions in a message thread.",
+    "You want cursors and sticky notes on a shared canvas rather than faces — use `multiplayer-cursors`."
+   ],
+   "props": [
+    "accent",
+    "meetingCode",
+    "time",
+    "present",
+    "presenter",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: meetingCode, time",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/video-call",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/video-call.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/video-watch-page",
+   "file": "remocn/video-watch-page.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Página de video",
+   "category": "producto",
+   "minDuration": 7,
+   "usarCuando": [
+    "A video platform or creator-tool launch where social proof (views, likes, subscribers) is the payoff.",
+    "A beat showing engagement growing from a normal number to a viral one.",
+    "A scene that frames your own video as the featured content via `src` or `children`."
+   ],
+   "evitarCuando": [
+    "You want a vertical reels feed with a double-tap heart — use `reels-feed`.",
+    "You want a live call with participants — use `video-call`.",
+    "You want to show editing rather than watching — use `timeline-editor`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/video-watch-page",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/video-watch-page.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/whats-new-modal",
+   "file": "remocn/whats-new-modal.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Modal de novedades",
+   "category": "producto",
+   "minDuration": 8.33,
+   "usarCuando": [
+    "A product-update or release video where in-app announcements are the format.",
+    "A multi-feature recap told as a few slides with a clear call to action at the end.",
+    "A launch beat that needs your real dashboard behind the dim, passed as `children` or `src`."
+   ],
+   "evitarCuando": [
+    "You want a full changelog list scrolling — use `changelog-scroll`.",
+    "You want camera moves through one screenshot — use `screenshot-tour`.",
+    "You want callouts pointing at UI targets — use `ui-callout`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brand",
+    "userName",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: brand, userName",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/whats-new-modal",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/whats-new-modal.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/wireframe-to-final",
+   "file": "remocn/wireframe-to-final.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Del wireframe al diseño final",
+   "category": "producto",
+   "minDuration": 7.5,
+   "usarCuando": [
+    "A design or no-code launch that sells idea-to-product as one transformation.",
+    "A reveal where your real screenshot, passed as `src`, replaces a sketch.",
+    "A before-and-after beat with a short caption pair like Idea and Product."
+   ],
+   "evitarCuando": [
+    "You want scattered windows collapsing into a tracker — use `chaos-to-order`.",
+    "You want a loader that settles into a landing page — use `tile-snake-loader`.",
+    "You want a camera tour of regions on a screenshot — use `screenshot-tour`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/wireframe-to-final",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/wireframe-to-final.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/world-signups",
+   "file": "remocn/world-signups.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Altas en el mapa del mundo",
+   "category": "producto",
+   "minDuration": 6,
+   "usarCuando": [
+    "A growth beat showing signups arriving from cities around the world in real time.",
+    "A traction slide where a rolling counter and a live feed prove global adoption.",
+    "A launch-day recap that needs a dotted world map lighting up as users join."
+   ],
+   "evitarCuando": [
+    "You want a single metric chart stepping through stages, not a map — use `analytics-funnel`.",
+    "The beat is a general stats dashboard with a chart and activity list — use `live-dashboard`.",
+    "You need a metric counting up in huge type with no map — use `row-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "counterLabel",
+    "delta",
+    "startCount",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, counterLabel, delta",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/world-signups",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/world-signups.remocn.js",
     "remocn/LICENSE-remocn.txt"
    ]
   },

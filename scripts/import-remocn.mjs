@@ -354,6 +354,10 @@ if (args[1] === '--check') {
   const index = join(out, 'importados.json');
   const previous = existsSync(index) ? JSON.parse(readFileSync(index, 'utf8')) : [];
   const merged = [...previous.filter(p => !done.some(d => d.name === p.name)), ...done].sort((a, b) => a.name.localeCompare(b.name));
-  writeFileSync(index, JSON.stringify(merged, null, 1) + '\n');
+  // Windows can hold the index for a moment (an indexer or the editor reading it): a failed write is retried.
+  for (let attempt = 1; ; attempt++) {
+    try { writeFileSync(index, JSON.stringify(merged, null, 1) + '\n'); break; }
+    catch (error) { if (attempt >= 10) throw error; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500); }
+  }
   console.log(`${done.length}/${args.length - 1} importados; ${merged.length} en ${index}`);
 }
