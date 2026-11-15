@@ -16,6 +16,7 @@ import { CODE_GRAPH_TOOL, codeGraph } from './code-graph';
 import { BACKGROUND_TOOL, backgroundRemovalService } from './background-removal';
 import { MOTION_REVIEW_TOOL, motionReview } from './motion-review';
 import { MOTION_KNOWLEDGE_TOOL, motionKnowledge } from './motion-knowledge';
+import { readyBlocks } from './ready-blocks';
 import { MOTION_PLAN_TOOL, motionPlan } from './motion-plan';
 import { AUDIO_ANALYSIS_TOOL, analyzeAudio } from './audio-analysis';
 import { SOUND_DESIGN_TOOLS, audioBalance, audioReview } from './sound-design';
@@ -150,7 +151,8 @@ export class WorkspaceTools {
     if(name==='syka_motion_knowledge') {
       const result = await motionKnowledge(this.docsDir,raw,await this.creative.recentReferences());
       await this.creative.recordReferences(result);
-      return result;
+      const ready = await readyBlocks(this.docsDir,(raw as { query?: unknown }).query);
+      return ready && result && typeof result === 'object' ? { ...result, readyBlocks: ready } : result;
     }
     if(name==='syka_motion_plan') {
       const result = motionPlan(raw);

@@ -54,6 +54,7 @@ sonoro detailed agrega pequeñas respuestas a microacciones cuando fue elegido.
 
 Para tarjetas, comparaciones o callouts sobre footage, cargá `syka-editorial-motion`. Incluye ejemplos ejecutables en Diffusion y la traducción del reloj/DOM de HyperFrames. Usá los ejemplos para arrancar una muestra, adaptándolos al contenido real; no sustituye el storyboard ni convierte todos los gráficos en un mismo preset.
 
+- Para una escena de IA (un agente, un chat, una terminal), de interfaz o de motion abstracto, mirá primero los bloques de la isla de `syka-html-motion` (`blocks/catalog.json`, `isla: true`) antes de dibujarla a mano.
 - Una escena demuestra una idea. Alterná encuadre, escala y densidad cuando lo justifique la historia: producto completo → detalle útil → resultado. No repitas seis tarjetas idénticas con distinto texto.
 - Diseñá qué **continúa** entre escenas: una selección se convierte en bloque de timeline, ese bloque se amplía en un caption y el caption termina dentro de la preview. Puede ser el mismo nodo, un match cut o un movimiento coordinado; no hace falta morph en todos los cortes.
 - Usá `syka-motion-transitions` para entradas/salidas fluidas y continuidad. Anticipación, aceleración, pausa y salida tienen roles distintos. Un corte o un hold quieto también puede ser la decisión correcta.
