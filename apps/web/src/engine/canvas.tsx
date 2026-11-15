@@ -24,8 +24,12 @@ export function EngineCanvas(): JSX.Element {
 		<div ref={containerRef} class="relative size-full">
 			{/* Keep the preview in its own compositor layer. Chromium can retain
 			    a modal's occlusion even while this canvas's pixel buffer updates.
-			    No readback, animation or change to the offline export is needed. */}
-			<canvas ref={canvasRef} class="absolute inset-0" style={{ transform: 'translateZ(0)', 'backface-visibility': 'hidden' }} />
+			    No readback, animation or change to the offline export is needed.
+			    The 3D transform alone gives the layer. `backface-visibility: hidden`
+			    must stay off this canvas: `<html>` roots are its children, and from
+			    Chromium 152 a hidden backface above a fading, scaled or filtered group
+			    with a 3D-transformed child crashes the renderer. */}
+			<canvas ref={canvasRef} class="absolute inset-0" style={{ transform: 'translateZ(0)' }} />
 		</div>
 	);
 }

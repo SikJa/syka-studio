@@ -1,0 +1,166 @@
+[
+ {
+  "name": "ai-prompt-flow",
+  "kind": "componente",
+  "section": "ui",
+  "title": "AI Prompt Flow",
+  "description": "A full prompt-to-answer scene — the prompt types itself, the button runs to loading, a skeleton reveals, and the answer crossfades in",
+  "vibe": "clean",
+  "frames": 230,
+  "seconds": 7.67,
+  "use": [
+   "Demoing an AI product's whole prompt-to-answer experience in one self-contained scene",
+   "Showing the generation lifecycle end to end — typing, loading, answer reveal, confirmation toast",
+   "A product walkthrough needs a polished AI workflow beat with no custom timing work"
+  ],
+  "avoid": [
+   "You only need a button press with a loading state — use `button` with `state=\\\"loading\\\"`",
+   "You only need a field that types — use `input` directly",
+   "You need custom orchestration or step control across scenes — compose the primitives manually"
+  ],
+  "props": [
+   "prompt",
+   "buttonLabel",
+   "answerLines",
+   "toastTitle",
+   "theme"
+  ],
+  "fonts": {
+   "Geist": "Geist"
+  },
+  "packages": [
+   "culori"
+  ],
+  "controls": {},
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/ai-prompt-flow",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "growth-line",
+  "kind": "componente",
+  "section": "numbers",
+  "title": "Growth Line",
+  "description": "An exponential growth curve draws through milestones to a 100k endpoint",
+  "vibe": "data",
+  "frames": 180,
+  "seconds": 6,
+  "use": [
+   "A growth story where a curve draws through milestones to a big endpoint such as 100k.",
+   "A first-year or since-launch recap with a few named milestones along the way.",
+   "A hockey-stick beat where the steepness of the curve is the message."
+  ],
+  "avoid": [
+   "You want a compact glowing trend beside a stat — use `sparkline-thread`.",
+   "You have real categories on an axis — use `spring-bars`.",
+   "You want the chart to transform between shapes — use `chart-morph`."
+  ],
+  "props": [
+   "value",
+   "label",
+   "milestones",
+   "steepness",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "SchibstedGrotesk": "Geologica"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "value": {
+    "type": "text-content",
+    "default": "100k",
+    "description": "Value"
+   },
+   "label": {
+    "type": "text-content",
+    "default": "creators in the first year",
+    "description": "Label"
+   },
+   "steepness": {
+    "type": "number",
+    "default": 4.6,
+    "min": 0,
+    "max": 13.8,
+    "step": 0.01,
+    "description": "Steepness"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/growth-line",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "push-through",
+  "kind": "transicion",
+  "section": "transitions",
+  "title": "Push Through",
+  "description": "Dolly through the outgoing scene while the next one approaches from the depth",
+  "vibe": "premium",
+  "frames": 40,
+  "seconds": 1.33,
+  "use": [
+   "The narrative moves deeper into a topic — zooming in on a feature, entering a product, chapter descent.",
+   "A climactic arrival: the CTA or logo scene deserves the camera physically landing on it.",
+   "You want spatial continuity between scenes without any texture or overlay."
+  ],
+  "avoid": [
+   "Scenes are peers moving sideways — use `whip-pan`; the push implies hierarchy (outer → inner).",
+   "Dense text fills the outgoing scene edge-to-edge — the scale-up crops it awkwardly mid-flight."
+  ],
+  "props": [
+   "zoom",
+   "blur"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "zoom": {
+    "type": "number",
+    "default": 2.4,
+    "min": 1.5,
+    "max": 4,
+    "step": 0.1,
+    "description": "Zoom"
+   },
+   "blur": {
+    "type": "number",
+    "default": 14,
+    "min": 0,
+    "max": 30,
+    "step": 1,
+    "description": "Blur"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/push-through",
+  "from": "remocn",
+  "licence": "MIT"
+ }
+]

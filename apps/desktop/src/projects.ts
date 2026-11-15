@@ -42,7 +42,7 @@ const RUNTIME_MODULE = "@diffusionstudio/jsx";
  * Imports left for the renderer to resolve against its own module instances
  * (one solid-js reactive graph, one JSX host).
  */
-const EXTERNAL = ["solid-js", "solid-js/*", RUNTIME_MODULE];
+const EXTERNAL = ["solid-js", "solid-js/*", RUNTIME_MODULE, "react", "react/jsx-runtime", "react-dom", "react-dom/client"];
 
 const BUILD_OPTIONS: BuildOptions = {
   bundle: true,

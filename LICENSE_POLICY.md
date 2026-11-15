@@ -34,6 +34,7 @@ Una futura extensión cerrada debería usar una interfaz documentada y archivos 
 | GSAP | Standard License de GSAP | Dependencia independiente; revisar su alcance según el uso |
 | Fonts de BridgeClip | SIL OFL 1.1 | Binarios de Archivo Black, Instrument Serif, Montserrat y Poppins |
 | Chewy | Apache-2.0 | Binario de fuente y su aviso |
+| Fuentes de los bloques remocn/snapcn | SIL OFL 1.1 | Binarios variables de Manrope, Geist, Geist Mono, Instrument Sans, Bricolage Grotesque, Hanken Grotesk, Onest, Space Grotesk, JetBrains Mono y Sora, tomados de `github.com/google/fonts` (`ofl/<familia>`), con su `OFL.txt` en `packages/runtime/src/fonts/assets` |
 | Logos SVGL/LobeHub | MIT sobre los archivos cubiertos; marcas de sus titulares | Conservar bytes, origen y avisos; no implica derechos de marca |
 | Sonidos Kenney | CC0 | Packs identificados en los avisos del catálogo |
 | Cuelume | MIT | Recetas y renderer de Daniel Belyi, snapshot fijado, 168 WAV derivados y notices conservados; no incluye el agente fx |

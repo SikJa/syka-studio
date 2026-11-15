@@ -63,6 +63,16 @@ Los binarios de fuentes conservan sus licencias; nombrar una familia en un prese
 | Montserrat | The Montserrat.Git Project Authors, 2024 | [SIL OFL 1.1](apps/web/syka-public/licenses/bridgeclip-captions/Montserrat-OFL.txt) |
 | Poppins | The Poppins Project Authors, 2020 | [SIL OFL 1.1](apps/web/syka-public/licenses/bridgeclip-captions/Poppins-OFL.txt) |
 | Chewy | Autores de la familia y avisos del recurso upstream | [Apache-2.0](packages/runtime/src/fonts/assets/Chewy-LICENSE.txt) |
+| Manrope | The Manrope Project Authors, 2018 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/Manrope-OFL.txt) |
+| Geist | The Geist Project Authors, 2024 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/Geist-OFL.txt) |
+| Geist Mono | The Geist Project Authors, 2024 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/GeistMono-OFL.txt) |
+| Instrument Sans | The Instrument Sans Project Authors, 2022 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/InstrumentSans-OFL.txt) |
+| Bricolage Grotesque | The Bricolage Grotesque Project Authors, 2022 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/BricolageGrotesque-OFL.txt) |
+| Hanken Grotesk | The Hanken Grotesk Project Authors, 2021 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/HankenGrotesk-OFL.txt) |
+| Onest | The Onest Project Authors, 2021 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/Onest-OFL.txt) |
+| Space Grotesk | The Space Grotesk Project Authors, 2020 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/SpaceGrotesk-OFL.txt) |
+| JetBrains Mono | The JetBrains Mono Project Authors, 2020 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/JetBrainsMono-OFL.txt) |
+| Sora | The Sora Project Authors, 2019 | [SIL OFL 1.1](packages/runtime/src/fonts/assets/Sora-OFL.txt) |
 
 La integración y los controles de subtítulos no cambian esas licencias ni los nombres reservados aplicables a modificaciones de las fuentes.
 

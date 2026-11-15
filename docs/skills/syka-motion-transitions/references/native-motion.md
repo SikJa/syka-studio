@@ -27,8 +27,8 @@ Una composición con muchas tarjetas/UI puede usar `<html>` y anime.js pausado. 
 
 Precauciones documentadas del rasterizador:
 
-- Un `scale()` CSS en un wrapper grande o por encima de un `overflow:hidden` puede vaciar su captura. Para entradas usá translate/opacity; una escala nativa sobre el nodo puede ser preferible.
-- Un descendiente con caja pintada y opacidad fraccional bajo otro wrapper que también está desvaneciéndose puede desaparecer. Usá color con alpha para atenuar el fondo, evitando dos capas decoradas de opacidad fraccional.
+- Desde Electron 44, un `scale()` CSS o un fundido sobre un wrapper con hijos animados se dibuja entero. Hasta Chromium 150 ese grupo podía quedar vacío en la captura: era el motor, no la composición.
+- No uses `backface-visibility: hidden` dentro del paint HTML: con un `transform` 3D bajo un grupo que se funde, se escala o se filtra cierra el renderer.
 - No metas `<audio>`, `<video>` o `<canvas>` DOM dentro del paint HTML: audio/video son elementos de composición y el canvas se implementa con `<surface>`.
 - No traslades sin verificar funciones de GSAP/Remotion a anime.js o al vocabulario nativo. Leé la API instalada.
 

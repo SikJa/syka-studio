@@ -4,6 +4,10 @@
 
 import * as solid from 'solid-js';
 import * as solidStore from 'solid-js/store';
+import * as react from 'react';
+import * as reactJsx from 'react/jsx-runtime';
+import * as reactDom from 'react-dom';
+import * as reactDomClient from 'react-dom/client';
 
 import { JSX_RUNTIME } from './runtime';
 
@@ -15,6 +19,12 @@ const MODULES: Record<string, unknown> = {
 	'solid-js': solid,
 	'solid-js/store': solidStore,
 	'@diffusionstudio/jsx': JSX_RUNTIME,
+	// React islands (blocks/remocn): the copy the app already ships, so a project
+	// needs no react in its node_modules and every island shares one instance.
+	react,
+	'react/jsx-runtime': reactJsx,
+	'react-dom': reactDom,
+	'react-dom/client': reactDomClient,
 };
 
 /** Evaluates a compiled CommonJS bundle and returns its default export. */
@@ -23,7 +33,7 @@ export function evaluate(code: string): () => unknown {
 
 	const require = (id: string): unknown => {
 		const resolved = MODULES[id];
-		if (!resolved) throw new Error(`Cannot import "${id}" — only solid-js and @diffusionstudio/jsx are available.`);
+		if (!resolved) throw new Error(`Cannot import "${id}" — only solid-js, react, react-dom and @diffusionstudio/jsx are available.`);
 		return resolved;
 	};
 

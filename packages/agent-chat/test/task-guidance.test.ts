@@ -105,14 +105,16 @@ describe('progressive task guidance',()=>{
     expect(scope).toContain('offered, not imposed');
     expect(scope).toContain('Never spend the money of the person without asking');
   });
-  it('keeps GSAP in 2D for HTML motion: a 3D tween is drawn in the corner of the <html> box',async()=>{
-    // html-in-canvas draws a node promoted to its own layer at the box origin while the tween runs
-    // (seen only during playback, never when paused): Sikora, 2026-11-10.
+  it('keeps GSAP in 2D and backface-visibility out of HTML motion: together they crash the renderer',async()=>{
+    // Chromium 150 dropped a 3D-tweened node from the box and painted it at the stage origin while the tween ran
+    // (Sikora, 2026-11-10); Electron 44 draws it in place. From Chromium 152 the trap is another one: a hidden
+    // backface with a 3D transform inside a fading, scaled or filtered group takes the renderer down.
     const base=join(docs,'syka-html-motion');
     expect(await readFile(join(base,'examples','motion.tsx'),'utf8')).toContain('gsap.config({ force3D: false })');
     expect(await readFile(join(base,'SKILL.md'),'utf8')).toContain('GSAP sin 3D');
+    expect(await readFile(join(base,'SKILL.md'),'utf8')).toContain('Sin `backface-visibility: hidden`');
     for(const name of (await readdir(join(base,'blocks'))).filter(name=>name.endsWith('.tsx')))
-      expect(await readFile(join(base,'blocks',name),'utf8'),name).not.toMatch(/force3D|translate3d|translateZ|will-change|willChange/);
+      expect(await readFile(join(base,'blocks',name),'utf8'),name).not.toMatch(/force3D|translate3d|translateZ|will-change|willChange|backface-visibility|backfaceVisibility/);
   });
   it('names every workspace tool in the instructions, so none is left for the agent to discover alone',()=>{
     const instructions=chatInstructions('PROJECT_ROOT',undefined,true);

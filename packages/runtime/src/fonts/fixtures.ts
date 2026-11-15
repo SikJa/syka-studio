@@ -70,6 +70,57 @@ export const WebFonts = {
 		url: new URL('./assets/sourcecodepro.ttf', import.meta.url).href,
 		licenseUrl: new URL('./assets/SourceCodePro-OFL.txt', import.meta.url).href,
 	},
+	// Variable OFL fonts from github.com/google/fonts (ofl/<family>), upright axis only.
+	Manrope: {
+		weights: ['200', '300', '400', '500', '600', '700', '800'],
+		url: new URL('./assets/manrope.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/Manrope-OFL.txt', import.meta.url).href,
+	},
+	Geist: {
+		weights: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+		url: new URL('./assets/geist.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/Geist-OFL.txt', import.meta.url).href,
+	},
+	'Geist Mono': {
+		weights: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+		url: new URL('./assets/geistmono.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/GeistMono-OFL.txt', import.meta.url).href,
+	},
+	'Instrument Sans': {
+		weights: ['400', '500', '600', '700'],
+		url: new URL('./assets/instrumentsans.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/InstrumentSans-OFL.txt', import.meta.url).href,
+	},
+	'Bricolage Grotesque': {
+		weights: ['200', '300', '400', '500', '600', '700', '800'],
+		url: new URL('./assets/bricolagegrotesque.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/BricolageGrotesque-OFL.txt', import.meta.url).href,
+	},
+	'Hanken Grotesk': {
+		weights: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+		url: new URL('./assets/hankengrotesk.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/HankenGrotesk-OFL.txt', import.meta.url).href,
+	},
+	Onest: {
+		weights: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+		url: new URL('./assets/onest.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/Onest-OFL.txt', import.meta.url).href,
+	},
+	'Space Grotesk': {
+		weights: ['300', '400', '500', '600', '700'],
+		url: new URL('./assets/spacegrotesk.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/SpaceGrotesk-OFL.txt', import.meta.url).href,
+	},
+	'JetBrains Mono': {
+		weights: ['100', '200', '300', '400', '500', '600', '700', '800'],
+		url: new URL('./assets/jetbrainsmono.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/JetBrainsMono-OFL.txt', import.meta.url).href,
+	},
+	Sora: {
+		weights: ['100', '200', '300', '400', '500', '600', '700', '800'],
+		url: new URL('./assets/sora.ttf', import.meta.url).href,
+		licenseUrl: new URL('./assets/Sora-OFL.txt', import.meta.url).href,
+	},
 } as const;
 
 export const FONT_WEIGHTS = {

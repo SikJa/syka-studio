@@ -35,16 +35,17 @@ Los bloques con `origin: "hyperframes"` conservan su aviso en la cabecera: no lo
 
 ## Rules
 
-Comprobadas en el rasterizador de Syka (html-in-canvas, Chrome 150). Romperlas no da error: da cuadros vacíos o cortados.
+Comprobadas en el rasterizador de Syka (html-in-canvas, Chromium 152, el de Electron 44). Romperlas no da error: da cuadros vacíos o cortados, y una cierra la preview.
 
-- **Un padre que se funde no puede tener hijos con `transform` propio.** Mientras su opacidad está entre 0 y 1, el contenido entero desaparece. Pasa con SplitText: las letras quedan con `transform` después de entrar. Soluciones: `clearProps: "transform"` (o `"transform,opacity"`) en la entrada, fundir los hijos en vez del padre, o fundir con una capa negra encima.
+- **Sin `backface-visibility: hidden`.** Tampoco la utilidad `backface-hidden`. Junto con un `transform` 3D (`rotateX`, `rotateY`, `translateZ`, `translate3d`) dentro de un grupo que se funde, se escala o lleva `filter`, cierra el renderer: se cae la preview entera, no un cuadro. Para una tarjeta que se da vuelta, ocultá la cara de atrás con `opacity` o `visibility` según el ángulo.
 - **La caja recorta.** Lo que se sale de los bordes de `<html>` no se ve. Dejá margen para el recorrido de cada entrada.
 - **Medir después de las fuentes.** `offsetWidth` y SplitText miden con la tipografía cargada sólo si la línea de tiempo se arma después de `document.fonts.ready`. `useGsap` ya lo hace; no midas en el cuerpo del componente.
 - **Duración explícita.** Una caja `<html>` sin `end` dura 16 s y desaparece sin aviso.
 - **Sin `<video>`, `<audio>` ni `<canvas>` adentro.** Usá los elementos nativos de Syka al lado de la caja, o `<surface>`.
-- **GSAP sin 3D.** `motion.tsx` fija `gsap.config({ force3D: false })`; no lo quites ni uses `force3D`, `translate3d`, `translateZ` o `will-change` en un nodo animado. Con 3D, el nodo se dibuja en la esquina superior izquierda de la caja mientras dura la tween (se ve sólo al reproducir, no en pausa).
+- **GSAP sin 3D.** `motion.tsx` fija `gsap.config({ force3D: false })`; no lo quites ni uses `force3D`, `translate3d`, `translateZ` o `will-change` en un nodo animado. No suman nada acá (la caja se dibuja como vectores, sin capas de GPU) y un `transform` 3D es uno de los dos ingredientes de la caída de la primera regla.
 - **Una sola fuente de transform por nodo.** Si GSAP anima un nodo, movelo sólo con GSAP (`gsap.set` dentro de `onUpdate`); no escribas `style.transform` a mano en el mismo nodo.
-- **Funciona bien:** `scale`, máscaras con `overflow:hidden`, `clip-path`, `filter: blur`, 3D con `perspective`, SVG dibujado (DrawSVG), animaciones CSS `@keyframes` (el motor las alinea al playhead al capturar), capas nativas encima y debajo, y un `<group>` nativo con keyframes que mueve la caja entera.
+- **Funciona bien:** un padre que se funde, se escala o se filtra con hijos que tienen su propio `transform` u opacidad (letras de SplitText, tarjetas, filas), `scale` en cualquier nivel, máscaras con `overflow:hidden`, `clip-path`, `mask-image`, `filter: blur`, 3D con `perspective`, SVG dibujado (DrawSVG), animaciones CSS `@keyframes` (el motor las alinea al playhead al capturar), capas nativas encima y debajo, y un `<group>` nativo con keyframes que mueve la caja entera.
+- **Si un grupo entero desaparece o queda sólo la última capa**, el Electron es anterior al 44: hasta Chromium 150 el rasterizador dejaba afuera todo grupo con opacidad parcial, `filter`, máscara o `scale` cuyos hijos no entraran en una sola capa. No se arregla en el bloque (`clearProps`, fundir los hijos o tapar con una capa negra eran parches): se confirma con `node scripts/qa-html-paint-groups.mjs` y se actualiza Electron.
 
 ## Review
 
