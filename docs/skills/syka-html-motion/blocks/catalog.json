@@ -454,7 +454,1418 @@
    "source": "Remocn/remocn/blob/126221ae00ba86eb40b65731b125ff398687d3b7/registry/remocn/slide-swap/index.tsx",
    "via": "usemosio/blocks (MIT)",
    "needs": "externos/bloque-externo.tsx"
+  },
+  {
+   "id": "remocn/agent-run",
+   "file": "remocn/agent-run.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Ejecución de agente",
+   "category": "ia",
+   "minDuration": 11.83,
+   "usarCuando": [
+    "Mostrar el paso posterior al prompt: el agente planifica, llama herramientas y entrega una respuesta concreta.",
+    "Probar que hubo trabajo real, con llamadas a herramientas que se resuelven una a una y un cronómetro en segundos reales.",
+    "Función de IA propia que debe verse neutral, con un solo color de acento."
+   ],
+   "evitarCuando": [
+    "La escena es un prompt escrito en un producto de chat reconocible (usar claude-chat o chat-gpt).",
+    "El agente es una CLI de código en terminal (usar claude-code o terminal-simulator)."
+   ],
+   "props": [
+    "theme",
+    "accentColor",
+    "compression",
+    "seed"
+   ],
+   "marcas": [
+    "Apple"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/agent-run",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/agent-run.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ai-answer-sources",
+   "file": "remocn/ai-answer-sources.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Respuesta de IA con fuentes",
+   "category": "ia",
+   "minDuration": 13.97,
+   "usarCuando": [
+    "Mostrar un asistente de búsqueda o investigación que responde con citas.",
+    "Lanzamiento de un motor de respuestas donde la confianza en las fuentes es el argumento."
+   ],
+   "evitarCuando": [
+    "La IA debe ejecutar herramientas y mostrar un plan (usar agent-run).",
+    "Basta una respuesta en burbuja de chat (usar chat-flow)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "query",
+    "brand",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: query, brand",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ai-answer-sources",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/ai-answer-sources.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ai-image-grid",
+   "file": "remocn/ai-image-grid.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Grilla de imágenes con IA",
+   "category": "ia",
+   "minDuration": 8,
+   "usarCuando": [
+    "Herramienta de generación de imágenes: se escribe un prompt, se resuelven variaciones y se elige una.",
+    "Mostrar varios resultados antes de destacar uno."
+   ],
+   "evitarCuando": [
+    "El resultado es una app o un sitio (usar prompt-to-app).",
+    "Se necesita una conversación con un asistente (usar chat-flow)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prompt",
+    "model",
+    "layout",
+    "pick",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prompt, model",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ai-image-grid",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/ai-image-grid.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ai-prompt-flow",
+   "file": "remocn/ai-prompt-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Flujo de prompt a respuesta",
+   "category": "ia",
+   "minDuration": 7.67,
+   "usarCuando": [
+    "Mostrar la experiencia completa de un producto de IA en una sola escena: prompt, carga, revelado y confirmación.",
+    "Recorrido de producto que necesita un momento de IA pulido sin trabajo de tiempos."
+   ],
+   "evitarCuando": [
+    "Solo se necesita un botón con estado de carga (usar button).",
+    "Se requiere orquestación propia entre escenas (componer las primitivas a mano)."
+   ],
+   "props": [
+    "prompt",
+    "buttonLabel",
+    "answerLines",
+    "toastTitle",
+    "theme"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/ai-prompt-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ai-prompt-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/caret-dolly",
+   "file": "remocn/caret-dolly.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Travelling sobre el cursor",
+   "category": "ia",
+   "minDuration": 5,
+   "usarCuando": [
+    "Lanzamiento de IA donde el prompt tipeado es el protagonista, con una frase destacada en primerísimo plano.",
+    "Generar tensión antes de presionar enviar."
+   ],
+   "evitarCuando": [
+    "El prompt queda fijo con comando y adjunto (usar card-push-line).",
+    "El texto vive en una terminal (usar terminal-cursor-zoom)."
+   ],
+   "props": [
+    "theme",
+    "prompt",
+    "focus",
+    "chipLabel",
+    "modelLabel"
+   ],
+   "textosDeEjemplo": "en inglés: prompt, focus, chipLabel, modelLabel",
+   "marcas": [
+    "Remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caret-dolly",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/caret-dolly.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/chat-flow",
+   "file": "remocn/chat-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conversación de chat",
+   "category": "ia",
+   "minDuration": 12,
+   "usarCuando": [
+    "Conversación de mensajería con los colores de la marca propia, no de una plataforma real.",
+    "Guion completo desde un arreglo messages: escritura, puntos de \"escribiendo\", respuestas y reacciones.",
+    "Sincronizar otros elementos con la conversación (chatFlowSchedule, chatFlowDuration)."
+   ],
+   "evitarCuando": [
+    "Debe leerse como Telegram o iMessage (usar telegram-chat-flow o imessage-chat-flow).",
+    "Solo llega un mensaje en un golpe controlado a mano (usar message-bubble)."
+   ],
+   "props": [
+    "messages",
+    "contact",
+    "accentColor",
+    "speed",
+    "theme"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/chat-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/chat-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/chat-gpt",
+   "file": "remocn/chat-gpt.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "ChatGPT",
+   "category": "ia",
+   "minDuration": 5,
+   "usarCuando": [
+    "Anunciar una integración con ChatGPT o una función basada en GPT donde la marca deba reconocerse.",
+    "Mostrar un flujo de prompt a resultado que empieza en la interfaz de ChatGPT.",
+    "Comparar varios asistentes de IA (tarjeta de ChatGPT junto a claude-chat y v0)."
+   ],
+   "evitarCuando": [
+    "El producto es Claude (usar claude-chat).",
+    "El producto es v0 o una CLI (usar v0, claude-code u opencode)."
+   ],
+   "props": [
+    "greeting",
+    "placeholder",
+    "prompt",
+    "accentColor"
+   ],
+   "textosDeEjemplo": "en inglés: greeting, placeholder, prompt",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/chat-gpt",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/chat-gpt.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/chat-to-preview-layout",
+   "file": "remocn/chat-to-preview-layout.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Chat a vista previa",
+   "category": "ia",
+   "minDuration": 4,
+   "usarCuando": [
+    "Mostrar a un agente de IA trabajando: la conversación cede el cuadro a lo que produjo.",
+    "División en dos columnas cuya proporción se anima sin escribir la interpolación.",
+    "Pasar la atención de la entrada a la salida en una toma continua, sin corte."
+   ],
+   "evitarCuando": [
+    "Ambas columnas deben quedar del mismo tamaño.",
+    "Se necesitan más de dos columnas o una división vertical: el diseño es horizontal por construcción."
+   ],
+   "props": [
+    "startChatRatio",
+    "endChatRatio"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/chat-to-preview-layout",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/chat-to-preview-layout.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/claude-chat",
+   "file": "remocn/claude-chat.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Chat de Claude",
+   "category": "ia",
+   "minDuration": 5,
+   "usarCuando": [
+    "Anunciar una integración con Claude o una función con Anthropic donde la marca deba verse.",
+    "Mostrar un flujo de prompt en claude.ai con el acento terracota como señal de marca.",
+    "Video comparativo de asistentes junto a chat-gpt y v0."
+   ],
+   "evitarCuando": [
+    "El producto es Claude Code en terminal (usar claude-code).",
+    "El producto es ChatGPT u OpenCode (usar chat-gpt u opencode)."
+   ],
+   "props": [
+    "greeting",
+    "placeholder",
+    "prompt",
+    "modelName",
+    "modelTier",
+    "accentColor"
+   ],
+   "textosDeEjemplo": "en inglés: greeting, placeholder, prompt, modelName, modelTier",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/claude-chat",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/claude-chat.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/claude-code",
+   "file": "remocn/claude-code.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Claude Code",
+   "category": "ia",
+   "minDuration": 5.33,
+   "usarCuando": [
+    "Mostrar un flujo de Claude Code o de una CLI con agente como superficie de marca en una demo de herramientas de desarrollo.",
+    "Escribir un prompt de agente de código con la pantalla de bienvenida auténtica.",
+    "Escena que pide una tarjeta de app de terminal en lugar de una shell cruda."
+   ],
+   "evitarCuando": [
+    "Hace falta una terminal genérica sin marca (usar terminal-simulator).",
+    "Solo se necesita una línea tipeada sin marco de app (usar typewriter)."
+   ],
+   "props": [
+    "title",
+    "userName",
+    "model",
+    "cwd",
+    "placeholder",
+    "prompt",
+    "accentColor"
+   ],
+   "textosDeEjemplo": "en inglés: title, userName, model, cwd, placeholder, prompt",
+   "marcas": [
+    "Claude"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/claude-code",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/claude-code.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/flow-builder",
+   "file": "remocn/flow-builder.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Constructor de flujos",
+   "category": "ia",
+   "minDuration": 6.83,
+   "usarCuando": [
+    "Lanzamiento de una herramienta de automatización donde el grafo debe leerse como construible en segundos.",
+    "Probar que el flujo corre: pasa un paquete, aparecen tiempos y se publica."
+   ],
+   "evitarCuando": [
+    "El grafo sale de un prompt con trazos punteados (usar node-trail).",
+    "Se quieren logs de compilación y despliegue (usar deploy-pipeline)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "workspace",
+    "toast",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, workspace, toast",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flow-builder",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/flow-builder.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ghost-complete",
+   "file": "remocn/ghost-complete.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Autocompletado fantasma",
+   "category": "ia",
+   "minDuration": 4.5,
+   "usarCuando": [
+    "Función de autocompletado o asistente de escritura donde la sugerencia aparece en gris antes de aceptarse.",
+    "Herramienta de desarrollo o escritura que necesita un momento claro de \"Tab para aceptar\"."
+   ],
+   "evitarCuando": [
+    "El prompt va a un chat (usar ai-prompt-flow).",
+    "Basta tipear sin sugerencias (usar typewriter)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "typed",
+    "keepLastFill",
+    "showLogo",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, typed",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ghost-complete",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/ghost-complete.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/imessage-chat-flow",
+   "file": "remocn/imessage-chat-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conversación estilo iMessage",
+   "category": "ia",
+   "minDuration": 12,
+   "usarCuando": [
+    "La escena debe leerse como iMessage: burbujas grises y azules con cola y reacciones tapback.",
+    "Demo para público de Apple con barra de composición nativa y etiqueta \"Delivered\"."
+   ],
+   "evitarCuando": [
+    "Debe leerse como Telegram (usar telegram-chat-flow).",
+    "La conversación sigue los colores de la marca propia (usar chat-flow)."
+   ],
+   "props": [
+    "messages",
+    "contact",
+    "accentColor",
+    "speed",
+    "theme"
+   ],
+   "marcas": [
+    "iMessage"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/imessage-chat-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/imessage-chat-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-lucide-react.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/intelligence-glow",
+   "file": "remocn/intelligence-glow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Brillo de inteligencia",
+   "category": "ia",
+   "minDuration": 6,
+   "usarCuando": [
+    "Mostrar un prompt y su respuesta de una línea como resultado generado.",
+    "Revelado donde la respuesta debe sentirse producida a pedido."
+   ],
+   "evitarCuando": [
+    "La respuesta debe tipearse con cursor y sin brillo (usar typewriter).",
+    "Pregunta y respuesta en tipografía plana sin luz (usar answer-first)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "question",
+    "answerLead",
+    "answer",
+    "showLogo",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: question, answerLead, answer",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/intelligence-glow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/intelligence-glow.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/multi-file-drop",
+   "file": "remocn/multi-file-drop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Varios archivos al prompt",
+   "category": "ia",
+   "minDuration": 4.8,
+   "usarCuando": [
+    "Producto de IA que recibe un prompt con adjuntos, mostrado como varios archivos soltados a la vez.",
+    "Recorrido completo de soltar, subir y enviar en una sola escena."
+   ],
+   "evitarCuando": [
+    "Solo hay un archivo (usar drop-upload).",
+    "No hay adjuntos, solo un prompt (usar caret-dolly)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "heading",
+    "prompt"
+   ],
+   "textosDeEjemplo": "en inglés: heading, prompt",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/multi-file-drop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/multi-file-drop.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/neural-pulse",
+   "file": "remocn/neural-pulse.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Pulso neuronal",
+   "category": "ia",
+   "minDuration": 7.67,
+   "usarCuando": [
+    "Lanzamiento de producto de IA: entra un prompt y sale la marca.",
+    "Revelado largo que muestra al modelo \"pensando\" antes de la respuesta."
+   ],
+   "evitarCuando": [
+    "El prompt debe tipearse en una tarjeta de interfaz (usar giant-mark-backdrop).",
+    "Se necesita una cortina de menos de cinco segundos."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "input",
+    "output",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: input, output",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/neural-pulse",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/neural-pulse.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/node-trail",
+   "file": "remocn/node-trail.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Rastro de nodos",
+   "category": "ia",
+   "minDuration": 6.43,
+   "usarCuando": [
+    "Un prompt que se expande en un pipeline de varios pasos (guion, escenas, render, publicación).",
+    "Producto de automatización o agentes que presenta su lienzo de flujo."
+   ],
+   "evitarCuando": [
+    "El grafo debe reordenarse (usar graph-relayout).",
+    "Del prompt sale una app terminada (usar prompt-to-app)."
+   ],
+   "props": [
+    "theme",
+    "placeholder",
+    "promptLabel",
+    "headline",
+    "boardName"
+   ],
+   "textosDeEjemplo": "en inglés: placeholder, promptLabel, headline, boardName",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/node-trail",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/node-trail.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/opencode",
+   "file": "remocn/opencode.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "OpenCode",
+   "category": "ia",
+   "minDuration": 5,
+   "usarCuando": [
+    "Mostrar la TUI de OpenCode como superficie de marca en una demo de desarrollo.",
+    "Una consulta de agente de código que se escribe en la pantalla de bienvenida con modelo y proveedor."
+   ],
+   "evitarCuando": [
+    "Se representa otro producto (usar la tarjeta correspondiente).",
+    "Hace falta una terminal genérica (usar terminal-simulator)."
+   ],
+   "props": [
+    "placeholder",
+    "query",
+    "agentName",
+    "modelName",
+    "provider",
+    "accentColor"
+   ],
+   "textosDeEjemplo": "en inglés: placeholder, query, agentName, modelName, provider",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/opencode",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/opencode.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/prompt-restyle",
+   "file": "remocn/prompt-restyle.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Reestilo por prompt",
+   "category": "ia",
+   "minDuration": 5.33,
+   "usarCuando": [
+    "Mostrar cómo un prompt de IA cambia un texto: instrucciones que agrandan, ajustan y estilizan un titular.",
+    "Video de una herramienta de diseño o edición donde el titular responde a comandos."
+   ],
+   "evitarCuando": [
+    "Se quiere un titular tipeado sin la interfaz de instrucciones (usar typewriter).",
+    "El titular solo cambia palabras (usar strikethrough-replace)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "headline",
+    "highlight",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: headline, highlight",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/prompt-restyle",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/prompt-restyle.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/prompt-swell",
+   "file": "remocn/prompt-swell.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Prompt que se expande",
+   "category": "ia",
+   "minDuration": 5.2,
+   "usarCuando": [
+    "Video de lanzamiento de un constructor de sitios con IA: entra un prompt y sale una landing terminada.",
+    "Una entrada que se expande hasta la ventana completa del producto con vista previa en vivo."
+   ],
+   "evitarCuando": [
+    "Se busca un chat con archivos y despliegue (usar prompt-to-app).",
+    "Se prefiere un diagrama de pipeline (usar node-trail)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prompt",
+    "url"
+   ],
+   "textosDeEjemplo": "en inglés: prompt, url",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/prompt-swell",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/prompt-swell.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/prompt-to-app",
+   "file": "remocn/prompt-to-app.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Prompt a app",
+   "category": "ia",
+   "minDuration": 10.47,
+   "usarCuando": [
+    "Lanzamiento de un constructor de apps con IA: prompt, plan, escritura de archivos y sitio terminado en una toma.",
+    "Probar que el resultado es real: aparecen archivos, se llena la vista previa y se despliega.",
+    "Demo de agente de código que termina en una URL compartible."
+   ],
+   "evitarCuando": [
+    "Basta un prompt que se expande sin chat ni archivos (usar prompt-swell).",
+    "La herramienta produce imágenes y no un sitio (usar ai-image-grid)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "doneMessage",
+    "projectName",
+    "deployUrl",
+    "siteName",
+    "siteEyebrow",
+    "siteHeadline",
+    "siteBody",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: doneMessage, projectName, deployUrl, siteName, siteEyebrow, siteHeadline, siteBody",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/prompt-to-app",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/prompt-to-app.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/query-cascade",
+   "file": "remocn/query-cascade.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cascada de búsquedas",
+   "category": "ia",
+   "minDuration": 5.67,
+   "usarCuando": [
+    "Lanzamiento de búsqueda o motor de respuestas: la pregunta que importa entre muchas.",
+    "Apertura rápida y cinética que se asienta en una sola frase."
+   ],
+   "evitarCuando": [
+    "La respuesta debe traer fuentes citadas (usar ai-answer-sources).",
+    "Se quiere un desplazamiento suave de feed en un teléfono."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "hero",
+    "term",
+    "answerBefore",
+    "answerAfter",
+    "showLogo",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: hero, term, answerBefore, answerAfter",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/query-cascade",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/query-cascade.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/telegram-chat-flow",
+   "file": "remocn/telegram-chat-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conversación estilo Telegram",
+   "category": "ia",
+   "minDuration": 12,
+   "usarCuando": [
+    "La escena debe leerse como Telegram: burbujas azules con cola, hora dentro de la burbuja y doble tilde.",
+    "La respuesta se anuncia con \"typing…\" en el encabezado."
+   ],
+   "evitarCuando": [
+    "Debe leerse como iMessage (usar imessage-chat-flow).",
+    "La conversación sigue los colores de la marca propia (usar chat-flow)."
+   ],
+   "props": [
+    "messages",
+    "contact",
+    "accentColor",
+    "speed",
+    "theme"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn-ui/telegram-chat-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/telegram-chat-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/terminal-cursor-zoom",
+   "file": "remocn/terminal-cursor-zoom.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Zoom al cursor de terminal",
+   "category": "ia",
+   "minDuration": 3,
+   "usarCuando": [
+    "Un solo comando de instalación es todo el momento y debe leerse en recorte vertical o pantalla chica.",
+    "Clip social corto con energía de la propia escritura."
+   ],
+   "evitarCuando": [
+    "La sesión tiene varias líneas o salida (usar terminal-simulator).",
+    "El contenido es código en un editor (usar glass-code-walk)."
+   ],
+   "props": [
+    "command",
+    "zoom",
+    "fontSize",
+    "prompt",
+    "title"
+   ],
+   "textosDeEjemplo": "en inglés: command, prompt, title",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/terminal-cursor-zoom",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/terminal-cursor-zoom.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/terminal-simulator",
+   "file": "remocn/terminal-simulator.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Simulador de terminal",
+   "category": "ia",
+   "minDuration": 8,
+   "usarCuando": [
+    "Demo de instalación de una CLI (npm install, npx…, salida de compilación).",
+    "Mostrar un agente de IA o un script ejecutando una tarea de varios pasos en terminal.",
+    "Lanzamiento de herramienta de desarrollo con comandos corriendo y salida en vivo."
+   ],
+   "evitarCuando": [
+    "Solo se tipea una cadena corta (usar typewriter).",
+    "El código debe verse como editor resaltado (usar glass-code-block)."
+   ],
+   "props": [
+    "prompt",
+    "title",
+    "background",
+    "chromeColor",
+    "fontSize",
+    "charsPerFrame",
+    "chunkSize"
+   ],
+   "textosDeEjemplo": "en inglés: prompt, title",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/terminal-simulator",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/terminal-simulator.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/v0",
+   "file": "remocn/v0.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "v0 de Vercel",
+   "category": "ia",
+   "minDuration": 5,
+   "usarCuando": [
+    "Mostrar el compositor de v0 como superficie de marca en una demo de UI generativa.",
+    "Un prompt de construcción que se escribe con el cambio de micrófono a enviar como golpe de acción."
+   ],
+   "evitarCuando": [
+    "Se representa otro producto (usar chat-gpt, claude-chat, claude-code u opencode).",
+    "Se necesita un intercambio de chat y no un compositor."
+   ],
+   "props": [
+    "greeting",
+    "placeholder",
+    "prompt",
+    "modelName",
+    "projectName"
+   ],
+   "textosDeEjemplo": "en inglés: greeting, placeholder, prompt, modelName, projectName",
+   "marcas": [
+    "v0"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/v0",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/v0.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-culori.txt"
+   ]
+  },
+  {
+   "id": "remocn/voice-agent",
+   "file": "remocn/voice-agent.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Agente de voz",
+   "category": "ia",
+   "minDuration": 11.33,
+   "usarCuando": [
+    "Lanzamiento de una IA de voz: llamada en vivo, interrupción del agente y llamada a herramienta.",
+    "Probar que el agente actúa: termina en una tarjeta de reserva con código de confirmación."
+   ],
+   "evitarCuando": [
+    "El producto es un asistente de texto (usar chat-flow).",
+    "Solo se necesita una línea de texto cinética sobre voz."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "agentName",
+    "agentRole",
+    "callerName",
+    "callerLine",
+    "summaryTitle",
+    "summaryStatus",
+    "startSeconds",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: agentName, agentRole, callerName, callerLine, summaryTitle, summaryStatus",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/voice-agent",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/voice-agent.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/caret-letter",
+   "file": "remocn/caret-letter.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cursor que se vuelve letra",
+   "category": "interfaz",
+   "minDuration": 7.5,
+   "usarCuando": [
+    "Revelado de nombre de marca o producto donde el cursor se convierte en una letra.",
+    "Introducción limpia donde la escritura lleva a una línea descriptiva."
+   ],
+   "evitarCuando": [
+    "Basta una línea tipeada sin transformación (usar typewriter).",
+    "El cursor debe cambiar una palabra por otra (usar caret-swap)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "word",
+    "subline",
+    "stemIndex",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: word, subline",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caret-letter",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caret-letter.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/cursor-frame",
+   "file": "remocn/cursor-frame.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Marco de selección",
+   "category": "interfaz",
+   "minDuration": 7.67,
+   "usarCuando": [
+    "Momento estilo herramienta de diseño: el titular se selecciona, mueve y redimensiona.",
+    "Video sobre maquetación o edición donde el texto responde al marco."
+   ],
+   "evitarCuando": [
+    "El titular solo aparece (usar staggered-fade-up).",
+    "Se quiere escritura en lugar de arrastre (usar typewriter)."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/cursor-frame",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/cursor-frame.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/cursor-gravity",
+   "file": "remocn/cursor-gravity.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cursor con gravedad",
+   "category": "interfaz",
+   "minDuration": 6,
+   "usarCuando": [
+    "Una escena vacía revela un llamado a la acción con un gesto físico de tirar.",
+    "Un botón debe sentirse extraído desde fuera del cuadro con tensión y rebote."
+   ],
+   "evitarCuando": [
+    "El cursor debe demostrar una interfaz existente con precisión (usar simulated-cursor).",
+    "Se intercambian dos escenas completas."
+   ],
+   "props": [
+    "label",
+    "tension",
+    "cursorColor",
+    "color",
+    "textColor",
+    "backgroundColor"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/cursor-gravity",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/cursor-gravity.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/keystroke",
+   "file": "remocn/keystroke.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Teclas presionadas",
+   "category": "interfaz",
+   "minDuration": 6,
+   "usarCuando": [
+    "Demo con flujo de teclado (paleta de comandos, editor) donde se deben ver los atajos.",
+    "Un atajo debe caer en el mismo cuadro que la interfaz que dispara.",
+    "Lanzamiento o changelog que presenta atajos nuevos como teclas reales."
+   ],
+   "evitarCuando": [
+    "La interacción es apuntar y hacer clic (usar simulated-cursor).",
+    "Se lee texto tipeado en un campo o terminal (usar typewriter)."
+   ],
+   "props": [
+    "platform",
+    "theme",
+    "accent",
+    "size",
+    "linger",
+    "x",
+    "y"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/keystroke",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/keystroke.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/multiplayer-cursors",
+   "file": "remocn/multiplayer-cursors.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cursores multijugador",
+   "category": "interfaz",
+   "minDuration": 9,
+   "usarCuando": [
+    "Lanzamiento de colaboración: varios cursores con nombre trabajan en un tablero compartido.",
+    "Demo de pizarra, diseño o planificación en tiempo real."
+   ],
+   "evitarCuando": [
+    "El momento es un hilo de chat con reacciones (usar channel-reactions).",
+    "Un solo cursor recorre una tarea."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "boardTitle",
+    "headline",
+    "stickyText",
+    "commentText",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: boardTitle, headline, stickyText, commentText",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/multiplayer-cursors",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/multiplayer-cursors.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/photo-caret",
+   "file": "remocn/photo-caret.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cursor con fotos",
+   "category": "interfaz",
+   "minDuration": 4.2,
+   "usarCuando": [
+    "Declaración de marca escrita en vivo con fotos alrededor del texto.",
+    "Lanzamiento personal o de estilo de vida donde las imágenes acompañan la frase."
+   ],
+   "evitarCuando": [
+    "No hay fotos (usar cooling-type).",
+    "Las fotos deben ser el foco (usar cover-ring)."
+   ],
+   "props": [
+    "theme",
+    "text",
+    "accentWord",
+    "firstStep"
+   ],
+   "textosDeEjemplo": "en inglés: text, accentWord",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/photo-caret",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/photo-caret.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/simulated-cursor",
+   "file": "remocn/simulated-cursor.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cursor simulado",
+   "category": "interfaz",
+   "minDuration": 5,
+   "usarCuando": [
+    "Narrar una demo de pantalla con un cursor sintético predecible sobre una captura o grabación.",
+    "Dirigir la atención a un elemento haciendo que el cursor llegue y haga clic.",
+    "Combinarlo con typewriter para simular que el usuario escribe donde aterrizó el cursor."
+   ],
+   "evitarCuando": [
+    "Se necesita una grabación real de pantalla.",
+    "El diseño cambia entre escenas: los puntos son píxeles absolutos."
+   ],
+   "props": [
+    "color",
+    "size"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/simulated-cursor",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/simulated-cursor.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/token-tags",
+   "file": "remocn/token-tags.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Etiquetas de tokens",
+   "category": "interfaz",
+   "minDuration": 2.93,
+   "usarCuando": [
+    "Lanzamiento de sistema de diseño: cada color en pantalla viene de un token con nombre.",
+    "Conectar partes de la interfaz con nombres de código."
+   ],
+   "evitarCuando": [
+    "Las etiquetas son medidas (usar redline-measure).",
+    "Las etiquetas describen problemas (usar audit-boxes)."
+   ],
+   "props": [
+    "lineColor",
+    "background",
+    "stagger"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/token-tags",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/token-tags.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
   }
  ],
- "externos": "Bloques de remocn y HyperFrames que corren tal cual por bloque-externo.tsx. Sus textos, colores y tiempos van en props.vars (variables listadas en props). Verificados en el rasterizador de Syka el 14/11/2026; los que dibujaban cuadros vacíos quedaron afuera."
+ "externos": "Bloques de remocn y HyperFrames que corren tal cual por bloque-externo.tsx. Sus textos, colores y tiempos van en props.vars (variables listadas en props). Verificados en el rasterizador de Syka el 14/11/2026; los que dibujaban cuadros vacíos quedaron afuera.",
+ "isla": "Bloques de remocn y snapcn (MIT) importados a la isla React (remocn/isla-react.tsx) con scripts/import-remocn.mjs. Cada uno es un componente de Solid: <Nombre id start end width height props={{…}} />. Las props llevan los textos, colores y datos; sus textos de ejemplo vienen en inglés y hay que cambiarlos. formatos dice en qué lienzos se midió entero. Las transiciones van entre dos pasos de SecuenciaReact."
 }

@@ -29,8 +29,12 @@ if (!source || args.length < 2) throw Error('node scripts/import-remocn.mjs <rem
 
 /** What stands in for each Remotion module, and the file whose exports say what is covered. */
 const SHIMS = { remotion: 'cuadros', '@remotion/transitions': 'transiciones', '@remotion/paths': 'trazos' };
-/** Pure-JS packages (MIT) a component may import; the project installs them (react and react-dom come with Syka). */
-const PACKAGES = ['culori'];
+/**
+ * Pure-JS packages a component may import. They go inside the bundle (the project installs nothing; react and
+ * react-dom come with Syka), resolved from DEPS, and their licence travels next to the block as LICENSE-<package>.txt.
+ */
+const PACKAGES = ['culori', 'lucide-react', 'date-fns', 'class-variance-authority', 'clsx', 'tailwind-merge'];
+const DEPS = resolve(process.env.REMOCN_DEPS ?? join(here, '../../references/remocn-deps/node_modules'));
 /** The registries this importer reads: same shape (shadcn registry of Remotion components), both MIT. */
 const SOURCES = [
   { id: 'snapcn', registries: ['snap-cn', 'snap-cn-ui'], repo: 'https://github.com/shadcn-labs/snapcn', holder: 'Sri Nath (snap-cn)' },
@@ -45,8 +49,15 @@ const BANNED = [
   [/requestAnimationFrame|setTimeout\(|setInterval\(/, 'uses a timer'],
   [/Date\.now\(|performance\.now\(|new Date\(\s*\)/, 'reads the wall clock'],
   [/Math\.random\(/, 'uses Math.random'],
-  [/<(Video|OffthreadVideo|Audio|Html5Audio|Html5Video|video|audio|iframe)\b/, 'plays media'],
   [/\bfetch\(|XMLHttpRequest|import\(/, 'loads remote code or data'],
+];
+/**
+ * Checked on the compiled bundle, not on the sources: there a media element is a real `jsx("video", …)` call, while
+ * `<iframe` inside a string or a lucide icon named `Video` are not. Remotion's own media components (Video,
+ * OffthreadVideo, Audio…) are not in the shim, so the coverage check already rejects them.
+ */
+const BANNED_OUTPUT = [
+  [/\b(?:jsxs?|jsxDEV|createElement)\(\s*["'](?:video|audio|iframe)["']/, 'plays media'],
 ];
 /** Not a stop, but the block needs work before it looks right. */
 const NOTES = [
@@ -96,10 +107,14 @@ const fontLoader = name => `import { cargarFuente } from "./isla/fuentes";\nexpo
 async function bundle(name) {
   const item = items.get(name);
   if (!item) throw Error('not in the registry');
-  const entry = join(source, 'registry', item.registry, item.files[0].path);
+  // The component's own file: index.tsx or <name>.tsx. Some items list a data file first (workflow-console: content.ts).
+  const files = item.files ?? [];
+  const main = files.find(f => new RegExp(`(^|/)(index|${name})\\.tsx$`).test(f.path)) ?? files.find(f => /\.tsx$/.test(f.path)) ?? files[0];
+  const entry = join(source, 'registry', item.registry, main.path);
   const fonts = new Set();
   const packages = new Set();
   const problems = new Set();
+  let gsh = false;
 
   const result = await build({
     entryPoints: [entry],
@@ -114,6 +129,7 @@ async function bundle(name) {
     metafile: true,
     logLevel: 'silent',
     define: { 'process.env.NODE_ENV': '"production"' },
+    nodePaths: [DEPS],
     plugins: [{
       name: 'syka-remocn',
       setup(b) {
@@ -126,17 +142,21 @@ async function bundle(name) {
           if (/^@?remotion(\/|$)/.test(path)) { problems.add(`imports ${path}, which Syka's shim does not cover`); return { path, external: true }; }
           if (/^react(-dom)?(\/|$)/.test(path)) return { path, external: true };
           if (/\.css$/.test(path)) return { path, namespace: 'vacio' };
+          // remocn's gsh gradient (WebGL) is drawn natively by IslaGsh under the box: the component gets isla/gsh.ts.
+          if (/^@\/lib\/remocn\/gsh\//.test(path)) { gsh = true; return { path: './isla/gsh', external: true }; }
           if (path.startsWith('@/')) {
             const base = path.slice(2).replace(/^registry\/([\w-]+)\//, (_, r) => `\0${r}/`);
-            const real = base.startsWith('\0') ? join(source, 'registry', base.slice(1)) : (targets.get(base) ?? targets.get(`${base}/index`));
+            // Not a registry file: the checkout's own lib/ (same repo, same licence), e.g. snapcn's cn() in lib/utils.
+            const own = /^lib\//.test(base) ? join(source, base) : undefined;
+            const real = base.startsWith('\0') ? join(source, 'registry', base.slice(1)) : (targets.get(base) ?? targets.get(`${base}/index`) ?? own);
             const file = real && [real, `${real}.tsx`, `${real}.ts`, join(real, 'index.tsx'), join(real, 'index.ts')].find(f => existsSync(f) && statSync(f).isFile());
             if (!file) { problems.add(`imports ${path}, which is not a registry file`); return { path, external: true }; }
             return { path: file };
           }
           if (path.startsWith('.')) return undefined;
           const pkg = path.startsWith('@') ? path.split('/').slice(0, 2).join('/') : path.split('/')[0];
-          if (PACKAGES.includes(pkg)) packages.add(pkg);
-          else problems.add(`imports the package ${pkg}`);
+          if (PACKAGES.includes(pkg)) { packages.add(pkg); return undefined; }
+          problems.add(`imports the package ${pkg}`);
           return { path, external: true };
         });
         b.onLoad({ filter: /.*/, namespace: 'fuente' }, ({ path }) => ({ contents: fontLoader(path), loader: 'js' }));
@@ -149,6 +169,8 @@ async function bundle(name) {
   const sources = Object.keys(result.metafile.inputs).filter(p => !/^(fuente|vacio):/.test(p)).map(p => resolve(p));
   const notes = new Set();
   for (const file of sources) {
+    // The allowed packages are trusted libraries, not animation code: the clock and timer rules are for components.
+    if (file.startsWith(DEPS + sep) || file.includes(`${sep}node_modules${sep}`)) continue;
     const text = read(file);
     for (const m of text.matchAll(/import\s+(type\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']/g)) {
       if (m[1] || !COVERED[m[3]]) continue;
@@ -158,6 +180,7 @@ async function bundle(name) {
     for (const [pattern, why] of BANNED) if (pattern.test(text)) problems.add(why);
     for (const [pattern, why] of NOTES) if (pattern.test(text)) notes.add(why);
   }
+  for (const [pattern, why] of BANNED_OUTPUT) if (pattern.test(result.outputFiles[0].text)) problems.add(why);
   if (problems.size) throw Error([...problems].join('; '));
 
   // What the entry exports decides how it mounts: a component, or a transition (a function returning a presentation).
@@ -192,6 +215,7 @@ async function bundle(name) {
     fonts: families.filter(f => INCLUDED.has(f)),
     fontMap: Object.fromEntries([...fonts].map(f => [f, familiaDeSyka(f)])),
     packages: [...packages],
+    gsh,
     notes: [...notes],
     controls: await readControls(dirname(entry)),
     props: [...(own.match(/export (?:interface|type) \w*Props\b[^{]*\{([\s\S]*?)\n\}/)?.[1] ?? '').matchAll(/^\s{2}(\w+)\??:/gm)].map(m => m[1]),
@@ -254,6 +278,7 @@ function write(b) {
     `Copyright (c) 2026 ${SOURCE.holder}. Licencia MIT: ver LICENSE-${SOURCE.id}.txt en esta carpeta.`,
     '',
     'Cambios de Syka: sus imports de Remotion apuntan a ./isla (implementación propia de Syka, sin código de Remotion),',
+    ...(b.gsh ? ['El fondo gsh (WebGL) lo dibuja IslaGsh en un <surface> nativo debajo de la caja, con el motor de remocn.'] : []),
     `las tipografías usan las que trae Syka (${Object.entries(b.fontMap).map(([from, to]) => (from.replace(/\s/g, '') === to.replace(/\s/g, '') ? to : `${from} -> ${to}`)).join(', ') || 'no pide ninguna'}) y el cuadro lo da el playhead.`,
   ];
   const banner = `/*\n${header.map(line => ` * ${line}`.trimEnd()).join('\n')}\n * Archivo generado: para cambiarlo, editá el origen y volvé a importar.\n */`;
@@ -278,15 +303,17 @@ function write(b) {
   const islaProps = controlled.length ? `IslaProps & { props?: ${component}Props }` : 'IslaProps';
   const def = `{ name: ${JSON.stringify(b.name)}, tipo: ${JSON.stringify(b.kind)}, ${b.kind === 'componente' ? 'componente' : 'presentacion'}: deRemocn, fps: 30, frames: ${b.frames}, width: 1280, height: 720, fuentes: ${JSON.stringify(b.fonts)} }`;
   const usage = b.kind === 'componente'
-    ? `/** Props del componente (van en \`props\`): ${b.props.join(', ') || 'ninguna'}. */\nexport default function ${component}(props: ${islaProps}) {\n  return <IslaReact def={${component}Def} {...props} />;\n}\n`
-    : `/** La transición sola, entre dos tarjetas de muestra. Para usarla entre escenas: SecuenciaReact con { transicion: ${component}Def }. Props: ${b.props.join(', ') || 'ninguna'}. */\nexport default function ${component}(props: ${islaProps}) {\n  return <MuestraTransicion def={${component}Def} {...props} />;\n}\n`;
-  const imports = b.kind === 'componente' ? 'IslaReact, type DefRemocn, type IslaProps' : 'MuestraTransicion, type DefRemocn, type IslaProps';
-  writeFileSync(join(out, `${b.name}.tsx`), `${banner.replace('Archivo generado', `${b.doc.description ?? ''}\n *\n * Archivo generado`)}\n\nimport { ${imports} } from "./isla-react";\nimport { ${b.exportName} as deRemocn } from "./${b.name}.${SOURCE.id}.js";\n\nexport const ${component}Def: DefRemocn = ${def};\n\n${propsType}${usage}`);
+    ? `/** Props del componente (van en \`props\`): ${b.props.join(', ') || 'ninguna'}. */\nexport default function ${component}(props: ${islaProps}) {\n  return <${b.gsh ? 'IslaGsh' : 'IslaReact'} def={${component}Def} {...props} />;\n}\n`
+    : `/** La transición sola, entre dos tarjetas de muestra. Para usarla entre escenas: SecuenciaReact con { transicion: ${component}Def }. Props: ${b.props.join(', ') || 'ninguna'}. */\nexport default function ${component}(props: ${islaProps}) {\n  return <${b.gsh ? 'IslaGsh' : 'MuestraTransicion'} def={${component}Def} {...props} />;\n}\n`;
+  const imports = b.gsh ? 'type DefRemocn, type IslaProps' : b.kind === 'componente' ? 'IslaReact, type DefRemocn, type IslaProps' : 'MuestraTransicion, type DefRemocn, type IslaProps';
+  // A gsh background is drawn natively by IslaGsh (isla-gsh.tsx) in a <surface> under the box, with remocn's engine.
+  const gshImport = b.gsh ? 'import { IslaGsh } from "./isla-gsh";\n' : '';
+  writeFileSync(join(out, `${b.name}.tsx`), `${banner.replace('Archivo generado', `${b.doc.description ?? ''}\n *\n * Archivo generado`)}\n\nimport { ${imports} } from "./isla-react";\n${gshImport}import { ${b.exportName} as deRemocn } from "./${b.name}.${SOURCE.id}.js";\n\nexport const ${component}Def: DefRemocn = ${def};\n\n${propsType}${usage}`);
 
   return {
     name: b.name, kind: b.kind, section: b.doc.section, title: b.doc.title, description: b.doc.description, vibe: b.doc.vibe,
     frames: b.frames, seconds: Number((b.frames / 30).toFixed(2)), ...(b.mode ? { mode: b.mode } : {}),
-    use: b.doc.use ?? [], avoid: b.doc.avoid ?? [], props: b.props, fonts: b.fontMap, packages: b.packages, controls: b.controls, notes: b.notes,
+    use: b.doc.use ?? [], avoid: b.doc.avoid ?? [], props: b.props, fonts: b.fontMap, packages: b.packages, gsh: b.gsh || undefined, controls: b.controls, notes: b.notes,
     source: origin, from: SOURCE.id, licence: 'MIT',
   };
 }
@@ -295,11 +322,17 @@ if (args[1] === '--check') {
   const section = args[2];
   const names = [...docs].filter(([, d]) => !section || d.section === section).map(([name]) => name).sort();
   const why = {};
+  const each = {};
   let ok = 0;
   for (const name of names) {
-    try { await bundle(name); ok++; }
-    catch (error) { for (const reason of error.message.split('; ')) (why[reason] ??= []).push(name); }
+    try { const b = await bundle(name); ok++; each[name] = { section: docs.get(name).section, ok: true, kind: b.kind, gsh: b.gsh, frames: b.frames }; }
+    catch (error) {
+      for (const reason of error.message.split('; ')) (why[reason] ??= []).push(name);
+      each[name] = { section: docs.get(name).section, ok: false, why: error.message };
+    }
   }
+  // CHECK_OUT=<file>: the same, one entry per component, for scripts that pick what to import.
+  if (process.env.CHECK_OUT) writeFileSync(process.env.CHECK_OUT, JSON.stringify(each, null, 1));
   console.log(`${ok}/${names.length} importables${section ? ` en ${section}` : ''}`);
   for (const [reason, list] of Object.entries(why).sort((a, b) => b[1].length - a[1].length)) console.log(`${String(list.length).padStart(4)}  ${reason}  (${list.slice(0, 4).join(', ')}${list.length > 4 ? '…' : ''})`);
 } else {
@@ -307,7 +340,15 @@ if (args[1] === '--check') {
   copyFileSync(join(source, 'LICENSE'), join(out, `LICENSE-${SOURCE.id}.txt`));
   const done = [];
   for (const name of args.slice(1)) {
-    try { done.push(write(await bundle(name))); console.log(`ok  ${name}`); }
+    try {
+      const b = await bundle(name);
+      done.push(write(b));
+      for (const pkg of b.packages) {
+        const licence = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license'].map(f => join(DEPS, pkg, f)).find(existsSync);
+        if (licence) copyFileSync(licence, join(out, `LICENSE-${pkg.replace(/[@/]/g, '')}.txt`));
+      }
+      console.log(`ok  ${name}`);
+    }
     catch (error) { console.error(`--  ${name}: ${error.message}`); }
   }
   const index = join(out, 'importados.json');
