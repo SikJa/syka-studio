@@ -1864,6 +1864,965 @@
     "remocn/token-tags.remocn.js",
     "remocn/LICENSE-remocn.txt"
    ]
+  },
+  {
+   "id": "remocn/bauhaus-build",
+   "file": "remocn/bauhaus-build.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Friso Bauhaus que se arma",
+   "category": "motion",
+   "minDuration": 5,
+   "usarCuando": [
+    "A launch or chapter opener should build an abstract geometric poster and end on an open band for the title.",
+    "The brand wants a Bauhaus look made of flat circles, arcs, squares and bars, in its own palette or in classic red, yellow and blue.",
+    "Shapes should travel into place with a visible hinged tumble rather than fading or sliding in."
+   ],
+   "evitarCuando": [
+    "The opener should burst and clear the whole frame instead of leaving shapes around the title — use `radial-burst`.",
+    "The motion should be a pattern of tiles turning in place rather than a composed poster — use `truchet-flip`.",
+    "The graphic should become the cut into the next scene instead of framing a title — use `mondrian-split`."
+   ],
+   "props": [
+    "scale",
+    "seed",
+    "inkColor",
+    "accentColor",
+    "secondaryColor",
+    "tertiaryColor",
+    "loop"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bauhaus-build",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/bauhaus-build.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/chord-ring",
+   "file": "remocn/chord-ring.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Anillo de integraciones unidas",
+   "category": "motion",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "An integrations beat showing that your product connects with many tools around a central hub.",
+    "A platform or API launch where a ring of partner names reinforces breadth.",
+    "A clean data-viz moment that ends on a one-line promise in the middle."
+   ],
+   "evitarCuando": [
+    "The tools should orbit in a constellation with depth — use `ecosystem-constellation`.",
+    "The connections carry quantities between two sides — use `sankey-flow`.",
+    "You want many items packed into clustered bubbles — use `bubble-pack`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "caption",
+    "brandIndex",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/chord-ring",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/chord-ring.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/dot-field-morph",
+   "file": "remocn/dot-field-morph.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Campo de puntos que forma íconos y logo",
+   "category": "motion",
+   "minDuration": 8.33,
+   "usarCuando": [
+    "A feature tour where each capability is an icon formed from dots, ending on your logo.",
+    "A logo reveal that needs a longer build than a single entrance, with labelled stages.",
+    "An abstract intro for a tech or AI product on a dark or light ground."
+   ],
+   "evitarCuando": [
+    "You want birds flying into an arrow and then the mark — use `flock-form`.",
+    "The particles should come from a counter or waitlist — use `waitlist-swarm`.",
+    "You want a quick dissolve of an existing element into particles — use `particle-dissolve`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "count",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/dot-field-morph",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/dot-field-morph.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/flock-form",
+   "file": "remocn/flock-form.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Bandada que forma una flecha",
+   "category": "motion",
+   "minDuration": 6,
+   "usarCuando": [
+    "A logo reveal where hundreds of small shapes assemble into your brand mark.",
+    "A tech or AI launch intro that wants a sense of swarm intelligence and direction.",
+    "Opening a video with a dark or light sky-like ground and a final mark hold."
+   ],
+   "evitarCuando": [
+    "The shape should cycle through icons before the logo — use `dot-field-morph`.",
+    "You want dots tied to a growing counter — use `waitlist-swarm`.",
+    "You need a quick, clean logo entrance without particles — use `logo-enter`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "count",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flock-form",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/flock-form.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/flow-field",
+   "file": "remocn/flow-field.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Partículas en un campo de flujo",
+   "category": "motion",
+   "minDuration": 10,
+   "usarCuando": [
+    "A title card, quote or hero shot needs a quiet, organic line texture behind it that keeps moving without drawing attention.",
+    "A scene about data, AI, networks or motion needs a generative backdrop that feels alive but stays monochrome with a few accent strands.",
+    "The background has to loop without a seam for any length of shot."
+   ],
+   "evitarCuando": [
+    "The backdrop should be soft color fields rather than thin lines — use `shader-mesh-gradient`.",
+    "The motion should read as clouds or smoke rather than strands — use `shader-perlin-noise`.",
+    "The loop should be geometric and rule-based rather than organic — use `pendulum-wave`.",
+    "The particles should break up an element and carry the cut — use `particle-dissolve`."
+   ],
+   "props": [
+    "particles",
+    "trailLength",
+    "strokeWidth",
+    "accentRatio",
+    "loopFrames",
+    "seed",
+    "background",
+    "color",
+    "accent"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flow-field",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/flow-field.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/fourier-sum",
+   "file": "remocn/fourier-sum.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Suma de Fourier hasta la onda cuadrada",
+   "category": "motion",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "Explaining how many simple parts combine into one result (\\\"Many parts. One signal.\\\").",
+    "A technical or education beat that needs a clean mathematical visual.",
+    "A product story about composing small components into a whole."
+   ],
+   "evitarCuando": [
+    "You want to show a real data series over time — use `animated-line-chart`.",
+    "The idea is rhythm or phase between many moving items — use `pendulum-wave`.",
+    "You need parts adding up to a total with labels — use `core-sum`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "periods",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/fourier-sum",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/fourier-sum.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/isometric-build",
+   "file": "remocn/isometric-build.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Escultura isométrica que crece",
+   "category": "motion",
+   "minDuration": 3,
+   "usarCuando": [
+    "An opener or section break should build something in about a second, a small city or stack that reads as infrastructure, platform or growth.",
+    "A product story about building, scaling or assembling needs a flat, monochrome isometric visual with one highlighted piece.",
+    "A beat should end on a still, composed object that can hold under a title or a caption."
+   ],
+   "evitarCuando": [
+    "The stack should come apart to explain layers, with labels — use `exploded-view`.",
+    "The blocks should rebuild a logo or pixel art — use `brick-mosaic`.",
+    "Blocks should rise across the whole frame and carry the cut into the next scene — use `grid-wave`.",
+    "The build should be flat 2D shapes rather than isometric volume — use `bauhaus-build`."
+   ],
+   "props": [
+    "grid",
+    "maxHeight",
+    "stagger",
+    "gap",
+    "floors",
+    "seed",
+    "background",
+    "color",
+    "accent"
+   ],
+   "marcas": [
+    "v0"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/isometric-build",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isometric-build.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/life-grid",
+   "file": "remocn/life-grid.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Juego de la vida en grilla",
+   "category": "motion",
+   "minDuration": 10,
+   "usarCuando": [
+    "A tech, AI or simulation story needs a background that visibly computes, with rule-based structures forming, colliding and dying.",
+    "A pixel-grid look should stay alive behind a title for as long as the shot runs, without a visible loop point.",
+    "A scene about emergence, growth or systems needs a literal, recognisable reference."
+   ],
+   "evitarCuando": [
+    "The grid should be a pattern that resolves into a clean structure — use `truchet-flip`.",
+    "The cells should rebuild a specific logo or image — use `brick-mosaic`.",
+    "The motion should feel organic and continuous rather than stepped — use `flow-field`.",
+    "Text should resolve out of scrambled characters — use `matrix-decode`."
+   ],
+   "props": [
+    "cols",
+    "density",
+    "framesPerGeneration",
+    "gap",
+    "showGrid",
+    "seed",
+    "background",
+    "color",
+    "accent"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/life-grid",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/life-grid.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/mondrian-split",
+   "file": "remocn/mondrian-split.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Grilla Mondrian que se reparte",
+   "category": "motion",
+   "minDuration": 4.83,
+   "usarCuando": [
+    "A launch, section break, or product intro needs a bold, flat geometric opener that ends on a clean color field for the title.",
+    "The next scene should appear inside the composition and then take over the frame, so the cut reads as part of the artwork.",
+    "An editorial or design-led brand wants a De Stijl look in its own palette, line weight, and composition seed."
+   ],
+   "evitarCuando": [
+    "The opener should feel round and energetic rather than rectilinear — use `radial-burst`.",
+    "Both scenes should stay whole on screen while the cut happens, with no graphic interlude — use `slide-swap` or `whip-pan`.",
+    "The old picture itself should break into blocks and set down as the new one — use `grid-wave`."
+   ],
+   "props": [
+    "seed",
+    "splits",
+    "lineWeight",
+    "expandCell",
+    "lineColor",
+    "redColor",
+    "yellowColor",
+    "blueColor",
+    "fieldColor"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/mondrian-split",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/mondrian-split.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/path-search",
+   "file": "remocn/path-search.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Búsqueda del camino más corto",
+   "category": "motion",
+   "minDuration": 5,
+   "usarCuando": [
+    "Explaining routing, search or an AI agent finding a path around obstacles.",
+    "A dev-tool or infrastructure beat that wants a clear before, search, then answer story.",
+    "A visual metaphor for \\\"finding the way\\\" with labelled Start and Goal."
+   ],
+   "evitarCuando": [
+    "You want a simple arrow showing flow between boxes — use `flow-arrow`.",
+    "The path should be a trail of nodes in a graph — use `node-trail`.",
+    "You are showing a multi-step pipeline, not a grid search — use `deploy-pipeline`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "startLabel",
+    "goalLabel",
+    "cols",
+    "rows",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: startLabel, goalLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/path-search",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/path-search.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/pattern-tile",
+   "file": "remocn/pattern-tile.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Mosaico de una sola pieza",
+   "category": "motion",
+   "minDuration": 6,
+   "usarCuando": [
+    "Explaining how a pattern or design system is built from one rule repeated and transformed.",
+    "A design-tool launch beat showing tile, rotate, mirror and translate steps with a live tile count.",
+    "A calm geometric backdrop moment that builds a graphic from one shape."
+   ],
+   "evitarCuando": [
+    "The tiles should flip like Truchet cards, not build a wall — use `truchet-flip`.",
+    "You want a ripple of cells across a grid — use `grid-wave`.",
+    "You want a brick wall assembling into a mosaic — use `brick-mosaic`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "unit",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: unit",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/pattern-tile",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/pattern-tile.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/pendulum-wave",
+   "file": "remocn/pendulum-wave.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Ola de péndulos",
+   "category": "motion",
+   "minDuration": 15,
+   "usarCuando": [
+    "A scene needs a calm, hypnotic background loop that is clearly rule-based, with order dissolving into waves and snapping back into a line.",
+    "A section about timing, rhythm, sync or periodic systems needs a visual that literally shows phases drifting apart and realigning.",
+    "The loop has to repeat without a seam for as long as the shot lasts, at a known period."
+   ],
+   "evitarCuando": [
+    "The loop should be a dense, organic texture rather than a row of distinct objects — use `flow-field`.",
+    "The scene needs a one-shot accent that fires and clears rather than a running loop — use `trim-burst`.",
+    "The background should be soft color rather than drawn geometry — use `shader-mesh-gradient`.",
+    "The rhythm should read as a structure that builds and settles — use `truchet-flip`."
+   ],
+   "props": [
+    "count",
+    "cycles",
+    "loopFrames",
+    "showGuides",
+    "background",
+    "color",
+    "accent"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/pendulum-wave",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/pendulum-wave.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/phyllotaxis",
+   "file": "remocn/phyllotaxis.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Espiral de girasol (filotaxis)",
+   "category": "motion",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "An opener or section break should grow something natural and precise in about two seconds, then keep a gentle idle motion.",
+    "A story about growth, nature, design systems or the golden ratio needs a literal, recognisable pattern.",
+    "One element of many needs to be singled out, with the accent arm drawing the eye along a spiral path."
+   ],
+   "evitarCuando": [
+    "The figure should be built from straight threads and morph between shapes — use `string-art`.",
+    "The dots should orbit on concentric rings as a shader background — use `shader-dot-orbit`.",
+    "The moment calls for a one-shot burst that clears the frame — use `radial-burst`.",
+    "The scene needs a texture with no focal point — use `flow-field`."
+   ],
+   "props": [
+    "count",
+    "size",
+    "arm",
+    "growFrames",
+    "pulseFrames",
+    "rotation",
+    "background",
+    "color",
+    "accent"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/phyllotaxis",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/phyllotaxis.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ring-align",
+   "file": "remocn/ring-align.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Anillos que se alinean y revelan una palabra",
+   "category": "motion",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A reveal of a single word (\\\"Aligned.\\\") that should feel like a lock clicking into place.",
+    "A product beat about alignment, sync or precision, where rings snap one by one.",
+    "A clean title moment with a graphic backdrop instead of a photo."
+   ],
+   "evitarCuando": [
+    "You want a physical lock-in of parts into a shape — use `orbit-lock`.",
+    "The word should be revealed through a gate or slot — use `letter-gate`.",
+    "You want a soft glass reveal rather than rings — use `fluted-glass`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "word",
+    "rings",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: word",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ring-align",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ring-align.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/speed-lines",
+   "file": "remocn/speed-lines.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Líneas de velocidad con aplaste",
+   "category": "motion",
+   "minDuration": 1.83,
+   "usarCuando": [
+    "An element should make a sharp entrance, such as a card, logo, or number that flies in fast, stretches with its speed, and lands with weight, overshooting a little and squashing on impact, while streaks trail it and die as it lands.",
+    "A landing, a number hitting its final value, or a strong beat needs a brief manga-style impact frame of lines converging on one point.",
+    "A flat, recolorable accent should repeat many times in one video without shaders, blur, or images."
+   ],
+   "evitarCuando": [
+    "The landing needs a small burst of strokes popping outward from the point rather than lines converging from the frame edges — use `trim-burst`.",
+    "The whole scene should change with a fast camera move rather than one element flying in — use `whip-pan`.",
+    "The element should be circled by hand rather than hit with motion — use `scribble-circle`."
+   ],
+   "props": [
+    "mode",
+    "count",
+    "weight",
+    "spread",
+    "duration",
+    "bounce",
+    "squash",
+    "x",
+    "y",
+    "delay"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/speed-lines",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/speed-lines.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/squiggle",
+   "file": "remocn/squiggle.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Línea ondulada que se dibuja",
+   "category": "motion",
+   "minDuration": 2.67,
+   "usarCuando": [
+    "A word, a number, or a button needs a live underline or accent on the frame it lands, such as a click, a count finishing, or a beat.",
+    "Two elements should be connected, or two parts of a video separated, by a line that draws itself with energy instead of a static rule.",
+    "A flat vector accent in one brand color is needed many times per video, with no assets, fonts, or texture."
+   ],
+   "evitarCuando": [
+    "The underline should look hand-drawn, with ink grain and stop-motion poses — use `ink-underline`.",
+    "The moment needs short lines bursting out of a point, like a click or a pop, rather than one line along a course — use `trim-burst`.",
+    "The accent should convey speed, with streaks rushing past an element — use `speed-lines`.",
+    "The element should be circled rather than underlined or linked — use `scribble-circle`."
+   ],
+   "props": [
+    "shape",
+    "color",
+    "weight",
+    "amplitude",
+    "wavelength",
+    "length",
+    "angle",
+    "x",
+    "y",
+    "settle"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/squiggle",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/squiggle.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/string-art",
+   "file": "remocn/string-art.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Arte de hilos en un anillo",
+   "category": "motion",
+   "minDuration": 11.33,
+   "usarCuando": [
+    "A math, algorithm or engineering story needs a precise generative figure that builds itself and then transforms.",
+    "An intro or section break should draw something intricate from simple rules, with a readable label that shows the rule.",
+    "A background needs fine linework that keeps a slow accent sweep running after the figure lands."
+   ],
+   "evitarCuando": [
+    "The figure should be a natural spiral of dots rather than straight threads — use `phyllotaxis`.",
+    "The scene needs a looping background with no build-up — use `flow-field`.",
+    "The linework should look like a technical drawing of a product — use `blueprint`.",
+    "The data is real and should be read as a chart — use `animated-line-chart`."
+   ],
+   "props": [
+    "pins",
+    "from",
+    "to",
+    "morphFrames",
+    "sweep",
+    "threadOpacity",
+    "showLabel",
+    "background",
+    "color",
+    "accent"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/string-art",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/string-art.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/topo-lines",
+   "file": "remocn/topo-lines.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Curvas de nivel que respiran",
+   "category": "motion",
+   "minDuration": 10,
+   "usarCuando": [
+    "A title, quote or section card needs a quiet line texture behind it that moves slowly enough to read over.",
+    "A story about terrain, exploration, maps, depth or data layers needs a survey-map look.",
+    "The background has to loop without a seam for any length of shot, in any brand color."
+   ],
+   "evitarCuando": [
+    "The backdrop should be flowing strands rather than closed contours — use `flow-field`.",
+    "The layers should read as horizontal sediment rather than a map — use `shader-strata`.",
+    "The background should be soft color with no lines — use `shader-mesh-gradient`.",
+    "The scene needs a rule-based geometric loop with distinct objects — use `pendulum-wave`."
+   ],
+   "props": [
+    "levels",
+    "peaks",
+    "highlight",
+    "indexEvery",
+    "loopFrames",
+    "seed",
+    "background",
+    "color",
+    "accent"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/topo-lines",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/topo-lines.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/truchet-flip",
+   "file": "remocn/truchet-flip.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Mosaico Truchet que gira en ola",
+   "category": "motion",
+   "minDuration": 4,
+   "usarCuando": [
+    "A scene needs a flat geometric pattern bed that moves by one rule, each tile turning a quarter as a wave passes and the lines reconnecting across the frame.",
+    "An intro, section break, or title card should settle into a centered structure such as concentric rings or a circle made of small rings.",
+    "A seamless background loop is needed in any brand color, with no shaders, images, or fonts."
+   ],
+   "evitarCuando": [
+    "The moment calls for a one-shot abstract burst that clears the frame for a title — use `radial-burst`.",
+    "The background should feel soft and organic rather than drawn with lines — use `shader-mesh-gradient`.",
+    "The pattern should carry the cut into the next scene rather than sit behind it — use `grid-wave`."
+   ],
+   "props": [
+    "tiles",
+    "weight",
+    "passes",
+    "waveMode",
+    "resolve",
+    "variant",
+    "color",
+    "secondaryColor",
+    "seed",
+    "loop"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/truchet-flip",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/truchet-flip.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/venn-merge",
+   "file": "remocn/venn-merge.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Diagrama de Venn que se funde en el logo",
+   "category": "motion",
+   "minDuration": 5,
+   "usarCuando": [
+    "Explaining that your product sits at the overlap of two or three disciplines.",
+    "A positioning beat (\\\"Motion design, written as code\\\") with a brand name in the middle.",
+    "A clean concept diagram moment in a launch or pitch video."
+   ],
+   "evitarCuando": [
+    "The idea is two pieces merging into one new shape — use `pill-morph`.",
+    "The overlap is a partnership of two brands — use `collab-lockup`.",
+    "You want one shape to morph into another letter or form — use `shape-morph-o`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "center",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: center, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/venn-merge",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/venn-merge.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ascii-dissolve",
+   "file": "remocn/ascii-dissolve.tsx",
+   "isla": true,
+   "kind": "transicion",
+   "title": "Disolución ASCII",
+   "category": "transicion",
+   "minDuration": 1.33,
+   "usarCuando": [
+    "Estética retro, de terminal o de impresión.",
+    "Contenido de herramientas de desarrollo donde un corte con glifos monoespaciados encaja."
+   ],
+   "evitarCuando": [
+    "El tono es suave u orgánico (usar grain-dissolve).",
+    "La marca es limpia y minimalista."
+   ],
+   "props": [
+    "colorBack",
+    "colorFront",
+    "cellSize"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "uso": "entre dos pasos de SecuenciaReact (o SecuenciaGsh si algún paso tiene fondo gsh)",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ascii-dissolve",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ascii-dissolve.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/band-open",
+   "file": "remocn/band-open.tsx",
+   "isla": true,
+   "kind": "transicion",
+   "title": "Apertura en banda",
+   "category": "transicion",
+   "minDuration": 1.2,
+   "usarCuando": [
+    "Placa de título donde una palabra se abre sobre una foto.",
+    "Anuncio de fecha o evento con revelado editorial."
+   ],
+   "evitarCuando": [
+    "Se quiere un revelado vertical (usar column-slide).",
+    "Debe ser una línea fina de luz (usar hairline-open)."
+   ],
+   "props": [
+    "theme",
+    "line",
+    "src",
+    "meta"
+   ],
+   "textosDeEjemplo": "en inglés: line, src, meta",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "uso": "entre dos pasos de SecuenciaReact (o SecuenciaGsh si algún paso tiene fondo gsh)",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/band-open",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/band-open.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/push-through",
+   "file": "remocn/push-through.tsx",
+   "isla": true,
+   "kind": "transicion",
+   "title": "Empuje a través",
+   "category": "transicion",
+   "minDuration": 1.33,
+   "usarCuando": [
+    "La narración profundiza en un tema: zoom a una función, entrada al producto.",
+    "Llegada climática al CTA o logo."
+   ],
+   "evitarCuando": [
+    "Las escenas son pares que se mueven de costado (usar whip-pan).",
+    "Texto denso de borde a borde."
+   ],
+   "props": [
+    "zoom",
+    "blur"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "uso": "entre dos pasos de SecuenciaReact (o SecuenciaGsh si algún paso tiene fondo gsh)",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/push-through",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/push-through.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
   }
  ],
  "externos": "Bloques de remocn y HyperFrames que corren tal cual por bloque-externo.tsx. Sus textos, colores y tiempos van en props.vars (variables listadas en props). Verificados en el rasterizador de Syka el 14/11/2026; los que dibujaban cuadros vacíos quedaron afuera.",
