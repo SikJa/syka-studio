@@ -99,7 +99,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-html-motion/SKILL.md",
       "description": "Animar gráficos, títulos, tarjetas, cifras, listas, código o interfaces con HTML y GSAP dentro de una caja <html> de Syka, sincronizados con el playhead para que preview, captura y export coincidan. Usar cuando el motion necesite layout de CSS, texto por letras o palabras (SplitText), SVG dibujado, contadores, clip-path, blur o 3D, o cuando se porte un bloque de HyperFrames u otra librería web.",
-      "sha256": "e4de9196a4484287ab01c073d71ec2d748062bb9dc9c90e9a59701b5486b1e9d",
+      "sha256": "98adf91b33e495468b48823f8505541cd58cf3839c7a462662ab1ac1d3af911c",
       "delivery": "bundled"
     },
     {
@@ -208,7 +208,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-oficio/SKILL.md",
       "description": "Oficio de un video nuevo: SPEC con números en vez de adjetivos, la lista de prohibidos (lo que hace que un video se vea generado), los números de movimiento y la revisión como director. Usar al construir y al revisar cualquier pieza nueva de motion, lanzamiento o vertical.",
-      "sha256": "4f9ca4b3c217986ca3a3a434d4628f761427d51ad6247ddf3d0f83eeb69a91e3",
+      "sha256": "13239205c81eaf8945613f5a54b219f94327f3e14443298311808fd907ca0dbd",
       "delivery": "bundled"
     },
     {
