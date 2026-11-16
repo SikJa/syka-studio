@@ -26,7 +26,8 @@
     { "texto": "Subtítulos grandes de 1 a 3 palabras por vez en el tercio medio, fuera de la franja inferior y del lado derecho donde están los botones de la app.", "confianza": "propuesta" },
     { "texto": "Texto del gancho en pantalla durante los primeros 2 a 3 s, hasta 6 palabras.", "confianza": "propuesta" },
     { "texto": "Poco motion: el clip se sostiene por lo que se dice; los gráficos solo refuerzan una palabra o un dato.", "confianza": "propuesta" },
-    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
+    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" },
+    { "texto": "Piezas probadas antes que dibujadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé primero su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md: ia, interfaz, datos, marca, subtitulos, motion, producto) y montá el bloque que encaje con los textos del proyecto.", "confianza": "propuesta", "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado." }
   ],
   "sonido": [
     { "texto": "La voz original manda, nivelada; sin música encima salvo que la persona la pida.", "confianza": "aprobada" }
@@ -42,7 +43,8 @@
   "controles": [
     { "id": "sin-contexto", "regla": "El clip se entiende sin haber visto el video completo.", "confianza": "aprobada" },
     { "id": "frase-cerrada", "regla": "Empieza y termina en una frase completa.", "confianza": "aprobada" },
-    { "id": "cara-en-cuadro", "regla": "La cara queda dentro del cuadro en todo el clip.", "confianza": "aprobada" }
+    { "id": "cara-en-cuadro", "regla": "La cara queda dentro del cuadro en todo el clip.", "confianza": "aprobada" },
+    { "id": "piezas-probadas", "regla": "Cada plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto usa un bloque de la isla, o el SPEC dice por qué ninguno de su índice encaja.", "confianza": "propuesta" }
   ],
   "prohibidos": [
     "Arrancar en silencio o a mitad de palabra.",

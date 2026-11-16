@@ -27,7 +27,8 @@ describe('progressive Codex context without losing procedures or tools',()=>{
     expect(progressiveChatInstructions('C:/project',undefined,true)).not.toContain('WHICH SYKA TOOL FOR WHAT');
     // 10,500 until 2026-11-13: the rule to review a video by eye was added (three productions out of three delivered
     // defects they had seen), after trimming three other rules by 276 characters.
-    expect(text.length).toBeLessThan(10_800);
+    // 10 800 until 2026-11-16: the tool map names the tested blocks for numbers, charts, logos and captions (+~100).
+    expect(text.length).toBeLessThan(10_950);
   });
   it('retains every tool and its exact schema while deferring only loading',()=>{
     const all=[USER_QUESTION_TOOL,...SOURCE_TOOLS,...WORKSPACE_TOOLS,...AUDIO_TOOLS,...BROWSER_TOOLS,...GENERATED_IMAGE_TOOLS];

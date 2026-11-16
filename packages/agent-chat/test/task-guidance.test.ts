@@ -39,7 +39,9 @@ describe('progressive task guidance',()=>{
     // real run, and for the recipe → plan method every new video follows.
     // 13.700 until 2026-11-10; the rule that says when a shared video calls for the video tools added about 620.
     // The map of tools adds about 1.500: every tool named once is worth more than a shorter text that hides sixteen of them.
-    expect(instructions.length).toBeLessThan(16_000);expect(instructions).toContain('syka_reference_video');expect(instructions).toContain('syka_video_watch');expect(instructions).toContain('syka-video-recreate');
+    // 16 000 until 2026-11-16; naming numbers, charts, logos and captions next to the tested blocks added about 100
+    // (in blind runs the agent drew all of them by hand while tested blocks for each were in the catalog).
+    expect(instructions.length).toBeLessThan(16_150);expect(instructions).toContain('syka_reference_video');expect(instructions).toContain('syka_video_watch');expect(instructions).toContain('syka-video-recreate');
     const prompt=withAttachments('Usá la tipografía de este archivo',['C:/reference.png']);
     expect(prompt).toContain('C:/reference.png');
     expect(prompt).not.toContain(REFERENCE_LINK_INSTRUCTIONS);
