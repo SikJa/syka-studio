@@ -7994,6 +7994,1300 @@
    ]
   },
   {
+   "id": "remocn/bass-drop",
+   "file": "remocn/bass-drop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo con golpe de graves",
+   "category": "marca",
+   "minDuration": 5,
+   "usarCuando": [
+    "A trailer-style opener that builds tension before revealing the product name.",
+    "A teaser for a release date, with a short tracked line such as THIS FALL.",
+    "A hard-hitting logo slam on a beat of the soundtrack."
+   ],
+   "evitarCuando": [
+    "You want a soft, quiet reveal — use `first-light`.",
+    "You need a stylised logo flip rather than a slam — use `flip-sting`.",
+    "The sting should be a fast run of word cuts — use `blink-cut`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "build",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: build",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bass-drop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/bass-drop.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/blink-cut",
+   "file": "remocn/blink-cut.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Corte en parpadeo",
+   "category": "marca",
+   "minDuration": 5,
+   "usarCuando": [
+    "A fast, loud word montage that ends on the product name.",
+    "A music-driven hype sting where each beat is one word.",
+    "A launch teaser that lists adjectives before the brand lands."
+   ],
+   "evitarCuando": [
+    "Words should lock one at a time on reels — use `split-match`.",
+    "The words should step through indexed brackets — use `bracket-index`.",
+    "You want a slow, calm reveal — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brand",
+    "line",
+    "framesPerWord",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: brand, line",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/blink-cut",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/blink-cut.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/bounce-logo",
+   "file": "remocn/bounce-logo.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo que rebota",
+   "category": "marca",
+   "minDuration": 5.6,
+   "usarCuando": [
+    "A playful, meme-aware sting for a casual product or community video.",
+    "A tongue-in-cheek brand moment that ends on a clean lockup and a line.",
+    "A longer sting that rewards the viewer when the logo hits the corner."
+   ],
+   "evitarCuando": [
+    "You need a serious, premium reveal — use `first-light`.",
+    "The playful beat is a banner and stat, not a logo — use `play-of-the-game`.",
+    "You want a short click instead of a long bounce — use `snap-click`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brand",
+    "line",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: brand, line",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bounce-logo",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/bounce-logo.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/bracket-index",
+   "file": "remocn/bracket-index.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Índice entre corchetes",
+   "category": "marca",
+   "minDuration": 6,
+   "usarCuando": [
+    "A for-X, for-Y, for-Z beat that lists use cases before naming the product.",
+    "A tech product line where bracketed index labels fit the brand.",
+    "A reveal where a prefix phrase steps aside for the final name."
+   ],
+   "evitarCuando": [
+    "You want full-frame word flashes instead of brackets — use `blink-cut`.",
+    "Words should lock on mechanical reels — use `split-match`.",
+    "One statement and a logo is enough — use `introducing`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prefix",
+    "product",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, product",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bracket-index",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/bracket-index.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/collab-lockup",
+   "file": "remocn/collab-lockup.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo de colaboración (A × B)",
+   "category": "marca",
+   "minDuration": 4,
+   "usarCuando": [
+    "A partnership or integration announcement with two brands.",
+    "A co-marketing end card with a one-line caption below.",
+    "A launch where your product and a partner product share the closing frame."
+   ],
+   "evitarCuando": [
+    "Only one brand is shown — use `first-light`.",
+    "The end card is a call to action with a URL — use `cta-collapse-mark`.",
+    "Photos of people should sit beside the logo — use `photo-halo`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "caption",
+    "joiner",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/collab-lockup",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/collab-lockup.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/cta-collapse-mark",
+   "file": "remocn/cta-collapse-mark.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Llamado a la acción que colapsa en el logo",
+   "category": "marca",
+   "minDuration": 4.6,
+   "usarCuando": [
+    "The final beat of a launch film: a call to action and URL that resolve into the logo.",
+    "A sign-off that should hand the viewer a URL before the brand lands.",
+    "A vertical story where the call to action stacks over several lines; portrait frames re-wrap it."
+   ],
+   "evitarCuando": [
+    "The logo should come first and the message after — use `introducing`.",
+    "You want a clean logo reveal with no text to read first — use `noise-forge-sting`.",
+    "The end card is a partnership between two brands — use `collab-lockup`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "cta",
+    "url"
+   ],
+   "textosDeEjemplo": "en inglés: cta, url",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/cta-collapse-mark",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/cta-collapse-mark.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/dynamic-letter",
+   "file": "remocn/dynamic-letter.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Letra dinámica",
+   "category": "marca",
+   "minDuration": 3.67,
+   "usarCuando": [
+    "A logo sting for a design or type product that should show the identity is flexible.",
+    "A beat-synced identity cut where one letter changes style.",
+    "A brand video that needs a quick it-adapts moment."
+   ],
+   "evitarCuando": [
+    "A single shape should morph into the letter — use `shape-morph-o`.",
+    "You want a quiet reveal with no style cuts — use `first-light`.",
+    "The changing part should be words, not one letter — use `bracket-index`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "text",
+    "final",
+    "beat",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: text, final",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/dynamic-letter",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/dynamic-letter.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/first-light",
+   "file": "remocn/first-light.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Primera luz",
+   "category": "marca",
+   "minDuration": 4,
+   "usarCuando": [
+    "A calm, premium logo reveal at the very start or end of a launch film.",
+    "A brand sting that needs a single tagline and no other text.",
+    "A quiet closer after a loud, busy sequence."
+   ],
+   "evitarCuando": [
+    "You want an eyebrow line before the name — use `introducing`.",
+    "The reveal should feel hot and forged — use `noise-forge-sting`.",
+    "The name should be spelled out letter by letter — use `spell-out`."
+   ],
+   "props": [
+    "theme",
+    "name",
+    "tagline",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, tagline",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/first-light",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/first-light.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/flip-sting",
+   "file": "remocn/flip-sting.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cortina de logo que gira",
+   "category": "marca",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A kinetic logo sting where the letters act as a stencil for rapid flat frames.",
+    "An energetic opener that ends on a gradient logo and a small tracked line.",
+    "A music-driven intro where the flip slows to land on the brand."
+   ],
+   "evitarCuando": [
+    "You want a single hard slam rather than a flip-book — use `bass-drop`.",
+    "The reveal should be calm and quiet — use `first-light`.",
+    "Words, not frames, should drive the rhythm — use `blink-cut`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "line",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: line",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flip-sting",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/flip-sting.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/giant-mark-backdrop",
+   "file": "remocn/giant-mark-backdrop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo gigante de fondo",
+   "category": "marca",
+   "minDuration": 4.2,
+   "usarCuando": [
+    "A prompt-to-video or AI-assistant beat where the typed request lands on a giant brand backdrop.",
+    "A closing lockup that needs the logo huge behind a mock input card.",
+    "A vertical or square cut of a launch film; the layout re-flows for tall frames."
+   ],
+   "evitarCuando": [
+    "You want a plain logo reveal with no UI card — use `introducing`.",
+    "The prompt should resolve into the brand through a network of nodes — use `neural-pulse`.",
+    "You only need a tagline under a quiet logo — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "prompt",
+    "placeholder"
+   ],
+   "textosDeEjemplo": "en inglés: prompt, placeholder",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/giant-mark-backdrop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/giant-mark-backdrop.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/glyph-block-decode",
+   "file": "remocn/glyph-block-decode.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Decodificación en bloques",
+   "category": "marca",
+   "minDuration": 4.6,
+   "usarCuando": [
+    "A name reveal for a studio or product with a URL the viewer should remember.",
+    "A tech-forward intro where text decodes out of colourful blocks and photos.",
+    "A title card that must end on a clean underlined URL."
+   ],
+   "evitarCuando": [
+    "You want plain letters spelling out with no glitch — use `spell-out`.",
+    "The reveal should be the actual logo, not typed text — use `title-converge`.",
+    "You need many words cutting in at a fast rhythm — use `blink-cut`."
+   ],
+   "props": [
+    "theme",
+    "name",
+    "url",
+    "seed",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, url",
+   "marcas": [
+    "Remocn",
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/glyph-block-decode",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/glyph-block-decode.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/glyph-matrix",
+   "file": "remocn/glyph-matrix.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Matriz de glifos",
+   "category": "marca",
+   "minDuration": 6,
+   "usarCuando": [
+    "A countdown to launch that ends in the logo.",
+    "A retro LED or hardware-flavoured sting for a developer tool.",
+    "A tech brand reveal where dots become the mark."
+   ],
+   "evitarCuando": [
+    "You want pixels that refine out of squares without a countdown — use `quadtree-mark`.",
+    "You want dots that ripple across the frame — use `ripple-mark`.",
+    "A plain quiet reveal is enough — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/glyph-matrix",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/glyph-matrix.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/gravity-grid",
+   "file": "remocn/gravity-grid.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Grilla con gravedad",
+   "category": "marca",
+   "minDuration": 6.67,
+   "usarCuando": [
+    "A physics-flavoured reveal for a platform with weight and gravity as the metaphor.",
+    "A 3D-feeling logo landing that stays a flat graphic.",
+    "A tech launch where the logo needs a caption line beneath."
+   ],
+   "evitarCuando": [
+    "A calm, flat reveal is enough — use `first-light`.",
+    "A dotted route should lead to the logo — use `paper-plane`.",
+    "The logo should be built from nodes — use `neural-pulse`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/gravity-grid",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/gravity-grid.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/heat-trace",
+   "file": "remocn/heat-trace.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Trazo de calor",
+   "category": "marca",
+   "minDuration": 4,
+   "usarCuando": [
+    "A developer-tool or hardware launch where a thermal glow suits the brand.",
+    "A logo reveal that needs an optional eyebrow above and a tagline below.",
+    "A sign-off that should feel energetic but polished."
+   ],
+   "evitarCuando": [
+    "You want a cool, calm reveal — use `first-light`.",
+    "The logo should be written by a moving point of light — use `light-trail-write`.",
+    "You want the mark forged out of noise — use `noise-forge-sting`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "tagline",
+    "eyebrow",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, tagline, eyebrow",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/heat-trace",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/heat-trace.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ink-bloom",
+   "file": "remocn/ink-bloom.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Florecer de tinta",
+   "category": "marca",
+   "minDuration": 6.67,
+   "usarCuando": [
+    "A craft, editorial or analogue-flavoured brand reveal.",
+    "A paper-textured sting where the logo emerges from ink.",
+    "A reveal for a writing, publishing or design tool."
+   ],
+   "evitarCuando": [
+    "You want technical construction lines instead — use `logo-construct`.",
+    "A liquid fill inside an outlined mark is wanted — use `liquid-fill`.",
+    "A fast, snappy sting is needed — use `snap-click`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "seed",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ink-bloom",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ink-bloom.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/introducing",
+   "file": "remocn/introducing.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Presentamos…",
+   "category": "marca",
+   "minDuration": 4,
+   "usarCuando": [
+    "A product announcement that opens with Introducing and a one-line tagline.",
+    "A launch video opener right before the first product demo.",
+    "A rebrand or new-version reveal with a calm, premium tone."
+   ],
+   "evitarCuando": [
+    "The version number should be the hero — use `sequel-numeral`.",
+    "You want a streak of light instead of a settling eyebrow — use `light-signature`.",
+    "The rhythm should come from fast word cuts — use `blink-cut`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "eyebrow",
+    "name",
+    "tagline",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: eyebrow, name, tagline",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/introducing",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/introducing.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/light-signature",
+   "file": "remocn/light-signature.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Firma de luz",
+   "category": "marca",
+   "minDuration": 4,
+   "usarCuando": [
+    "A new-version reveal that carries a short eyebrow such as The all-new.",
+    "A cinematic logo sting where a streak of light ignites the name.",
+    "A trailer-style sign-off with a one-line tagline."
+   ],
+   "evitarCuando": [
+    "You want the eyebrow to settle and lift into place — use `introducing`.",
+    "A full-frame anamorphic flare is wanted — use `anamorphic-flare`.",
+    "A quieter band of light with no eyebrow — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "eyebrow",
+    "name",
+    "tagline",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: eyebrow, name, tagline",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/light-signature",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/light-signature.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/logo-construct",
+   "file": "remocn/logo-construct.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo que se construye",
+   "category": "marca",
+   "minDuration": 8,
+   "usarCuando": [
+    "A design-system or brand-identity launch that wants to show how the mark is built.",
+    "A long, craft-focused reveal on blueprint paper.",
+    "A beat where your own logo node settles after its construction is drawn."
+   ],
+   "evitarCuando": [
+    "A short sting under five seconds is needed — use `snap-click`.",
+    "The mark should refine from pixels — use `quadtree-mark`.",
+    "A neat ink-on-paper feel without geometry is enough — use `ink-bloom`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/logo-construct",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/logo-construct.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/noise-forge-sting",
+   "file": "remocn/noise-forge-sting.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo forjado desde ruido",
+   "category": "marca",
+   "minDuration": 4.2,
+   "usarCuando": [
+    "A launch opener that wants a heated, forged reveal of the brand.",
+    "A developer-tool or hardware sting where the message is that it is built from parts.",
+    "A logo reveal followed by a tagline that arrives word by word once the mark has cooled."
+   ],
+   "evitarCuando": [
+    "You want a calm, quiet reveal with no heat — use `first-light`.",
+    "The logo should be drawn by a travelling light rather than forged — use `light-trail-write`.",
+    "You need the mark built from pixels instead of noise — use `quadtree-mark`."
+   ],
+   "props": [
+    "theme",
+    "tagline"
+   ],
+   "textosDeEjemplo": "en inglés: tagline",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/noise-forge-sting",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/noise-forge-sting.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/paper-plane",
+   "file": "remocn/paper-plane.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Avión de papel",
+   "category": "marca",
+   "minDuration": 7.33,
+   "usarCuando": [
+    "A write, render, launch workflow beat that ends on the brand.",
+    "A friendly, craft-feeling reveal for a product about sending or shipping.",
+    "A long reveal with a URL that appears once the plane lands."
+   ],
+   "evitarCuando": [
+    "A map of converging lines is wanted — use `transit-lines`.",
+    "A short sting under five seconds is needed — use `snap-click`.",
+    "You want a physical drop into a grid — use `gravity-grid`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "url",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: url",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/paper-plane",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/paper-plane.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/play-of-the-game",
+   "file": "remocn/play-of-the-game.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Jugada del partido",
+   "category": "marca",
+   "minDuration": 3.33,
+   "usarCuando": [
+    "A playful recap or hero-stat beat for a solo-builder launch, like shipped in 6 hours.",
+    "A gaming-flavoured social clip that celebrates a milestone.",
+    "A credit for a person or product with one number worth bragging about."
+   ],
+   "evitarCuando": [
+    "You need a calm, premium brand reveal — use `introducing`.",
+    "A single large numeral should be the hero — use `sequel-numeral`.",
+    "You want fast rhythmic word cuts instead of a banner — use `blink-cut`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "role",
+    "stat",
+    "highlight",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, role, stat, highlight",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/play-of-the-game",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/play-of-the-game.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/quadtree-mark",
+   "file": "remocn/quadtree-mark.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo por subdivisión (quadtree)",
+   "category": "marca",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A logo reveal for an imaging, graphics or codec product, with pixels refining into the mark.",
+    "A tech brand with a path-based logo that can be passed in.",
+    "A reveal that needs no tagline and ends on the name."
+   ],
+   "evitarCuando": [
+    "You want dots that ripple rather than squares that subdivide — use `ripple-mark`.",
+    "A wave across a grid should leave the mark behind — use `squircle-wave`.",
+    "A tagline must be readable at the end — use `introducing`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/quadtree-mark",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/quadtree-mark.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ripple-mark",
+   "file": "remocn/ripple-mark.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Logo con onda",
+   "category": "marca",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A logo reveal that starts from a dot field, suited to a data or infrastructure brand.",
+    "A short sting with a ripple of light behind the mark.",
+    "A reveal where a path-based logo can be passed in."
+   ],
+   "evitarCuando": [
+    "You want squares that subdivide into the mark — use `quadtree-mark`.",
+    "The reveal should be wordless — use `squircle-wave`.",
+    "A countdown should lead into the logo — use `glyph-matrix`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ripple-mark",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ripple-mark.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/sequel-numeral",
+   "file": "remocn/sequel-numeral.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Número de secuela",
+   "category": "marca",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A v2 or sequel announcement where the version number is the hero.",
+    "A launch of a second season, edition or generation of a product.",
+    "An out-now end card for a release."
+   ],
+   "evitarCuando": [
+    "The name matters more than the number — use `introducing`.",
+    "You want a countdown ending in the logo — use `glyph-matrix`.",
+    "A plain tagline close with no numeral — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "name",
+    "numeral",
+    "tagline",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, numeral, tagline",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/sequel-numeral",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/sequel-numeral.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/shape-morph-o",
+   "file": "remocn/shape-morph-o.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Forma que se vuelve O",
+   "category": "marca",
+   "minDuration": 5.33,
+   "usarCuando": [
+    "A playful logo reveal where one letter of the brand starts as a shape.",
+    "A design-tool launch that wants a geometric morph moment.",
+    "A word with an o in it that should become the hero of the sting."
+   ],
+   "evitarCuando": [
+    "The letter should switch between styles rather than shapes — use `dynamic-letter`.",
+    "You want a quick reveal under three seconds — use `snap-click`.",
+    "A calm light reveal fits better — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "word",
+    "mark",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: word",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/shape-morph-o",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/shape-morph-o.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/signal-resolve",
+   "file": "remocn/signal-resolve.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Señal que se resuelve",
+   "category": "marca",
+   "minDuration": 8.33,
+   "usarCuando": [
+    "A message about cutting through noise, such as monitoring, search or analytics.",
+    "A longer, deliberate logo reveal with a spoken-line caption.",
+    "A data-flavoured sting where noisy waves become one clean line."
+   ],
+   "evitarCuando": [
+    "A short sting under five seconds is needed — use `snap-click`.",
+    "A prompt should resolve into the brand through a network — use `neural-pulse`.",
+    "Dots, not waves, should form the mark — use `ripple-mark`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "caption",
+    "traces",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, caption",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/signal-resolve",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/signal-resolve.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/snap-click",
+   "file": "remocn/snap-click.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Encastre con clic",
+   "category": "marca",
+   "minDuration": 3.5,
+   "usarCuando": [
+    "A short, punchy logo sting with a tactile click.",
+    "A brand beat with a typed one-line descriptor right after the slam.",
+    "A product tagline moment that should feel mechanical and precise."
+   ],
+   "evitarCuando": [
+    "You want soft, slow light instead of a slam — use `first-light`.",
+    "Several words should lock in turn before the logo — use `split-match`.",
+    "The sting needs a louder trailer-style drop — use `bass-drop`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "text",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: text, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/snap-click",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/snap-click.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/spell-out",
+   "file": "remocn/spell-out.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Deletreo",
+   "category": "marca",
+   "minDuration": 5,
+   "usarCuando": [
+    "A name people mispronounce, where spelling it out is the hook.",
+    "A brand intro with a one-line slogan right after the name.",
+    "A minimal sting built on a bold lowercase wordmark."
+   ],
+   "evitarCuando": [
+    "You want a glitchy decode rather than a clean drop — use `glyph-block-decode`.",
+    "The sting needs the actual logo mark, not typed text — use `snap-click`.",
+    "Many words should cut in at a fast rhythm — use `blink-cut`."
+   ],
+   "props": [
+    "theme",
+    "name",
+    "line",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, line",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/spell-out",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/spell-out.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/title-converge",
+   "file": "remocn/title-converge.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Título que converge",
+   "category": "marca",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A slow, cinematic title card for a launch film that ends on the brand name.",
+    "A long opener where the camera pulls back as the letters lock into place.",
+    "An editorial title with rules above and below the word."
+   ],
+   "evitarCuando": [
+    "You need a quick sting under three seconds — use `snap-click`.",
+    "The name should be spelled out with a slogan — use `spell-out`.",
+    "Several words should lock in turn — use `split-match`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "word",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: word",
+   "marcas": [
+    "Remocn",
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/title-converge",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/title-converge.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/transit-lines",
+   "file": "remocn/transit-lines.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Líneas de transporte",
+   "category": "marca",
+   "minDuration": 4.5,
+   "usarCuando": [
+    "A platform or integrations product where many things converge in one place.",
+    "A roadmap or release-train beat with a next-stop metaphor.",
+    "An editorial logo reveal with a diagram feel."
+   ],
+   "evitarCuando": [
+    "A prompt should resolve into the brand through nodes — use `neural-pulse`.",
+    "A single dotted route is enough — use `paper-plane`.",
+    "You only need a name and a tagline — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "kicker",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, kicker",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/transit-lines",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/transit-lines.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/word-burst-cards",
+   "file": "remocn/word-burst-cards.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tarjetas de palabras que estallan",
+   "category": "marca",
+   "minDuration": 4.2,
+   "usarCuando": [
+    "An everything-you-built beat where many screens or photos explode outward from a line of text.",
+    "A feature roundup that should feel like a burst of product shots.",
+    "A closer where the logo and a caption settle after the cards fly past."
+   ],
+   "evitarCuando": [
+    "A handful of photos should gather beside the logo instead — use `photo-halo`.",
+    "You have no imagery and just need a text reveal — use `spell-out`.",
+    "You want a quiet logo end card — use `first-light`."
+   ],
+   "props": [
+    "theme",
+    "line",
+    "caption",
+    "reverse",
+    "showLogo",
+    "seed"
+   ],
+   "textosDeEjemplo": "en inglés: line, caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/word-burst-cards",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/word-burst-cards.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
    "id": "remocn/bauhaus-build",
    "file": "remocn/bauhaus-build.tsx",
    "isla": true,

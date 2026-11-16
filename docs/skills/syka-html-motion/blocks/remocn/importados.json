@@ -263,6 +263,78 @@
   "licence": "MIT"
  },
  {
+  "name": "accordion-unfold",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Accordion Unfold",
+  "description": "A tight paper zigzag unfolds sideways into a flat card with the logo printed across it",
+  "vibe": "paper",
+  "frames": 66,
+  "seconds": 2.2,
+  "use": [
+   "A print, stationery, travel or editorial brand wants a tactile reveal, like opening a folded brochure or map.",
+   "Your logo should sit on a card or label rather than float on the background.",
+   "You want a quick, quiet sting that settles flat by frame 26 and leaves a clean card to hold on."
+  ],
+  "avoid": [
+   "The logo should float freely on the background instead of on a card — use `spotlight` or `anamorphic-flare`.",
+   "You want a stop-motion paper feel with hand-placed jitter — use `paper-sticker`.",
+   "The paper motion is a scene change, not a logo reveal — use `page-turn`.",
+   "The content should be revealed by pulling a cloth off it — use `cloth-reveal`."
+  ],
+  "props": [
+   "children",
+   "panels",
+   "color",
+   "shade",
+   "backgroundColor",
+   "foldAngle",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "panels": {
+    "type": "number",
+    "default": 6,
+    "min": 2,
+    "max": 12,
+    "step": 1,
+    "description": "Panels"
+   },
+   "foldAngle": {
+    "type": "number",
+    "default": 82,
+    "min": 10,
+    "max": 89,
+    "step": 1,
+    "description": "Fold angle"
+   },
+   "shade": {
+    "type": "number",
+    "default": 0.55,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "description": "Shade"
+   },
+   "color": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Paper"
+   },
+   "backgroundColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Background"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/accordion-unfold",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "achievement-pop",
   "kind": "componente",
   "section": "ui-blocks",
@@ -976,6 +1048,86 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/analytics-funnel",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "anamorphic-flare",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Anamorphic Flare",
+  "description": "A point of light stretches into a cinematic horizontal streak that sweeps the frame and reveals the logo behind it",
+  "vibe": "premium",
+  "frames": 70,
+  "seconds": 2.33,
+  "use": [
+   "A film, studio, automotive or premium product needs a cinematic opener with a lens-flare look.",
+   "Your logo is an image or component you already have, and it should be wiped in by light rather than redrawn.",
+   "You want a fast left-to-right sweep that has a centered logo fully revealed by about frame 20."
+  ],
+  "avoid": [
+   "The light should search and land on the logo like a stage light — use `spotlight`.",
+   "You want warm light flooding a cut between two scenes, not a logo reveal — use `light-leak`.",
+   "The moment calls for a kinetic impact rather than a sweep — use `orbit-lock`.",
+   "Text, not a logo, should get a single shine across it — use `shimmer-sweep`."
+  ],
+  "props": [
+   "children",
+   "tint",
+   "coreColor",
+   "backgroundColor",
+   "ghosts",
+   "y",
+   "seed",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "ghosts": {
+    "type": "number",
+    "default": 4,
+    "min": 0,
+    "max": 8,
+    "step": 1,
+    "description": "Ghosts"
+   },
+   "y": {
+    "type": "number",
+    "default": 0.5,
+    "min": 0.1,
+    "max": 0.9,
+    "step": 0.01,
+    "description": "Streak height"
+   },
+   "seed": {
+    "type": "number",
+    "default": 2,
+    "min": 1,
+    "max": 99,
+    "step": 1,
+    "description": "Seed"
+   },
+   "tint": {
+    "type": "color",
+    "default": "#E5322D",
+    "description": "Tint"
+   },
+   "coreColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Core"
+   },
+   "backgroundColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Background"
+   }
+  },
+  "notes": [
+   "usa mix-blend-mode"
+  ],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/anamorphic-flare",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -2029,6 +2181,71 @@
   "licence": "MIT"
  },
  {
+  "name": "bass-drop",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Bass Drop",
+  "description": "A trailer build breathes in with a tracked line, goes silent, then drops into the big gradient logo.",
+  "vibe": "premium",
+  "frames": 150,
+  "seconds": 5,
+  "use": [
+   "A trailer-style opener that builds tension before revealing the product name.",
+   "A teaser for a release date, with a short tracked line such as THIS FALL.",
+   "A hard-hitting logo slam on a beat of the soundtrack."
+  ],
+  "avoid": [
+   "You want a soft, quiet reveal — use `first-light`.",
+   "You need a stylised logo flip rather than a slam — use `flip-sting`.",
+   "The sting should be a fast run of word cuts — use `blink-cut`."
+  ],
+  "props": [
+   "build",
+   "title",
+   "line",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "InstrumentSerif": "Instrument Serif"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "build": {
+    "type": "text-content",
+    "default": "THIS FALL",
+    "description": "Build"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bass-drop",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "baton-word",
   "kind": "componente",
   "section": "transitions",
@@ -2748,6 +2965,87 @@
   "licence": "MIT"
  },
  {
+  "name": "blink-cut",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Blink Cut",
+  "description": "Words blink in a fixed rhythm across changing layouts and grounds, then cut to the logo and a tagline.",
+  "vibe": "premium",
+  "frames": 150,
+  "seconds": 5,
+  "use": [
+   "A fast, loud word montage that ends on the product name.",
+   "A music-driven hype sting where each beat is one word.",
+   "A launch teaser that lists adjectives before the brand lands."
+  ],
+  "avoid": [
+   "Words should lock one at a time on reels — use `split-match`.",
+   "The words should step through indexed brackets — use `bracket-index`.",
+   "You want a slow, calm reveal — use `first-light`."
+  ],
+  "props": [
+   "words",
+   "framesPerWord",
+   "brand",
+   "line",
+   "logo",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "BricolageGrotesque": "Bricolage Grotesque",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "brand": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Brand"
+   },
+   "line": {
+    "type": "text-content",
+    "default": "Launch films, built in Remotion.",
+    "description": "Line"
+   },
+   "framesPerWord": {
+    "type": "number",
+    "default": 6,
+    "min": 0,
+    "max": 18,
+    "step": 1,
+    "description": "Frames per word"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/blink-cut",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "block-city",
   "kind": "componente",
   "section": "numbers",
@@ -3448,6 +3746,76 @@
   "licence": "MIT"
  },
  {
+  "name": "bounce-logo",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Bounce Logo",
+  "description": "The wordmark bounces around the frame like an old DVD logo until it hits the corner and resolves.",
+  "vibe": "playful",
+  "frames": 168,
+  "seconds": 5.6,
+  "use": [
+   "A playful, meme-aware sting for a casual product or community video.",
+   "A tongue-in-cheek brand moment that ends on a clean lockup and a line.",
+   "A longer sting that rewards the viewer when the logo hits the corner."
+  ],
+  "avoid": [
+   "You need a serious, premium reveal — use `first-light`.",
+   "The playful beat is a banner and stat, not a logo — use `play-of-the-game`.",
+   "You want a short click instead of a long bounce — use `snap-click`."
+  ],
+  "props": [
+   "brand",
+   "line",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "InstrumentSerif": "Instrument Serif",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "brand": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Brand"
+   },
+   "line": {
+    "type": "text-content",
+    "default": "Hit the corner.",
+    "description": "Line"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bounce-logo",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "bracket-focus",
   "kind": "componente",
   "section": "numbers",
@@ -3514,6 +3882,78 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bracket-focus",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "bracket-index",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Bracket Index",
+  "description": "Indexed bracket labels step through words, then the brackets close around the product name.",
+  "vibe": "tech",
+  "frames": 180,
+  "seconds": 6,
+  "use": [
+   "A for-X, for-Y, for-Z beat that lists use cases before naming the product.",
+   "A tech product line where bracketed index labels fit the brand.",
+   "A reveal where a prefix phrase steps aside for the final name."
+  ],
+  "avoid": [
+   "You want full-frame word flashes instead of brackets — use `blink-cut`.",
+   "Words should lock on mechanical reels — use `split-match`.",
+   "One statement and a logo is enough — use `introducing`."
+  ],
+  "props": [
+   "prefix",
+   "words",
+   "product",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "InstrumentSerif": "Instrument Serif",
+   "JetBrainsMono": "Geist Mono",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "prefix": {
+    "type": "text-content",
+    "default": "Motion for",
+    "description": "Prefix"
+   },
+   "product": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Product"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bracket-index",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -14756,6 +15196,84 @@
   "licence": "MIT"
  },
  {
+  "name": "collab-lockup",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Collab Lockup",
+  "description": "Two logos glide together and join with a multiplication sign under a glowing arc, with a caption.",
+  "vibe": "clean",
+  "frames": 120,
+  "seconds": 4,
+  "use": [
+   "A partnership or integration announcement with two brands.",
+   "A co-marketing end card with a one-line caption below.",
+   "A launch where your product and a partner product share the closing frame."
+  ],
+  "avoid": [
+   "Only one brand is shown — use `first-light`.",
+   "The end card is a call to action with a URL — use `cta-collapse-mark`.",
+   "Photos of people should sit beside the logo — use `photo-halo`."
+  ],
+  "props": [
+   "left",
+   "right",
+   "leftLogo",
+   "rightLogo",
+   "joiner",
+   "caption",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "InstrumentSerif": "Instrument Serif",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "caption": {
+    "type": "text-content",
+    "default": "Launch videos, rendered from every Kitebase workspace.",
+    "description": "Caption"
+   },
+   "joiner": {
+    "type": "enum",
+    "default": "×",
+    "options": [
+     "×",
+     "&"
+    ],
+    "description": "Joiner"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/collab-lockup",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "color-bars",
   "kind": "componente",
   "section": "transitions",
@@ -16438,6 +16956,69 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/crunch",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "cta-collapse-mark",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "CTA Collapse Mark",
+  "description": "A call to action collapses into pixels that rebuild the Remocn wordmark, with a URL beneath.",
+  "vibe": "premium",
+  "frames": 138,
+  "seconds": 4.6,
+  "use": [
+   "The final beat of a launch film: a call to action and URL that resolve into the logo.",
+   "A sign-off that should hand the viewer a URL before the brand lands.",
+   "A vertical story where the call to action stacks over several lines; portrait frames re-wrap it."
+  ],
+  "avoid": [
+   "The logo should come first and the message after — use `introducing`.",
+   "You want a clean logo reveal with no text to read first — use `noise-forge-sting`.",
+   "The end card is a partnership between two brands — use `collab-lockup`."
+  ],
+  "props": [
+   "theme",
+   "accent",
+   "cta",
+   "url",
+   "ground",
+   "groundParams"
+  ],
+  "fonts": {
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "gsh": true,
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "cta": {
+    "type": "text-content",
+    "default": "Ship your first launch film",
+    "description": "Cta"
+   },
+   "url": {
+    "type": "text-content",
+    "default": "remocn.dev",
+    "description": "Url"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/cta-collapse-mark",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -18701,6 +19282,84 @@
   "licence": "MIT"
  },
  {
+  "name": "dynamic-letter",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Dynamic Letter",
+  "description": "One letter of the wordmark cuts through shape treatments on the beat, then lands on a final style.",
+  "vibe": "premium",
+  "frames": 110,
+  "seconds": 3.67,
+  "use": [
+   "A logo sting for a design or type product that should show the identity is flexible.",
+   "A beat-synced identity cut where one letter changes style.",
+   "A brand video that needs a quick it-adapts moment."
+  ],
+  "avoid": [
+   "A single shape should morph into the letter — use `shape-morph-o`.",
+   "You want a quiet reveal with no style cuts — use `first-light`.",
+   "The changing part should be words, not one letter — use `bracket-index`."
+  ],
+  "props": [
+   "text",
+   "letterIndex",
+   "variants",
+   "final",
+   "beat",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "text": {
+    "type": "text-content",
+    "default": "emocn",
+    "description": "Text"
+   },
+   "final": {
+    "type": "text-content",
+    "default": "overflow",
+    "description": "Final"
+   },
+   "beat": {
+    "type": "number",
+    "default": 8,
+    "min": 0,
+    "max": 24,
+    "step": 1,
+    "description": "Beat"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/dynamic-letter",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "echo-stack",
   "kind": "componente",
   "section": "typography",
@@ -20247,6 +20906,73 @@
   "licence": "MIT"
  },
  {
+  "name": "first-light",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "First Light",
+  "description": "A band of light climbs along a baseline and lights the wordmark as it passes, with a tagline below.",
+  "vibe": "premium",
+  "frames": 120,
+  "seconds": 4,
+  "use": [
+   "A calm, premium logo reveal at the very start or end of a launch film.",
+   "A brand sting that needs a single tagline and no other text.",
+   "A quiet closer after a loud, busy sequence."
+  ],
+  "avoid": [
+   "You want an eyebrow line before the name — use `introducing`.",
+   "The reveal should feel hot and forged — use `noise-forge-sting`.",
+   "The name should be spelled out letter by letter — use `spell-out`."
+  ],
+  "props": [
+   "name",
+   "tagline",
+   "accent",
+   "background",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Manrope": "Manrope",
+   "SpaceGrotesk": "Space Grotesk",
+   "SpaceMono": "Geist Mono"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "tagline": {
+    "type": "text-content",
+    "default": "Every frame catches the light.",
+    "description": "Tagline"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/first-light",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "flank-roll-swap",
   "kind": "componente",
   "section": "typography",
@@ -20590,6 +21316,70 @@
   "licence": "MIT"
  },
  {
+  "name": "flip-sting",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Flip Sting",
+  "description": "The camera pulls out of a flip-book of frames inside the logo letters until the logo fills with gradient.",
+  "vibe": "premium",
+  "frames": 130,
+  "seconds": 4.33,
+  "use": [
+   "A kinetic logo sting where the letters act as a stencil for rapid flat frames.",
+   "An energetic opener that ends on a gradient logo and a small tracked line.",
+   "A music-driven intro where the flip slows to land on the brand."
+  ],
+  "avoid": [
+   "You want a single hard slam rather than a flip-book — use `bass-drop`.",
+   "The reveal should be calm and quiet — use `first-light`.",
+   "Words, not frames, should drive the rhythm — use `blink-cut`."
+  ],
+  "props": [
+   "line",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "GeistMono": "Geist Mono",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "line": {
+    "type": "text-content",
+    "default": "LAUNCH FILMS",
+    "description": "Line"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flip-sting",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "flock-form",
   "kind": "componente",
   "section": "motion-graphics",
@@ -20652,6 +21442,67 @@
    "usa mix-blend-mode"
   ],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flock-form",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "flood-sting",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Flood Sting",
+  "description": "A row of icons is picked through, then a flood of colour fills the frame and the logo lands.",
+  "vibe": "premium",
+  "frames": 120,
+  "seconds": 4,
+  "use": [
+   "A tool-picker or integrations beat that should end by flooding into the brand.",
+   "A playful sting with a tactile hop, roll and press before the logo arrives.",
+   "A transition-like opener: UI selection into a full-frame colour reveal."
+  ],
+  "avoid": [
+   "You want the logo to ease in with no UI metaphor — use `first-light`.",
+   "A tagline must sit under the logo — use `introducing`.",
+   "The rhythm should come from words rather than icons — use `blink-cut`."
+  ],
+  "props": [
+   "icons",
+   "rolls",
+   "pick",
+   "theme",
+   "paper",
+   "ink",
+   "flood",
+   "logoColor",
+   "hops",
+   "ground",
+   "groundParams"
+  ],
+  "fonts": {
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "gsh": true,
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "pick": {
+    "type": "number",
+    "default": 2,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "description": "Pick"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flood-sting",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -21949,6 +22800,65 @@
   "licence": "MIT"
  },
  {
+  "name": "giant-mark-backdrop",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Giant Mark Backdrop",
+  "description": "A small wordmark balloons into a giant backdrop while a prompt card pops in and types.",
+  "vibe": "premium",
+  "frames": 126,
+  "seconds": 4.2,
+  "use": [
+   "A prompt-to-video or AI-assistant beat where the typed request lands on a giant brand backdrop.",
+   "A closing lockup that needs the logo huge behind a mock input card.",
+   "A vertical or square cut of a launch film; the layout re-flows for tall frames."
+  ],
+  "avoid": [
+   "You want a plain logo reveal with no UI card — use `introducing`.",
+   "The prompt should resolve into the brand through a network of nodes — use `neural-pulse`.",
+   "You only need a tagline under a quiet logo — use `first-light`."
+  ],
+  "props": [
+   "theme",
+   "accent",
+   "prompt",
+   "placeholder",
+   "ground",
+   "groundParams"
+  ],
+  "fonts": {
+   "InstrumentSans": "Instrument Sans",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "gsh": true,
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "prompt": {
+    "type": "text-content",
+    "default": "Make a launch film for our v2 release",
+    "description": "Prompt"
+   },
+   "placeholder": {
+    "type": "text-content",
+    "default": "Describe your launch film",
+    "description": "Placeholder"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/giant-mark-backdrop",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "glass-capsule",
   "kind": "componente",
   "section": "typography",
@@ -22111,6 +23021,150 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/glow-born-card",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "glyph-block-decode",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Glyph Block Decode",
+  "description": "Blocky glyphs flicker and decode into a product name, then its URL decodes and is underlined.",
+  "vibe": "premium",
+  "frames": 138,
+  "seconds": 4.6,
+  "use": [
+   "A name reveal for a studio or product with a URL the viewer should remember.",
+   "A tech-forward intro where text decodes out of colourful blocks and photos.",
+   "A title card that must end on a clean underlined URL."
+  ],
+  "avoid": [
+   "You want plain letters spelling out with no glitch — use `spell-out`.",
+   "The reveal should be the actual logo, not typed text — use `title-converge`.",
+   "You need many words cutting in at a fast rhythm — use `blink-cut`."
+  ],
+  "props": [
+   "name",
+   "url",
+   "images",
+   "blockColors",
+   "accent",
+   "ink",
+   "theme",
+   "ground",
+   "groundParams",
+   "speed",
+   "seed"
+  ],
+  "fonts": {
+   "Geist": "Geist"
+  },
+  "packages": [],
+  "gsh": true,
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "Remocn Studio",
+    "description": "Name"
+   },
+   "url": {
+    "type": "text-content",
+    "default": "remocn.dev/studio",
+    "description": "Url"
+   },
+   "seed": {
+    "type": "number",
+    "default": 7,
+    "min": 0,
+    "max": 21,
+    "step": 1,
+    "description": "Seed"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [
+   "usa imágenes: pasarle rutas de archivos del proyecto"
+  ],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/glyph-block-decode",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "glyph-matrix",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Glyph Matrix",
+  "description": "A round LED dot matrix counts 3-2-1, then its dots hop into a pixel R and the name types in.",
+  "vibe": "tech",
+  "frames": 180,
+  "seconds": 6,
+  "use": [
+   "A countdown to launch that ends in the logo.",
+   "A retro LED or hardware-flavoured sting for a developer tool.",
+   "A tech brand reveal where dots become the mark."
+  ],
+  "avoid": [
+   "You want pixels that refine out of squares without a countdown — use `quadtree-mark`.",
+   "You want dots that ripple across the frame — use `ripple-mark`.",
+   "A plain quiet reveal is enough — use `first-light`."
+  ],
+  "props": [
+   "label",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "label": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Label"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/glyph-matrix",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -22448,6 +23502,77 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/graph-relayout",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "gravity-grid",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Gravity Grid",
+  "description": "A grid bends into a gravity well as a mass falls, and the logo lands at its bottom.",
+  "vibe": "tech",
+  "frames": 200,
+  "seconds": 6.67,
+  "use": [
+   "A physics-flavoured reveal for a platform with weight and gravity as the metaphor.",
+   "A 3D-feeling logo landing that stays a flat graphic.",
+   "A tech launch where the logo needs a caption line beneath."
+  ],
+  "avoid": [
+   "A calm, flat reveal is enough — use `first-light`.",
+   "A dotted route should lead to the logo — use `paper-plane`.",
+   "The logo should be built from nodes — use `neural-pulse`."
+  ],
+  "props": [
+   "logo",
+   "name",
+   "caption",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "HankenGrotesk": "Hanken Grotesk",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "caption": {
+    "type": "text-content",
+    "default": "Launch videos, in components.",
+    "description": "Caption"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/gravity-grid",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -23393,6 +24518,84 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/heat-drain-reveal",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "heat-trace",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Heat Trace",
+  "description": "A heat line traces the wordmark in warm-to-cool gradient colours, with a tagline beneath.",
+  "vibe": "premium",
+  "frames": 120,
+  "seconds": 4,
+  "use": [
+   "A developer-tool or hardware launch where a thermal glow suits the brand.",
+   "A logo reveal that needs an optional eyebrow above and a tagline below.",
+   "A sign-off that should feel energetic but polished."
+  ],
+  "avoid": [
+   "You want a cool, calm reveal — use `first-light`.",
+   "The logo should be written by a moving point of light — use `light-trail-write`.",
+   "You want the mark forged out of noise — use `noise-forge-sting`."
+  ],
+  "props": [
+   "name",
+   "logo",
+   "tagline",
+   "eyebrow",
+   "accent",
+   "background",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Geist": "Geist",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "tagline": {
+    "type": "text-content",
+    "default": "Launch-video scenes for Remotion. Copy, paste, render.",
+    "description": "Tagline"
+   },
+   "eyebrow": {
+    "type": "text-content",
+    "default": "",
+    "description": "Eyebrow"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/heat-trace",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -24464,6 +25667,137 @@
   "licence": "MIT"
  },
  {
+  "name": "inflate",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Inflate",
+  "description": "A flat sliver puffs up like a balloon toy, squashes and settles into a glossy mark, then the wordmark slides out",
+  "vibe": "playful",
+  "frames": 66,
+  "seconds": 2.2,
+  "use": [
+   "A consumer, kids or casual app wants a soft, bouncy brand moment with a toy-like feel.",
+   "You have a wordmark and want the sting to supply a simple rounded mark beside it.",
+   "The sting should be short, with the mark settled and the wordmark in by frame 35."
+  ],
+  "avoid": [
+   "Your real logo must appear exactly as designed — the mark here is a fixed rounded square with a dot, so wrap your logo with `spotlight` or `orbit-lock`.",
+   "You want a word, not a mark, to pop up with a solid 3D body — use `extrude-pop`.",
+   "The mark should assemble from crisp geometric parts rather than inflate — use `puzzle-snap`.",
+   "The brand is serious or premium and the bounce reads as too playful — use `anamorphic-flare`."
+  ],
+  "props": [
+   "children",
+   "backgroundColor",
+   "color",
+   "highlight",
+   "dotColor",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "color": {
+    "type": "color",
+    "default": "#E5322D",
+    "description": "Body"
+   },
+   "highlight": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Highlight"
+   },
+   "dotColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Dot"
+   },
+   "backgroundColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Background"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/inflate",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "ink-bloom",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Ink Bloom",
+  "description": "A drop of ink falls, blooms across the page and settles into the logo.",
+  "vibe": "paper",
+  "frames": 200,
+  "seconds": 6.67,
+  "use": [
+   "A craft, editorial or analogue-flavoured brand reveal.",
+   "A paper-textured sting where the logo emerges from ink.",
+   "A reveal for a writing, publishing or design tool."
+  ],
+  "avoid": [
+   "You want technical construction lines instead — use `logo-construct`.",
+   "A liquid fill inside an outlined mark is wanted — use `liquid-fill`.",
+   "A fast, snappy sting is needed — use `snap-click`."
+  ],
+  "props": [
+   "logo",
+   "name",
+   "accent",
+   "speed",
+   "theme",
+   "seed"
+  ],
+  "fonts": {
+   "Fraunces": "Instrument Serif",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "light",
+    "options": [
+     "light",
+     "dark"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "seed": {
+    "type": "number",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "description": "Seed"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ink-bloom",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "ink-underline",
   "kind": "componente",
   "section": "typography",
@@ -24953,6 +26287,85 @@
    "usa mix-blend-mode"
   ],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/intelligence-glow",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "introducing",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Introducing",
+  "description": "An eyebrow settles then lifts as the wordmark lands with a sweep of light and a tagline.",
+  "vibe": "premium",
+  "frames": 120,
+  "seconds": 4,
+  "use": [
+   "A product announcement that opens with Introducing and a one-line tagline.",
+   "A launch video opener right before the first product demo.",
+   "A rebrand or new-version reveal with a calm, premium tone."
+  ],
+  "avoid": [
+   "The version number should be the hero — use `sequel-numeral`.",
+   "You want a streak of light instead of a settling eyebrow — use `light-signature`.",
+   "The rhythm should come from fast word cuts — use `blink-cut`."
+  ],
+  "props": [
+   "eyebrow",
+   "name",
+   "logo",
+   "tagline",
+   "accent",
+   "background",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Geist": "Geist",
+   "InstrumentSerif": "Instrument Serif",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "eyebrow": {
+    "type": "text-content",
+    "default": "Introducing",
+    "description": "Eyebrow"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "tagline": {
+    "type": "text-content",
+    "default": "Launch-video scenes for Remotion. Copy, paste, render.",
+    "description": "Tagline"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/introducing",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -27407,6 +28820,88 @@
   "licence": "MIT"
  },
  {
+  "name": "light-signature",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Light Signature",
+  "description": "A red light streak chases across the wordmark under an eyebrow, with a tagline below.",
+  "vibe": "premium",
+  "frames": 120,
+  "seconds": 4,
+  "use": [
+   "A new-version reveal that carries a short eyebrow such as The all-new.",
+   "A cinematic logo sting where a streak of light ignites the name.",
+   "A trailer-style sign-off with a one-line tagline."
+  ],
+  "avoid": [
+   "You want the eyebrow to settle and lift into place — use `introducing`.",
+   "A full-frame anamorphic flare is wanted — use `anamorphic-flare`.",
+   "A quieter band of light with no eyebrow — use `first-light`."
+  ],
+  "props": [
+   "eyebrow",
+   "name",
+   "logo",
+   "tagline",
+   "lightColor",
+   "accent",
+   "background",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Geist": "Geist",
+   "GeistMono": "Geist Mono",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "eyebrow": {
+    "type": "text-content",
+    "default": "The all-new",
+    "description": "Eyebrow"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "tagline": {
+    "type": "text-content",
+    "default": "Launch-video scenes, ready to render.",
+    "description": "Tagline"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [
+   "usa mix-blend-mode"
+  ],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/light-signature",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "lights-out",
   "kind": "componente",
   "section": "typography",
@@ -27690,6 +29185,64 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/line-relief",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "liquid-fill",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Liquid Fill",
+  "description": "A drop falls into an outlined mark and liquid rises with a sloshing surface and bubbles until the mark is solid",
+  "vibe": "clean",
+  "frames": 78,
+  "seconds": 2.6,
+  "use": [
+   "A beverage, fintech or utility brand wants a reveal about filling up, loading or topping off.",
+   "Your mark is a simple closed shape you can express as one SVG path, and the sting should fill it.",
+   "You want a calm build with a clear payoff, the mark turning solid around frame 34."
+  ],
+  "avoid": [
+   "Your logo is a detailed image rather than a single closed shape — wrap it with `spotlight` or `orbit-lock`.",
+   "Letters, not a mark, should draw as outlines and then fill — use `outline-trace`.",
+   "The mark should feel bouncy and soft rather than fluid — use `inflate`.",
+   "You need a fluid look as a looping background, not a reveal — use `shader-water`."
+  ],
+  "props": [
+   "children",
+   "shape",
+   "backgroundColor",
+   "liquidColor",
+   "outlineColor",
+   "bubbleColor",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "liquidColor": {
+    "type": "color",
+    "default": "#E5322D",
+    "description": "Liquid"
+   },
+   "outlineColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Outline"
+   },
+   "bubbleColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Bubbles"
+   },
+   "backgroundColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Background"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/liquid-fill",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -28085,6 +29638,71 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/log-rescale",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "logo-construct",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Logo Construct",
+  "description": "A blueprint grid draws the logo's construction lines, then the logo inks in and the wordmark settles.",
+  "vibe": "paper",
+  "frames": 240,
+  "seconds": 8,
+  "use": [
+   "A design-system or brand-identity launch that wants to show how the mark is built.",
+   "A long, craft-focused reveal on blueprint paper.",
+   "A beat where your own logo node settles after its construction is drawn."
+  ],
+  "avoid": [
+   "A short sting under five seconds is needed — use `snap-click`.",
+   "The mark should refine from pixels — use `quadtree-mark`.",
+   "A neat ink-on-paper feel without geometry is enough — use `ink-bloom`."
+  ],
+  "props": [
+   "logo",
+   "name",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "IBMPlexMono": "JetBrains Mono",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "light",
+    "options": [
+     "light",
+     "dark"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "emocn",
+    "description": "Name"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/logo-construct",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -30528,6 +32146,97 @@
   "licence": "MIT"
  },
  {
+  "name": "neon-sign",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Neon Sign",
+  "description": "A glass neon tube stutters alive segment by segment, buzzes off once, then holds lit with a glow on the wall",
+  "vibe": "playful",
+  "frames": 70,
+  "seconds": 2.33,
+  "use": [
+   "The brand, venue or event has a nightlife, retro or hand-lettered feel and the sting should look like a lit sign.",
+   "Your mark or word exists as a monoline SVG path, so each stroke can light as its own tube.",
+   "You want a short greeting or title card like the default \\\"hello\\\" with a buzzing, imperfect start."
+  ],
+  "avoid": [
+   "Your logo is a filled image rather than a stroke path — wrap it with `spotlight` or `anamorphic-flare` instead.",
+   "Letters should draw on as clean outlines and then fill, without the neon look — use `outline-trace`.",
+   "The word should be written by hand on paper, not lit in glass — use `handwrite`.",
+   "You want a full retro neon landscape behind your content rather than a sign — use `synthwave`."
+  ],
+  "props": [
+   "path",
+   "viewBox",
+   "color",
+   "glowColor",
+   "tubeColor",
+   "coreColor",
+   "backgroundColor",
+   "strokeWidth",
+   "fit",
+   "seed",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "strokeWidth": {
+    "type": "number",
+    "default": 6,
+    "min": 2,
+    "max": 14,
+    "step": 1,
+    "description": "Tube width"
+   },
+   "fit": {
+    "type": "number",
+    "default": 0.62,
+    "min": 0.3,
+    "max": 0.9,
+    "step": 0.01,
+    "description": "Fit"
+   },
+   "seed": {
+    "type": "number",
+    "default": 7,
+    "min": 1,
+    "max": 99,
+    "step": 1,
+    "description": "Seed"
+   },
+   "color": {
+    "type": "color",
+    "default": "#E5322D",
+    "description": "Tube"
+   },
+   "glowColor": {
+    "type": "color",
+    "default": "#E5322D",
+    "description": "Glow"
+   },
+   "tubeColor": {
+    "type": "color",
+    "default": "#2A2A2A",
+    "description": "Unlit tube"
+   },
+   "coreColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Core"
+   },
+   "backgroundColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Background"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/neon-sign",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "neural-pulse",
   "kind": "componente",
   "section": "logo-stings",
@@ -30721,6 +32430,61 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/node-trail",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "noise-forge-sting",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Noise Forge Sting",
+  "description": "A seam of light forges the wordmark out of hot noise, then it cools beneath a tagline.",
+  "vibe": "premium",
+  "frames": 126,
+  "seconds": 4.2,
+  "use": [
+   "A launch opener that wants a heated, forged reveal of the brand.",
+   "A developer-tool or hardware sting where the message is that it is built from parts.",
+   "A logo reveal followed by a tagline that arrives word by word once the mark has cooled."
+  ],
+  "avoid": [
+   "You want a calm, quiet reveal with no heat — use `first-light`.",
+   "The logo should be drawn by a travelling light rather than forged — use `light-trail-write`.",
+   "You need the mark built from pixels instead of noise — use `quadtree-mark`."
+  ],
+  "props": [
+   "theme",
+   "accent",
+   "ink",
+   "hot",
+   "tagline",
+   "ground",
+   "groundParams"
+  ],
+  "fonts": {
+   "Geist": "Geist",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "gsh": true,
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "tagline": {
+    "type": "text-content",
+    "default": "Launch videos, built from parts.",
+    "description": "Tagline"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/noise-forge-sting",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -31547,6 +33311,81 @@
   "licence": "MIT"
  },
  {
+  "name": "orbit-lock",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Orbit Lock",
+  "description": "Moons ride tilted, shrinking orbits into a core that bursts into a ring flash, and the logo springs into place",
+  "vibe": "tech",
+  "frames": 78,
+  "seconds": 2.6,
+  "use": [
+   "A tech, AI or infrastructure product needs an opener or closer where the logo arrives out of a small physical event.",
+   "You want a sting with a clear impact frame to sync a sound hit to, at frame 30.",
+   "Your lockup is a logo you already have as an image or component, and the sting should frame it, not redraw it."
+  ],
+  "avoid": [
+   "Several partner or integration logos should arrive together as a group — use `logo-enter`.",
+   "The reveal should feel cinematic and calm rather than kinetic — use `anamorphic-flare` or `spotlight`.",
+   "The brand is a word with no mark and the reveal should be pure type — use `mask-reveal-up` or `spring-scale-in`.",
+   "The moment should explode outward to clear the frame for a title, with no logo at the end — use `radial-burst`."
+  ],
+  "props": [
+   "children",
+   "moons",
+   "backgroundColor",
+   "coreColor",
+   "moonColor",
+   "flashColor",
+   "tilt",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "moons": {
+    "type": "number",
+    "default": 3,
+    "min": 1,
+    "max": 8,
+    "step": 1,
+    "description": "Moons"
+   },
+   "tilt": {
+    "type": "number",
+    "default": 64,
+    "min": 0,
+    "max": 85,
+    "step": 1,
+    "description": "Orbit tilt"
+   },
+   "coreColor": {
+    "type": "color",
+    "default": "#E5322D",
+    "description": "Core"
+   },
+   "moonColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Moons"
+   },
+   "flashColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Flash"
+   },
+   "backgroundColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Background"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/orbit-lock",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "out-of-context",
   "kind": "componente",
   "section": "typography",
@@ -31982,6 +33821,72 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/page-turn",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "paper-plane",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Paper Plane",
+  "description": "A paper plane flies a dotted path past three stops and lands as the full stop of the wordmark.",
+  "vibe": "paper",
+  "frames": 220,
+  "seconds": 7.33,
+  "use": [
+   "A write, render, launch workflow beat that ends on the brand.",
+   "A friendly, craft-feeling reveal for a product about sending or shipping.",
+   "A long reveal with a URL that appears once the plane lands."
+  ],
+  "avoid": [
+   "A map of converging lines is wanted — use `transit-lines`.",
+   "A short sting under five seconds is needed — use `snap-click`.",
+   "You want a physical drop into a grid — use `gravity-grid`."
+  ],
+  "props": [
+   "steps",
+   "logo",
+   "url",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Fraunces": "Instrument Serif",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "light",
+    "options": [
+     "light",
+     "dark"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "url": {
+    "type": "text-content",
+    "default": "remocn.dev",
+    "description": "Url"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/paper-plane",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -33509,6 +35414,69 @@
   "licence": "MIT"
  },
  {
+  "name": "photo-halo",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Photo Halo",
+  "description": "A headline pops up among scattered photos, which gather into a halo of thumbnails beside the logo.",
+  "vibe": "premium",
+  "frames": 138,
+  "seconds": 4.6,
+  "use": [
+   "A community or customer beat: a headline over real faces or screenshots that gather beside the logo.",
+   "A launch recap that turns many photos into a compact social-proof row.",
+   "A closing lockup that needs thumbnails of people or product next to the brand."
+  ],
+  "avoid": [
+   "You have no imagery to show — use `spell-out`.",
+   "Cards should explode through 3D space around a headline — use `word-burst-cards`.",
+   "The closing lockup is a partnership between two brands — use `collab-lockup`."
+  ],
+  "props": [
+   "words",
+   "accentWord",
+   "images",
+   "theme",
+   "background",
+   "ink",
+   "blooms",
+   "ground",
+   "groundParams"
+  ],
+  "fonts": {
+   "InstrumentSerif": "Instrument Serif",
+   "InterTight": "Inter",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "gsh": true,
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accentWord": {
+    "type": "number",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "description": "Accent word"
+   }
+  },
+  "notes": [
+   "usa imágenes: pasarle rutas de archivos del proyecto"
+  ],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/photo-halo",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "phrase-list-bridge",
   "kind": "componente",
   "section": "typography",
@@ -34180,6 +36148,88 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/plain-license",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "play-of-the-game",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Play of the Game",
+  "description": "A banner slices in, the logo slams in as the player, then a stat plate flashes with a gradient highlight.",
+  "vibe": "playful",
+  "frames": 100,
+  "seconds": 3.33,
+  "use": [
+   "A playful recap or hero-stat beat for a solo-builder launch, like shipped in 6 hours.",
+   "A gaming-flavoured social clip that celebrates a milestone.",
+   "A credit for a person or product with one number worth bragging about."
+  ],
+  "avoid": [
+   "You need a calm, premium brand reveal — use `introducing`.",
+   "A single large numeral should be the hero — use `sequel-numeral`.",
+   "You want fast rhythmic word cuts instead of a banner — use `blink-cut`."
+  ],
+  "props": [
+   "title",
+   "role",
+   "stat",
+   "highlight",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "Manrope": "Manrope",
+   "Saira": "Inter"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "title": {
+    "type": "text-content",
+    "default": "Play of the game",
+    "description": "Title"
+   },
+   "role": {
+    "type": "text-content",
+    "default": "Solo builder",
+    "description": "Role"
+   },
+   "stat": {
+    "type": "text-content",
+    "default": "Shipped in 6 hours",
+    "description": "Stat"
+   },
+   "highlight": {
+    "type": "text-content",
+    "default": "6 hours",
+    "description": "Highlight"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/play-of-the-game",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -35843,6 +37893,78 @@
   "licence": "MIT"
  },
  {
+  "name": "puzzle-snap",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Puzzle Snap",
+  "description": "Geometric pieces spin in from scattered positions and snap into a mark with sparks, then the wordmark slides out beside it",
+  "vibe": "playful",
+  "frames": 66,
+  "seconds": 2.2,
+  "use": [
+   "You have a wordmark but no animated mark, and the sting should build a simple geometric mark for you.",
+   "The brand is friendly or modular, and pieces clicking together tell that story.",
+   "You want four small hits in a row to sync clicks or a rhythmic sound to, one per piece."
+  ],
+  "avoid": [
+   "Your real logo must appear exactly as designed — the mark here is a fixed set of shapes, so wrap your own logo with `orbit-lock` or `spotlight`.",
+   "The brand is calm or luxurious and the snapping reads as too toy-like — use `anamorphic-flare`.",
+   "You want flat shapes tumbling into a full-frame frieze rather than a compact mark — use `bauhaus-build`.",
+   "The mark should feel soft and squishy rather than mechanical — use `inflate`."
+  ],
+  "props": [
+   "children",
+   "backgroundColor",
+   "primaryColor",
+   "secondaryColor",
+   "sparkColor",
+   "square",
+   "seed",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "square": {
+    "type": "boolean",
+    "default": true,
+    "description": "Square piece"
+   },
+   "seed": {
+    "type": "number",
+    "default": 3,
+    "min": 1,
+    "max": 99,
+    "step": 1,
+    "description": "Seed"
+   },
+   "primaryColor": {
+    "type": "color",
+    "default": "#E5322D",
+    "description": "Primary"
+   },
+   "secondaryColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Secondary"
+   },
+   "sparkColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Sparks"
+   },
+   "backgroundColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Background"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/puzzle-snap",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "quadrant-plot",
   "kind": "componente",
   "section": "numbers",
@@ -35902,6 +38024,70 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/quadrant-plot",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "quadtree-mark",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Quadtree Mark",
+  "description": "The R mark is built from subdividing pixel squares that refine into a sharp logo, then the name appears.",
+  "vibe": "tech",
+  "frames": 130,
+  "seconds": 4.33,
+  "use": [
+   "A logo reveal for an imaging, graphics or codec product, with pixels refining into the mark.",
+   "A tech brand with a path-based logo that can be passed in.",
+   "A reveal that needs no tagline and ends on the name."
+  ],
+  "avoid": [
+   "You want dots that ripple rather than squares that subdivide — use `ripple-mark`.",
+   "A wave across a grid should leave the mark behind — use `squircle-wave`.",
+   "A tagline must be readable at the end — use `introducing`."
+  ],
+  "props": [
+   "logo",
+   "name",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "emocn",
+    "description": "Name"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/quadtree-mark",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -37722,6 +39908,70 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ring-text",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "ripple-mark",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Ripple Mark",
+  "description": "Dots ripple outward across the frame and light up the R mark, then the name appears beside it.",
+  "vibe": "tech",
+  "frames": 140,
+  "seconds": 4.67,
+  "use": [
+   "A logo reveal that starts from a dot field, suited to a data or infrastructure brand.",
+   "A short sting with a ripple of light behind the mark.",
+   "A reveal where a path-based logo can be passed in."
+  ],
+  "avoid": [
+   "You want squares that subdivide into the mark — use `quadtree-mark`.",
+   "The reveal should be wordless — use `squircle-wave`.",
+   "A countdown should lead into the logo — use `glyph-matrix`."
+  ],
+  "props": [
+   "logo",
+   "name",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ripple-mark",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -39892,6 +42142,78 @@
   "licence": "MIT"
  },
  {
+  "name": "sequel-numeral",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Sequel Numeral",
+  "description": "The wordmark opens beside a giant numeral that drops in and grows, with a part-two tagline.",
+  "vibe": "premium",
+  "frames": 140,
+  "seconds": 4.67,
+  "use": [
+   "A v2 or sequel announcement where the version number is the hero.",
+   "A launch of a second season, edition or generation of a product.",
+   "An out-now end card for a release."
+  ],
+  "avoid": [
+   "The name matters more than the number — use `introducing`.",
+   "You want a countdown ending in the logo — use `glyph-matrix`.",
+   "A plain tagline close with no numeral — use `first-light`."
+  ],
+  "props": [
+   "name",
+   "numeral",
+   "tagline",
+   "accent",
+   "background",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Manrope": "Manrope",
+   "Rubik": "Inter"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "numeral": {
+    "type": "text-content",
+    "default": "2",
+    "description": "Numeral"
+   },
+   "tagline": {
+    "type": "text-content",
+    "default": "Part two. Out now.",
+    "description": "Tagline"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/sequel-numeral",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "serif-rise",
   "kind": "componente",
   "section": "typography",
@@ -40103,6 +42425,75 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/shape-cut",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "shape-morph-o",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Shape Morph O",
+  "description": "A shape morphs through several forms, then lands as the O of the wordmark beside the R mark.",
+  "vibe": "premium",
+  "frames": 160,
+  "seconds": 5.33,
+  "use": [
+   "A playful logo reveal where one letter of the brand starts as a shape.",
+   "A design-tool launch that wants a geometric morph moment.",
+   "A word with an o in it that should become the hero of the sting."
+  ],
+  "avoid": [
+   "The letter should switch between styles rather than shapes — use `dynamic-letter`.",
+   "You want a quick reveal under three seconds — use `snap-click`.",
+   "A calm light reveal fits better — use `first-light`."
+  ],
+  "props": [
+   "word",
+   "mark",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "word": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Word"
+   },
+   "mark": {
+    "type": "boolean",
+    "default": true,
+    "description": "Mark"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/shape-morph-o",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -41029,6 +43420,86 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/shot-clock",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "signal-resolve",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Signal Resolve",
+  "description": "Noisy scope traces are swept clean into a single line that locks into the logo with a caption.",
+  "vibe": "tech",
+  "frames": 250,
+  "seconds": 8.33,
+  "use": [
+   "A message about cutting through noise, such as monitoring, search or analytics.",
+   "A longer, deliberate logo reveal with a spoken-line caption.",
+   "A data-flavoured sting where noisy waves become one clean line."
+  ],
+  "avoid": [
+   "A short sting under five seconds is needed — use `snap-click`.",
+   "A prompt should resolve into the brand through a network — use `neural-pulse`.",
+   "Dots, not waves, should form the mark — use `ripple-mark`."
+  ],
+  "props": [
+   "name",
+   "caption",
+   "traces",
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "InstrumentSans": "Instrument Sans",
+   "InstrumentSerif": "Instrument Serif",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "emocn",
+    "description": "Name"
+   },
+   "caption": {
+    "type": "text-content",
+    "default": "Less noise. More signal.",
+    "description": "Caption"
+   },
+   "traces": {
+    "type": "number",
+    "default": 5,
+    "min": 0,
+    "max": 15,
+    "step": 1,
+    "description": "Traces"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/signal-resolve",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -42093,6 +44564,76 @@
   "licence": "MIT"
  },
  {
+  "name": "snap-click",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Snap Click",
+  "description": "The two halves of the logo slam together at a seam with a click, then a label types beneath.",
+  "vibe": "clean",
+  "frames": 105,
+  "seconds": 3.5,
+  "use": [
+   "A short, punchy logo sting with a tactile click.",
+   "A brand beat with a typed one-line descriptor right after the slam.",
+   "A product tagline moment that should feel mechanical and precise."
+  ],
+  "avoid": [
+   "You want soft, slow light instead of a slam — use `first-light`.",
+   "Several words should lock in turn before the logo — use `split-match`.",
+   "The sting needs a louder trailer-style drop — use `bass-drop`."
+  ],
+  "props": [
+   "text",
+   "seam",
+   "label",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "GeistMono": "Geist Mono"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "text": {
+    "type": "text-content",
+    "default": "emocn",
+    "description": "Text"
+   },
+   "label": {
+    "type": "text-content",
+    "default": "Animations for Remotion",
+    "description": "Label"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/snap-click",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "social-scheduler",
   "kind": "componente",
   "section": "product-scenes",
@@ -42838,6 +45379,71 @@
   "licence": "MIT"
  },
  {
+  "name": "spell-out",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Spell Out",
+  "description": "Letters drop in one at a time with hyphens between them, then close into the word with a line beneath.",
+  "vibe": "clean",
+  "frames": 150,
+  "seconds": 5,
+  "use": [
+   "A name people mispronounce, where spelling it out is the hook.",
+   "A brand intro with a one-line slogan right after the name.",
+   "A minimal sting built on a bold lowercase wordmark."
+  ],
+  "avoid": [
+   "You want a glitchy decode rather than a clean drop — use `glyph-block-decode`.",
+   "The sting needs the actual logo mark, not typed text — use `snap-click`.",
+   "Many words should cut in at a fast rhythm — use `blink-cut`."
+  ],
+  "props": [
+   "name",
+   "line",
+   "accent",
+   "background",
+   "speed",
+   "theme"
+  ],
+  "fonts": {
+   "Nunito": "Nunito"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "name": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Name"
+   },
+   "line": {
+    "type": "text-content",
+    "default": "Say it once. Remember it.",
+    "description": "Line"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/spell-out",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "spine-turn",
   "kind": "componente",
   "section": "typography",
@@ -43034,6 +45640,65 @@
   "licence": "MIT"
  },
  {
+  "name": "split-match",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Split Match",
+  "description": "Split-flap reels lock on each word in turn until the last word merges into a large logo.",
+  "vibe": "premium",
+  "frames": 145,
+  "seconds": 4.83,
+  "use": [
+   "A tagline made of a few short words, like build, ship, launch, that ends on the brand.",
+   "A feature list reduced to one word per beat before the name.",
+   "A mechanical, split-flap feel for a developer-tool launch."
+  ],
+  "avoid": [
+   "You want rapid full-frame word flashes — use `blink-cut`.",
+   "The words should sit in indexed brackets — use `bracket-index`.",
+   "Only one name needs to land — use `snap-click`."
+  ],
+  "props": [
+   "words",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "BricolageGrotesque": "Bricolage Grotesque",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/split-match",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "split-word",
   "kind": "componente",
   "section": "typography",
@@ -43097,6 +45762,60 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/split-word",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "spotlight",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Spotlight",
+  "description": "A soft stage spotlight searches the dark, overshoots, lands on the logo, and the house lights come up",
+  "vibe": "premium",
+  "frames": 80,
+  "seconds": 2.67,
+  "use": [
+   "A launch, keynote or event video should open with a theatrical reveal, the logo waiting in the dark until the light finds it.",
+   "Your logo is an image or component you already have, and the sting should light it rather than redraw it.",
+   "You want a slower, confident reveal with an obvious landing beat around frame 26."
+  ],
+  "avoid": [
+   "The light should be a horizontal lens streak with a cinematic film feel — use `anamorphic-flare`.",
+   "The reveal needs energy and an impact hit rather than a search — use `orbit-lock`.",
+   "You need light rays as a looping background bed, not a one-shot reveal — use `shader-god-rays`.",
+   "The scene is a product screen on a stage with a moving camera, not a logo — use `stage`."
+  ],
+  "props": [
+   "children",
+   "beamColor",
+   "stageColor",
+   "dim",
+   "speed"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "dim": {
+    "type": "number",
+    "default": 0.16,
+    "min": 0,
+    "max": 0.6,
+    "step": 0.01,
+    "description": "Unlit brightness"
+   },
+   "beamColor": {
+    "type": "color",
+    "default": "#FFFFFF",
+    "description": "Beam"
+   },
+   "stageColor": {
+    "type": "color",
+    "default": "#111111",
+    "description": "Stage"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/spotlight",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -43643,6 +46362,61 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/squiggle",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "squircle-wave",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Squircle Wave",
+  "description": "A wave of squircle cells sweeps across a dot grid and leaves the R mark behind.",
+  "vibe": "premium",
+  "frames": 120,
+  "seconds": 4,
+  "use": [
+   "A text-free logo reveal where a wave of motion ends on the mark alone.",
+   "An opener for a design-system or UI-kit product, where the grid is on brand.",
+   "A short wordless sting that fits under a voice-over."
+  ],
+  "avoid": [
+   "You want the name shown beside the mark — use `ripple-mark`.",
+   "The mark should refine from large pixel squares — use `quadtree-mark`.",
+   "A tagline must accompany the reveal — use `first-light`."
+  ],
+  "props": [
+   "accent",
+   "speed",
+   "theme"
+  ],
+  "fonts": {},
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/squircle-wave",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -47293,6 +50067,69 @@
   "licence": "MIT"
  },
  {
+  "name": "title-converge",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Title Converge",
+  "description": "Letters drift in from off-frame on their own paths and converge into the logo between two rules.",
+  "vibe": "clean",
+  "frames": 175,
+  "seconds": 5.83,
+  "use": [
+   "A slow, cinematic title card for a launch film that ends on the brand name.",
+   "A long opener where the camera pulls back as the letters lock into place.",
+   "An editorial title with rules above and below the word."
+  ],
+  "avoid": [
+   "You need a quick sting under three seconds — use `snap-click`.",
+   "The name should be spelled out with a slogan — use `spell-out`.",
+   "Several words should lock in turn — use `split-match`."
+  ],
+  "props": [
+   "word",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "word": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Word"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/title-converge",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
   "name": "tittle-drop",
   "kind": "componente",
   "section": "typography",
@@ -48147,6 +50984,77 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/tracking-in",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "transit-lines",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Transit Lines",
+  "description": "Metro-map lines converge on a hub station that resolves into the logo as the next stop.",
+  "vibe": "premium",
+  "frames": 135,
+  "seconds": 4.5,
+  "use": [
+   "A platform or integrations product where many things converge in one place.",
+   "A roadmap or release-train beat with a next-stop metaphor.",
+   "An editorial logo reveal with a diagram feel."
+  ],
+  "avoid": [
+   "A prompt should resolve into the brand through nodes — use `neural-pulse`.",
+   "A single dotted route is enough — use `paper-plane`.",
+   "You only need a name and a tagline — use `first-light`."
+  ],
+  "props": [
+   "title",
+   "kicker",
+   "lines",
+   "accent",
+   "theme",
+   "speed"
+  ],
+  "fonts": {
+   "InstrumentSans": "Instrument Sans",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "accent": {
+    "type": "color",
+    "default": "#3B5BFD",
+    "description": "Accent"
+   },
+   "title": {
+    "type": "text-content",
+    "default": "remocn",
+    "description": "Title"
+   },
+   "kicker": {
+    "type": "text-content",
+    "default": "Next stop",
+    "description": "Kicker"
+   },
+   "speed": {
+    "type": "number",
+    "default": 1,
+    "min": 0.25,
+    "max": 4,
+    "step": 0.25,
+    "description": "Speed"
+   }
+  },
+  "notes": [],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/transit-lines",
   "from": "remocn",
   "licence": "MIT"
  },
@@ -51575,6 +54483,91 @@
   },
   "notes": [],
   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/word-acts",
+  "from": "remocn",
+  "licence": "MIT"
+ },
+ {
+  "name": "word-burst-cards",
+  "kind": "componente",
+  "section": "logo-stings",
+  "title": "Word Burst Cards",
+  "description": "A headline bursts word by word into floating cards and photos, then the logo and caption land.",
+  "vibe": "premium",
+  "frames": 126,
+  "seconds": 4.2,
+  "use": [
+   "An everything-you-built beat where many screens or photos explode outward from a line of text.",
+   "A feature roundup that should feel like a burst of product shots.",
+   "A closer where the logo and a caption settle after the cards fly past."
+  ],
+  "avoid": [
+   "A handful of photos should gather beside the logo instead — use `photo-halo`.",
+   "You have no imagery and just need a text reveal — use `spell-out`.",
+   "You want a quiet logo end card — use `first-light`."
+  ],
+  "props": [
+   "line",
+   "caption",
+   "images",
+   "accent",
+   "ink",
+   "theme",
+   "ground",
+   "groundParams",
+   "reverse",
+   "burstAt",
+   "showLogo",
+   "seed"
+  ],
+  "fonts": {
+   "HankenGrotesk": "Hanken Grotesk",
+   "Manrope": "Manrope"
+  },
+  "packages": [],
+  "gsh": true,
+  "controls": {
+   "theme": {
+    "type": "enum",
+    "default": "dark",
+    "options": [
+     "dark",
+     "light"
+    ],
+    "description": "Theme"
+   },
+   "line": {
+    "type": "text-content",
+    "default": "Every screen you built, in motion",
+    "description": "Line"
+   },
+   "caption": {
+    "type": "text-content",
+    "default": "Launch films from your product",
+    "description": "Caption"
+   },
+   "reverse": {
+    "type": "boolean",
+    "default": false,
+    "description": "Reverse"
+   },
+   "showLogo": {
+    "type": "boolean",
+    "default": true,
+    "description": "Show logo"
+   },
+   "seed": {
+    "type": "number",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "description": "Seed"
+   }
+  },
+  "notes": [
+   "usa imágenes: pasarle rutas de archivos del proyecto"
+  ],
+  "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/word-burst-cards",
   "from": "remocn",
   "licence": "MIT"
  },
