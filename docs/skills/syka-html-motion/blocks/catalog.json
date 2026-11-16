@@ -456,6 +456,5106 @@
    "needs": "externos/bloque-externo.tsx"
   },
   {
+   "id": "remocn/abacus-count",
+   "file": "remocn/abacus-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo en ábaco",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A usage-stat beat where a number such as renders this week is counted up on abacus rods before it appears in big type.",
+    "A playful, tactile milestone figure that needs a physical counting metaphor instead of a rolling odometer.",
+    "A numbers beat with a short caption that fades in once the final digit lands."
+   ],
+   "evitarCuando": [
+    "You want digits that roll like a live odometer — use `live-ticker`.",
+    "You want a number that adds with visible carries between columns — use `carry-count`.",
+    "You want a clean, minimal figure with no illustration — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "value",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/abacus-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/abacus-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/activity-rings",
+   "file": "remocn/activity-rings.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Anillos de actividad",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A monthly or quarterly recap beat where three usage metrics all beat their goals at once.",
+    "A product-update video that needs a friendly goals-hit moment with several readouts counting up.",
+    "A wrapped-style summary scene where each metric closes a ring and then laps past 100%."
+   ],
+   "evitarCuando": [
+    "You have one headline percentage to land, not three metrics — use `share-donut`.",
+    "You need a single big number with no chart — use `compact-stat`.",
+    "You are comparing many categories side by side — use `spring-bars`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/activity-rings",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/activity-rings.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/area-compare",
+   "file": "remocn/area-compare.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Comparación de áreas",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A size or footprint claim, such as a bundle shrinking from 1200 KB to 84 KB, where area makes it obvious.",
+    "A beat that should show how much smaller, cheaper or lighter something is with two shapes.",
+    "A simple two-value comparison that ends on a big multiplier word."
+   ],
+   "evitarCuando": [
+    "You have more than two values to compare — use `spring-bars`.",
+    "You want the measurement drawn with dimension lines — use `measure-dim`.",
+    "You want a duration comparison — use `timer-duel`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "before",
+    "after",
+    "unit",
+    "verdict",
+    "shape",
+    "beforeValue",
+    "afterValue"
+   ],
+   "textosDeEjemplo": "en inglés: label, before, after, unit, verdict",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/area-compare",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/area-compare.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/balance-beam",
+   "file": "remocn/balance-beam.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Balanza de comparación",
+   "category": "datos",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A value claim where one thing outweighs a pile of costs, such as hours, tools and revisions.",
+    "A playful beat that sets one hero block against a stack of effort and ends on a short title.",
+    "A pricing or ROI scene where the metaphor carries the message instead of numbers."
+   ],
+   "evitarCuando": [
+    "You have real measured values to compare — use `area-compare`.",
+    "You want two stopwatches racing — use `timer-duel`.",
+    "You want a two-sided stat comparison — use `versus-split`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "accentLabel",
+    "title",
+    "subtitle",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: accentLabel, title, subtitle",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/balance-beam",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/balance-beam.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/beat-count",
+   "file": "remocn/beat-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo al ritmo",
+   "category": "datos",
+   "minDuration": 5.33,
+   "usarCuando": [
+    "A beat-synced number reveal where the figure steps up in time with a track and squashes on every kick.",
+    "A stat moment in a music-driven launch video that needs a thin, heavy-weight numeral and a small caption.",
+    "A count from any start value to a target, such as 64 cuts, with a prefix, suffix or decimals."
+   ],
+   "evitarCuando": [
+    "You want a smooth continuous count rather than discrete steps on a beat — use `live-ticker`.",
+    "You want the number to build with visible carries between digits — use `carry-count`.",
+    "The count should feel heavy and slam in from zero — use `smash-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "beats",
+    "bpm",
+    "decimals",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/beat-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/beat-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/beeswarm",
+   "file": "remocn/beeswarm.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de enjambre",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A distribution comparison where many individual dots show a before and after, such as 3.4 versus 10.6.",
+    "A beat that proves an improvement across a whole population of teams or users.",
+    "A data scene where the spread matters as much as the median."
+   ],
+   "evitarCuando": [
+    "You want one smooth curve moving left — use `distribution-shift`.",
+    "You want each item's before and after in its own row — use `dumbbell-shift`.",
+    "You want dots falling into a bell curve — use `galton-stack`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "axisLabel",
+    "totalLabel",
+    "count",
+    "tickStep",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: axisLabel, totalLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/beeswarm",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/beeswarm.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/benchmark-race",
+   "file": "remocn/benchmark-race.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Carrera de benchmarks",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A performance claim where your product finishes a benchmark first and the multiplier lands above the lanes.",
+    "A speed comparison against one or two alternatives, each with a live clock.",
+    "A launch beat that needs a clear winner and a short statement, such as 12x faster."
+   ],
+   "evitarCuando": [
+    "You want two stopwatches side by side with no lanes — use `timer-duel`.",
+    "You want a single bar that shrinks — use `cut-stat`.",
+    "You want a score-style head-to-head — use `versus-split`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "unit",
+    "statement",
+    "title",
+    "decimals",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: unit, statement, title",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/benchmark-race",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/benchmark-race.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/block-city",
+   "file": "remocn/block-city.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Ciudad de bloques (barras 3D)",
+   "category": "datos",
+   "minDuration": 8.33,
+   "usarCuando": [
+    "A growth beat where one big percentage should land after a cinematic flyover of a skyline.",
+    "A launch recap that wants a 3D data moment, with the tallest tower standing for the headline stat.",
+    "An announcement where a custom dataset should shape the skyline before the number counts up."
+   ],
+   "evitarCuando": [
+    "You need a flat bar chart with readable category labels — use `spring-bars`.",
+    "The story is a trend over time, not a skyline — use `growth-line`.",
+    "You only have time for a short stat beat — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prefix",
+    "suffix",
+    "caption",
+    "value",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/block-city",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/block-city.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/bracket-focus",
+   "file": "remocn/bracket-focus.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifra entre corchetes",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A metric that should feel measured or captured, such as render time or latency.",
+    "A technical beat where a value is framed like a camera subject with a small tag.",
+    "A launch stat that benefits from a dotted-grid ground and a gentle dimming of everything else."
+   ],
+   "evitarCuando": [
+    "You want a crosshair lock on a chart peak - use `crosshair-lock`.",
+    "The number should count up before it lands - use `lumen-count`.",
+    "A bold gradient headline number is the look - use `magnitude-push`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "subject",
+    "tag",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: subject, tag",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bracket-focus",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/bracket-focus.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/branch-tree",
+   "file": "remocn/branch-tree.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Árbol de ramas",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A beat about variety or combinations, such as one component becoming dozens of variants.",
+    "A scale story where a single thing multiplies and the total is the punchline.",
+    "A tech-flavored stat where the final count should be computed from the branching."
+   ],
+   "evitarCuando": [
+    "Cells should divide on a grid rather than branch - use `cell-divide`.",
+    "The sizes of categories matter more than the count - use `treemap-split`.",
+    "A simple multiplier number is enough - use `magnitude-push`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "rootLabel",
+    "depth",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, rootLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/branch-tree",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/branch-tree.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/bubble-pack",
+   "file": "remocn/bubble-pack.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Burbujas agrupadas",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A beat showing what a product is used for, where one category clearly dominates the others.",
+    "A content-mix or usage-breakdown scene where bubble size carries the story.",
+    "A recap where the biggest category should swell into a gradient hero and count up."
+   ],
+   "evitarCuando": [
+    "The parts add up to a whole and you want a percentage reading — use `share-donut`.",
+    "You want every category labeled in a tidy rectangle layout — use `treemap-split`.",
+    "Order and rank matter more than size — use `rank-climb`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "highlight",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/bubble-pack",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/bubble-pack.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/calendar-pick",
+   "file": "remocn/calendar-pick.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fecha marcada en calendario",
+   "category": "datos",
+   "minDuration": 5.6,
+   "usarCuando": [
+    "A launch-date beat where a month grid fades in, a cursor clicks one day and an event label with a time range is typed into it.",
+    "A scheduling or booking moment, such as picking a demo day, that needs a realistic UI feel over a soft gradient ground.",
+    "A portrait or landscape teaser that ends on a headline like 'Launch day, booked.' beside the highlighted date."
+   ],
+   "evitarCuando": [
+    "You only want to announce a date with a calendar drawing itself and a glowing ring — use `launch-date`.",
+    "You need a live countdown to the date rather than a picked day — use `countdown`.",
+    "You want to show a year or number landing on a ruler — use `ruler-scrub`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "month",
+    "year",
+    "timeRange",
+    "eventLabel",
+    "firstWeekday",
+    "daysInMonth",
+    "today"
+   ],
+   "textosDeEjemplo": "en inglés: title, month, year, timeRange, eventLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/calendar-pick",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/calendar-pick.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/candle-rally",
+   "file": "remocn/candle-rally.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Velas en alza",
+   "category": "datos",
+   "minDuration": 5.33,
+   "usarCuando": [
+    "A milestone beat for a record, such as an all-time high in usage, revenue or growth.",
+    "A chart-style hero moment where a price tag and a two-line headline land on the breakout.",
+    "A fictional-ticker scene for a finance-flavored or hype-style launch teaser."
+   ],
+   "evitarCuando": [
+    "You want a smooth trend line rather than candles — use `growth-line`.",
+    "The story is gains and losses stepping to a total — use `waterfall-chart`.",
+    "You want a compact glowing trend beside a stat — use `sparkline-thread`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "symbol",
+    "headline",
+    "headline2",
+    "price",
+    "prevHigh",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: symbol, headline, headline2",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/candle-rally",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/candle-rally.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/carry-count",
+   "file": "remocn/carry-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Suma con acarreo",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A usage-stat beat where a number climbs in chunks and a small disc visibly carries a 1 into the next column.",
+    "A growth claim such as 13,580 scenes built that should feel mechanical and satisfying, like a tally rolling over.",
+    "A caption-beside-number layout that works in both landscape and portrait."
+   ],
+   "evitarCuando": [
+    "You want digits that roll continuously like a live feed — use `live-ticker`.",
+    "You want rods and beads instead of carry discs — use `abacus-count`.",
+    "You want the count to land on beats of music — use `beat-count`."
+   ],
+   "props": [
+    "theme",
+    "label",
+    "value",
+    "from",
+    "steps",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/carry-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/carry-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/cell-divide",
+   "file": "remocn/cell-divide.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Células que se dividen",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A doubling or exponential-growth beat where one dot divides into 2, 4, 8 up to 64 while the count rolls beside it.",
+    "A 'x2 every week' style claim that needs a biological, organic feel instead of a bar chart.",
+    "A stat scene with a big number on the right and a short caption with a marker dot."
+   ],
+   "evitarCuando": [
+    "You want a grid of discrete dots lit up to show a share of 100 — use `unit-grid`.",
+    "You want a smooth rising curve for exponential growth — use `growth-line`.",
+    "You want a branching structure rather than a doubling grid — use `branch-tree`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "generations",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/cell-divide",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/cell-divide.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/chart-morph",
+   "file": "remocn/chart-morph.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico que cambia de tipo",
+   "category": "datos",
+   "minDuration": 6.07,
+   "usarCuando": [
+    "A data reveal where the same numbers should visibly transform from a ring into a trend chart.",
+    "A monthly growth beat that ends on one big last value, such as 46k renders in May.",
+    "A scene where the chart itself is the showpiece and needs a satisfying shape-shifting move."
+   ],
+   "evitarCuando": [
+    "You just need a clean line that draws on — use `growth-line`.",
+    "You want a glowing sparkline next to a stat — use `sparkline-thread`.",
+    "You need bars that overshoot with spring physics — use `spring-bars`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "suffix",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: suffix",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/chart-morph",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/chart-morph.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/chevron-run",
+   "file": "remocn/chevron-run.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fila de chevrones",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A growth stat, such as a percentage increase, that deserves an upward, momentum-driven entrance.",
+    "A premium hero beat with a big gradient shape framing the number.",
+    "A beat where a caption in italic serif should soften a loud numeral."
+   ],
+   "evitarCuando": [
+    "The number should come from a graph that draws itself - use `growth-line`.",
+    "You want an arrow that zigzags beside a multiplier - use `flow-arrow`.",
+    "A plain figure with a caption is enough - use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/chevron-run",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/chevron-run.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/churn-count",
+   "file": "remocn/churn-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo de bajas",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A huge-figure beat where a counter races up and the changing digits flash thin and blue before settling at full weight.",
+    "A throughput claim such as frames played back live that needs a monumental number with a small caption beside it.",
+    "A scene layered over footage or a gradient, using a transparent background."
+   ],
+   "evitarCuando": [
+    "You want a slower number that builds with carries — use `carry-count`.",
+    "You want a number with a spring landing and a punch — use `smash-count`.",
+    "You want a number that rolls its digits like a live feed — use `live-ticker`."
+   ],
+   "props": [
+    "theme",
+    "label",
+    "value",
+    "from",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/churn-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/churn-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/clock-sweep",
+   "file": "remocn/clock-sweep.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barrido de reloj",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A time-saved beat such as 'from idea to video in 4 minutes' where a clock hand sweeps a glowing wedge to the number of minutes.",
+    "A speed claim that wants a literal clock face and a mm:ss readout before the headline appears.",
+    "A short stat scene where the dial slides left and a two-line headline fills the right side."
+   ],
+   "evitarCuando": [
+    "You want two competing timers rather than one dial — use `timer-duel`.",
+    "The time is a countdown to an event, not an elapsed duration — use `countdown`.",
+    "You want a big counted number with no clock imagery — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "minutes",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/clock-sweep",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/clock-sweep.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/combo-counter",
+   "file": "remocn/combo-counter.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Contador de combo",
+   "category": "datos",
+   "minDuration": 4.4,
+   "usarCuando": [
+    "A feature-rundown beat where each capability slams in as a hit and a combo meter climbs to 'PERFECT'.",
+    "A playful 'everything included' moment that lists a dozen features fast, with rising rating words.",
+    "A launch video finale that ends on a big gradient count and the logo, in a game-HUD style."
+   ],
+   "evitarCuando": [
+    "You want a calm, readable list of features rather than rapid hits — use `stat-sequence`.",
+    "The moment is a single new record with a leaderboard — use `high-score`.",
+    "You want one number counting up on a beat without feature names — use `beat-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/combo-counter",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/combo-counter.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/compact-stat",
+   "file": "remocn/compact-stat.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifra compacta",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A big total, such as frames rendered, that should be shortened to a headline form like 1.2M on screen.",
+    "A premium stat beat where the suffix gets a gradient treatment and the number scales up.",
+    "A caption-led stat on a dark ground with a soft glow underneath."
+   ],
+   "evitarCuando": [
+    "The count should stay as a full long number - use `row-count`.",
+    "You want a count on a ruled scale - use `pitch-over`.",
+    "Several stats should sit in a row - use `stat-sequence`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prefix",
+    "label",
+    "value",
+    "decimals",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, label",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/compact-stat",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/compact-stat.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/concentric-scale",
+   "file": "remocn/concentric-scale.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Escala concéntrica",
+   "category": "datos",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A scale story that jumps by orders of magnitude, such as one user to a hundred thousand.",
+    "A sequence of values that should each get a disc before the final number lands.",
+    "A data beat where the last value deserves a glowing planet-like emphasis."
+   ],
+   "evitarCuando": [
+    "Only two values are compared as discs - use `area-compare`.",
+    "The scale should read as a rescaling axis of bars - use `log-rescale`.",
+    "A tree of multiplying branches is closer to the idea - use `branch-tree`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/concentric-scale",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/concentric-scale.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/contribution-heatmap",
+   "file": "remocn/contribution-heatmap.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Mapa de contribuciones",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A usage or activity beat where a year of daily cells fills in like a contribution graph before the total lands.",
+    "A stat such as 12,480 renders this year that benefits from a visual of steady daily activity.",
+    "A product-adoption scene where the grid sweeps in diagonally, then dims behind a big counted number."
+   ],
+   "evitarCuando": [
+    "You want a plain big number with no supporting graphic — use `compact-stat`.",
+    "You want a single line trending upward rather than a grid of cells — use `growth-line`.",
+    "You want a grid lit up to show a share of 100 — use `unit-grid`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "value",
+    "weeks",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/contribution-heatmap",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/contribution-heatmap.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/core-sum",
+   "file": "remocn/core-sum.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Suma central",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A scale claim where parallel pieces, such as cores or workers, each count up and then merge row by row into one huge total.",
+    "A 'many small parts add up' beat that wants a visible summation instead of a single counting number.",
+    "A throughput stat with a monospace figure, a divider and a short caption in a technical product video."
+   ],
+   "evitarCuando": [
+    "You want one number simply counting up with no parts — use `carry-count`.",
+    "You want a digit-by-digit odometer feel — use `live-ticker`.",
+    "The point is a share or breakdown of a whole rather than a sum — use `number-split`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "partLabel",
+    "value",
+    "parts",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label, partLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/core-sum",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/core-sum.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/countdown",
+   "file": "remocn/countdown.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cuenta regresiva",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "An opening beat that counts 3, 2, 1 in monumental numerals and lands on 'Live' or a product name.",
+    "A launch-day or event teaser that needs tension before the reveal, ending on a small logo lockup.",
+    "A video intro where each number exits differently, with a ring wipe, a slice and a final rush past the camera."
+   ],
+   "evitarCuando": [
+    "You want a countdown to a specific calendar date, not 3-2-1 — use `launch-date`.",
+    "You need a mission-clock style T-minus readout with rolling characters — use `t-minus`.",
+    "You want a small sports-style clock running down to zero — use `shot-clock`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "finalLabel",
+    "caption",
+    "indicator",
+    "from",
+    "beat",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: finalLabel, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/countdown",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/countdown.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/crosshair-lock",
+   "file": "remocn/crosshair-lock.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Mira que fija una cifra",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A beat that calls out one peak or outlier on a dot plot with a precise readout.",
+    "A performance scene where a rate such as requests or renders per minute needs a pinpoint callout.",
+    "A short analytics moment that should feel like a viewfinder locking on a target."
+   ],
+   "evitarCuando": [
+    "You need a full chart that draws in and trends — use `growth-line`.",
+    "You want a bar chart that climbs to a final number — use `pixel-bars`.",
+    "The story is a before-and-after distribution — use `distribution-shift`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "value",
+    "x",
+    "y",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label, value",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/crosshair-lock",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/crosshair-lock.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/cut-stat",
+   "file": "remocn/cut-stat.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifra cortada",
+   "category": "datos",
+   "minDuration": 3.83,
+   "usarCuando": [
+    "A time-saved or cost-cut claim where a bar graph visibly shrinks beside the percentage.",
+    "A benefit beat that needs a big minus-percent number with a one-line explanation.",
+    "A before-and-after claim that should read in under four seconds."
+   ],
+   "evitarCuando": [
+    "You have several segments that shrink, not one bar — use `time-breakdown`.",
+    "You want the savings framed as a race between tools — use `benchmark-race`.",
+    "You need a plain big number with a caption — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prefix",
+    "suffix",
+    "label",
+    "caption",
+    "fromLabel",
+    "toLabel",
+    "value",
+    "decimals"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label, caption, fromLabel, toLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/cut-stat",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/cut-stat.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/diminuendo",
+   "file": "remocn/diminuendo.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifras que bajan",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A huge-number beat where the figure grows as it climbs and each trailing digit group is drawn smaller and quieter than the last.",
+    "A scale statement such as 860,000 frames rendered that wants to feel like a musical decrescendo of digits.",
+    "A bold single-figure scene with a short caption at the top and an accent-tinted stage."
+   ],
+   "evitarCuando": [
+    "You want a plain, evenly weighted figure — use `compact-stat`.",
+    "You want a thin-to-heavy weight change on digits that are still changing — use `churn-count`.",
+    "You want the number to slam in with impact — use `smash-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prefix",
+    "suffix",
+    "label",
+    "separator",
+    "value",
+    "from",
+    "ratio",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label, separator",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/diminuendo",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/diminuendo.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/distribution-shift",
+   "file": "remocn/distribution-shift.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Distribución que se corre",
+   "category": "datos",
+   "minDuration": 5.67,
+   "usarCuando": [
+    "A latency or load-time beat where a wide distribution visibly collapses to a faster one.",
+    "A performance claim that needs the percent change shown alongside the new value.",
+    "An engineering-flavored launch scene that proves a speedup with a curve, not just a number."
+   ],
+   "evitarCuando": [
+    "You have two groups of individual samples to compare — use `beeswarm`.",
+    "You want lanes racing to a finish line — use `benchmark-race`.",
+    "You only need the headline multiplier — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "unit",
+    "label",
+    "before",
+    "after",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: unit, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/distribution-shift",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/distribution-shift.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/domino-run",
+   "file": "remocn/domino-run.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fila de dominós",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A compounding or chain-reaction story, such as one small step leading to a 10x result.",
+    "A playful beat where the number is the payoff of a visible setup.",
+    "A stat with an italic caption that explains the cause."
+   ],
+   "evitarCuando": [
+    "The multiplication should be shown with a flipping sign - use `times-turn`.",
+    "You want bars that overshoot with spring - use `spring-bars`.",
+    "A plain multiplier headline is enough - use `magnitude-push`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "caption",
+    "count",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/domino-run",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/domino-run.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/dot-globe",
+   "file": "remocn/dot-globe.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Globo de puntos",
+   "category": "datos",
+   "minDuration": 7,
+   "usarCuando": [
+    "A global-reach beat, such as countries served, where each arc represents a new market.",
+    "A tech launch stat that should show movement across the world rather than a flat map.",
+    "A counter that should tick up in sync with visible events."
+   ],
+   "evitarCuando": [
+    "A flat map lighting up city by city is the look - use `dot-map`.",
+    "The stat is one number with no geography - use `compact-stat`.",
+    "The count should be built from a sentence - use `stat-inline`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prefix",
+    "suffix",
+    "count",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/dot-globe",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/dot-globe.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/dot-map",
+   "file": "remocn/dot-map.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Mapa de puntos",
+   "category": "datos",
+   "minDuration": 4.5,
+   "usarCuando": [
+    "A coverage beat, such as countries or regions served, shown as points lighting up across a map.",
+    "A data stat where the number should rise in step with visible cities.",
+    "A calm, wide shot of the world with a big figure and a label beneath it."
+   ],
+   "evitarCuando": [
+    "You want a rotating globe with flight arcs - use `dot-globe`.",
+    "The stat is not geographic - use `compact-stat`.",
+    "The data is flows between sources and a target - use `sankey-flow`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "count",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/dot-map",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/dot-map.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/dot-sort",
+   "file": "remocn/dot-sort.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Puntos que se ordenan",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A share-of-choice beat where hundreds of dots sort into rows and the winning row is largest, such as 41%.",
+    "A survey or market scene where the individual dots make the percentage feel like real people.",
+    "A comparison of four or five groups with one clear leader."
+   ],
+   "evitarCuando": [
+    "You want a gradient ring and one percentage — use `share-donut`.",
+    "You want a 10 by 10 grid reading a single percent — use `unit-grid`.",
+    "You want rectangles sized by value — use `treemap-split`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "highlight",
+    "speed"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/dot-sort",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/dot-sort.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/dumbbell-shift",
+   "file": "remocn/dumbbell-shift.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de mancuernas (antes y después)",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A before-and-after beat across several categories, where each row's dots slide apart.",
+    "A launch recap showing improvement per workflow, ending on the biggest gain, such as +16.",
+    "A comparison where per-row change matters more than an overall total."
+   ],
+   "evitarCuando": [
+    "You have only two time points and want slanted lines — use `slope-chart`.",
+    "You want a whole population of dots — use `beeswarm`.",
+    "You want a single saved-time bar — use `time-breakdown`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "beforeLabel",
+    "afterLabel",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: beforeLabel, afterLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/dumbbell-shift",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/dumbbell-shift.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/figure-reels",
+   "file": "remocn/figure-reels.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Rodillos de cifras",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A funding or milestone announcement where a figure should land between rows of product imagery.",
+    "A premium beat that needs real screenshots or photos moving behind the number.",
+    "A reveal that ends with a small lockup and an announcing line."
+   ],
+   "evitarCuando": [
+    "You have no images and want a number on a clean ground - use `figure-to-label`.",
+    "The figure should be one of several stats counting in a row - use `stat-sequence`.",
+    "A plain animated count is enough - use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "from",
+    "to"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/figure-reels",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/figure-reels.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/figure-to-label",
+   "file": "remocn/figure-to-label.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "De la cifra a la etiqueta",
+   "category": "datos",
+   "minDuration": 4.6,
+   "usarCuando": [
+    "A valuation or revenue announcement where the figure should turn into the word that names it.",
+    "A premium beat that goes from a big number to a typed label with a blinking caret.",
+    "A reveal that should end with the Remocn mark and an optional eyebrow above the line."
+   ],
+   "evitarCuando": [
+    "Imagery should scroll behind the number - use `figure-reels`.",
+    "The number should simply count up - use `lumen-count`.",
+    "A caption-led stat on a dark ground is enough - use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "value",
+    "word",
+    "eyebrow"
+   ],
+   "textosDeEjemplo": "en inglés: value, word, eyebrow",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/figure-to-label",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/figure-to-label.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/flash-count",
+   "file": "remocn/flash-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo con destello",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A photo-flavoured number reveal where the count races up and a camera flash pops on the final value.",
+    "A stat like 3,600 frames in a two-minute film that pairs with an exposure-style eyebrow such as the f-stop and shutter speed.",
+    "A scene layered over footage or a gradient, using a transparent background."
+   ],
+   "evitarCuando": [
+    "You want a heavy slam-in with no photography metaphor — use `smash-count`.",
+    "You want a steady, calm figure with no flash — use `compact-stat`.",
+    "You want the figure to glow with a floor reflection instead of a flash — use `lumen-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "eyebrow",
+    "value",
+    "from",
+    "decimals",
+    "flashAt",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label, eyebrow",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flash-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/flash-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/flow-arrow",
+   "file": "remocn/flow-arrow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Flecha de flujo",
+   "category": "datos",
+   "minDuration": 5.17,
+   "usarCuando": [
+    "A growth stat such as 3x where an upward dotted arrow should carry the energy.",
+    "A short momentum beat with one metric and one label, no axes.",
+    "A teaser moment where particles stream into a rising arrow before the number lands."
+   ],
+   "evitarCuando": [
+    "You need real data on axes — use `growth-line`.",
+    "You want a bold multiplier on its own — use `compact-stat`.",
+    "You need a glowing trend that draws to a point — use `sparkline-thread`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "metric",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: metric, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/flow-arrow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/flow-arrow.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/fraction-split",
+   "file": "remocn/fraction-split.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fracción que se divide",
+   "category": "datos",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A speed or efficiency claim such as 1/8 the time, where the fraction itself is the visual.",
+    "A clean beat that needs a headline with one highlighted word in gradient.",
+    "A comparison that reads best as one piece out of a whole."
+   ],
+   "evitarCuando": [
+    "The share should be a pie-like ring - use `share-donut`.",
+    "The proportion is a grid of dots - use `unit-grid`.",
+    "A segmented bar that shrinks while a number counts is closer - use `time-breakdown`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "line",
+    "highlight",
+    "accentPiece",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: line, highlight",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/fraction-split",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/fraction-split.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/free-as-in",
+   "file": "remocn/free-as-in.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Precio cero",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A pricing or openness beat where one word needs several short qualifications.",
+    "A clean typographic line-up of a claim followed by its clarifications, ending on a highlighted last line.",
+    "A closing message that explains what a word means to you, such as free, open or simple."
+   ],
+   "evitarCuando": [
+    "The point is a list of fine print dropping away to one price - use `price-page`.",
+    "You want a receipt that totals what the viewer saves - use `the-tab`.",
+    "Lines should step in with growing indents like code - use `indent-steps`."
+   ],
+   "props": [
+    "theme",
+    "word",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: word",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/free-as-in",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/free-as-in.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/fuchidori-count",
+   "file": "remocn/fuchidori-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo con contorno (fuchidori)",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A sticker-style stat beat where a number counts up and gains a stacked outline border each time it passes a power of ten.",
+    "A Japanese-caption-inspired figure such as 4,096 with a vertical caption, for a playful social or creator launch.",
+    "A stat scene that should feel layered and graphic, with custom border colours to match a brand."
+   ],
+   "evitarCuando": [
+    "You want a plain figure with no outline effect — use `compact-stat`.",
+    "You want the count to land with a camera flash — use `flash-count`.",
+    "You want digits whose weight and colour change while they churn — use `churn-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "maxBorders",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/fuchidori-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/fuchidori-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/galton-stack",
+   "file": "remocn/galton-stack.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tablero de Galton",
+   "category": "datos",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A reliability or speed claim, such as 95% of renders under 2s, backed by a visible bell curve.",
+    "A beat that explains a distribution playfully, with dots falling through pegs.",
+    "A stat scene where the proof is the pile-up of many individual samples."
+   ],
+   "evitarCuando": [
+    "You want two sample groups compared on one axis — use `beeswarm`.",
+    "You want a smooth before-and-after curve — use `distribution-shift`.",
+    "You only need the stat — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "markerLabel",
+    "count",
+    "marker",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label, markerLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/galton-stack",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/galton-stack.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/gear-shift",
+   "file": "remocn/gear-shift.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cambio de marcha",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A speed or momentum beat where a number accelerates through numbered gear steps, getting heavier and larger with each shift.",
+    "A stat on a bold coloured panel, with a gear indicator beside it and a caption, for a performance claim.",
+    "A figure that should feel like it is revving up before it lands with a small jolt."
+   ],
+   "evitarCuando": [
+    "You want a single smooth ease with no stepped feel — use `compact-stat`.",
+    "You want the count to land on musical beats — use `beat-count`.",
+    "You want a slam-in from zero with no stepping — use `smash-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "decimals",
+    "gears",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/gear-shift",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/gear-shift.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/grid-snap-poster",
+   "file": "remocn/grid-snap-poster.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Afiche de grilla con cifra",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A version or release announcement laid out like a poster, with a giant number and a headline.",
+    "A premium beat where elements should step on a visible grid instead of fading in.",
+    "A closing frame that carries the product mark and a short paragraph."
+   ],
+   "evitarCuando": [
+    "The version numeral should rise inside a glowing ring - use `version-hero`.",
+    "The number should be shown as an edition on a colored band - use `roman-edition`.",
+    "Tiles should pack into a poster grid around one stat - use `shape-pack`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "number",
+    "body",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, number, body, name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/grid-snap-poster",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/grid-snap-poster.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/growth-line",
+   "file": "remocn/growth-line.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Curva de crecimiento",
+   "category": "datos",
+   "minDuration": 6,
+   "usarCuando": [
+    "A growth story where a curve draws through milestones to a big endpoint such as 100k.",
+    "A first-year or since-launch recap with a few named milestones along the way.",
+    "A hockey-stick beat where the steepness of the curve is the message."
+   ],
+   "evitarCuando": [
+    "You want a compact glowing trend beside a stat — use `sparkline-thread`.",
+    "You have real categories on an axis — use `spring-bars`.",
+    "You want the chart to transform between shapes — use `chart-morph`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "steepness",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/growth-line",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/growth-line.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/hatch-shade",
+   "file": "remocn/hatch-shade.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barras con rayado",
+   "category": "datos",
+   "minDuration": 5.17,
+   "usarCuando": [
+    "An editorial or paper-craft stat where the number should look engraved rather than typed.",
+    "A quiet, premium beat on a copper plate with a caption fading in last.",
+    "A count-free figure, such as a number of new components, that deserves a drawn-in reveal."
+   ],
+   "evitarCuando": [
+    "The number should be woven from threads - use `thread-weave`.",
+    "A single-stroke handwritten figure is the look - use `single-stroke`.",
+    "You want pixel tiles painting the figure - use `raster-paint`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/hatch-shade",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/hatch-shade.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/hex-fill",
+   "file": "remocn/hex-fill.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Relleno hexagonal",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A percentage stat, such as cache hit rate, where the filled share of a grid is the visual.",
+    "A data beat where the number should count up in step with cells filling.",
+    "A tech-flavored stat with a one-line label beside the grid."
+   ],
+   "evitarCuando": [
+    "The share should be a ring sweep - use `share-donut`.",
+    "The share should be a square grid of dots - use `unit-grid`.",
+    "Tiles should split by category size - use `treemap-split`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "value",
+    "rings",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/hex-fill",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/hex-fill.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/high-score",
+   "file": "remocn/high-score.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Récord",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A launch beat that frames shipping as beating the old record, with a player climbing an arcade leaderboard to the top slot.",
+    "A playful gaming-flavoured teaser where a new score slams in as the headline 'NEW HIGH SCORE'.",
+    "A milestone moment where the product overtakes a ranked list of rivals before a closing logo."
+   ],
+   "evitarCuando": [
+    "The rank change should read as a real-world leaderboard or product ranking, not a retro arcade — use `rank-climb`.",
+    "You want a single hero number counting up with no table around it — use `combo-counter`.",
+    "The scene needs a calm, premium tone rather than pixel-arcade energy — use `stat-sequence`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "player",
+    "title",
+    "flash",
+    "playerScore",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: player, title, flash",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/high-score",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/high-score.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ipo-open",
+   "file": "remocn/ipo-open.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Apertura en bolsa",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A launch-day or funding beat dressed as a market open, with a ticker, a bell and a first-trade price.",
+    "A milestone that should land with a flash and a rising sunrise ground behind the figure.",
+    "A poster-style close where a corner bug carries the product mark and a ticking clock."
+   ],
+   "evitarCuando": [
+    "You want a ticker row with a scrolling tape rather than a market open - use `ticker-tape`.",
+    "The beat is a price change rather than a listing - use `price-slate`.",
+    "A plain headline number needs no market framing - use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "symbol",
+    "label",
+    "openTime",
+    "name",
+    "ipoPrice",
+    "openPrice",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: symbol, label, openTime, name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ipo-open",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ipo-open.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/launch-date",
+   "file": "remocn/launch-date.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fecha de lanzamiento",
+   "category": "datos",
+   "minDuration": 6.5,
+   "usarCuando": [
+    "A date-announcement beat where a calendar month draws itself, the launch day lights up and the date resolves into a clean numeric lockup.",
+    "A save-the-date teaser that ends on a month.day stamp with a short 'Coming soon' line.",
+    "A launch video that needs the date shown prominently, in either month-first or day-first order."
+   ],
+   "evitarCuando": [
+    "You want a cursor clicking a day and typing an event into a realistic calendar UI — use `calendar-pick`.",
+    "You want the build-up as a 3-2-1 count instead of a date — use `countdown`.",
+    "The year alone is the message and it should land on a scale — use `ruler-scrub`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "order",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/launch-date",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/launch-date.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/lean-count",
+   "file": "remocn/lean-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo inclinado",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A benchmark beat where a multiplier like 3.2x lands as the headline result of the video.",
+    "A speed-up or improvement stat that should feel punchy and kinetic rather than calm.",
+    "A poster-style stat with a short label pinned top-left and the number anchored bottom-right."
+   ],
+   "evitarCuando": [
+    "The figure is a large integer that should roll like an odometer — use `carry-count`.",
+    "You need a calm static headline number with no motion on the digits — use `compact-stat`.",
+    "Several stats should appear one after another — use `stat-sequence`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "decimals",
+    "lean",
+    "steps",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/lean-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/lean-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/level-up",
+   "file": "remocn/level-up.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Subida de nivel",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A gaming-flavoured launch beat that frames a major release as a level-up.",
+    "A milestone beat with a stat chip, such as a render-speed gain, as the payoff.",
+    "A hype moment in a release video that needs a burst, a rolled number and one stat."
+   ],
+   "evitarCuando": [
+    "The milestone is a plain version number — use `version-hero`.",
+    "You want a quiet, premium reveal instead of a burst — use `plus-open`.",
+    "The moment is a leaderboard or ranking climb — use `rank-climb`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "level",
+    "startXp",
+    "maxXp",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/level-up",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/level-up.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/line-cascade",
+   "file": "remocn/line-cascade.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cascada de líneas",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A hero number beat where the figure should feel built from raw material rather than faded in.",
+    "A count of shipped items or users used as a poster stat with a one-line caption.",
+    "A launch beat with a gradient-heavy, poster-like look that stays legible once settled."
+   ],
+   "evitarCuando": [
+    "The number must be readable from the first frame — use `compact-stat`.",
+    "You want the number to count up — use `tall-count`.",
+    "The figure carries a decimal and a multiplier sign — use `lean-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/line-cascade",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/line-cascade.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/live-ticker",
+   "file": "remocn/live-ticker.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cotización en vivo",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A usage-scale beat where a giant counter ticks up in real time while a feed of customer pills streams in and is absorbed by the number.",
+    "A 'millions served' claim such as 12,480,312 renders that must feel live, then freeze on the final figure with a 'Live on remocn' label.",
+    "A social-proof moment where named customers and formats ride small pills into a running total."
+   ],
+   "evitarCuando": [
+    "You want a quiet, static figure with no streaming feed — use `compact-stat`.",
+    "You want a count that adds in visible steps with carries — use `carry-count`.",
+    "You want beat-locked steps on a music track — use `beat-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "unit",
+    "name",
+    "kicker",
+    "value",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: unit, name, kicker",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/live-ticker",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/live-ticker.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/log-rescale",
+   "file": "remocn/log-rescale.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Escala que pasa a logarítmica",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A growth story whose last value is orders of magnitude bigger than the first, such as 340 to 2.4M.",
+    "A beat that admits a linear chart hides the early years, then rescales to a log axis to show them.",
+    "A yearly progression where the final bar should stand out after the rescale."
+   ],
+   "evitarCuando": [
+    "The values are close in size and need no rescale — use `spring-bars`.",
+    "You want a smooth curve through milestones — use `growth-line`.",
+    "You need the last bar to burst through a target line — use `off-the-charts`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title",
+   "marcas": [
+    "Linear",
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/log-rescale",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/log-rescale.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/lumen-count",
+   "file": "remocn/lumen-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo luminoso",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A hero beat where one big metric, such as a component or user count, should glow on a dark stage.",
+    "A count that grows by orders of magnitude, since it climbs on a log curve from a small start.",
+    "A one-number beat that wants a soft floor reflection and a single caption line underneath."
+   ],
+   "evitarCuando": [
+    "The number should land with a hard, punchy cut instead of a smooth glow - use `smash-count`.",
+    "You want a chrome, studio-lit look on a figure with a plus sign - use `studio-reflection`.",
+    "Several stats need to count in one beat - use `stat-sequence`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "suffix",
+    "label",
+    "eyebrow",
+    "value",
+    "from",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: suffix, label, eyebrow",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/lumen-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/lumen-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/magnitude-push",
+   "file": "remocn/magnitude-push.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Empuje de magnitud",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A scale claim like 1000x or 10,000 where the number of digits is the point.",
+    "A hero stat that should feel like it keeps growing past the frame.",
+    "A before-and-after beat where one big multiplier answers a pain point named in the label."
+   ],
+   "evitarCuando": [
+    "The number is a plain count that should tick up smoothly — use `tall-count`.",
+    "You want the number to appear in one piece — use `compact-stat`.",
+    "The result is a small decimal multiplier — use `lean-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "suffix",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/magnitude-push",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/magnitude-push.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/measure-dim",
+   "file": "remocn/measure-dim.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cota de medida",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A performance beat where your frame rate or speed is drawn as a bar and measured with technical dimension lines against the old figure.",
+    "A comparison scene that wants a blueprint, engineering-drawing feel instead of a plain bar chart.",
+    "A spec reveal where one number must clearly dwarf its predecessor before a brand sign-off."
+   ],
+   "evitarCuando": [
+    "You have more than two values to compare or need categories on an axis — use `benchmark-race`.",
+    "The point is a before-and-after shift per row rather than one measured bar — use `dumbbell-shift`.",
+    "You only need one big counted figure with no comparison — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "value",
+    "before",
+    "beforeLabel",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label, value, before, beforeLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/measure-dim",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/measure-dim.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/module-count",
+   "file": "remocn/module-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo de módulos",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A playful or retro stat beat where the digits should read as LED-style modules on a grid.",
+    "A count that should tick up in visible, discrete steps instead of rolling smoothly.",
+    "A short caption that should fade in word by word right as the number locks."
+   ],
+   "evitarCuando": [
+    "You need a smooth rolling, odometer-style count - use `live-ticker`.",
+    "The number should be quiet typography rather than blocky pixels - use `packed-count`.",
+    "The steps should lock to a music tempo - use `beat-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "steps",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/module-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/module-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/moire-reveal",
+   "file": "remocn/moire-reveal.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Revelado con moiré",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A speed-up claim like 10x that should resolve out of visual noise.",
+    "A brand mark reveal, using `shape` set to mark instead of text.",
+    "A tech-flavoured stat beat that wants a hypnotic build before the payoff."
+   ],
+   "evitarCuando": [
+    "The number should count up — use `tall-count`.",
+    "You want a clean, quiet headline stat — use `compact-stat`.",
+    "You want a figure assembled from loose pixels — use `number-mosaic`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "caption",
+    "shape",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/moire-reveal",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/moire-reveal.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/mvp-card",
+   "file": "remocn/mvp-card.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tarjeta de jugador destacado",
+   "category": "datos",
+   "minDuration": 3.5,
+   "usarCuando": [
+    "A community or contributor spotlight styled like a sports award card.",
+    "A launch beat that celebrates a person, team or product as the MVP of the release.",
+    "Three headline stats that should count up inside a card, one of them counting down."
+   ],
+   "evitarCuando": [
+    "The beat is a ranking against competitors — use `timing-tower`.",
+    "You only need a single stat — use `compact-stat`.",
+    "You want a head-to-head result — use `score-bug`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "kicker",
+    "event",
+    "role",
+    "number",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, kicker, event, role, number",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/mvp-card",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/mvp-card.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/number-mosaic",
+   "file": "remocn/number-mosaic.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Mosaico de números",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A milestone beat, such as total renders or users, where the figure should emerge from a sea of data.",
+    "A closing stat that needs the product lockup (mark, name and a label) under the number.",
+    "A tech-flavored launch video where the number should feel computed rather than typed."
+   ],
+   "evitarCuando": [
+    "You need a quick, simple stat with no lockup - use `compact-stat`.",
+    "The point is growth over time rather than sheer scale - use `growth-line`.",
+    "The number should read as a pixel-block display - use `module-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label, name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/number-mosaic",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/number-mosaic.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/number-split",
+   "file": "remocn/number-split.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Número que se divide",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A catalog or library count that should break down into categories.",
+    "A usage or pricing total that splits into a few named components.",
+    "A launch beat where the headline number needs proof of what it is made of."
+   ],
+   "evitarCuando": [
+    "The parts should read as proportions of a whole — use `share-donut`.",
+    "You only have one number — use `compact-stat`.",
+    "The split should shift across years as a stacked bar — use `stacked-shift`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "total",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: total, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/number-split",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/number-split.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/off-the-charts",
+   "file": "remocn/off-the-charts.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fuera de escala",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A quarterly results beat where the last bar blows past a target line, such as 260% of plan.",
+    "A goal-versus-actual moment where overshooting the chart is the whole message.",
+    "A bold overachievement stat that should break the frame instead of fitting inside it."
+   ],
+   "evitarCuando": [
+    "Everything fits comfortably on one axis — use `spring-bars`.",
+    "The huge value needs a log rescale to read the smaller bars — use `log-rescale`.",
+    "You want a stepped total of gains and losses — use `waterfall-chart`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "unit",
+    "targetLabel",
+    "caption",
+    "target",
+    "max",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: unit, targetLabel, caption",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/off-the-charts",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/off-the-charts.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/packed-count",
+   "file": "remocn/packed-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo apretado",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A large audience number, such as views, replays or downloads, that should gain a digit at a time.",
+    "A clean one-number beat with a single caption line above it.",
+    "A count that starts small and visibly spreads wider as new places join."
+   ],
+   "evitarCuando": [
+    "The figure should lean forward with italic energy - use `lean-count`.",
+    "Trailing digit groups should fade quieter than the first - use `diminuendo`.",
+    "The number should hard-cut upward instead of rolling - use `smash-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/packed-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/packed-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/pitch-over",
+   "file": "remocn/pitch-over.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Curva que se inclina",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A measured value, such as frames rendered or seconds saved, that should feel gauged against a scale.",
+    "A technical or engineering stat beat with a one-line caption under the ruler.",
+    "A count that finishes with a small mechanical flourish before the caption arrives."
+   ],
+   "evitarCuando": [
+    "You want a dimension-line comparison of two values - use `measure-dim`.",
+    "The year or version is the star and should be scrubbed to - use `ruler-scrub`.",
+    "A plain count with no scale device is enough - use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "decimals",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/pitch-over",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/pitch-over.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/pixel-bars",
+   "file": "remocn/pixel-bars.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barras de píxeles",
+   "category": "datos",
+   "minDuration": 3.83,
+   "usarCuando": [
+    "A short growth beat in a retro LED style, where the last column passes the rest and lands a stat.",
+    "A quarter-over-quarter claim such as +64% that needs a compact chart and a big number.",
+    "A fast scene with a tech or arcade flavor rather than a polished editorial chart."
+   ],
+   "evitarCuando": [
+    "You want smooth springy bars with an overshoot — use `spring-bars`.",
+    "You need labeled categories on the axis — use `log-rescale`.",
+    "You want a bold stat with no chart — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "metric",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label, metric",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/pixel-bars",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/pixel-bars.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/plus-open",
+   "file": "remocn/plus-open.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Más que se abre",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A transition from a count such as 150 updates into the first line of a release recap.",
+    "A release-notes beat where a number teases what follows.",
+    "A chapter opener where a plus sign is the visual hinge between two statements."
+   ],
+   "evitarCuando": [
+    "You want a static headline stat — use `compact-stat`.",
+    "You want the count itself to animate — use `tall-count`.",
+    "The next beat is a table of facts — use `spec-sheet`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "next",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label, next",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/plus-open",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/plus-open.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/point-hop",
+   "file": "remocn/point-hop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Punto que salta",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A latency or performance claim where unit scaling, such as seconds to microseconds, is the story.",
+    "A precise measurement result with a short caption.",
+    "A technical beat where a tiny number needs to be made readable."
+   ],
+   "evitarCuando": [
+    "The number is an ordinary count — use `tall-count`.",
+    "You compare two values side by side — use `measure-dim`.",
+    "You want a speed readout with a delta — use `speed-trap`."
+   ],
+   "props": [
+    "theme",
+    "unit",
+    "label",
+    "value",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: unit, label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/point-hop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/point-hop.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/press-stat",
+   "file": "remocn/press-stat.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifra impresa",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A single percentage-improvement claim such as edit time down 73 percent.",
+    "A quick stat beat between feature scenes.",
+    "A before-and-after phrase where the caption leads into the number."
+   ],
+   "evitarCuando": [
+    "The headline is a multiplier — use `lean-count`.",
+    "Several stats should appear in a row — use `stat-sequence`.",
+    "The number must sit inside a sentence — use `stat-inline`."
+   ],
+   "props": [
+    "theme",
+    "before",
+    "prefix",
+    "suffix",
+    "value",
+    "from",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: before, prefix, suffix",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/press-stat",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/press-stat.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/price-page",
+   "file": "remocn/price-page.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Página de precios",
+   "category": "datos",
+   "minDuration": 6,
+   "usarCuando": [
+    "A pricing beat that joins to the message that the product is free or simple.",
+    "A comedic setup where complicated plan details are visibly deleted to leave one number.",
+    "A short closing statement under a huge price, such as a one-line promise."
+   ],
+   "evitarCuando": [
+    "You want a receipt that totals to a single line - use `the-tab`.",
+    "The old price should be struck through and replaced - use `price-slate`.",
+    "A single word needs several short glosses instead - use `free-as-in`."
+   ],
+   "props": [
+    "theme",
+    "label",
+    "price",
+    "note",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label, price, note",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/price-page",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/price-page.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/price-slate",
+   "file": "remocn/price-slate.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Pizarra de precios",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A pricing reveal where the new price should land with a spin and a gradient sweep.",
+    "A launch-day offer that needs the old price visible, struck through, before the new one lands.",
+    "A closing slate with a product line at the top and an availability line at the foot."
+   ],
+   "evitarCuando": [
+    "Dozens of fine-print lines should disappear to leave the price - use `price-page`.",
+    "The beat is a market listing with a ticker - use `ipo-open`.",
+    "The price is a receipt-style total - use `the-tab`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "price",
+    "was",
+    "lead",
+    "note",
+    "availability",
+    "product",
+    "name",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: price, was, lead, note, availability, product, name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/price-slate",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/price-slate.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/quadrant-plot",
+   "file": "remocn/quadrant-plot.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de cuadrantes",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A positioning beat that places competitors on a two-axis map and then lands your product in the best corner.",
+    "A market-comparison scene with named axes such as speed against ease, ending with a spotlight on the winner.",
+    "A strategy slide for a launch video where the brand point must visibly separate from the pack."
+   ],
+   "evitarCuando": [
+    "You compare against one rival across several attributes — use `radar-compare`.",
+    "You need competitors ranked on a single measure — use `rank-climb`.",
+    "You want a numeric before-and-after across many rows — use `dumbbell-shift`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "speed"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/quadrant-plot",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/quadrant-plot.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/radar-compare",
+   "file": "remocn/radar-compare.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Comparación en radar",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A feature-comparison beat where your product's strengths bulge past a competitor's outline on a six-axis radar.",
+    "A positioning scene that shows balanced strength across several attributes, then settles beside the brand name and a tagline.",
+    "A launch video moment that needs a visual head-to-head without printing a table of numbers."
+   ],
+   "evitarCuando": [
+    "You only have one measure to compare and want a bar — use `measure-dim`.",
+    "Competitors should be spread across two axes rather than overlaid on one shape — use `quadrant-plot`.",
+    "You want rows of before and after values — use `dumbbell-shift`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brandLabel",
+    "competitorLabel",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: brandLabel, competitorLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/radar-compare",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/radar-compare.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/radial-bars",
+   "file": "remocn/radial-bars.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barras radiales",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "Usage by hour or by day where the peak is the headline.",
+    "A rhythmic metric that deserves a circular shape rather than a bar chart.",
+    "A scale claim such as 2.4M renders per hour with a clear busiest moment."
+   ],
+   "evitarCuando": [
+    "You show progress toward goals — use `activity-rings`.",
+    "You show a share of a whole — use `share-donut`.",
+    "You show a trend over time as a line — use `sparkline-thread`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/radial-bars",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/radial-bars.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/rank-climb",
+   "file": "remocn/rank-climb.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Subida de puesto",
+   "category": "datos",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A launch-day beat showing the product reaching the top of a ranking.",
+    "A leaderboard climb where other entries step aside one by one.",
+    "A social-proof moment with an eyebrow and a short caption on the win."
+   ],
+   "evitarCuando": [
+    "You show a live race with gaps and laps — use `timing-tower`.",
+    "You show a new top entry in an arcade table — use `high-score`.",
+    "You show growth over time on a curve — use `growth-line`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "brand",
+    "eyebrow",
+    "caption",
+    "from",
+    "to",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: brand, eyebrow, caption",
+   "marcas": [
+    "remocn",
+    "Product Hunt"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/rank-climb",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/rank-climb.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/raster-paint",
+   "file": "remocn/raster-paint.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Pintado por trama",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A big multiplier such as 10x that should feel like it is being rendered on screen.",
+    "A render-speed or graphics-themed beat.",
+    "A playful stat reveal with a retro raster feel."
+   ],
+   "evitarCuando": [
+    "You need a crisp, clean stat from the first frame — use `compact-stat`.",
+    "The figure should assemble out of loose squares — use `number-mosaic`.",
+    "The reveal should scrub a ruler to a year — use `ruler-scrub`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, label",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/raster-paint",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/raster-paint.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/res-climb",
+   "file": "remocn/res-climb.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Subida de resolución",
+   "category": "datos",
+   "minDuration": 3.83,
+   "usarCuando": [
+    "A beat about quality, scale or fidelity where the number should literally sharpen into focus.",
+    "A count-free stat such as 200+ that should arrive as a staged resolution upgrade.",
+    "A hero figure with a small eyebrow above and a caption below, glowing on a dark ground."
+   ],
+   "evitarCuando": [
+    "You need the digits to roll from a lower value to a higher one - use `packed-count`.",
+    "The figure should resolve out of a line pattern instead of pixels - use `moire-reveal`.",
+    "You want a painted, tile-by-tile pixel reveal - use `raster-paint`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "eyebrow",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label, eyebrow",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/res-climb",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/res-climb.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ridgeline",
+   "file": "remocn/ridgeline.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de crestas",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A before-and-after story across several periods, where the latest distribution should stand out.",
+    "A productivity claim, such as 2.6x more videos per team, backed by shifting distributions.",
+    "A beat that wants a moody, layered chart instead of plain bars."
+   ],
+   "evitarCuando": [
+    "You have only two groups to compare — use `beeswarm`.",
+    "You want flowing layers that change over time — use `streamgraph`.",
+    "You need one before-and-after curve — use `distribution-shift`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "highlightLabel",
+    "value",
+    "caption",
+    "axisLabel",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: highlightLabel, value, caption, axisLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ridgeline",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ridgeline.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/roman-edition",
+   "file": "remocn/roman-edition.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Edición en números romanos",
+   "category": "datos",
+   "minDuration": 5.33,
+   "usarCuando": [
+    "A numbered edition such as a launch week or release series shown as a numeral.",
+    "A recurring announcement that has run for many editions.",
+    "An opener where the edition number should feel like a title card."
+   ],
+   "evitarCuando": [
+    "The number is a plain software version — use `version-hero`.",
+    "The number counts down to a date — use `countdown`.",
+    "The figure is an ordinary large count — use `carry-count`."
+   ],
+   "props": [
+    "theme",
+    "eyebrow",
+    "tagline",
+    "showNumber",
+    "value",
+    "from",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: eyebrow, tagline",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/roman-edition",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/roman-edition.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/row-count",
+   "file": "remocn/row-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo por filas",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A very large figure, such as millions of frames rendered, where the digit groups themselves are part of the story.",
+    "A data-flavored stat beat with a small label to the side and an accent on the newest row.",
+    "A count that spans several orders of magnitude and should visibly gain rows as it grows."
+   ],
+   "evitarCuando": [
+    "The number is small and needs no stacked rows - use `compact-stat`.",
+    "You want trailing groups to fade quieter than the lead group - use `diminuendo`.",
+    "The count should tick like a live feed - use `live-ticker`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "label",
+    "value",
+    "from",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/row-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/row-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ruler-scrub",
+   "file": "remocn/ruler-scrub.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Regla que se recorre",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A year or version reveal where a ruler scrubs past ticks and decelerates until the headline number, such as 2026, lands in the centre.",
+    "A 'the year launch videos became code' style statement that needs a big gradient numeral with a short label beneath.",
+    "A milestone beat where a value runs from a start to an end on a measuring scale, for example 0 to 100 with a custom format."
+   ],
+   "evitarCuando": [
+    "The target is a calendar date rather than a single number — use `launch-date`.",
+    "You want a number counting up with digits rolling, not a scale scrubbing under a marker — use `compact-stat`.",
+    "You want a mission-clock countdown to zero — use `t-minus`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "format",
+    "label",
+    "from",
+    "to",
+    "step",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: format, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ruler-scrub",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ruler-scrub.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/sankey-flow",
+   "file": "remocn/sankey-flow.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Diagrama de Sankey",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A beat showing several sources or channels merging into one outcome, such as total videos rendered.",
+    "A migration or adoption story where many inputs feed your product.",
+    "A scene where the combined total, such as 12.4k, is the payoff."
+   ],
+   "evitarCuando": [
+    "You want shares of a whole as a percentage — use `share-donut`.",
+    "You want the parts as rectangles sized by value — use `treemap-split`.",
+    "You want one headline metric with no breakdown — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "target",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: target, label",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/sankey-flow",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/sankey-flow.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/shape-pack",
+   "file": "remocn/shape-pack.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Formas agrupadas",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A poster-style stat beat with a collage look.",
+    "A multiplier result with the brand logo in the locking tile.",
+    "A playful intro where blocks fall into place before the number counts up."
+   ],
+   "evitarCuando": [
+    "You want a clean headline number — use `compact-stat`.",
+    "You want a gradient number snapped onto a grid with a headline — use `grid-snap-poster`.",
+    "You want to break a total into categories — use `number-split`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "suffix",
+    "label",
+    "value",
+    "decimals",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/shape-pack",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/shape-pack.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/share-donut",
+   "file": "remocn/share-donut.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Rosca de participación",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A market-share or usage-share beat where one slice, such as 38%, is the headline.",
+    "A poll or survey result where your option should detach and glow against grey competitors.",
+    "A parts-of-a-whole scene with four or five labeled segments."
+   ],
+   "evitarCuando": [
+    "You want rectangles sized by value with room for labels — use `treemap-split`.",
+    "You want shares shifting across several years — use `stacked-shift`.",
+    "You want loose bubbles instead of a ring — use `bubble-pack`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "highlight",
+    "speed"
+   ],
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/share-donut",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/share-donut.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/shot-clock",
+   "file": "remocn/shot-clock.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Reloj de posesión",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A deadline beat framed as a basketball shot clock that counts down, turns red for tenths and ends on a buzzer with 'Shipped'.",
+    "A 'just in time' story where the title slams in at the buzzer with a line like 'at the buzzer'.",
+    "A sports-flavoured launch teaser with a period label and a possession bar running out."
+   ],
+   "evitarCuando": [
+    "You want a rocket-launch style mission clock with telemetry — use `t-minus`.",
+    "You want the big cinematic 3-2-1 numerals instead of a scoreboard clock — use `countdown`.",
+    "The clock should freeze on a lap time with a delta, not run to zero — use `split-flash`."
+   ],
+   "props": [
+    "theme",
+    "alarm",
+    "accent",
+    "title",
+    "subtitle",
+    "label",
+    "period",
+    "from",
+    "tenthsBelow",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, subtitle, label, period",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/shot-clock",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/shot-clock.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/single-stroke",
+   "file": "remocn/single-stroke.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifra de un trazo",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A date or number reveal where a giant numeral is drawn in a single pen stroke on a teal field beside a coloured panel.",
+    "A demo-day or event announcement with a big day number, a short month panel and a one-line caption.",
+    "A portrait or landscape beat that wants a hand-drawn, poster-like number instead of a counted figure."
+   ],
+   "evitarCuando": [
+    "You want a full calendar drawn and the launch day highlighted — use `launch-date`.",
+    "You want the number to count up rather than be drawn — use `compact-stat`.",
+    "You want a sports-broadcast or arcade feel for the figure — use `high-score`."
+   ],
+   "props": [
+    "theme",
+    "value",
+    "unit",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, unit, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/single-stroke",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/single-stroke.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/slim-count",
+   "file": "remocn/slim-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo fino",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A countdown of work removed, such as keyframes or hours left to do by hand, ending on zero.",
+    "A playful beat where the number should feel like a tank draining.",
+    "A tall, condensed headline-style number with a bold caption set beside it."
+   ],
+   "evitarCuando": [
+    "The count rises to a big achievement figure - use `tall-count`.",
+    "You want a literal timer ticking to zero - use `shot-clock`.",
+    "The number should hard-cut rather than drain smoothly - use `smash-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "decimals",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/slim-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/slim-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/slope-chart",
+   "file": "remocn/slope-chart.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de pendientes",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A before-and-after beat across two time points where one line climbs far above the rest.",
+    "A claim such as 6.8x more launch videos, shown against flat competitor lines.",
+    "A comparison where most lines barely move and one rises sharply."
+   ],
+   "evitarCuando": [
+    "You want each row's before and after as dots on a track — use `dumbbell-shift`.",
+    "You have more than two time points — use `stacked-shift`.",
+    "You want the improvement as a single curve — use `growth-line`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "beforeLabel",
+    "afterLabel",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label, beforeLabel, afterLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/slope-chart",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/slope-chart.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/smash-count",
+   "file": "remocn/smash-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo con golpe",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A punchy stat reveal where the number should feel slammed into place, such as scenes made or shipped.",
+    "A fast beat that should escalate in a handful of cuts rather than a smooth count.",
+    "A bold single-color stat with a small caption in the opposite corner."
+   ],
+   "evitarCuando": [
+    "You want a smooth, glowing count - use `lumen-count`.",
+    "The number should pause on each reading in blocky steps - use `module-count`.",
+    "A sticker-style outlined number is the look - use `fuchidori-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "cuts",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/smash-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/smash-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/sparkline-thread",
+   "file": "remocn/sparkline-thread.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Hilo de sparkline",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A compact growth beat where a glowing trend line ends on a point and a +% stat counts up.",
+    "A weekly or monthly usage trend with 8 to 16 data points and a single headline number.",
+    "A quiet analytics scene that should feel more like a dashboard than a full chart."
+   ],
+   "evitarCuando": [
+    "You want a full chart with milestones and a big endpoint — use `growth-line`.",
+    "You want labeled bars rather than a line — use `spring-bars`.",
+    "You want the chart to reshape into something else — use `chart-morph`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "metric",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: metric, label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/sparkline-thread",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/sparkline-thread.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/spec-sheet",
+   "file": "remocn/spec-sheet.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Ficha técnica",
+   "category": "datos",
+   "minDuration": 4.67,
+   "usarCuando": [
+    "A beat listing product facts such as resolution, frame rate and license.",
+    "A technical summary where one spec is the hero.",
+    "A closing recap of what is included, in a compact table."
+   ],
+   "evitarCuando": [
+    "You compare two options side by side — use `versus-split`.",
+    "Only one number matters — use `compact-stat`.",
+    "The numbers should count up one after another — use `stat-sequence`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "name",
+    "highlight",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, name",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/spec-sheet",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/spec-sheet.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/speed-trap",
+   "file": "remocn/speed-trap.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Radar de velocidad",
+   "category": "datos",
+   "minDuration": 3.83,
+   "usarCuando": [
+    "A performance beat where a top-speed style readout locks on your headline number against last year's mark.",
+    "A release recap that wants a motorsport telemetry look: segmented bar, sector labels and a delta against the previous version.",
+    "A speed or throughput claim that needs a visible year-over-year comparison, not just a bare number."
+   ],
+   "evitarCuando": [
+    "You want a single quiet figure with no bar or comparison — use `compact-stat`.",
+    "The comparison is between two timers racing each other — use `timer-duel`.",
+    "The value is a percentage or a score on a dial rather than a speed — use `radial-bars`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "unit",
+    "banner",
+    "previousLabel",
+    "comparison",
+    "label",
+    "value",
+    "previous",
+    "max"
+   ],
+   "textosDeEjemplo": "en inglés: unit, banner, previousLabel, comparison, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/speed-trap",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/speed-trap.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/split-flash",
+   "file": "remocn/split-flash.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Destello partido",
+   "category": "datos",
+   "minDuration": 3.2,
+   "usarCuando": [
+    "A record-time beat where a lap-style clock races and freezes on a final value, then flashes a purple 'Fastest lap' band.",
+    "A speed claim like a build or render time that needs a timing-screen look with a minus delta dropping in.",
+    "A motorsport-flavoured launch teaser that ends on a bold frozen time."
+   ],
+   "evitarCuando": [
+    "You want two clocks racing each other with a multiplier — use `timer-duel`.",
+    "You want a shot-clock style countdown to a buzzer with a title — use `shot-clock`.",
+    "You want a readout that locks on a speed against a bar and last year's mark — use `speed-trap`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "time",
+    "delta",
+    "label",
+    "flashLabel",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: time, delta, label, flashLabel",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/split-flash",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/split-flash.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/spring-bars",
+   "file": "remocn/spring-bars.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barras con resorte",
+   "category": "datos",
+   "minDuration": 5.33,
+   "usarCuando": [
+    "A comparison beat where one bar should win, such as the stiffest or strongest option of several.",
+    "A product-strength claim, such as 3.4x, shown with springy bars that settle under load.",
+    "A playful bar chart where physical bounce supports the message."
+   ],
+   "evitarCuando": [
+    "You need labeled category axes and real units — use `log-rescale`.",
+    "You want an LED, retro bar style — use `pixel-bars`.",
+    "You want a bar that breaks through a target — use `off-the-charts`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "caption",
+    "accentIndex",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, caption",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/spring-bars",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/spring-bars.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/stacked-shift",
+   "file": "remocn/stacked-shift.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Barras apiladas que cambian",
+   "category": "datos",
+   "minDuration": 5.93,
+   "usarCuando": [
+    "A market-share story across years where one series grows until it leads, such as 52%.",
+    "A beat showing adoption shifting from competitors to you over three or more periods.",
+    "A single stacked bar that morphs between periods instead of one chart per year."
+   ],
+   "evitarCuando": [
+    "You only have one moment in time — use `share-donut`.",
+    "You want a flowing layered area over time — use `streamgraph`.",
+    "You want two time points with a line per item — use `slope-chart`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "caption",
+    "highlight",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/stacked-shift",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/stacked-shift.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/stat-inline",
+   "file": "remocn/stat-inline.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifra en línea",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A statement stat such as Builders shipped 12,480 launch videos, where the number must stay in context.",
+    "A social-proof beat written as one sentence.",
+    "A recap line that should read naturally with the key number highlighted."
+   ],
+   "evitarCuando": [
+    "The number alone is the message — use `compact-stat`.",
+    "Several stats should appear in turn — use `stat-sequence`.",
+    "The number should count up — use `tall-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "text",
+    "label",
+    "align",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, text, label",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/stat-inline",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/stat-inline.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/stat-rail",
+   "file": "remocn/stat-rail.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Riel de cifras",
+   "category": "datos",
+   "minDuration": 4.8,
+   "usarCuando": [
+    "A proof beat with up to four stats stepping through next to a headline and a photo.",
+    "A launch recap that needs a scenic backdrop behind the figures.",
+    "A closing stats beat where the last stat should get the payoff chip."
+   ],
+   "evitarCuando": [
+    "Each stat should count up big, one per beat — use `stat-sequence`.",
+    "Only one headline number is needed — use `compact-stat`.",
+    "You have no image and want a plain table — use `spec-sheet`."
+   ],
+   "props": [
+    "theme",
+    "tagline"
+   ],
+   "textosDeEjemplo": "en inglés: tagline",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/stat-rail",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/stat-rail.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/stat-sequence",
+   "file": "remocn/stat-sequence.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Secuencia de cifras",
+   "category": "datos",
+   "minDuration": 5.67,
+   "usarCuando": [
+    "A social-proof beat of two to four headline numbers.",
+    "A numbers recap that closes a product video.",
+    "A figures beat where each stat deserves its own moment before a final summary."
+   ],
+   "evitarCuando": [
+    "You have only one stat — use `compact-stat`.",
+    "The stats should sit beside a headline and photo — use `stat-rail`.",
+    "You list facts as a table — use `spec-sheet`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "name",
+    "eyebrow",
+    "beat",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: name, eyebrow",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/stat-sequence",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/stat-sequence.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/streamgraph",
+   "file": "remocn/streamgraph.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de flujo (streamgraph)",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A trend beat with several layers over time where one layer swells into the headline share.",
+    "A market or usage story that is more about flow and momentum than exact bar values.",
+    "An atmospheric data scene with a single closing number, such as 48% of new projects."
+   ],
+   "evitarCuando": [
+    "You need exact values at a few time points — use `stacked-shift`.",
+    "You want separate distribution rows per period — use `ridgeline`.",
+    "You only have one snapshot of shares — use `share-donut`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "highlight",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/streamgraph",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/streamgraph.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/stripe-count",
+   "file": "remocn/stripe-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo en franjas",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A loud, brand-colored stat beat where the whole frame becomes the accent color.",
+    "A count that should start as an outline and thicken into a solid figure.",
+    "A bold number with a caption set in a band above it."
+   ],
+   "evitarCuando": [
+    "You want a quiet, dark stage rather than a full-bleed color - use `lumen-count`.",
+    "The big number should be framed by a yellow band with a roman numeral - use `roman-edition`.",
+    "The number belongs on a teal panel with gear steps - use `gear-shift`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "stripes",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/stripe-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/stripe-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/studio-reflection",
+   "file": "remocn/studio-reflection.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cifra con reflejo de estudio",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A product-shot style hero number such as the size of a library.",
+    "A premium beat for a milestone count.",
+    "A quiet, glossy stat with a short eyebrow and a supporting line."
+   ],
+   "evitarCuando": [
+    "The number should count up with a glow — use `lumen-count`.",
+    "You need a plain stat with no effects — use `compact-stat`.",
+    "The figure is a release version — use `version-hero`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "eyebrow",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label, eyebrow",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/studio-reflection",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/studio-reflection.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/t-minus",
+   "file": "remocn/t-minus.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cuenta T menos",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A release-day beat framed as a mission countdown: a T-minus clock ticks to zero and 'LIFTOFF' slams in over a sunrise glow.",
+    "A big launch announcement that wants telemetry corners, a counting clock and a warm bloom at the moment of release.",
+    "A short, dramatic cut from 10 down to zero before the main product reveal."
+   ],
+   "evitarCuando": [
+    "You want large cinematic 3-2-1 numerals with ring and slice transitions — use `countdown`.",
+    "You want a sports shot clock with tenths and a buzzer — use `shot-clock`.",
+    "The countdown is toward a calendar date, not zero — use `launch-date`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "subtitle",
+    "stage",
+    "status",
+    "from",
+    "beat",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, subtitle, stage, status",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/t-minus",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/t-minus.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/tall-count",
+   "file": "remocn/tall-count.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Conteo alto",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A percentage-gain headline such as +240 percent.",
+    "A growth claim with a short supporting caption.",
+    "A bold stat beat in a vertical or poster-style video."
+   ],
+   "evitarCuando": [
+    "The headline is a multiplier — use `lean-count`.",
+    "The figure is a huge raw count — use `carry-count`.",
+    "The number sits inside a sentence — use `stat-inline`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "prefix",
+    "suffix",
+    "label",
+    "value",
+    "from",
+    "decimals",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/tall-count",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/tall-count.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/tally-marks",
+   "file": "remocn/tally-marks.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Palitos de conteo",
+   "category": "datos",
+   "minDuration": 6,
+   "usarCuando": [
+    "A paper or hand-made beat where a big count should be earned one stroke at a time.",
+    "A launch-day total, such as videos rendered, that should read as counted by hand before it turns digital.",
+    "A slower, tactile stat beat with a label under a gradient numeral."
+   ],
+   "evitarCuando": [
+    "You need the number to arrive fast and clean - use `compact-stat`.",
+    "The number should be built from drawn pen strokes of its own digits - use `single-stroke`.",
+    "A pixel field organizing into the number is the look - use `number-mosaic`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "label",
+    "value",
+    "rows",
+    "groupsPerRow",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: label",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/tally-marks",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/tally-marks.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/the-tab",
+   "file": "remocn/the-tab.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "La cuenta",
+   "category": "datos",
+   "minDuration": 5.67,
+   "usarCuando": [
+    "A what-you-get beat where every included item carries the same price, such as zero.",
+    "A pricing close that ends on a witty total instead of a number.",
+    "A clean receipt-style list of features that should build line by line."
+   ],
+   "evitarCuando": [
+    "Fine print should be removed one line at a time - use `price-page`.",
+    "A single price needs a strikethrough and a spin - use `price-slate`.",
+    "A technical spec table with hairline rows is the look - use `spec-sheet`."
+   ],
+   "props": [
+    "theme",
+    "price",
+    "totalLabel",
+    "total",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: price, totalLabel, total",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/the-tab",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/the-tab.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/thin-slab",
+   "file": "remocn/thin-slab.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Losa fina",
+   "category": "datos",
+   "minDuration": 4.5,
+   "usarCuando": [
+    "A time-saved beat that squeezes a thick slab for the old duration down to a thin one for the new duration while the number counts across.",
+    "A launch-video claim like '14x faster' where the shrinking thickness makes the gain physical.",
+    "A scene that must sit over your own footage or gradient, using a transparent background."
+   ],
+   "evitarCuando": [
+    "You want a bar race between several contenders on a shared clock — use `benchmark-race`.",
+    "The two values should be two live stopwatches rather than a shrinking slab — use `timer-duel`.",
+    "You need a single big counted number with no comparison shape — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/thin-slab",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/thin-slab.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/thread-weave",
+   "file": "remocn/thread-weave.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Tejido de hilos",
+   "category": "datos",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A craft-flavoured beat where a figure should look built row by row.",
+    "A brand mark reveal, using `motif` set to mark.",
+    "A soft, paper-like stat with a short caption."
+   ],
+   "evitarCuando": [
+    "You want a clean digital stat — use `compact-stat`.",
+    "You want a figure made of loose pixels — use `number-mosaic`.",
+    "You want a hand-drawn counting feel — use `tally-marks`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "caption",
+    "motif",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/thread-weave",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/thread-weave.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/ticker-tape",
+   "file": "remocn/ticker-tape.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cinta de cotizaciones",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A funding, valuation or growth moment told as a market quote.",
+    "A fictional ticker as the hero of a product beat.",
+    "A finance-styled intro that ends on one symbol, price and percent change."
+   ],
+   "evitarCuando": [
+    "The beat is an IPO price print — use `ipo-open`.",
+    "You show a price rally on a chart — use `candle-rally`.",
+    "You want a rolling live counter — use `live-ticker`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "symbol",
+    "price",
+    "name",
+    "change",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: symbol, price, name",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/ticker-tape",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/ticker-tape.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/time-breakdown",
+   "file": "remocn/time-breakdown.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Desglose de tiempo",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A time-saved claim where the segments of a workflow, such as editing, rendering and export, visibly shrink.",
+    "A beat that shows exactly which step you removed, not just the total saving.",
+    "A before-and-after scene that ends on a percent, such as 56% less time per video."
+   ],
+   "evitarCuando": [
+    "You have a single bar and a single percentage — use `cut-stat`.",
+    "You want the comparison framed as a race — use `benchmark-race`.",
+    "You want each row's before and after as dots — use `dumbbell-shift`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "title",
+    "beforeLabel",
+    "afterLabel",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: title, beforeLabel, afterLabel, caption",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/time-breakdown",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/time-breakdown.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/timer-duel",
+   "file": "remocn/timer-duel.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Duelo de cronómetros",
+   "category": "datos",
+   "minDuration": 5.67,
+   "usarCuando": [
+    "A speed-comparison beat where two stopwatches start together and the faster one stops first, with a big multiplier left on screen.",
+    "A before-and-after time claim, such as hours by hand against minutes with the product, shown as two running clocks.",
+    "A short, literal 'we are faster' moment that needs no chart, only two clocks and a delta."
+   ],
+   "evitarCuando": [
+    "The two values should be shown as one slab that physically squeezes — use `thin-slab`.",
+    "You need more than two contenders racing on a shared clock — use `benchmark-race`.",
+    "You want a sports-broadcast framing with a final scoreline — use `score-bug`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "beforeLabel",
+    "afterLabel",
+    "before",
+    "after",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: beforeLabel, afterLabel",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/timer-duel",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/timer-duel.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/times-turn",
+   "file": "remocn/times-turn.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Giro de tiempos",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A multiplier claim such as 3x, where a percent sign flips into a times sign.",
+    "A turn from a percentage framing to a multiple.",
+    "A short stat beat on a colored panel with one supporting line."
+   ],
+   "evitarCuando": [
+    "You want the multiplier to count up — use `lean-count`.",
+    "The claim is a percentage — use `press-stat`.",
+    "You want a plain stat with no turn — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "value",
+    "before",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, before, label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/times-turn",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/times-turn.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/timing-tower",
+   "file": "remocn/timing-tower.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Torre de tiempos",
+   "category": "datos",
+   "minDuration": 5.5,
+   "usarCuando": [
+    "A we-moved-up-the-ranking beat with a motorsport feel.",
+    "A competitive comparison told as overtakes against named rivals.",
+    "A closing poster showing the winner and its gap to second place."
+   ],
+   "evitarCuando": [
+    "You rank products in a plain list — use `rank-climb`.",
+    "Two timers race side by side — use `timer-duel`.",
+    "A single lap time should freeze with a delta — use `split-flash`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "code",
+    "interval",
+    "intervalLabel",
+    "lap",
+    "laps",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: code, interval, intervalLabel",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/timing-tower",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/timing-tower.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/treemap-split",
+   "file": "remocn/treemap-split.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Treemap que se divide",
+   "category": "datos",
+   "minDuration": 5.83,
+   "usarCuando": [
+    "A catalog or usage breakdown where one category, such as 38%, is the headline and the rest are context.",
+    "A beat that should show how a whole divides into labeled categories.",
+    "A scene with up to ten categories where the biggest tile gets the gradient and a label."
+   ],
+   "evitarCuando": [
+    "You want a ring with a single percentage in the center — use `share-donut`.",
+    "You want free-floating bubbles instead of tiles — use `bubble-pack`.",
+    "You want shares changing across years — use `stacked-shift`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "speed"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/treemap-split",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/treemap-split.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/unit-grid",
+   "file": "remocn/unit-grid.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Grilla de unidades",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A one in three or 33 percent claim shown as a countable share of dots.",
+    "A proportion that should feel tangible rather than abstract.",
+    "A survey result where each dot stands for one person or team."
+   ],
+   "evitarCuando": [
+    "You compare shares among competitors — use `share-donut`.",
+    "You want a hex-cell fill with a percent reading — use `hex-fill`.",
+    "You just need a big plain stat — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "caption",
+    "total",
+    "highlighted",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/unit-grid",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/unit-grid.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/uptime-strip",
+   "file": "remocn/uptime-strip.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Franja de disponibilidad",
+   "category": "datos",
+   "minDuration": 4.33,
+   "usarCuando": [
+    "A reliability beat for an API, hosting or infrastructure product.",
+    "A status-page style proof with days of history.",
+    "A trust moment where an uptime figure follows a visible record."
+   ],
+   "evitarCuando": [
+    "You show a metric climbing over time — use `sparkline-thread`.",
+    "You show activity over a calendar — use `contribution-heatmap`.",
+    "You only need the number — use `compact-stat`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "days",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/uptime-strip",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/uptime-strip.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/version-hero",
+   "file": "remocn/version-hero.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Número de versión protagonista",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A release announcement where the version number is the hero.",
+    "A 2.0 style launch close with a light sweep over the numeral.",
+    "A product-name lockup that finishes on a short Now available line."
+   ],
+   "evitarCuando": [
+    "The number is an edition counter — use `roman-edition`.",
+    "The headline is a statistic — use `compact-stat`.",
+    "You want a gradient number snapped onto a poster grid — use `grid-snap-poster`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "version",
+    "name",
+    "label",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: version, name, label",
+   "marcas": [
+    "remocn"
+   ],
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/version-hero",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/version-hero.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/versus-split",
+   "file": "remocn/versus-split.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Comparación uno contra otro",
+   "category": "datos",
+   "minDuration": 3.5,
+   "usarCuando": [
+    "A head-to-head beat that pits the product against the old way on a diagonal split with a tale-of-the-tape of time, cost and effort.",
+    "A fight-poster style comparison where the winning side lights up and the opponent dims.",
+    "A short stat-by-stat contrast with three rows of paired values and a clear winner."
+   ],
+   "evitarCuando": [
+    "The contest should read as a football-style scoreline — use `score-bug`.",
+    "You only compare one measurement on a shared axis — use `measure-dim`.",
+    "You compare across many attributes at once and want an overlay shape — use `radar-compare`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "away",
+    "homeLabel",
+    "awayLabel",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: away, homeLabel, awayLabel",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/versus-split",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/versus-split.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/waterfall-chart",
+   "file": "remocn/waterfall-chart.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Gráfico de cascada",
+   "category": "datos",
+   "minDuration": 5,
+   "usarCuando": [
+    "A revenue or metric bridge where gains and losses step from a start value to a total, such as $84k MRR.",
+    "A beat that explains churn, expansion and new business as separate contributions.",
+    "A finance-flavored update scene where the final total should land in gradient."
+   ],
+   "evitarCuando": [
+    "You have simple category values with no running total — use `spring-bars`.",
+    "You want the total framed as a share of a whole — use `share-donut`.",
+    "You want a trend over time — use `growth-line`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "totalLabel",
+    "title",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: totalLabel, title",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/waterfall-chart",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/waterfall-chart.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/weight-cut",
+   "file": "remocn/weight-cut.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Bajada de peso",
+   "category": "datos",
+   "minDuration": 4,
+   "usarCuando": [
+    "A size or weight stat, such as kilobytes saved, where the type itself should get lighter as the number shrinks.",
+    "A data beat with a small unit suffix beside the figure and an eyebrow plus caption in a column.",
+    "A before-and-after reduction that deserves a typographic metaphor."
+   ],
+   "evitarCuando": [
+    "The number should grow rather than shrink - use `lean-count`.",
+    "You want a draining tank effect for a countdown - use `slim-count`.",
+    "A tall, condensed gradient figure suits the brand better - use `tall-count`."
+   ],
+   "props": [
+    "theme",
+    "prefix",
+    "suffix",
+    "eyebrow",
+    "label",
+    "value",
+    "from",
+    "decimals",
+    "lightWeight",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: prefix, suffix, eyebrow, label",
+   "formatos": [
+    "16:9"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/weight-cut",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/weight-cut.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/zero-stretch",
+   "file": "remocn/zero-stretch.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cero que se estira",
+   "category": "datos",
+   "minDuration": 4.5,
+   "usarCuando": [
+    "A count claim such as 200 components, where the unit word sits inside the number.",
+    "A hero number that doubles as its own label.",
+    "A product-size stat with a one-line caption beneath."
+   ],
+   "evitarCuando": [
+    "The stat is a duration with a unit word — use `stem-stretch`.",
+    "You want a plain figure with no integrated word — use `compact-stat`.",
+    "The number should count up — use `tall-count`."
+   ],
+   "props": [
+    "theme",
+    "accent",
+    "value",
+    "label",
+    "caption",
+    "speed"
+   ],
+   "textosDeEjemplo": "en inglés: value, label, caption",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/zero-stretch",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/zero-stretch.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
    "id": "remocn/agent-run",
    "file": "remocn/agent-run.tsx",
    "isla": true,
