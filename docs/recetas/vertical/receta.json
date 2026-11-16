@@ -31,7 +31,7 @@
     { "texto": "Títulos del 6 al 9 % del alto (unos 115 a 170 px), hasta 5 palabras por línea, una línea a la vez; nada que haya que leer por debajo de 28 px. Se cortan palabras, nunca se achica la letra.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
     { "texto": "El cuadro 0 ya es el gancho y la miniatura: una cara, el resultado o una frase fuerte en pantalla; nunca negro ni un logo, y se entiende sin sonido.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
     { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" },
-    { "texto": "Piezas probadas antes que dibujadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé primero su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md: ia, interfaz, datos, marca, subtitulos, motion, producto) y montá el bloque que encaje con los textos del proyecto.", "confianza": "propuesta", "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado." }
+    { "texto": "Partí de piezas probadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md) y el código de dos o tres bloques; tomá lo que sirva de cada uno y armá la pieza propia.", "confianza": "propuesta", "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado." }
   ],
   "sonido": [
     { "texto": "Si hay voz, la voz manda. Si no, música compuesta para el video con syka_music_create y sus momentos (el drop cuando se resuelve el gancho, hits en los cambios, end en el cierre); efectos reales de syka_openverse en las acciones reales.", "confianza": "aprobada", "fuente": "Sikora, 13/11/2026" },
@@ -47,7 +47,7 @@
   "variable": [ "El gancho", "Los pasos del desarrollo", "El tema musical", "El llamado final" ],
   "controles": [
     { "id": "gancho-inmediato", "regla": "La primera escena dura hasta 3 s y tiene una frase.", "confianza": "aprobada" },
-    { "id": "piezas-probadas", "regla": "Cada plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto usa un bloque de la isla, o el SPEC dice por qué ninguno de su índice encaja.", "confianza": "propuesta" }
+    { "id": "piezas-probadas", "regla": "El SPEC (PIEZAS) dice, por plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto, de qué bloques de la isla tomó qué.", "confianza": "propuesta" }
   ],
   "prohibidos": [
     "Texto o producto debajo de 1330 px o bajo la columna de botones de la derecha.",

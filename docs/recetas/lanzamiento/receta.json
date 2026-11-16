@@ -34,7 +34,7 @@
     { "texto": "La UI va plana y frontal; la profundidad sale de sombra, escala y desenfoque del fondo.", "confianza": "aprobada" },
     { "texto": "Los colores, radios y jerarquía del producto se conservan; un acento de marca, no un arcoíris.", "confianza": "aprobada" },
     { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" },
-    { "texto": "Piezas probadas antes que dibujadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé primero su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md: ia, interfaz, datos, marca, subtitulos, motion, producto) y montá el bloque que encaje con los textos del proyecto.", "confianza": "propuesta", "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado." }
+    { "texto": "Partí de piezas probadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md) y el código de dos o tres bloques; tomá lo que sirva de cada uno y armá la pieza propia.", "confianza": "propuesta", "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado." }
   ],
   "sonido": [
     { "texto": "Música primero: el tema de la persona; si no hay, compuesta para el video con syka_music_create y los momentos del corte (drop en la presentación, hits en la demo, end en la marca). Mixkit queda de reserva para cuando hace falta una grabación real.", "confianza": "aprobada", "fuente": "Sikora, 13/11/2026" },
@@ -54,7 +54,7 @@
     { "id": "ui-legible", "regla": "Cada escena de demo tiene al menos un plano panel o primer plano.", "confianza": "aprobada" },
     { "id": "logo-al-final", "regla": "La escena marca es la última o la anteúltima.", "confianza": "aprobada" },
     { "id": "cortes-en-movimiento", "regla": "Como máximo un tercio de las costuras son cortes secos.", "confianza": "aprobada" },
-    { "id": "piezas-probadas", "regla": "Cada plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto usa un bloque de la isla, o el SPEC dice por qué ninguno de su índice encaja.", "confianza": "propuesta" }
+    { "id": "piezas-probadas", "regla": "El SPEC (PIEZAS) dice, por plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto, de qué bloques de la isla tomó qué.", "confianza": "propuesta" }
   ],
   "prohibidos": [
     "Abrir con alguien escribiendo en una caja de texto vacía.",
