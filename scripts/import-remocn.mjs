@@ -33,7 +33,7 @@ const SHIMS = { remotion: 'cuadros', '@remotion/transitions': 'transiciones', '@
  * Pure-JS packages a component may import. They go inside the bundle (the project installs nothing; react and
  * react-dom come with Syka), resolved from DEPS, and their licence travels next to the block as LICENSE-<package>.txt.
  */
-const PACKAGES = ['culori', 'lucide-react', 'date-fns', 'class-variance-authority', 'clsx', 'tailwind-merge'];
+const PACKAGES = ['culori', 'lucide-react', 'date-fns', 'class-variance-authority', 'clsx', 'tailwind-merge', '@remotion/captions'];
 const DEPS = resolve(process.env.REMOCN_DEPS ?? join(here, '../../references/remocn-deps/node_modules'));
 /** The registries this importer reads: same shape (shadcn registry of Remotion components), both MIT. */
 const SOURCES = [
@@ -70,6 +70,25 @@ const walk = dir => readdirSync(dir).flatMap(name => { const path = join(dir, na
 const pascal = name => name.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('');
 const camel = name => pascal(name).replace(/^./, c => c.toLowerCase());
 /** Sources as LF text: a Windows checkout has CRLF. */
+/** A package that declares MIT in its package.json but ships no licence file (@remotion/captions): the standard text. */
+function declaredMit(pkg) {
+  const meta = JSON.parse(readFileSync(join(DEPS, pkg, 'package.json'), 'utf8'));
+  if (meta.license !== 'MIT') throw Error(`${pkg} ships no licence file and does not declare MIT`);
+  const author = typeof meta.author === 'string' ? meta.author.replace(/\s*<[^>]*>/, '') : meta.author?.name ?? pkg;
+  return `${pkg} ${meta.version}: licencia MIT declarada en su package.json (el paquete no trae archivo de licencia).
+
+MIT License
+
+Copyright (c) ${author}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+`;
+}
+
 const read = file => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const exportsOf = file => [...read(file).matchAll(/^export (?:const|function|class) (\w+)/gm)].map(m => m[1]);
 const COVERED = Object.fromEntries(Object.entries(SHIMS).map(([module, file]) => [module, new Set(exportsOf(join(isla, `${file}.ts`)))]));
@@ -139,7 +158,7 @@ async function bundle(name) {
           if (SHIMS[path]) return { path: `./isla/${SHIMS[path]}`, external: true };
           const font = path.match(/^@remotion\/google-fonts\/(\w+)$/)?.[1];
           if (font) { fonts.add(font); return { path: font, namespace: 'fuente' }; }
-          if (/^@?remotion(\/|$)/.test(path)) { problems.add(`imports ${path}, which Syka's shim does not cover`); return { path, external: true }; }
+          if (/^@?remotion(\/|$)/.test(path) && !PACKAGES.includes(path)) { problems.add(`imports ${path}, which Syka's shim does not cover`); return { path, external: true }; }
           if (/^react(-dom)?(\/|$)/.test(path)) return { path, external: true };
           if (/\.css$/.test(path)) return { path, namespace: 'vacio' };
           // remocn's gsh gradient (WebGL) is drawn natively by IslaGsh under the box: the component gets isla/gsh.ts.
@@ -194,7 +213,8 @@ async function bundle(name) {
   const measured = MEASURED[name] ?? {};
   // A transition lasts what its docs say (the value for its timing), not what its demo composition lasts.
   const documented = /^\d+$/.test(doc.length ?? '') ? Number(doc.length) : undefined;
-  const frames = (presentation ? documented : undefined) ?? Number(measured.durationInFrames ?? config.match(/durationInFrames:\s*(\d+)/)?.[1] ?? documented ?? NaN);
+  const settings = await readControls(dirname(entry));
+  const frames = (presentation ? documented : undefined) ?? Number(measured.durationInFrames ?? config.match(/durationInFrames:\s*(\d+)/)?.[1] ?? settings.durationInFrames ?? documented ?? NaN);
   const mode = documented === undefined ? doc.length : undefined;
   // remocn's site defines these CSS variables; here they become the families Syka has.
   let code = result.outputFiles[0].text;
@@ -217,7 +237,7 @@ async function bundle(name) {
     packages: [...packages],
     gsh,
     notes: [...notes],
-    controls: await readControls(dirname(entry)),
+    controls: settings.controls,
     props: [...(own.match(/export (?:interface|type) \w*Props\b[^{]*\{([\s\S]*?)\n\}/)?.[1] ?? '').matchAll(/^\s{2}(\w+)\??:/gm)].map(m => m[1]),
     files: sources.length,
     doc,
@@ -230,7 +250,7 @@ async function bundle(name) {
  */
 async function readControls(dir) {
   const file = join(dir, 'config.ts');
-  if (!existsSync(file)) return {};
+  if (!existsSync(file)) return { controls: {} };
   try {
     const result = await build({
       entryPoints: [file], bundle: true, write: false, format: 'cjs', platform: 'neutral', logLevel: 'silent',
@@ -239,6 +259,16 @@ async function readControls(dir) {
         setup(b) {
           b.onResolve({ filter: /^@\/lib\/customizer-config$/ }, () => ({ path: 'cfg', namespace: 'cfg' }));
           b.onLoad({ filter: /.*/, namespace: 'cfg' }, () => ({ contents: 'export const FPS = 30, W = 1280, H = 720;', loader: 'js' }));
+          // The sample data of the docs (caption-fixture: the transcript the caption components show) is real data,
+          // not UI: it is read for real, so the default and the duration that follows from it come out right.
+          // caption-speaker keeps its dialogue in its example file: those of the captions are read too (their own
+          // imports, React and the component, stay stand-ins: only the data matters).
+          b.onResolve({ filter: /^@\/components\/docs\/examples\/(?:[\w-]*fixture|caption-[\w-]+-example)$/ }, args => {
+            const file = ['.ts', '.tsx'].map(ext => join(source, `${args.path.slice(2)}${ext}`)).find(existsSync);
+            return file ? { path: file } : { path: args.path, external: true };
+          });
+          b.onResolve({ filter: /^@remotion\/captions$/ }, () => ({ path: 'tipos', namespace: 'vacio' }));
+          b.onLoad({ filter: /.*/, namespace: 'vacio' }, () => ({ contents: '', loader: 'js' }));
           b.onResolve({ filter: /.*/ }, args => (args.kind === 'entry-point' ? undefined : { path: args.path, external: true }));
         },
       }],
@@ -255,9 +285,11 @@ async function readControls(dir) {
       const plain = value => (value === stub || typeof value === 'function' ? undefined : value);
       controls[key] = Object.fromEntries(Object.entries({ type: c.type, default: plain(c.default), min: c.min, max: c.max, step: c.step, options, description: c.description }).filter(([, v]) => v !== undefined));
     }
-    return controls;
+    // A duration config.ts computes (from the sample transcript, for captions) and the regex on its text cannot read.
+    const durationInFrames = Number.isFinite(config?.durationInFrames) && config.durationInFrames > 0 ? config.durationInFrames : undefined;
+    return { controls, durationInFrames };
   } catch {
-    return {};
+    return { controls: {} };
   }
 }
 
@@ -266,6 +298,7 @@ function controlType(c) {
   if (c.options?.length) return c.options.map(o => JSON.stringify(o)).join(' | ');
   if (c.type === 'number' || c.type === 'number-input') return 'number';
   if (c.type === 'boolean') return 'boolean';
+  if (c.type === 'remotion-captions') return '{ text: string; startMs: number; endMs: number; timestampMs: number | null; confidence: number | null }[]';
   if (['color', 'text', 'text-content', 'image', 'select'].includes(c.type)) return 'string';
   return 'unknown';
 }
@@ -291,7 +324,7 @@ function write(b) {
       '/** Controles de config.ts: valor por defecto y rango de cada uno. */',
       `export type ${component}Props = {`,
       ...controlled.flatMap(([key, c]) => [
-        `  /** ${[c.description, c.default !== undefined ? `por defecto ${JSON.stringify(c.default)}` : '', c.min !== undefined ? `de ${c.min} a ${c.max}` : ''].filter(Boolean).join('; ').replace(/\*\//g, '* /')} */`,
+        `  /** ${[c.description, c.type === 'remotion-captions' ? 'palabras con startMs y endMs; por defecto, una transcripción de ejemplo en inglés' : c.default !== undefined ? `por defecto ${JSON.stringify(c.default)}` : '', c.min !== undefined ? `de ${c.min} a ${c.max}` : ''].filter(Boolean).join('; ').replace(/\*\//g, '* /')} */`,
         `  ${/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key)}?: ${controlType(c)};`,
       ]),
       '  [otra: string]: unknown;',
@@ -301,7 +334,19 @@ function write(b) {
     ].join('\n')
     : '';
   const islaProps = controlled.length ? `IslaProps & { props?: ${component}Props }` : 'IslaProps';
-  const def = `{ name: ${JSON.stringify(b.name)}, tipo: ${JSON.stringify(b.kind)}, ${b.kind === 'componente' ? 'componente' : 'presentacion'}: deRemocn, fps: 30, frames: ${b.frames}, width: 1280, height: 720, fuentes: ${JSON.stringify(b.fonts)} }`;
+  // Data a component needs to draw anything and does not default itself (a transcript): the docs' sample goes in the
+  // definition, and the island uses it when the project passes none.
+  const data = Object.fromEntries(controlled.filter(([, c]) => c.type === 'remotion-captions' && Array.isArray(c.default)).map(([key, c]) => [key, c.default]));
+  const porDefecto = Object.keys(data).length ? `, porDefecto: ${JSON.stringify(data)}` : '';
+  // A caption does not place itself: the box is where remocn's docs example puts it (most at the bottom, a tenth in
+  // from the edges; word-pop in the centre; the teleprompter centred across the width, since it has none of its own).
+  const PLACES = {
+    'caption-word-pop': { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+    'caption-teleprompter': { position: 'absolute', top: 0, bottom: 0, left: '10%', right: '10%', display: 'flex', flexDirection: 'column', justifyContent: 'center' },
+  };
+  const place = b.doc.section === 'captions' ? PLACES[b.name] ?? { position: 'absolute', left: '10%', right: '10%', bottom: '10%', display: 'flex', justifyContent: 'center' } : undefined;
+  const envoltura = place ? `, envoltura: ${JSON.stringify(place)}` : '';
+  const def = `{ name: ${JSON.stringify(b.name)}, tipo: ${JSON.stringify(b.kind)}, ${b.kind === 'componente' ? 'componente' : 'presentacion'}: deRemocn, fps: 30, frames: ${b.frames}, width: 1280, height: 720, fuentes: ${JSON.stringify(b.fonts)}${porDefecto}${envoltura} }`;
   const usage = b.kind === 'componente'
     ? `/** Props del componente (van en \`props\`): ${b.props.join(', ') || 'ninguna'}. */\nexport default function ${component}(props: ${islaProps}) {\n  return <${b.gsh ? 'IslaGsh' : 'IslaReact'} def={${component}Def} {...props} />;\n}\n`
     : `/** La transición sola, entre dos tarjetas de muestra. Para usarla entre escenas: SecuenciaReact con { transicion: ${component}Def }. Props: ${b.props.join(', ') || 'ninguna'}. */\nexport default function ${component}(props: ${islaProps}) {\n  return <${b.gsh ? 'IslaGsh' : 'MuestraTransicion'} def={${component}Def} {...props} />;\n}\n`;
@@ -345,7 +390,9 @@ if (args[1] === '--check') {
       done.push(write(b));
       for (const pkg of b.packages) {
         const licence = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license'].map(f => join(DEPS, pkg, f)).find(existsSync);
-        if (licence) copyFileSync(licence, join(out, `LICENSE-${pkg.replace(/[@/]/g, '')}.txt`));
+        const target = join(out, `LICENSE-${pkg.replace(/[@/]/g, '')}.txt`);
+        if (licence) copyFileSync(licence, target);
+        else writeFileSync(target, declaredMit(pkg));
       }
       console.log(`ok  ${name}`);
     }

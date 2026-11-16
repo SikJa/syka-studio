@@ -44,7 +44,17 @@ export type DefRemocn = {
   /** Familias incluidas en Syka que hay que cargar para que el HTML las encuentre. */
   fuentes: string[];
   fondo?: string;
+  /** Datos sin los que el componente no dibuja nada (la transcripción de un caption): los de ejemplo, si el proyecto no pasa los suyos. */
+  porDefecto?: Record<string, unknown>;
+  /** Estilo de una caja alrededor del componente, para el que no se ubica solo (un caption va abajo, centrado). */
+  envoltura?: Record<string, string | number>;
 };
+
+/** El componente con sus datos de ejemplo debajo de los del proyecto y, si la pide, dentro de su envoltura. */
+function montarComponente(def: DefRemocn, propias?: Record<string, unknown>) {
+  const componente = createElement(def.componente!, { ...def.porDefecto, ...propias });
+  return def.envoltura ? createElement("div", { style: def.envoltura }, componente) : componente;
+}
 
 type Caja = {
   id: string;
@@ -274,7 +284,7 @@ export function IslaReact(props: IslaProps & { def: DefRemocn }) {
       tope={props.tope ?? def.frames - 1}
       archivos={[...rutasEn(props.props), ...(props.archivos ?? [])]}
       fondo={props.fondo ?? def.fondo}
-      contenido={() => createElement(def.componente!, props.props ?? {})}
+      contenido={() => montarComponente(def, props.props)}
     />
   );
 }
@@ -305,7 +315,7 @@ export function SecuenciaReact(props: SecuenciaProps) {
         }
         if ("tarjeta" in paso) return createElement(TransitionSeries.Sequence, { key: i, durationInFrames: paso.frames }, createElement(Tarjeta, paso.tarjeta));
         if (!paso.def.componente) throw new Error(`${paso.def.name} es una transición: usá { transicion: … }.`);
-        return createElement(TransitionSeries.Sequence, { key: i, durationInFrames: paso.frames ?? paso.def.frames }, createElement(paso.def.componente, paso.props ?? {}));
+        return createElement(TransitionSeries.Sequence, { key: i, durationInFrames: paso.frames ?? paso.def.frames }, montarComponente(paso.def, paso.props));
       }),
     );
 

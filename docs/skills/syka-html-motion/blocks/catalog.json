@@ -6186,6 +6186,1379 @@
    ]
   },
   {
+   "id": "remocn/caption-active-pop",
+   "file": "remocn/caption-active-pop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Active Pop",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "A talking head or voiceover needs the everyday short-form caption look — the full phrase on screen with the spoken word lifting out of it.",
+    "You want the active word marked without covering the footage behind it with a solid shape."
+   ],
+   "evitarCuando": [
+    "One word should own the whole frame at a time — use `caption-word-pop`.",
+    "The highlight has to read over busy footage from across the room — use `caption-highlight-box`.",
+    "There is no voiceover and the text is scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "activeColor",
+    "popScale",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-active-pop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-active-pop.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-blur-in",
+   "file": "remocn/caption-blur-in.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Blur In",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Calm narration, a product film or a launch video where the captions should feel considered rather than loud — words come into focus instead of jumping in.",
+    "The voice and the text should arrive together without drawing the eye away from the footage — the motion is all softness, no travel."
+   ],
+   "evitarCuando": [
+    "The video is short-form and high-energy — use `caption-bounce-in`, which gives each word a springy hop.",
+    "You want crisp, editorial motion with a hard edge — use `caption-rise`, which slides words up from a baseline mask.",
+    "The viewer should be able to read the whole phrase ahead of the voice — use `caption-karaoke`, which shows the full page and fills it as it is spoken."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "blur",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-blur-in",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-blur-in.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-bounce-in",
+   "file": "remocn/caption-bounce-in.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Bounce In",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Short-form video with an energetic voice — each word lands with a small hop, so the captions feel as lively as the delivery.",
+    "The viewer should hear and see each word arrive together — nothing is on screen before it is said, and the line builds in place without shifting."
+   ],
+   "evitarCuando": [
+    "The tone is calm or premium and a bounce would feel cheap — use `caption-blur-in`, which resolves each word out of focus instead.",
+    "The video is editorial or brand-led and wants clean, confident motion — use `caption-rise`, which slides words up from a baseline mask with no overshoot.",
+    "There is no voiceover and the words are scripted on-screen copy — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "bounce",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-bounce-in",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-bounce-in.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-cube",
+   "file": "remocn/caption-cube.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Cube",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Punchy social or explainer video where each phrase change should feel like a physical beat — the caption turns over with the speaker instead of swapping.",
+    "Space is tight and the caption must stay one line tall, with all the motion happening at the phrase boundary rather than word by word."
+   ],
+   "evitarCuando": [
+    "The phrase change should be a flat roll with no depth — use `caption-slot`.",
+    "Pages are long or need two lines — the cube turns a single line; use `caption-subtitle`.",
+    "The viewer should see which word is being spoken — use `caption-karaoke` or `caption-active-pop`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "tintActive",
+    "activeColor",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-cube",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-cube.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-dim-progress",
+   "file": "remocn/caption-dim-progress.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Dim Progress",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Captions have to be read rather than watched — tutorials, explainers, accessibility-first edits where nothing should move.",
+    "You want the viewer to read ahead while still seeing exactly where the voice is, without a colour or an animation competing with the footage."
+   ],
+   "evitarCuando": [
+    "You want the position of the voice to feel physical, filling through each word at speaking pace — use `caption-karaoke`.",
+    "You want a coloured marker that travels from word to word — use `caption-underline` or `caption-highlight-box`.",
+    "The phrase should stay completely static, with no per-word change at all — use `caption-subtitle`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "dimOpacity",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-dim-progress",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-dim-progress.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-drop",
+   "file": "remocn/caption-drop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Drop",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Short-form or playful video where the captions should have weight — words land with a bounce and a slight tilt that settles, like they were dropped onto the line.",
+    "Pauses should be felt — instead of fading, the phrase falls out of frame word by word when the speaker stops."
+   ],
+   "evitarCuando": [
+    "You want words to pop up from below with a small hop rather than fall from above — use `caption-bounce-in`.",
+    "The tone is calm, premium or editorial — use `caption-blur-in` or `caption-rise`.",
+    "There is no voiceover and the words are scripted on-screen copy — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "bounce",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-drop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-drop.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-emoji",
+   "file": "remocn/caption-emoji.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Emoji",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Short-form social video where a few words deserve a visual punchline — an emoji lands on the beat the word is said.",
+    "You want playful emphasis that adds to the text instead of restyling it, so the caption stays readable."
+   ],
+   "evitarCuando": [
+    "The video is a calm explainer or a product walkthrough — use `caption-subtitle`, which keeps attention on the words.",
+    "You want the spoken word itself to stand out rather than an add-on above it — use `caption-active-pop`.",
+    "You want the key words marked inside the line rather than decorated — use `caption-marker`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "emojiSize",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-emoji",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-emoji.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-handwrite",
+   "file": "remocn/caption-handwrite.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Handwrite",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "A personal, journal-like video — vlog, founder story, voice memo — where the captions should feel written by the speaker rather than typeset.",
+    "The speaker's pace matters: a drawn-out word is inked slowly and a quick one in a flick, so the writing follows the voice."
+   ],
+   "evitarCuando": [
+    "There is no voiceover and the handwritten line is scripted on-screen copy — use `handwrite`.",
+    "You want the reveal to read as typed rather than written — use `caption-typewriter`.",
+    "The captions should stay plain and readable at small sizes over busy footage — use `caption-subtitle`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "wobble",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-handwrite",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-handwrite.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-highlight-box",
+   "file": "remocn/caption-highlight-box.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Highlight Box",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Short-form video where the caption has to be read at a glance — a solid block behind the spoken word is the loudest way to say where the voice is.",
+    "The footage is busy or bright and the active word needs its own background to stay readable."
+   ],
+   "evitarCuando": [
+    "You want the voice's progress inside each word rather than a jump from word to word — use `caption-karaoke`.",
+    "A solid block would fight the picture and colour alone is enough — use `caption-active-pop`.",
+    "There is no voiceover and the text is scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "activeColor",
+    "boxColor",
+    "boxRadius",
+    "boxPadding",
+    "combineTokensWithinMilliseconds",
+    "holdMs"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-highlight-box",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-highlight-box.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-karaoke",
+   "file": "remocn/caption-karaoke.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Karaoke",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "A voiceover or talking head needs captions and the viewer should be able to read ahead — the full phrase is on screen, the fill only shows where the voice is.",
+    "The pace of the speech is part of the point — a slow word fills slowly and a quick one snaps, so the captions carry the rhythm of the delivery."
+   ],
+   "evitarCuando": [
+    "There is no voiceover and the text is scripted — use `word-stream`, which paces phrases with its own timing.",
+    "You want letters typed out on their own clock rather than following a recording — use `typewriter`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "activeColor",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-karaoke",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-karaoke.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-knockout",
+   "file": "remocn/caption-knockout.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Knockout",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "The footage is worth seeing and you want the caption to frame it rather than cover it — the letters are windows onto whatever plays behind them.",
+    "A bold, graphic caption for brand or launch video where a block of colour is part of the look, with the speech punching holes through it as it goes."
+   ],
+   "evitarCuando": [
+    "The footage behind is flat or the same tone as the plate — the holes vanish; use `caption-subtitle`, whose plate carries solid text.",
+    "The viewer should read ahead of the voice in plain type — use `caption-karaoke` or `caption-dim-progress`.",
+    "You want a box that follows the spoken word instead of a plate behind the whole phrase — use `caption-highlight-box`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "plateColor",
+    "upcomingOpacity",
+    "combineTokensWithinMilliseconds",
+    "holdMs"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-knockout",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-knockout.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-label-maker",
+   "file": "remocn/caption-label-maker.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Label Maker",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "A handmade, analog or DIY video wants captions with a physical object behind them — the tape is the legibility, so it reads over any footage.",
+    "The voice should feel like it is being written down — letters are pressed one at a time, so slow words punch slowly and quick ones rattle out."
+   ],
+   "evitarCuando": [
+    "You want typed characters with a caret and no surface behind them — use `caption-typewriter`.",
+    "The video is clean or premium and a craft object would feel off-brand — use `caption-rise` or `caption-subtitle`.",
+    "Pages run long — a label is one line, so keep phrases short or use `caption-subtitle`, which balances two lines."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "tapeColor",
+    "combineTokensWithinMilliseconds",
+    "holdMs"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-label-maker",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-label-maker.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-marker",
+   "file": "remocn/caption-marker.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Marker",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Talking-head or explainer video where a few words carry the point — the marker lands on exactly those words, in time with the voice, and leaves the rest calm.",
+    "You want the hand-made feel of a highlighter pen on top of an ordinary, readable caption line."
+   ],
+   "evitarCuando": [
+    "Every word should be marked as it is spoken, not just the keywords — use `caption-highlight-box`, whose box travels across the whole phrase.",
+    "There is no voiceover and the highlighted line is scripted on-screen copy — use `marker-highlight`.",
+    "You want the spoken position shown on every word without singling any out — use `caption-karaoke`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "markerColor",
+    "markerTextColor",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-marker",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-marker.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-outline",
+   "file": "remocn/caption-outline.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Outline",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Captions sit over busy, bright or fast-cut footage — the thick outline keeps every word readable without a plate or a shadow.",
+    "You want the bold YouTube Shorts caption look where the spoken word is marked by colour alone, so the eye can read along without anything jumping."
+   ],
+   "evitarCuando": [
+    "The spoken word should also spring in scale — use `caption-active-pop`, the motion counterpart of this style.",
+    "The tone is calm or editorial and a heavy outline would shout — use `caption-subtitle`.",
+    "The marker should be a box travelling behind the spoken word rather than a colour change — use `caption-highlight-box`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "activeColor",
+    "strokeColor",
+    "strokeWidth",
+    "combineTokensWithinMilliseconds",
+    "holdMs"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-outline",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-outline.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-prosody",
+   "file": "remocn/caption-prosody.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Prosody",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "The way something is said matters as much as what is said — a slow, stretched word reads as emphasis and a quick aside shrinks, so the captions carry the speaker's rhythm without audio.",
+    "You want expressive kinetic type that comes from the recording itself rather than from a hand-picked keyword list."
+   ],
+   "evitarCuando": [
+    "You want to choose which word is emphasised yourself — use `caption-stack`, which enlarges the keywords you pass.",
+    "The captions should read calmly at one size — use `caption-karaoke` or `caption-subtitle`.",
+    "There is no voiceover and the text is scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "activeColor",
+    "minScale",
+    "maxScale",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-prosody",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-prosody.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-redact",
+   "file": "remocn/caption-redact.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Redact",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Investigative, true-crime or reveal-style storytelling where the line should feel withheld until the speaker says it out loud.",
+    "You want the viewer to see the shape and length of the whole phrase up front, with the words uncovered in time with the voice."
+   ],
+   "evitarCuando": [
+    "The phrase should be readable before the voice reaches it — use `caption-dim-progress`, which shows every word dimmed instead of hidden.",
+    "Words should decode rather than uncover — use `caption-scramble`.",
+    "Part of the picture needs hiding for privacy, not the caption — use `pixelate-region`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "barColor",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-redact",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-redact.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-rise",
+   "file": "remocn/caption-rise.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Rise",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Editorial video, interviews or a brand film where the captions should feel typeset — words rise into a fixed line with a confident ease-out and nothing extra.",
+    "You want motion that reads as precise rather than playful — each word is revealed by a hard mask edge instead of a fade or a spring."
+   ],
+   "evitarCuando": [
+    "The video is playful short-form and wants energy — use `caption-bounce-in`.",
+    "The tone is soft and dreamy rather than crisp — use `caption-blur-in`, which resolves each word out of focus.",
+    "The text is a scripted title with no voiceover — use `per-word-crossfade` or `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-rise",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-rise.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-scramble",
+   "file": "remocn/caption-scramble.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Scramble",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "The video is about software, security, AI or data and the captions should feel like a terminal decoding the voice as it speaks.",
+    "You want each word to land with a little texture but the phrase to settle into plain, readable type a moment later."
+   ],
+   "evitarCuando": [
+    "The tone is calm or editorial and the glyph noise would read as a glitch — use `caption-rise` or `caption-blur-in`.",
+    "You want characters to appear one by one in order rather than decode from noise — use `caption-typewriter`.",
+    "The text is scripted on-screen copy with no voiceover behind it — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "glyphColor",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-scramble",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-scramble.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-slice",
+   "file": "remocn/caption-slice.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Slice",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Tech, product or launch video where the captions should feel engineered — every word assembles itself on cue instead of fading in.",
+    "You want word-by-word arrival with a sharp, horizontal energy that stays out of the subject's way vertically."
+   ],
+   "evitarCuando": [
+    "The arrival should be soft and quiet — use `caption-blur-in`.",
+    "Words should land with playful overshoot — use `caption-bounce-in`.",
+    "You want a clean editorial reveal with no sideways motion — use `caption-rise`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "distance",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-slice",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-slice.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-slot",
+   "file": "remocn/caption-slot.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Slot",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Fast talking-head or social video where the caption should keep moving with the speaker without words animating individually.",
+    "Space is tight — the caption is always exactly one line tall, so it never grows into the subject or the platform UI."
+   ],
+   "evitarCuando": [
+    "The viewer should see which word is being spoken — use `caption-karaoke` or `caption-active-pop`.",
+    "Long, calm sentences that need to stay readable as a whole — use `caption-subtitle`.",
+    "There is no voiceover and the phrases are scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-slot",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-slot.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-speaker",
+   "file": "remocn/caption-speaker.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Speaker",
+   "category": "subtitulos",
+   "minDuration": 9.4,
+   "usarCuando": [
+    "An interview, podcast clip or two-person demo where the viewer has to know who is talking without seeing their mouth.",
+    "Your transcript already has speaker labels from diarization and you want them to carry through to the screen."
+   ],
+   "evitarCuando": [
+    "Only one person speaks — use `caption-karaoke`, which spends the colour on the voice's progress instead.",
+    "You want plain, neutral subtitles for an explainer — use `caption-subtitle`.",
+    "There is no voiceover and the text is scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "upcomingOpacity",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-speaker",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-speaker.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-split-flap",
+   "file": "remocn/caption-split-flap.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Split Flap",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "A launch, travel or tech video wants a mechanical, announcement-board feel — each word arrives as tiles flipping into place on cue.",
+    "The phrase should be readable as a board from the start — blank tiles hold the place of every upcoming word, so the layout never moves."
+   ],
+   "evitarCuando": [
+    "You want letters to decode in place without tiles or a board look — use `caption-scramble`.",
+    "The captions sit over a busy talking head for a long video and should stay quiet — use `caption-subtitle`.",
+    "The text is scripted on-screen copy with no voiceover — use `typewriter` or `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "tileColor",
+    "combineTokensWithinMilliseconds",
+    "holdMs"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-split-flap",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-split-flap.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-stack",
+   "file": "remocn/caption-stack.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Stack",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Short-form video where the captions are part of the design — each page reads as a small typographic poster, and the word that matters is the biggest thing on it.",
+    "You know which words carry the message and want them to land harder than the rest — pass them as `keywords` and each one takes a line of its own."
+   ],
+   "evitarCuando": [
+    "The voice should be followed one word at a time in the middle of the frame — use `caption-word-pop`.",
+    "Captions must sit quietly in the bottom third and never grow taller than a line or two — use `caption-subtitle`.",
+    "Every word should arrive the same way with no hierarchy — use `caption-bounce-in`, which builds a single line in place."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "emphasisColor",
+    "emphasisScale",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-stack",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-stack.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-stamp",
+   "file": "remocn/caption-stamp.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Stamp",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "A punchy explainer or reaction video where one word per phrase should land with impact — the stamp hits on exactly that word, in time with the voice.",
+    "You want a hand-made, printed accent on top of an ordinary readable caption line, with no keyword list needed to get started."
+   ],
+   "evitarCuando": [
+    "The emphasis should feel drawn rather than struck — use `caption-marker`, which swipes a highlighter behind the keyword.",
+    "Every word should get the accent as it is spoken, not one per phrase — use `caption-active-pop`.",
+    "The keyword should grow out of the layout instead of landing on top of it — use `caption-stack`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "stampColor",
+    "texture",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-stamp",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-stamp.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-subtitle",
+   "file": "remocn/caption-subtitle.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Subtitle",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Explainers, interviews and talking heads where the captions should be read, not watched — the accessibility-first option.",
+    "Long sentences and dense information, where a full phrase on screen reads faster than words arriving one at a time."
+   ],
+   "evitarCuando": [
+    "Short-form social video that needs the caption to carry energy — use `caption-karaoke` or `caption-active-pop`.",
+    "One short line at a time that keeps moving with the speaker — use `caption-slot`.",
+    "On-screen copy with no voiceover — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "box",
+    "boxColor",
+    "boxOpacity"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-subtitle",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-subtitle.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-teleprompter",
+   "file": "remocn/caption-teleprompter.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Teleprompter",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "The speech is long and continuous — an explainer, a talk, a narrated walkthrough — and the viewer benefits from seeing the line before and the line after.",
+    "You want calm, reading-first captions that never cut or pop, only glide from one line to the next."
+   ],
+   "evitarCuando": [
+    "You want one phrase at a time that replaces the last — use `caption-subtitle` for broadcast-style pages or `caption-slot` for a one-line roll.",
+    "The captions should feel energetic and social — use `caption-karaoke` or `caption-highlight-box`.",
+    "There is no voiceover and the text is scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "visibleLines",
+    "pastOpacity",
+    "futureOpacity",
+    "upcomingOpacity",
+    "combineTokensWithinMilliseconds",
+    "holdMs"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-teleprompter",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-teleprompter.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-timeline",
+   "file": "remocn/caption-timeline.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Timeline",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "The video is about audio, editing or timing — a podcast clip, a voice tool, a recording workflow — and the captions should look like a track being played back.",
+    "You want the viewer to see the rhythm of the speech, with pauses as gaps and upcoming words visible ahead of the playhead."
+   ],
+   "evitarCuando": [
+    "The captions need to be read comfortably for a long time — a moving strip is harder to follow; use `caption-subtitle` or `caption-teleprompter`.",
+    "You want one short phrase at a time rather than a continuous strip — use `caption-karaoke` or `caption-slot`.",
+    "There is no voiceover and the text is scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "playheadColor",
+    "width",
+    "pxPerSecond",
+    "playheadPosition",
+    "upcomingOpacity",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-timeline",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-timeline.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-typewriter",
+   "file": "remocn/caption-typewriter.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Typewriter",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "A voiceover walks through a terminal, an editor or a technical product, and the captions should feel typed rather than printed.",
+    "The delivery has deliberate pauses you want the viewer to feel — the caret blinks in the gaps and starts typing again with the next word."
+   ],
+   "evitarCuando": [
+    "The text is scripted on-screen copy with no recording behind it — use `typewriter`, which types on its own clock.",
+    "The viewer should be able to read ahead of the voice — use `caption-karaoke`, which shows the whole phrase and fills it as it is spoken.",
+    "The video needs calm, broadcast-style subtitles — use `caption-subtitle`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "caret",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-typewriter",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-typewriter.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-underline",
+   "file": "remocn/caption-underline.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Underline",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "You want to show where the voice is with the lightest possible mark — the words keep their colour and only a thin bar moves beneath them.",
+    "The brand colour should carry the captions without flooding the text, such as a single accent line under otherwise neutral type."
+   ],
+   "evitarCuando": [
+    "You want the active word itself to be loud, on a solid plate that travels with the voice — use `caption-highlight-box`.",
+    "You want no moving mark at all, just upcoming words dimmed until they are spoken — use `caption-dim-progress`.",
+    "Only chosen keywords should get a mark, drawn on as they are said — use `caption-marker`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "underlineColor",
+    "thickness",
+    "underlineOffset",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-underline",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-underline.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-weight",
+   "file": "remocn/caption-weight.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Weight",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "You want captions that follow the voice with typography alone — no colour change, no box, just the active word gaining weight.",
+    "The brand leans on a single variable typeface and a weight shift is the most on-brand emphasis available."
+   ],
+   "evitarCuando": [
+    "You need emphasis that reads at a glance on small vertical screens — use `caption-active-pop`, which adds colour and scale.",
+    "The font has only one or two static weights — the ramp will step. Use `caption-karaoke`, which works with any font.",
+    "There is no voiceover and the text is scripted — use `word-stream`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "activeWeight",
+    "color",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-weight",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-weight.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
+   "id": "remocn/caption-word-pop",
+   "file": "remocn/caption-word-pop.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Word Pop",
+   "category": "subtitulos",
+   "minDuration": 9.3,
+   "usarCuando": [
+    "Punchy short-form talking heads where every word should hit — one word fills the centre of the frame and the next replaces it on the beat.",
+    "Fast speech where a full phrase would flicker past too quickly to read anyway."
+   ],
+   "evitarCuando": [
+    "The viewer needs to read ahead of the voice — use `caption-karaoke`, which keeps the whole phrase on screen.",
+    "Long or reading-heavy content such as explainers and interviews — use `caption-subtitle`.",
+    "Punchy scripted words with no recording behind them — use `zoom-words`."
+   ],
+   "props": [
+    "captions",
+    "fontSize",
+    "fontWeight",
+    "color",
+    "popScale",
+    "combineTokensWithinMilliseconds",
+    "holdMs",
+    "shadow"
+   ],
+   "textosDeEjemplo": "en inglés: captions",
+   "formatos": [
+    "16:9",
+    "9:16"
+   ],
+   "uso": "props.captions: las palabras del audio, [{ text, startMs, endMs, timestampMs, confidence }] con tiempos reales de media_transcribe (ver syka-captions), relativos al start de la caja; sin ellas muestra una transcripción de ejemplo en inglés. Se ubica solo (abajo y centrado). En 9:16 subí fontSize (100 a 120). No se edita con el mouse: si alcanza un estilo nativo de syka-captions, ese va primero.",
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn/tree/1d15141/registry/remocn/caption-word-pop",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/caption-word-pop.remocn.js",
+    "remocn/LICENSE-remocn.txt",
+    "remocn/LICENSE-remotioncaptions.txt"
+   ]
+  },
+  {
    "id": "remocn/ascii-dissolve",
    "file": "remocn/ascii-dissolve.tsx",
    "isla": true,

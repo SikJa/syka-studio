@@ -15,8 +15,13 @@ describe('ready-made island blocks next to motion techniques', () => {
     expect(abstract?.blocks[0].category).toBe('motion');
     expect(JSON.stringify(ia).length).toBeLessThan(1500);
   });
+  it('offers the island captions for a subtitles query', async () => {
+    const captions = await readyBlocks(docs, 'subtítulos animados tipo karaoke para una entrevista');
+    expect(captions?.blocks.length).toBeGreaterThan(0);
+    expect(captions!.blocks.every(block => block.category === 'subtitulos')).toBe(true);
+  });
   it('stays out of unrelated queries', async () => {
-    expect(await readyBlocks(docs, 'subtítulos de una entrevista')).toBeUndefined();
+    expect(await readyBlocks(docs, 'bajar el ruido del audio de una entrevista')).toBeUndefined();
     expect(await readyBlocks(undefined, 'agente de IA')).toBeUndefined();
   });
 });

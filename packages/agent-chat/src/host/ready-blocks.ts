@@ -19,6 +19,7 @@ const CATEGORY_WORDS: Record<string, string[]> = {
   datos: ['number', 'numbers', 'cifra', 'cifras', 'counter', 'contador', 'chart', 'grafico', 'gráfico', 'stats', 'datos'],
   texto: ['typography', 'tipografia', 'tipografía', 'kinetic', 'cinetica', 'cinética', 'title', 'titulo', 'título'],
   marca: ['logo', 'logos', 'brand', 'marca', 'sting'],
+  subtitulos: ['caption', 'captions', 'subtitle', 'subtitles', 'subtitulo', 'subtítulo', 'subtitulos', 'subtítulos', 'karaoke', 'transcript', 'transcripcion', 'transcripción'],
 };
 
 const words = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(word => word.length >= 2);

@@ -27,7 +27,7 @@
       "category": "Subtítulos",
       "path": "skills/syka-captions/SKILL.md",
       "description": "Crear o corregir subtítulos editables en Syka con timestamps reales, frases legibles y sincronía tras cortes o cambios de velocidad.",
-      "sha256": "cfdc7ebda0f1d6be8836b054037c76ca5a869905b3b6b3cb4c3f91825b993fd0",
+      "sha256": "a86794716ee632816fc75607637e66ec2011e6aa8e6cb25a3e279007c19419c4",
       "delivery": "bundled"
     },
     {
@@ -99,7 +99,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-html-motion/SKILL.md",
       "description": "Animar gráficos, títulos, tarjetas, cifras, listas, código o interfaces con HTML y GSAP dentro de una caja <html> de Syka, sincronizados con el playhead para que preview, captura y export coincidan. Usar cuando el motion necesite layout de CSS, texto por letras o palabras (SplitText), SVG dibujado, contadores, clip-path, blur o 3D, o cuando se porte un bloque de HyperFrames u otra librería web.",
-      "sha256": "98ced12881ae81828b34a752024be2ba33ef5d3ff413dfe05ac191cbf2ae1dea",
+      "sha256": "5f115f71279890ddef77f730763dac2bd4200e88d28c8f98b32d12334afd175c",
       "delivery": "bundled"
     },
     {
