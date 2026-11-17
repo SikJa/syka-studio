@@ -8,6 +8,7 @@ import { reglasTool } from '../src/host/plan/correcciones';
 import { leerPlan } from '../src/host/plan/plan';
 import { writeGateReceipt, planZone, withPlanIssue } from '../src/host/plan/gate-receipt';
 import { projectDelivery } from '../src/host/project-delivery';
+import { tools as catalog } from '@diffusionstudio/dapi';
 
 const docs = resolve(__dirname, '../../../docs');
 let project: string, personal: string;
@@ -167,6 +168,11 @@ describe('gate y plan', () => {
     const result = await withPlanIssue(project, { passed: true, issues: [] }) as { passed: boolean; issues: { code: string; severity: string }[] };
     expect(result.passed).toBe(false);
     expect(result.issues[0]).toMatchObject({ code: 'plan-missing', severity: 'error' });
+  });
+  it('the plan-missing result still matches the gate output schema', async () => {
+    const gate = Object.values(catalog).find(tool => (tool as { name?: string }).name === 'gate') as { output: { safeParse: (v: unknown) => { success: boolean } } };
+    const result = await withPlanIssue(project, { passed: true, duration: 5, framesChecked: 25, issues: [] });
+    expect(gate.output.safeParse(result).success).toBe(true);
   });
   it('a piece with its SPEC keeps the gate result as it was', async () => {
     await mkdir(join(project, '00 Plan'), { recursive: true });

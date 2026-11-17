@@ -16,6 +16,7 @@ export const GateIssueCode = z.enum([
   "line-missing",
   "line-unsafe",
   "text-unsafe",
+  "plan-missing",
 ]);
 
 export const GateLine = z.object({

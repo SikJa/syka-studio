@@ -80,9 +80,9 @@ export async function planStillMax(dir: string): Promise<number | undefined> {
  * piece goes through, so it is where the missing plan is caught: an error, fixed by starting the documents.
  */
 export const PLAN_FILES = ['SPEC.md', 'BRIEF.md'] as const;
-export async function planIssue(dir: string): Promise<{ code: 'plan-missing'; severity: 'error'; message: string } | null> {
+export async function planIssue(dir: string): Promise<{ code: 'plan-missing'; severity: 'error'; message: string; ranges: [] } | null> {
   for (const name of PLAN_FILES) if (await readFile(join(dir, PLAN_DIR, name)).then(() => true, () => false)) return null;
-  return { code: 'plan-missing', severity: 'error', message: `This piece has no plan: there is no ${PLAN_DIR}/SPEC.md or BRIEF.md. Call syka_receta usar (it starts BRIEF, HISTORIAS and SPEC from the recipe that fits), read syka-oficio, complete SPEC with its numbers and PROHIBIDOS, check the scene against it and run gate again.` };
+  return { code: 'plan-missing', severity: 'error', message: `This piece has no plan: there is no ${PLAN_DIR}/SPEC.md or BRIEF.md. Call syka_receta usar (it starts BRIEF, HISTORIAS and SPEC from the recipe that fits), read syka-oficio, complete SPEC with its numbers and PROHIBIDOS, check the scene against it and run gate again.`, ranges: [] };
 }
 
 /** The gate's result with the plan check added: a missing plan fails it like any other error. */
