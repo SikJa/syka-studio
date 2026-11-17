@@ -14061,6 +14061,47 @@
     "remocn/push-through.remocn.js",
     "remocn/LICENSE-remocn.txt"
    ]
+  },
+  {
+   "id": "remocn/fondo-gsh",
+   "file": "remocn/fondo-gsh.tsx",
+   "isla": true,
+   "kind": "componente",
+   "title": "Fondo animado (degradado gsh)",
+   "category": "fondo",
+   "minDuration": 1,
+   "usarCuando": [
+    "Una placa de título, un cierre o cualquier escena que pide un fondo con movimiento suave detrás del texto.",
+    "Cambiar el fondo de otro bloque de la isla por uno de los 39 presets (props.ground)."
+   ],
+   "evitarCuando": [
+    "El fondo tiene que ser liso o una foto real del producto.",
+    "La marca no usa degradados: los violetas y neones son de los que syka-oficio pide evitar."
+   ],
+   "props": [
+    "preset",
+    "params",
+    "timeScale",
+    "timeOffset"
+   ],
+   "formatos": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "origin": "remocn",
+   "license": "MIT",
+   "source": "https://github.com/Remocn/remocn",
+   "needs": [
+    "remocn/isla-react.tsx",
+    "remocn/isla/",
+    "remocn/isla-gsh.tsx",
+    "remocn/fondo-gsh.tsx",
+    "remocn/fondo-gsh.remocn.js",
+    "remocn/LICENSE-remocn.txt"
+   ],
+   "uso": "Presets y montaje en blocks/isla-fondos.md. Montalo primero en la escena; lo que vaya después queda encima.",
+   "hechoEnSyka": true
   }
  ],
  "externos": "Bloques de remocn y HyperFrames que corren tal cual por bloque-externo.tsx. Sus textos, colores y tiempos van en props.vars (variables listadas en props). Verificados en el rasterizador de Syka el 14/11/2026; los que dibujaban cuadros vacíos quedaron afuera.",
