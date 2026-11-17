@@ -2,7 +2,7 @@
 
 39 fondos gsh: los degradados animados (WebGL) que los bloques de la isla usan de telón, probados en Syka. Se dibujan en nativo debajo de la escena, así que el texto y lo que pongas después quedan encima, y se mueven solos todo el tiempo que estén montados (hasta 60 s).
 
-**Para un fondo animado, montá uno de estos antes de dibujar uno propio:** un degradado hecho a mano con CSS o luces difusas queda chato al lado de estos, que tienen grano, deformación y luz. Probá dos presets con `capture` y quedate con el que deje leer el texto.
+**Para un fondo animado, montá uno de estos antes de dibujar uno propio:** un degradado hecho a mano con CSS queda chato al lado de estos, que tienen grano, deformación y luz. Nunca armes el fondo con manchas de luz difusas de colores (glows o `radial-gradient` azules, violetas, turquesas o verdes sobre oscuro): está prohibido (syka-oficio, Prohibidos de fábrica). Probá dos presets con `capture` y quedate con el que deje leer el texto.
 
 **Solo, como fondo de una escena** (`remocn/fondo-gsh`): copiá sus `needs` (catalog.json) a `bloques/remocn/` del proyecto y montalo primero en la escena, con el texto o la pieza después:
 

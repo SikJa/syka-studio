@@ -53,7 +53,7 @@ Es donde cae un video generado cuando nadie decidió nada. Cada uno queda prohib
 - fondo negro o azul marino vacío con elementos chicos flotando en el medio;
 - brillo, bloom, neón, destellos de lente, orbes o anillos que brillan; partículas como decoración;
 - **barridos de luz que cruzan tarjetas o textos** (a la persona le resultan horribles), pulsos, respiraciones o flotación en loop en vez de movimiento real;
-- degradados violetas o azules, degradados de malla, tarjetas de vidrio;
+- degradados violetas o azules, degradados de malla, tarjetas de vidrio; **manchas de luz difusas de colores (azul, violeta, turquesa, verde) sobre azul noche o negro**, hechas con `radial-gradient`, glows o círculos borrosos: a la persona le resultan horribles, no las uses nunca, ni como fondo de una placa;
 - fondo crema con serif, palabras en itálica, etiquetas "01 / 02" y mayúsculas chicas en monoespaciada, chips en forma de píldora;
 - todo centrado; todo entrando a la vez con fade; cada elemento entrando con fade y subida;
 - texto que se mueve mientras se lee; títulos que siguen deslizándose o achicándose después de aterrizar; un zoom lento que se arrastra al final de una escena;
