@@ -78,11 +78,43 @@ export async function planStillMax(dir: string): Promise<number | undefined> {
  * A piece built without its plan. In the production of 14/11/2026 the assistant went straight to the scene: no
  * recipe, no BRIEF or SPEC, so none of the craft rules reached the video. The gate is the one step every new
  * piece goes through, so it is where the missing plan is caught: an error, fixed by starting the documents.
+ * In the blind tests of 17/11/2026 the assistant answered the bare check by writing a SPEC after the scene, so
+ * the plan has to come from a recipe (plan.json is written only by syka_receta usar) and SPEC has to say in
+ * PIEZAS which tested blocks the piece took from, or why none fit.
  */
 export const PLAN_FILES = ['SPEC.md', 'BRIEF.md'] as const;
+const RECIPE_PLAN = 'plan.json';
+const exists = (path: string) => readFile(path).then(() => true, () => false);
+
+/** True when SPEC fills PIEZAS: a "PIEZAS:" line or a "PIEZAS" heading followed by text that is not a placeholder. */
+export function piezasFilled(spec: string): boolean {
+  const lines = spec.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const inline = /^\s*(?:[-*]\s*)?\**PIEZAS\**\s*:\s*(.*)$/i.exec(line);
+    const heading = /^\s*#{1,6}\s*PIEZAS\b/i.test(line);
+    if (!inline && !heading) continue;
+    // The section's own text: the rest of the line, then the lines up to the next heading or "FIELD:" line.
+    const text = [inline?.[1] ?? ''];
+    for (const next of lines.slice(i + 1, i + 8)) {
+      if (/^\s*#{1,6}\s/.test(next) || /^\s*[A-ZÁÉÍÓÚ]{4,}\s*:/.test(next)) break;
+      text.push(next);
+    }
+    const first = text.map(l => l.trim()).find(Boolean);
+    if (first && !first.startsWith('[')) return true;
+  }
+  return false;
+}
+
 export async function planIssue(dir: string): Promise<{ code: 'plan-missing'; severity: 'error'; message: string; ranges: [] } | null> {
-  for (const name of PLAN_FILES) if (await readFile(join(dir, PLAN_DIR, name)).then(() => true, () => false)) return null;
-  return { code: 'plan-missing', severity: 'error', message: `This piece has no plan: there is no ${PLAN_DIR}/SPEC.md or BRIEF.md. Call syka_receta usar (it starts BRIEF, HISTORIAS and SPEC from the recipe that fits), read syka-oficio, complete SPEC with its numbers and PROHIBIDOS, check the scene against it and run gate again.`, ranges: [] };
+  const folder = join(dir, PLAN_DIR);
+  const issue = (message: string) => ({ code: 'plan-missing' as const, severity: 'error' as const, message, ranges: [] as [] });
+  const found = await Promise.all(PLAN_FILES.map(name => exists(join(folder, name))));
+  if (!found.some(Boolean)) return issue(`This piece has no plan: there is no ${PLAN_DIR}/SPEC.md or BRIEF.md. Call syka_receta usar (it starts BRIEF, HISTORIAS and SPEC from the recipe that fits), read syka-oficio, complete SPEC with its numbers, PIEZAS and PROHIBIDOS, check the scene against it and run gate again.`);
+  if (!await exists(join(folder, RECIPE_PLAN))) return issue(`This plan did not start from a recipe: ${PLAN_DIR}/${RECIPE_PLAN} is missing. Call syka_receta usar with the recipe that fits (it keeps the documents you already wrote), read its rules and controls, check the scene against them and run gate again.`);
+  const spec = await readFile(join(folder, 'SPEC.md'), 'utf8').catch(() => '');
+  if (!piezasFilled(spec)) return issue(`${PLAN_DIR}/SPEC.md has no PIEZAS. Read syka_skills syka-html-motion file blocks/isla-<category>.md for this kind of scene, open the code of two or three blocks (blocks/remocn/<id>.remocn.js), take what serves the piece, write in SPEC "PIEZAS: de <id>: <what you took>" for each, and run gate again. If none fits after reading the index, write "PIEZAS: ninguna: <why>".`);
+  return null;
 }
 
 /** The gate's result with the plan check added: a missing plan fails it like any other error. */

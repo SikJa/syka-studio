@@ -6,7 +6,7 @@ import { planTool, recetaTool, ofertaDeReceta } from '../src/host/plan/tools';
 import { validarReceta } from '../src/host/plan/receta';
 import { reglasTool } from '../src/host/plan/correcciones';
 import { leerPlan } from '../src/host/plan/plan';
-import { writeGateReceipt, planZone, withPlanIssue } from '../src/host/plan/gate-receipt';
+import { writeGateReceipt, planZone, withPlanIssue, piezasFilled } from '../src/host/plan/gate-receipt';
 import { projectDelivery } from '../src/host/project-delivery';
 import { tools as catalog } from '@diffusionstudio/dapi';
 
@@ -174,11 +174,36 @@ describe('gate y plan', () => {
     const result = await withPlanIssue(project, { passed: true, duration: 5, framesChecked: 25, issues: [] });
     expect(gate.output.safeParse(result).success).toBe(true);
   });
-  it('a piece with its SPEC keeps the gate result as it was', async () => {
+  it('a piece with its recipe plan and PIEZAS keeps the gate result as it was', async () => {
     await mkdir(join(project, '00 Plan'), { recursive: true });
-    await writeFile(join(project, '00 Plan', 'SPEC.md'), '# SPEC\n');
+    await writeFile(join(project, '00 Plan', 'plan.json'), '{}\n');
+    await writeFile(join(project, '00 Plan', 'SPEC.md'), '# SPEC\n\nPIEZAS: de remocn/lumen-count: el conteo con frenado\n');
     const original = { passed: true, issues: [{ code: 'frozen', severity: 'warning' }] };
     expect(await withPlanIssue(project, original)).toBe(original);
+  });
+  it('a SPEC written by hand, without the recipe, still fails with plan-missing', async () => {
+    await mkdir(join(project, '00 Plan'), { recursive: true });
+    await writeFile(join(project, '00 Plan', 'SPEC.md'), '# SPEC\n\nPIEZAS: ninguna: es una placa simple\n');
+    const result = await withPlanIssue(project, { passed: true, issues: [] }) as { passed: boolean; issues: { code: string; message: string }[] };
+    expect(result.passed).toBe(false);
+    expect(result.issues[0]!.message).toMatch(/syka_receta usar/);
+  });
+  it('a recipe plan whose SPEC leaves PIEZAS empty fails and points to the block indexes', async () => {
+    await mkdir(join(project, '00 Plan'), { recursive: true });
+    await writeFile(join(project, '00 Plan', 'plan.json'), '{}\n');
+    await writeFile(join(project, '00 Plan', 'SPEC.md'), '# SPEC\n\nPIEZAS:     [por plano: de <id>: <qué tomaste>]\nPROHIBIDOS: los de fábrica\n');
+    const result = await withPlanIssue(project, { passed: true, issues: [] }) as { passed: boolean; issues: { code: string; message: string }[] };
+    expect(result.passed).toBe(false);
+    expect(result.issues[0]!.message).toMatch(/isla-<category>\.md/);
+  });
+  it('PIEZAS counts as a line or as a heading with text, never as a placeholder', () => {
+    expect(piezasFilled('PIEZAS: de remocn/caption-stack: las páginas apiladas')).toBe(true);
+    expect(piezasFilled('## PIEZAS\n\n- de remocn/chord-ring: el anillo\n')).toBe(true);
+    expect(piezasFilled('- **PIEZAS**: ninguna: solo crudos')).toBe(true);
+    expect(piezasFilled('PIEZAS:     [por plano]')).toBe(false);
+    expect(piezasFilled('PIEZAS:\nPROHIBIDOS: los de fábrica')).toBe(false);
+    expect(piezasFilled('## PIEZAS\n\n## PROHIBIDOS\n- texto')).toBe(false);
+    expect(piezasFilled('# SPEC\n')).toBe(false);
   });
   it('a result that is not a gate result passes through', async () => {
     expect(await withPlanIssue(project, { error: 'no scene' })).toEqual({ error: 'no scene' });

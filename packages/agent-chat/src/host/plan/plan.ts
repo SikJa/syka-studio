@@ -158,6 +158,7 @@ function spec(receta: Receta, reglasDeLaPersona: string[]): string {
     'OBJETOS:    [cada cosa que se tiene que reconocer; cada marca, app o herramienta con su logo real de la biblioteca (ruta del SVG)]',
     'MOVIMIENTO: [curvas por rol con nombre; duraciones y escalonados en cuadros]',
     'PLANOS:     [un renglón por plano: cuadros desde-hasta, el movimiento principal, qué se lee y cuánto, el sonido, el pase al siguiente]',
+    'PIEZAS:     [por plano de IA, interfaz, cifras, logo, subtítulos, fondo, transición o motion abstracto: "de <id>: <qué tomaste>" de dos o tres bloques de blocks/isla-<categoría>.md (syka-html-motion), o "ninguna: <por qué>"; gate lo pide]',
     'SONIDO:     [música (con sus momentos), efectos y voz; dónde van los 2 a 4 golpes fuertes]',
     `PROHIBIDOS: los de fábrica (syka-oficio) + los de esta receta y de la persona (abajo) + [los que aparezcan en cada revisión]`,
     '```',
