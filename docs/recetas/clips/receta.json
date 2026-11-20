@@ -3,53 +3,212 @@
   "slug": "clips",
   "nombre": "Clip de un video largo",
   "tipo": "clips",
-  "revision": 2,
+  "revision": 3,
   "descripcion": "Sacar un clip vertical que se sostenga solo de un video largo ya grabado (podcast, directo, charla, video de YouTube): gancho, una idea completa y cierre.",
   "cuandoUsar": "Cuando el material es un video largo y la persona quiere shorts o reels con sus mejores momentos. No es editar el video completo: para eso están las recetas de YouTube y vertical. Un plan por clip: después de transcribir, las tres historias son tres momentos candidatos (nombre, recurso = tramo del original con inicio y fin, forma, inicio = frase de gancho, recorrido = por qué se sostiene solo) y la persona elige cuál se arma.",
-  "origen": { "tipo": "fabrica", "detalle": "Receta de fábrica de Syka Studio 0.212: separa sacar clips de editar un video completo." },
-  "formato": { "ancho": 1080, "alto": 1920, "fps": 30, "duracion": { "min": 15, "max": 90 }, "quietoMaximo": 6, "zonaSegura": { "arriba": 0.0875, "abajo": 0.3073, "izquierda": 0.06, "derecha": 0.15 } },
-  "fases": { "historias": true, "storyboard": false, "desdeTranscripcion": true },
+  "origen": {
+    "tipo": "fabrica",
+    "detalle": "Receta de fábrica de Syka Studio 0.212: separa sacar clips de editar un video completo."
+  },
+  "formato": {
+    "ancho": 1080,
+    "alto": 1920,
+    "fps": 30,
+    "duracion": {
+      "min": 15,
+      "max": 90
+    },
+    "quietoMaximo": 6,
+    "zonaSegura": {
+      "arriba": 0.0875,
+      "abajo": 0.3073,
+      "izquierda": 0.06,
+      "derecha": 0.15
+    }
+  },
+  "fases": {
+    "historias": true,
+    "storyboard": false,
+    "desdeTranscripcion": true
+  },
   "brief": {
     "preguntas": [
-      { "id": "busqueda", "pregunta": "¿Qué momentos buscamos: los más fuertes del video, un tema concreto, o uno que ya tenés en mente (con su minuto)?" },
-      { "id": "red", "pregunta": "¿Para qué red es (TikTok, Reels, Shorts) y cómo cierra: seguir, comentar, el video completo?" }
+      {
+        "id": "busqueda",
+        "pregunta": "¿Qué momentos buscamos: los más fuertes del video, un tema concreto, o uno que ya tenés en mente (con su minuto)?"
+      },
+      {
+        "id": "red",
+        "pregunta": "¿Para qué red es (TikTok, Reels, Shorts) y cómo cierra: seguir, comentar, el video completo?"
+      }
     ],
     "resuelto": {}
   },
   "estructura": [
-    { "id": "gancho", "nombre": "Gancho", "proposito": "La frase más fuerte del momento, aunque en el original venga después: el clip puede empezar por ella.", "duracion": { "min": 1, "max": 5 }, "frase": true },
-    { "id": "idea", "nombre": "Idea", "proposito": "Una sola idea completa, entendible sin el resto del video: sin referencias a lo que se dijo antes.", "duracion": { "min": 10, "max": 75 }, "frase": true },
-    { "id": "cierre", "nombre": "Cierre", "proposito": "La idea termina en una frase cerrada, nunca a mitad de oración; llamado corto si la red lo pide.", "duracion": { "min": 1, "max": 8 }, "frase": true }
+    {
+      "id": "gancho",
+      "nombre": "Gancho",
+      "proposito": "La frase más fuerte del momento, aunque en el original venga después: el clip puede empezar por ella.",
+      "duracion": {
+        "min": 1,
+        "max": 5
+      },
+      "frase": true
+    },
+    {
+      "id": "idea",
+      "nombre": "Idea",
+      "proposito": "Una sola idea completa, entendible sin el resto del video: sin referencias a lo que se dijo antes.",
+      "duracion": {
+        "min": 10,
+        "max": 75
+      },
+      "frase": true
+    },
+    {
+      "id": "cierre",
+      "nombre": "Cierre",
+      "proposito": "La idea termina en una frase cerrada, nunca a mitad de oración; llamado corto si la red lo pide.",
+      "duracion": {
+        "min": 1,
+        "max": 8
+      },
+      "frase": true
+    }
   ],
   "estilo": [
-    { "texto": "Reencuadre a 9:16 siguiendo la cara: la cara y la boca quedan siempre dentro del cuadro, también cuando la persona se inclina o se mueve.", "confianza": "aprobada" },
-    { "texto": "Subtítulos grandes de 1 a 3 palabras por vez en el tercio medio, fuera de la franja inferior y del lado derecho donde están los botones de la app.", "confianza": "propuesta" },
-    { "texto": "Texto del gancho en pantalla durante los primeros 2 a 3 s, hasta 6 palabras.", "confianza": "propuesta" },
-    { "texto": "Poco motion: el clip se sostiene por lo que se dice; los gráficos solo refuerzan una palabra o un dato.", "confianza": "propuesta" },
-    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" },
-    { "texto": "Partí de piezas probadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md) y el código de dos o tres bloques; tomá lo que sirva de cada uno y armá la pieza propia.", "confianza": "propuesta", "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado." }
+    {
+      "texto": "Reencuadre a 9:16 siguiendo la cara: la cara y la boca quedan siempre dentro del cuadro, también cuando la persona se inclina o se mueve.",
+      "confianza": "aprobada"
+    },
+    {
+      "texto": "Subtítulos grandes de 1 a 3 palabras por vez en el tercio medio, fuera de la franja inferior y del lado derecho donde están los botones de la app.",
+      "confianza": "propuesta"
+    },
+    {
+      "texto": "Texto del gancho en pantalla durante los primeros 2 a 3 s, hasta 6 palabras.",
+      "confianza": "propuesta"
+    },
+    {
+      "texto": "Poco motion: el clip se sostiene por lo que se dice; los gráficos solo refuerzan una palabra o un dato.",
+      "confianza": "propuesta"
+    },
+    {
+      "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.",
+      "confianza": "aprobada",
+      "fuente": "Sikora, 14/11/2026"
+    },
+    {
+      "texto": "Partí de piezas probadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md) y el código de dos o tres bloques; tomá lo que sirva de cada uno y armá la pieza propia.",
+      "confianza": "propuesta",
+      "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado."
+    },
+    {
+      "texto": "Título fijo arriba durante todo el clip: el gancho como pregunta o afirmación de hasta 6 palabras, con una o dos palabras en el color de acento; arriba de él, una línea chica con el contexto (programa, día, quién habla).",
+      "confianza": "propuesta",
+      "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    },
+    {
+      "texto": "Palabra clave de cada subtítulo en el color de acento (una por frase como mucho); el resto en blanco con sombra o caja para leerse sobre cualquier fondo.",
+      "confianza": "propuesta",
+      "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    },
+    {
+      "texto": "El video llena todo el cuadro 9:16: nada de franjas vacías. Si el original tiene pantalla compartida, decidí por tramo qué manda: la cara (grande, a pantalla completa) o la pantalla (recortada a la zona que importa, legible a 360 px de ancho); nunca la pantalla entera achicada en una franja.",
+      "confianza": "propuesta",
+      "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    },
+    {
+      "texto": "Una barra fina de progreso en el borde superior o inferior de la zona útil ayuda a retener; opcional.",
+      "confianza": "propuesta",
+      "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    }
   ],
   "sonido": [
-    { "texto": "La voz original manda, nivelada; sin música encima salvo que la persona la pida.", "confianza": "aprobada" }
+    {
+      "texto": "La voz original manda, nivelada; sin música encima salvo que la persona la pida.",
+      "confianza": "aprobada"
+    }
   ],
   "ritmo": [
-    { "texto": "Elegir los candidatos desde la transcripción real: cada uno con inicio, fin, frase de gancho y por qué se sostiene solo.", "confianza": "aprobada" },
-    { "texto": "Cortar pausas largas y muletillas dentro del clip; no cortar respiraciones que dan ritmo a la frase.", "confianza": "propuesta" },
-    { "texto": "El primer segundo ya tiene voz: nada de silencio ni de arranque a mitad de palabra.", "confianza": "aprobada" }
+    {
+      "texto": "Buscá el momento en toda la transcripción, no en el primer tema útil: gana el que tiene tensión (una pregunta, una cifra, una confesión, una opinión fuerte, un antes y después), no el que explica una función.",
+      "confianza": "propuesta",
+      "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    },
+    {
+      "texto": "Elegir los candidatos desde la transcripción real: cada uno con inicio, fin, frase de gancho y por qué se sostiene solo.",
+      "confianza": "aprobada"
+    },
+    {
+      "texto": "Cortar pausas largas y muletillas dentro del clip; no cortar respiraciones que dan ritmo a la frase.",
+      "confianza": "propuesta"
+    },
+    {
+      "texto": "El primer segundo ya tiene voz: nada de silencio ni de arranque a mitad de palabra.",
+      "confianza": "aprobada"
+    },
+    {
+      "texto": "Largo de 25 a 45 s salvo que la idea pida más: cortá todo silencio de más de 0,4 s en seco (corte directo, sin fundido) y lo que no suma a la idea.",
+      "confianza": "propuesta",
+      "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    },
+    {
+      "texto": "Acercá la cámara 10 a 20 % en los énfasis (una palabra fuerte, una cifra, un remate), un acercamiento cada 4 a 8 s, en corte seco o en 4 a 6 cuadros; nunca un zoom lento que se arrastra.",
+      "confianza": "propuesta",
+      "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    }
   ],
   "referencias": [],
-  "fijo": [ "Lo que dice la persona: no se reordenan frases si cambia el sentido", "Los colores y fuentes de la marca", "El estilo de subtítulos una vez aprobado" ],
-  "variable": [ "Qué momentos se eligen", "Dónde empieza y termina cada clip", "El texto del gancho" ],
+  "fijo": [
+    "Lo que dice la persona: no se reordenan frases si cambia el sentido",
+    "Los colores y fuentes de la marca",
+    "El estilo de subtítulos una vez aprobado"
+  ],
+  "variable": [
+    "Qué momentos se eligen",
+    "Dónde empieza y termina cada clip",
+    "El texto del gancho"
+  ],
   "controles": [
-    { "id": "sin-contexto", "regla": "El clip se entiende sin haber visto el video completo.", "confianza": "aprobada" },
-    { "id": "frase-cerrada", "regla": "Empieza y termina en una frase completa.", "confianza": "aprobada" },
-    { "id": "cara-en-cuadro", "regla": "La cara queda dentro del cuadro en todo el clip.", "confianza": "aprobada" },
-    { "id": "piezas-probadas", "regla": "El SPEC (PIEZAS) dice, por plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto, de qué bloques de la isla tomó qué.", "confianza": "propuesta" }
+    {
+      "id": "sin-contexto",
+      "regla": "El clip se entiende sin haber visto el video completo.",
+      "confianza": "aprobada"
+    },
+    {
+      "id": "frase-cerrada",
+      "regla": "Empieza y termina en una frase completa.",
+      "confianza": "aprobada"
+    },
+    {
+      "id": "cara-en-cuadro",
+      "regla": "La cara queda dentro del cuadro en todo el clip.",
+      "confianza": "aprobada"
+    },
+    {
+      "id": "piezas-probadas",
+      "regla": "El SPEC (PIEZAS) dice, por plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto, de qué bloques de la isla tomó qué.",
+      "confianza": "propuesta"
+    },
+    {
+      "id": "gancho-real",
+      "regla": "Los primeros 3 s tienen la frase más fuerte del clip, y el tramo se eligió comparando candidatos de todo el video.",
+      "confianza": "propuesta"
+    },
+    {
+      "id": "cuadro-lleno",
+      "regla": "Ningún cuadro tiene una franja vacía de más del 15 % del alto, y todo texto de la pantalla que importa se lee a 360 px de ancho.",
+      "confianza": "propuesta"
+    }
   ],
   "prohibidos": [
     "Arrancar en silencio o a mitad de palabra.",
     "Subtítulos que tapan la boca o caen bajo los botones de la app.",
     "Un clip que necesita el video completo para entenderse.",
-    "Un logo dibujado a mano o inventado, o el nombre en texto de una marca cuyo logo está en la biblioteca."
+    "Un logo dibujado a mano o inventado, o el nombre en texto de una marca cuyo logo está en la biblioteca.",
+    "Elegir el tramo por el tema sin buscar el gancho en todo el video.",
+    "Una franja vacía o la pantalla compartida entera achicada hasta no leerse.",
+    "Silencios de más de medio segundo dentro del clip."
   ]
 }
