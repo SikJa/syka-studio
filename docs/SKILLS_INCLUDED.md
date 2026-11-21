@@ -1,6 +1,6 @@
 # Skills incluidas en Syka Studio
 
-Catálogo generado desde los archivos públicos del producto: **30 skills**. Se incluyen en los recursos de la aplicación y se accede con syka_skills; no se descargan videos ni se requiere la biblioteca personal de su desarrollador. El manifiesto [catalog.json](skills/catalog.json) registra nombre, categoría, ruta relativa y SHA256.
+Catálogo generado desde los archivos públicos del producto: **31 skills**. Se incluyen en los recursos de la aplicación y se accede con syka_skills; no se descargan videos ni se requiere la biblioteca personal de su desarrollador. El manifiesto [catalog.json](skills/catalog.json) registra nombre, categoría, ruta relativa y SHA256.
 
 ## Edición y revisión
 
@@ -8,6 +8,7 @@ Catálogo generado desde los archivos públicos del producto: **30 skills**. Se 
 |---|---|
 | [editor.md](skills/editor.md) | Edit footage in Syka |
 | [syka-design-import](skills/syka-design-import/SKILL.md) | Diseño resuelto → composición nativa |
+| [syka-dialogue-edit](skills/syka-dialogue-edit/SKILL.md) | Diálogo y pantalla |
 | [syka-edit-review](skills/syka-edit-review/SKILL.md) | Revisión proporcional |
 | [syka-editing-basics](skills/syka-editing-basics/SKILL.md) | Edición con Syka |
 | [syka-explainer-edit](skills/syka-explainer-edit/SKILL.md) | Explicaciones con footage real |

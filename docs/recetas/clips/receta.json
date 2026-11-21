@@ -3,7 +3,7 @@
   "slug": "clips",
   "nombre": "Clip de un video largo",
   "tipo": "clips",
-  "revision": 3,
+  "revision": 4,
   "descripcion": "Sacar un clip vertical que se sostenga solo de un video largo ya grabado (podcast, directo, charla, video de YouTube): gancho, una idea completa y cierre.",
   "cuandoUsar": "Cuando el material es un video largo y la persona quiere shorts o reels con sus mejores momentos. No es editar el video completo: para eso están las recetas de YouTube y vertical. Un plan por clip: después de transcribir, las tres historias son tres momentos candidatos (nombre, recurso = tramo del original con inicio y fin, forma, inicio = frase de gancho, recorrido = por qué se sostiene solo) y la persona elige cuál se arma.",
   "origen": {
@@ -157,6 +157,11 @@
       "texto": "Acercá la cámara 10 a 20 % en los énfasis (una palabra fuerte, una cifra, un remate), un acercamiento cada 4 a 8 s, en corte seco o en 4 a 6 cuadros; nunca un zoom lento que se arrastra.",
       "confianza": "propuesta",
       "fuente": "Comparación a ciegas con HyperFrames y OpenMotion, 20/11/2026: el mejor clip buscó el gancho en todo el video, cortó silencios y quedó en 34 s."
+    },
+    {
+      "texto": "Con material grabado (alguien que habla, pantalla compartida), cortá el diálogo y encuadrá la pantalla según syka_skills syka-dialogue-edit: medí silencios y palabras antes de cortar, sacá arranques fallidos, tomas repetidas y charla de producción, y encuadrá la pantalla sobre lo que se tiene que leer.",
+      "confianza": "propuesta",
+      "fuente": "Skills dialogue-pass y frame-screen de Alex y Forward Future (MIT), 20/11/2026."
     }
   ],
   "referencias": [],

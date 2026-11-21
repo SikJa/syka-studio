@@ -1,7 +1,7 @@
 {
   "version": 1,
   "engine": "diffusion",
-  "count": 30,
+  "count": 31,
   "skills": [
     {
       "name": "editor.md",
@@ -46,6 +46,15 @@
       "path": "skills/syka-design-import/SKILL.md",
       "description": "Traducir un diseño, export de Figma, SVG o styleframe aportado por el usuario a capas y motion editables de Diffusion. Usar cuando la referencia tiene diseño resuelto; no implica una conexión autenticada con Figma.",
       "sha256": "0b0090e67d9d7b929fd85c816db2fd46db4de2c52f94d5e3e1f5d557bc7e6748",
+      "delivery": "bundled"
+    },
+    {
+      "name": "syka-dialogue-edit",
+      "title": "Diálogo y pantalla",
+      "category": "Edición y revisión",
+      "path": "skills/syka-dialogue-edit/SKILL.md",
+      "description": "Cortar el diálogo de una persona que habla (directo, podcast, cabeza parlante, clip) sacando pausas, muletillas, arranques fallidos y tomas repetidas sin romper su ritmo, y encuadrar una grabación de pantalla sobre lo que hay que ver. Usar en clips, videos de YouTube y verticales hechos con material grabado.",
+      "sha256": "94e9d6de4a3c49bf3332c71b44a1e83e8b03682f881a9f83c54bbe9af42aa52b",
       "delivery": "bundled"
     },
     {
@@ -99,7 +108,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-html-motion/SKILL.md",
       "description": "Animar gráficos, títulos, tarjetas, cifras, listas, código o interfaces con HTML y GSAP dentro de una caja <html> de Syka, sincronizados con el playhead para que preview, captura y export coincidan. Usar cuando el motion necesite layout de CSS, texto por letras o palabras (SplitText), SVG dibujado, contadores, clip-path, blur o 3D, o cuando se porte un bloque de HyperFrames u otra librería web.",
-      "sha256": "98adf91b33e495468b48823f8505541cd58cf3839c7a462662ab1ac1d3af911c",
+      "sha256": "156d49192310b1b1f36b34c318a19e2eee30769e8f7cde72a12e9baaee465d9c",
       "delivery": "bundled"
     },
     {
@@ -145,7 +154,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-motion-direction/SKILL.md",
       "description": "Diseñar la dirección visual y el storyboard de un lanzamiento SaaS, explicador o motion en Syka; convertir referencias en escenas conectadas, tipografía legible, sonido intencional y componentes editables.",
-      "sha256": "2c43ef2a65802b993524b39c634e6686f8f5394a59faa054252201ba2f65fc19",
+      "sha256": "d01118952c0744f55a7138f7db0bf5daa1e5ffd277146d35aac83fd0d1f9ce8d",
       "delivery": "bundled"
     },
     {
@@ -208,7 +217,7 @@
       "category": "Dirección y motion",
       "path": "skills/syka-oficio/SKILL.md",
       "description": "Oficio de un video nuevo: SPEC con números en vez de adjetivos, la lista de prohibidos (lo que hace que un video se vea generado), los números de movimiento y la revisión como director. Usar al construir y al revisar cualquier pieza nueva de motion, lanzamiento o vertical.",
-      "sha256": "13239205c81eaf8945613f5a54b219f94327f3e14443298311808fd907ca0dbd",
+      "sha256": "4d88f5266967ee8da5ca413637b3a8c7e7b8f67d96449e5c48da0b093211a0f6",
       "delivery": "bundled"
     },
     {

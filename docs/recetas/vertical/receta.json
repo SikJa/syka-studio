@@ -3,51 +3,187 @@
   "slug": "vertical",
   "nombre": "Video vertical",
   "tipo": "vertical",
-  "revision": 2,
+  "revision": 3,
   "descripcion": "Un video vertical corto para TikTok, Reels o Shorts: gancho en el primer segundo, subtítulos grandes y ritmo rápido.",
   "cuandoUsar": "Para un video de 15 a 90 s en 9:16, desde una grabación o desde cero. Para un video largo horizontal usá la receta de YouTube.",
-  "origen": { "tipo": "fabrica", "detalle": "Receta de fábrica de Syka Studio 0.211, armada a partir de las skills de reels, subtítulos y dirección de motion de Syka." },
-  "formato": { "ancho": 1080, "alto": 1920, "fps": 30, "duracion": { "min": 15, "max": 90 }, "zonaSegura": { "arriba": 0.0875, "abajo": 0.3073, "izquierda": 0.06, "derecha": 0.15 }, "quietoMaximo": 3 },
-  "fases": { "historias": false, "storyboard": false, "desdeTranscripcion": false },
+  "origen": {
+    "tipo": "fabrica",
+    "detalle": "Receta de fábrica de Syka Studio 0.211, armada a partir de las skills de reels, subtítulos y dirección de motion de Syka."
+  },
+  "formato": {
+    "ancho": 1080,
+    "alto": 1920,
+    "fps": 30,
+    "duracion": {
+      "min": 15,
+      "max": 90
+    },
+    "zonaSegura": {
+      "arriba": 0.0875,
+      "abajo": 0.3073,
+      "izquierda": 0.06,
+      "derecha": 0.15
+    },
+    "quietoMaximo": 3
+  },
+  "fases": {
+    "historias": false,
+    "storyboard": false,
+    "desdeTranscripcion": false
+  },
   "brief": {
     "preguntas": [
-      { "id": "material", "pregunta": "¿Hay una grabación para recortar, o lo armamos desde cero con texto, capturas o imágenes?" },
-      { "id": "gancho", "pregunta": "¿Qué tiene que hacer que alguien deje de scrollear en el primer segundo?" },
-      { "id": "red", "pregunta": "¿Para qué red es (TikTok, Reels, Shorts) y cómo cierra: seguir, comentar, un link?" }
+      {
+        "id": "material",
+        "pregunta": "¿Hay una grabación para recortar, o lo armamos desde cero con texto, capturas o imágenes?"
+      },
+      {
+        "id": "gancho",
+        "pregunta": "¿Qué tiene que hacer que alguien deje de scrollear en el primer segundo?"
+      },
+      {
+        "id": "red",
+        "pregunta": "¿Para qué red es (TikTok, Reels, Shorts) y cómo cierra: seguir, comentar, un link?"
+      }
     ],
     "resuelto": {}
   },
   "estructura": [
-    { "id": "gancho", "nombre": "Gancho", "proposito": "En el primer segundo y medio: una frase y una imagen que frenan el scroll.", "duracion": { "min": 1, "max": 3 }, "frase": true },
-    { "id": "desarrollo", "nombre": "Desarrollo", "proposito": "Lo prometido, en pasos cortos, cada uno con su frase en pantalla.", "duracion": { "min": 8, "max": 70 }, "frase": true },
-    { "id": "remate", "nombre": "Remate", "proposito": "El resultado o la revelación que paga el gancho.", "duracion": { "min": 2, "max": 10 }, "frase": true },
-    { "id": "cierre", "nombre": "Cierre", "proposito": "El llamado a la acción, corto; puede volver al principio para que se vea en loop.", "duracion": { "min": 1, "max": 5 }, "frase": true }
+    {
+      "id": "gancho",
+      "nombre": "Gancho",
+      "proposito": "En el primer segundo y medio: una frase y una imagen que frenan el scroll.",
+      "duracion": {
+        "min": 1,
+        "max": 3
+      },
+      "frase": true
+    },
+    {
+      "id": "desarrollo",
+      "nombre": "Desarrollo",
+      "proposito": "Lo prometido, en pasos cortos, cada uno con su frase en pantalla.",
+      "duracion": {
+        "min": 8,
+        "max": 70
+      },
+      "frase": true
+    },
+    {
+      "id": "remate",
+      "nombre": "Remate",
+      "proposito": "El resultado o la revelación que paga el gancho.",
+      "duracion": {
+        "min": 2,
+        "max": 10
+      },
+      "frase": true
+    },
+    {
+      "id": "cierre",
+      "nombre": "Cierre",
+      "proposito": "El llamado a la acción, corto; puede volver al principio para que se vea en loop.",
+      "duracion": {
+        "min": 1,
+        "max": 5
+      },
+      "frase": true
+    }
   ],
   "estilo": [
-    { "texto": "Subtítulos grandes (7 a 9 % del alto), de 1 a 3 palabras por vez, centrados en el tercio medio, nunca en la franja inferior ni pegados a la derecha donde están los botones de la app.", "confianza": "propuesta" },
-    { "texto": "La persona o el objeto principal llena la franja útil (de 168 a 1330 px): ni texto ni producto debajo de 1330 px ni en el 15 % derecho, donde están los botones y el texto de la app.", "confianza": "aprobada", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
-    { "texto": "Frases en pantalla de hasta 6 palabras, con una palabra destacada en el acento.", "confianza": "aprobada" },
-    { "texto": "Si el material es horizontal, se recompone para vertical (reencuadre o pantalla partida); nunca un horizontal chico con barras.", "confianza": "aprobada" },
-    { "texto": "Títulos del 6 al 9 % del alto (unos 115 a 170 px), hasta 5 palabras por línea, una línea a la vez; nada que haya que leer por debajo de 28 px. Se cortan palabras, nunca se achica la letra.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
-    { "texto": "El cuadro 0 ya es el gancho y la miniatura: una cara, el resultado o una frase fuerte en pantalla; nunca negro ni un logo, y se entiende sin sonido.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
-    { "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" },
-    { "texto": "Partí de piezas probadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md) y el código de dos o tres bloques; tomá lo que sirva de cada uno y armá la pieza propia.", "confianza": "propuesta", "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado." }
+    {
+      "texto": "Subtítulos grandes (7 a 9 % del alto), de 1 a 3 palabras por vez, centrados en el tercio medio, nunca en la franja inferior ni pegados a la derecha donde están los botones de la app.",
+      "confianza": "propuesta"
+    },
+    {
+      "texto": "La persona o el objeto principal llena la franja útil (de 168 a 1330 px): ni texto ni producto debajo de 1330 px ni en el 15 % derecho, donde están los botones y el texto de la app.",
+      "confianza": "aprobada",
+      "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada"
+    },
+    {
+      "texto": "Frases en pantalla de hasta 6 palabras, con una palabra destacada en el acento.",
+      "confianza": "aprobada"
+    },
+    {
+      "texto": "Si el material es horizontal, se recompone para vertical (reencuadre o pantalla partida); nunca un horizontal chico con barras.",
+      "confianza": "aprobada"
+    },
+    {
+      "texto": "Títulos del 6 al 9 % del alto (unos 115 a 170 px), hasta 5 palabras por línea, una línea a la vez; nada que haya que leer por debajo de 28 px. Se cortan palabras, nunca se achica la letra.",
+      "confianza": "propuesta",
+      "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada"
+    },
+    {
+      "texto": "El cuadro 0 ya es el gancho y la miniatura: una cara, el resultado o una frase fuerte en pantalla; nunca negro ni un logo, y se entiende sin sonido.",
+      "confianza": "propuesta",
+      "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada"
+    },
+    {
+      "texto": "Cada marca, app, herramienta o servicio que aparece o se nombra en pantalla lleva su logo real de la biblioteca (syka_resources, kind logos, más de 2.000 SVG), en su versión clara u oscura según el fondo. Nunca dibujado, inventado o solo nombrado en texto si el logo existe.",
+      "confianza": "aprobada",
+      "fuente": "Sikora, 14/11/2026"
+    },
+    {
+      "texto": "Partí de piezas probadas: para cada plano de IA (agente, chat, terminal), interfaz, cifras o gráficos, logo, subtítulos animados o motion abstracto, leé su índice con syka_skills (name syka-html-motion, file blocks/isla-<categoría>.md) y el código de dos o tres bloques; tomá lo que sirva de cada uno y armá la pieza propia.",
+      "confianza": "propuesta",
+      "fuente": "Pruebas a ciegas del 16/11/2026: sin esta regla el agente dibujaba a mano todo lo que ya estaba probado."
+    }
   ],
   "sonido": [
-    { "texto": "Si hay voz, la voz manda. Si no, música compuesta para el video con syka_music_create y sus momentos (el drop cuando se resuelve el gancho, hits en los cambios, end en el cierre); efectos reales de syka_openverse en las acciones reales.", "confianza": "aprobada", "fuente": "Sikora, 13/11/2026" },
-    { "texto": "Con un tema dado por la persona, medí sus golpes con syka_audio_analyze y colgá los cambios de plano de ahí.", "confianza": "aprobada" }
+    {
+      "texto": "Si hay voz, la voz manda. Si no, música compuesta para el video con syka_music_create y sus momentos (el drop cuando se resuelve el gancho, hits en los cambios, end en el cierre); efectos reales de syka_openverse en las acciones reales.",
+      "confianza": "aprobada",
+      "fuente": "Sikora, 13/11/2026"
+    },
+    {
+      "texto": "Con un tema dado por la persona, medí sus golpes con syka_audio_analyze y colgá los cambios de plano de ahí.",
+      "confianza": "aprobada"
+    }
   ],
   "ritmo": [
-    { "texto": "Planos de 1 a 2 s y un momento nuevo cada 2 a 4 s: corte, acercamiento, texto nuevo o gráfico; el remate antes de que pase el dedo.", "confianza": "propuesta", "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada" },
-    { "texto": "Sin pausas muertas: se recorta todo silencio de más de 0,3 s.", "confianza": "propuesta" },
-    { "texto": "Un título que aterrizó queda quieto mientras se lee (0,5 s + 0,3 s por palabra). Un tramo sin cambios de más de 3 s se resuelve con el próximo momento o se corta, nunca con decoración (brillos, barridos de luz, pulsos).", "confianza": "aprobada", "fuente": "Sikora, 14/11/2026" }
+    {
+      "texto": "Planos de 1 a 2 s y un momento nuevo cada 2 a 4 s: corte, acercamiento, texto nuevo o gráfico; el remate antes de que pase el dedo.",
+      "confianza": "propuesta",
+      "fuente": "Guía vertical de HyperFrames (HeyGen, Apache 2.0), adaptada"
+    },
+    {
+      "texto": "Sin pausas muertas: se recorta todo silencio de más de 0,3 s.",
+      "confianza": "propuesta"
+    },
+    {
+      "texto": "Un título que aterrizó queda quieto mientras se lee (0,5 s + 0,3 s por palabra). Un tramo sin cambios de más de 3 s se resuelve con el próximo momento o se corta, nunca con decoración (brillos, barridos de luz, pulsos).",
+      "confianza": "aprobada",
+      "fuente": "Sikora, 14/11/2026"
+    },
+    {
+      "texto": "Con material grabado (alguien que habla, pantalla compartida), cortá el diálogo y encuadrá la pantalla según syka_skills syka-dialogue-edit: medí silencios y palabras antes de cortar, sacá arranques fallidos, tomas repetidas y charla de producción, y encuadrá la pantalla sobre lo que se tiene que leer.",
+      "confianza": "propuesta",
+      "fuente": "Skills dialogue-pass y frame-screen de Alex y Forward Future (MIT), 20/11/2026."
+    }
   ],
   "referencias": [],
-  "fijo": [ "Formato 9:16", "Zona segura de los botones de la red", "Colores y fuentes de la marca" ],
-  "variable": [ "El gancho", "Los pasos del desarrollo", "El tema musical", "El llamado final" ],
+  "fijo": [
+    "Formato 9:16",
+    "Zona segura de los botones de la red",
+    "Colores y fuentes de la marca"
+  ],
+  "variable": [
+    "El gancho",
+    "Los pasos del desarrollo",
+    "El tema musical",
+    "El llamado final"
+  ],
   "controles": [
-    { "id": "gancho-inmediato", "regla": "La primera escena dura hasta 3 s y tiene una frase.", "confianza": "aprobada" },
-    { "id": "piezas-probadas", "regla": "El SPEC (PIEZAS) dice, por plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto, de qué bloques de la isla tomó qué.", "confianza": "propuesta" }
+    {
+      "id": "gancho-inmediato",
+      "regla": "La primera escena dura hasta 3 s y tiene una frase.",
+      "confianza": "aprobada"
+    },
+    {
+      "id": "piezas-probadas",
+      "regla": "El SPEC (PIEZAS) dice, por plano de IA, interfaz, cifras, logo, subtítulos o motion abstracto, de qué bloques de la isla tomó qué.",
+      "confianza": "propuesta"
+    }
   ],
   "prohibidos": [
     "Texto o producto debajo de 1330 px o bajo la columna de botones de la derecha.",
