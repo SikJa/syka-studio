@@ -101,3 +101,21 @@ describe('a new person\'s memory', () => {
     }
   });
 });
+
+describe('the vault as a file tree', () => {
+  it('lists folders, creates one safely and renames a note rewriting the links to it', async () => {
+    const { createFolder, listFolders, renameNote } = await import('../src/memoria/vault');
+    await ensureVault(root, [{ slug: 'vertical', nombre: 'Video vertical' }]);
+    expect(await listFolders(root)).toEqual(expect.arrayContaining(['Oficios', 'Formatos', 'Biblioteca']));
+    expect(await listFolders(root)).not.toContain('.syka-memoria');
+    expect(await createFolder(root, 'Biblioteca', 'Referencias: 2026')).toBe('Biblioteca/Referencias 2026');
+    await expect(createFolder(root, '..', 'afuera')).rejects.toThrow();
+    const result = await renameNote(root, 'Oficios/Subtítulos.md', 'Captions');
+    expect(result.path).toBe('Oficios/Captions.md');
+    expect(result.links).toBeGreaterThan(0);
+    const mapa = await readFile(join(root, 'Mapa.md'), 'utf8');
+    expect(mapa).toContain('[[Captions]]');
+    expect(mapa).not.toContain('[[Subtítulos]]');
+    await expect(renameNote(root, 'Oficios/Audio.md', 'Color')).rejects.toThrow(/Ya existe/);
+  });
+});

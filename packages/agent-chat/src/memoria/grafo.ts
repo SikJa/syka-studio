@@ -262,3 +262,16 @@ export function startMemoriaGraph(vaultRoot: string, outDir: string, toolsRoot: 
   return () => release(outDir);
 }
 async function release(outDir: string) { const service = services.get(outDir); if (!service || --service.refs > 0) return; services.delete(outDir); await service.stop(); }
+
+/** What the graph view draws: the notes with their topic and weight, and the links between them. */
+export function vistaDeMemoria(outDir: string) {
+  const graph = load(outDir);
+  if (!graph) return undefined;
+  const { art } = graph;
+  return {
+    generacion: art.generation, ...(art.degraded ? { degradado: art.degraded } : {}),
+    notas: art.pages.map(page => ({ ruta: page.path, titulo: page.title, ...(page.type ? { tipo: page.type } : {}), tema: page.community, entrantes: page.in })),
+    enlaces: art.edges.map(edge => [edge[0], edge[1], edge[2]] as [number, number, string]),
+    temas: art.communities.map(entry => ({ id: entry.id, nombre: entry.label, notas: entry.size })),
+  };
+}

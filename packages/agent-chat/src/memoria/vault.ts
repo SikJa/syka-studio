@@ -182,3 +182,54 @@ export function withRule(body: string, text: string, date: string, id: string): 
   lines.splice(at, 0, ...(at === start + 1 ? ['', line] : [line]));
   return `${lines.join('\n')}\n`;
 }
+
+/** Every folder of the vault (vault-relative, forward slashes), hidden ones and links left out; empty ones too. */
+export async function listFolders(root: string): Promise<string[]> {
+  const base = await realpath(root);
+  const found: string[] = [];
+  const walk = async (folder: string, depth: number) => {
+    for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
+      if (!entry.isDirectory() || entry.isSymbolicLink() || entry.name.startsWith('.')) continue;
+      const path = join(folder, entry.name);
+      found.push(relative(base, path).split(sep).join('/'));
+      if (depth < MAX_DEPTH) await walk(path, depth + 1);
+    }
+  };
+  await walk(base, 0);
+  return found.sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+/** A folder inside the vault, made safe the same way note titles are. */
+export async function createFolder(root: string, parent: string, name: string): Promise<string> {
+  const rel = [parent.replace(/^\/+|\/+$/g, ''), cleanTitle(name)].filter(Boolean).join('/');
+  const probe = await notePath(root, `${rel}/x.md`);
+  await mkdir(dirname(probe), { recursive: true });
+  return rel;
+}
+
+/**
+ * Renames a note and, as Obsidian does, rewrites the [[links]] that pointed to it by name, keeping their heading
+ * and alias parts. Refuses to overwrite another note.
+ */
+export async function renameNote(root: string, from: string, title: string): Promise<{ path: string; links: number }> {
+  const source = await notePath(root, from);
+  const clean = cleanTitle(title);
+  const to = [from.split('/').slice(0, -1).join('/'), `${clean}.md`].filter(Boolean).join('/');
+  const target = await notePath(root, to);
+  if (source === target) return { path: from, links: 0 };
+  if (await lstat(target).then(() => true, () => false)) throw Error('Ya existe una nota con ese nombre en esa carpeta.');
+  await rename(source, target);
+  const oldName = from.split('/').pop()!.replace(/\.md$/i, '');
+  const escaped = oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`\\[\\[(?:[^\\]|#]*/)?${escaped}(?=[\\]|#])`, 'gi');
+  let links = 0;
+  for (const note of await listNotes(root)) {
+    const path = await notePath(root, note.path);
+    const text = await readFile(path, 'utf8').catch(() => null);
+    if (!text || !pattern.test(text)) continue;
+    pattern.lastIndex = 0;
+    const next = text.replace(pattern, () => { links++; return `[[${clean}`; });
+    await atomicWrite(path, next);
+  }
+  return { path: to, links };
+}

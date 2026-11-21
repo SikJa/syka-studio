@@ -6,9 +6,10 @@ import { app, shell } from "electron";
 import { join } from "node:path";
 import { MAIN_CHANNELS } from "./main-channels";
 import { MemoriaIndex } from "../../../packages/agent-chat/src/memoria/indice";
-import { cleanTitle, createNoteIfMissing, listNotes, notePath, readNote, writeNote } from "../../../packages/agent-chat/src/memoria/vault";
+import { cleanTitle, createFolder, createNoteIfMissing, listFolders, listNotes, notePath, readNote, renameNote, writeNote } from "../../../packages/agent-chat/src/memoria/vault";
 import { ensureVault, recipesIn } from "../../../packages/agent-chat/src/memoria/starter";
 import { aprobar, descartar, pendientes } from "../../../packages/agent-chat/src/memoria/bandeja";
+import { saludDeMemoria, vistaDeMemoria } from "../../../packages/agent-chat/src/memoria/grafo";
 import type { mainBridge } from "./main-manager";
 import type { MemoriaRequest, MemoriaResponse } from "./syka-memoria-contract";
 
@@ -23,6 +24,11 @@ export function memoriaDir(): string {
   return join(app.getPath("documents"), "Syka Studio", "Memoria");
 }
 
+/** Where the agent host's Graphify worker publishes the memory graph (its data root, beside the chats). */
+export function memoriaGrafoDir(): string {
+  return join(process.env.SYKA_RUNTIME_ROOT || join(app.getPath("userData"), "agent-chat"), "memoria-index", "grafo");
+}
+
 /** The Memory section of the app: the person's vault, read and edited here or in any Markdown editor. */
 export function registerSykaMemoria(bridge: typeof mainBridge, docsDir: string | null): void {
   let index: MemoriaIndex | undefined;
@@ -35,7 +41,7 @@ export function registerSykaMemoria(bridge: typeof mainBridge, docsDir: string |
       // Creates what is missing for a person opening the section before any chat; the copy of older memory is
       // left to the agent's host so it happens once.
       await ensureVault(vault, await recipesIn(docsDir ? join(docsDir, "recetas") : undefined));
-      return { ruta: vault, notas: await listNotes(vault), pendientes: await pendientes(vault), obsidian: !!app.getApplicationNameForProtocol("obsidian://") };
+      return { ruta: vault, notas: await listNotes(vault), carpetas: await listFolders(vault), pendientes: await pendientes(vault), obsidian: !!app.getApplicationNameForProtocol("obsidian://") };
     }
     if (request.action === "leer") return { nota: await readNote(vault, request.ruta) };
     if (request.action === "guardar") return { hash: (await writeNote(vault, request.ruta, { body: request.cuerpo }, request.hash)).hash };
@@ -46,9 +52,17 @@ export function registerSykaMemoria(bridge: typeof mainBridge, docsDir: string |
       return { creada: ruta };
     }
     if (request.action === "buscar") return { resultado: await search().buscar(request.q) };
+    if (request.action === "lista") return { lista: (await search().lista(request.q)).map(({ rank: _rank, ...row }) => row) };
     if (request.action === "enlaces") return { enlaces: await search().enlaces(request.ruta) };
     if (request.action === "aprobar") return { aprobacion: await aprobar(vault, request.id, request), pendientes: await pendientes(vault) };
     if (request.action === "descartar") { await descartar(vault, request.id); return { pendientes: await pendientes(vault) }; }
+    if (request.action === "crear-carpeta") return { creada: await createFolder(vault, request.padre, request.nombre) };
+    if (request.action === "renombrar") return { renombrada: await renameNote(vault, request.ruta, request.titulo) };
+    // Deleting goes to the system Recycle Bin, never removes for good.
+    if (request.action === "papelera") { await shell.trashItem(await notePath(vault, request.ruta)); return {}; }
+    if (request.action === "mostrar") { shell.showItemInFolder(await notePath(vault, request.ruta)); return {}; }
+    if (request.action === "grafo") return { grafo: vistaDeMemoria(memoriaGrafoDir()) };
+    if (request.action === "salud") return { salud: saludDeMemoria(memoriaGrafoDir()) };
     if (request.action === "abrir-carpeta") { await shell.openPath(vault); return {}; }
     if (request.action === "abrir-obsidian") {
       const target = request.ruta ? await notePath(vault, request.ruta) : vault;

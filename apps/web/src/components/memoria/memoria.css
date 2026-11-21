@@ -1,51 +1,144 @@
-/* The Memory section: tree of notes, the note, its connections. */
-.syka-memoria { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 14rem; height: 100%; min-height: 0; }
-.syka-memoria-tree, .syka-memoria-side { display: flex; flex-direction: column; gap: 0.25rem; min-height: 0; overflow-y: auto; padding: 0.75rem; }
+/* The Memory section, after Obsidian: a quiet file explorer, the note, its connections. Colour only where it says
+   something; everything else in the theme's ink. */
+.syka-memoria { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 14rem; height: 100%; min-height: 0; }
+.syka-memoria-tree, .syka-memoria-side { display: flex; flex-direction: column; min-height: 0; }
 .syka-memoria-tree { border-right: 1px solid var(--border); }
-.syka-memoria-side { border-left: 1px solid var(--border); }
-.syka-memoria-search input { width: 100%; height: 1.75rem; border-radius: 0.375rem; background: var(--input); padding: 0 0.5rem; font-size: 0.75rem; color: var(--foreground); }
-.syka-memoria-inbox { display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0; padding: 0.35rem 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; text-align: left; color: var(--muted-foreground); }
-.syka-memoria-inbox span { min-width: 1.25rem; padding: 0 0.35rem; border-radius: 999px; background: var(--muted); text-align: center; }
-.syka-memoria-inbox.has-items { color: var(--foreground); }
-.syka-memoria-inbox.has-items span { background: var(--primary); color: var(--primary-foreground); }
-.syka-memoria-inbox.is-active, .syka-memoria-item.is-active { background: var(--accent); color: var(--accent-foreground); }
-.syka-memoria-group h3, .syka-memoria-side h3 { margin: 0.75rem 0 0.25rem; font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground); }
-.syka-memoria-item { display: block; width: 100%; padding: 0.25rem 0.5rem; border-radius: 0.375rem; font-size: 0.8125rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.syka-memoria-item:hover, .syka-memoria-inbox:hover { background: var(--accent); }
-.syka-memoria-footer { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.25rem; padding-top: 0.75rem; }
-.syka-memoria-main { min-height: 0; overflow-y: auto; padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-.syka-memoria-note { display: flex; flex-direction: column; gap: 0.75rem; min-height: 0; flex: 1; }
+.syka-memoria-side { border-left: 1px solid var(--border); overflow-y: auto; padding: 0.75rem; gap: 0.25rem; }
+.syka-memoria-icon { width: 1rem; height: 1rem; flex: none; }
+
+/* Ribbon: the section's views as icons, like Obsidian's left bar. */
+.syka-memoria-ribbon { display: flex; gap: 0.125rem; padding: 0.5rem 0.5rem 0.25rem; border-bottom: 1px solid var(--border); }
+.syka-memoria-ribbon button, .syka-memoria-toolbar button, .syka-memoria-footer button {
+  position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; color: var(--muted-foreground);
+}
+.syka-memoria-ribbon button:hover, .syka-memoria-toolbar button:hover, .syka-memoria-footer button:hover { background: var(--accent); color: var(--foreground); }
+.syka-memoria-ribbon button.is-active { background: var(--accent); color: var(--foreground); }
+.syka-memoria-dot { position: absolute; top: 0.05rem; right: 0.05rem; min-width: 0.9rem; height: 0.9rem; padding: 0 0.2rem; border-radius: 999px; background: var(--foreground); color: var(--background); font-size: 0.5625rem; line-height: 0.9rem; text-align: center; }
+
+/* Explorer */
+.syka-memoria-explorer { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.syka-memoria-toolbar { display: flex; justify-content: center; gap: 0.125rem; padding: 0.375rem 0.5rem; }
+.syka-memoria-toolbar-menu { position: relative; }
+.syka-memoria-rows { flex: 1; overflow-y: auto; padding: 0 0.375rem 0.75rem; }
+.syka-memoria-row { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 1.6rem; padding-right: 0.5rem; border-radius: 0.3rem; font-size: 0.8125rem; text-align: left; color: var(--muted-foreground); }
+.syka-memoria-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syka-memoria-row.is-folder { color: var(--foreground); font-weight: 500; }
+.syka-memoria-row:hover, .syka-memoria-row.is-active { background: var(--accent); color: var(--foreground); }
+.syka-memoria-chevron { width: 0.85rem; height: 0.85rem; flex: none; color: var(--muted-foreground); transition: transform 120ms ease-out; }
+.syka-memoria-chevron.is-open { transform: rotate(90deg); }
+.syka-memoria-rename { width: 100%; height: 1.6rem; border-radius: 0.3rem; background: var(--input); font-size: 0.8125rem; color: var(--foreground); outline: 1px solid var(--ring); }
+.syka-memoria-menu { position: fixed; z-index: 50; min-width: 11rem; padding: 0.25rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--popover, var(--background)); box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); display: flex; flex-direction: column; }
+.syka-memoria-menu.is-anchored { position: absolute; top: 2rem; left: 50%; transform: translateX(-50%); }
+.syka-memoria-menu button { padding: 0.35rem 0.6rem; border-radius: 0.3rem; font-size: 0.8125rem; text-align: left; color: var(--foreground); }
+.syka-memoria-menu button:hover { background: var(--accent); }
+.syka-memoria-menu button.is-checked { font-weight: 600; }
+.syka-memoria-menu button.is-danger { color: var(--destructive); }
+.syka-memoria-menu hr { margin: 0.25rem 0; border-color: var(--border); }
+/* Search: results while typing, one row per note with where it matched. */
+.syka-memoria-searchpanel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.syka-memoria-search { display: flex; align-items: center; gap: 0.4rem; margin: 0.5rem; padding: 0 0.5rem; height: 1.9rem; border-radius: 0.375rem; background: var(--input); color: var(--muted-foreground); }
+.syka-memoria-search:focus-within { outline: 1px solid var(--ring); }
+.syka-memoria-search input { flex: 1; min-width: 0; background: transparent; font-size: 0.8125rem; color: var(--foreground); outline: none; }
+.syka-memoria-search-hint { padding: 0 0.75rem 0.4rem; font-size: 0.75rem; color: var(--muted-foreground); }
+.syka-memoria-hits { flex: 1; overflow-y: auto; padding: 0 0.375rem 0.75rem; display: flex; flex-direction: column; gap: 0.125rem; }
+.syka-memoria-hit { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; padding: 0.4rem 0.5rem; border-radius: 0.375rem; text-align: left; }
+.syka-memoria-hit:hover, .syka-memoria-hit.is-active { background: var(--accent); }
+.syka-memoria-hit-title { font-size: 0.8125rem; font-weight: 500; color: var(--foreground); }
+.syka-memoria-hit-where { font-size: 0.6875rem; color: var(--muted-foreground); }
+.syka-memoria-hit-text { font-size: 0.75rem; line-height: 1.4; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.syka-memoria-hit-text mark { background: color-mix(in srgb, var(--foreground) 16%, transparent); color: var(--foreground); border-radius: 2px; padding: 0 1px; }
+.syka-memoria-tree > .syka-memoria-card-meta { padding: 0 0.75rem; }
+.syka-memoria-footer { display: flex; align-items: center; gap: 0.125rem; margin-top: auto; padding: 0.375rem 0.5rem; border-top: 1px solid var(--border); }
+.syka-memoria-vault { flex: 1; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); padding-left: 0.25rem; }
+
+/* The note */
+.syka-memoria-main { position: relative; min-height: 0; overflow-y: auto; padding: 1rem 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
+.syka-memoria-note { display: flex; flex-direction: column; gap: 0.75rem; min-height: 0; flex: 1; max-width: 46rem; width: 100%; margin: 0 auto; }
 .syka-memoria-note-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-.syka-memoria-note-head h2, .syka-memoria-inbox-view h2 { font-size: 1.125rem; font-weight: 600; }
+.syka-memoria-note-head h2, .syka-memoria-inbox-view h2 { font-size: 1.25rem; font-weight: 600; }
 .syka-memoria-note-head p { font-size: 0.75rem; color: var(--muted-foreground); margin-top: 0.25rem; }
-.syka-memoria-render { font-size: 0.875rem; line-height: 1.6; }
+.syka-memoria-render { font-size: 0.9rem; line-height: 1.65; }
 .syka-memoria-render h1 { display: none; }
-.syka-memoria-render h2 { margin: 1rem 0 0.4rem; font-size: 0.95rem; font-weight: 600; }
-.syka-memoria-render h3 { margin: 0.8rem 0 0.3rem; font-size: 0.875rem; font-weight: 600; }
+.syka-memoria-render h2 { margin: 1.1rem 0 0.4rem; font-size: 1rem; font-weight: 600; }
+.syka-memoria-render h3 { margin: 0.8rem 0 0.3rem; font-size: 0.9rem; font-weight: 600; }
 .syka-memoria-render ul { padding-left: 1.2rem; list-style: disc; }
 .syka-memoria-render p { margin: 0.4rem 0; }
-.syka-memoria-render a, .syka-memoria-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.syka-memoria-render a, .syka-memoria-link { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.syka-memoria-render a:hover, .syka-memoria-link:hover { text-decoration-color: var(--foreground); }
 .syka-memoria-editor { flex: 1; min-height: 20rem; border: 1px solid var(--border); border-radius: 0.5rem; overflow: hidden; background: var(--input); }
+
+/* Rules waiting */
 .syka-memoria-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
 .syka-memoria-card-text { width: 100%; resize: vertical; border-radius: 0.375rem; background: var(--input); padding: 0.4rem 0.5rem; font-size: 0.875rem; color: var(--foreground); }
 .syka-memoria-card-meta { font-size: 0.75rem; color: var(--muted-foreground); }
 .syka-memoria-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .syka-memoria-choque { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8125rem; }
-.syka-memoria-inbox-view { display: flex; flex-direction: column; gap: 0.75rem; }
-.syka-memoria-result { padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.8125rem; }
-.syka-memoria-result header { display: flex; justify-content: space-between; }
-.syka-memoria-result-text { white-space: pre-wrap; color: var(--foreground); }
+.syka-memoria-inbox-view { display: flex; flex-direction: column; gap: 0.75rem; max-width: 46rem; width: 100%; margin: 0 auto; }
+.syka-memoria-steps { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.75rem 0.75rem 2rem; border-radius: 0.5rem; background: var(--accent); font-size: 0.8125rem; color: var(--muted-foreground); list-style: decimal; }
+.syka-memoria-steps strong { color: var(--foreground); font-weight: 500; }
+.syka-memoria-card-kicker { font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
+.syka-memoria-card-label { font-size: 0.75rem; font-weight: 500; color: var(--foreground); }
+.syka-memoria-card-label span { font-weight: 400; color: var(--muted-foreground); }
+.syka-memoria-why { font-size: 0.8125rem; color: var(--muted-foreground); }
+.syka-memoria-why strong { color: var(--foreground); font-weight: 500; }
+.syka-memoria-why ul { margin-top: 0.3rem; padding-left: 1.1rem; list-style: disc; display: flex; flex-direction: column; gap: 0.15rem; }
+.syka-memoria-why li { color: var(--foreground); }
+.syka-memoria-why li span { color: var(--muted-foreground); }
+.syka-memoria-side h3 { margin: 0.75rem 0 0.25rem; font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground); }
+.syka-memoria-item { display: block; width: 100%; padding: 0.25rem 0.5rem; border-radius: 0.3rem; font-size: 0.8125rem; text-align: left; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syka-memoria-item:hover { background: var(--accent); color: var(--foreground); }
 .syka-memoria-props { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.5rem; font-size: 0.75rem; }
 .syka-memoria-props dt { color: var(--muted-foreground); }
 .syka-memoria-path { margin-top: 0.75rem; font-size: 0.6875rem; color: var(--muted-foreground); word-break: break-all; }
 .syka-memoria-empty, .syka-memoria-error { font-size: 0.8125rem; color: var(--muted-foreground); }
 .syka-memoria-error { color: var(--destructive); }
+
+/* Graph: fills the whole middle column. */
+.syka-memoria-graph-wrap { position: absolute; inset: 0; }
+.syka-memoria-graph { position: absolute; inset: 0; color: var(--foreground); }
+.syka-graph-scope { position: absolute; top: 0.75rem; left: 0.75rem; display: flex; border: 1px solid var(--border); border-radius: 0.375rem; overflow: hidden; background: var(--background); }
+.syka-graph-scope button { padding: 0.25rem 0.6rem; font-size: 0.75rem; color: var(--muted-foreground); }
+.syka-graph-scope button.is-active { background: var(--accent); color: var(--foreground); }
+.syka-graph-scope button:disabled { opacity: 0.4; }
+.syka-graph-cog { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 0.375rem; color: var(--muted-foreground); background: var(--background); border: 1px solid var(--border); }
+.syka-graph-cog svg { width: 1rem; height: 1rem; }
+.syka-graph-cog:hover, .syka-graph-cog[aria-expanded="true"] { color: var(--foreground); }
+.syka-graph-panel { position: absolute; top: 3.1rem; right: 0.75rem; width: 15rem; max-height: calc(100% - 4rem); overflow-y: auto; padding: 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--background); box-shadow: 0 8px 24px rgb(0 0 0 / 0.2); font-size: 0.75rem; }
+.syka-graph-panel summary { cursor: pointer; padding: 0.35rem 0.25rem; font-weight: 600; color: var(--foreground); }
+.syka-graph-section { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.1rem 0.25rem 0.5rem; }
+.syka-graph-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--muted-foreground); }
+.syka-graph-row input[type="range"] { width: 6.5rem; accent-color: var(--foreground); }
+.syka-graph-row input[type="checkbox"] { accent-color: var(--foreground); }
+.syka-graph-select { height: 1.5rem; border-radius: 0.3rem; background: var(--input); padding: 0 0.3rem; color: var(--foreground); }
+.syka-memoria-graph-hint { position: absolute; right: 0.75rem; bottom: 0.75rem; max-width: 16rem; font-size: 0.6875rem; line-height: 1.4; color: var(--muted-foreground); text-align: right; pointer-events: none; }
+.syka-graph-search { width: 100%; height: 1.6rem; border-radius: 0.3rem; background: var(--input); padding: 0 0.4rem; color: var(--foreground); }
+.syka-graph-reset { width: 100%; margin-top: 0.25rem; padding: 0.35rem; border-radius: 0.3rem; color: var(--muted-foreground); }
+.syka-graph-reset:hover { background: var(--accent); color: var(--foreground); }
+.syka-memoria-legend { position: absolute; left: 0.75rem; bottom: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; max-width: 70%; padding: 0.35rem 0.5rem; border-radius: 0.375rem; background: var(--background); border: 1px solid var(--border); font-size: 0.6875rem; color: var(--muted-foreground); }
+.syka-memoria-legend li { display: flex; align-items: center; gap: 0.3rem; }
+.syka-memoria-legend span { width: 0.55rem; height: 0.55rem; border-radius: 999px; display: inline-block; }
+
+/* Health */
+.syka-memoria-health { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8125rem; max-width: 46rem; width: 100%; margin: 0 auto; }
+.syka-memoria-health h2 { font-size: 1.25rem; font-weight: 600; }
+.syka-memoria-health-lead { font-size: 0.875rem; line-height: 1.5; color: var(--foreground); }
+.syka-memoria-check { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+.syka-memoria-check header { display: flex; align-items: center; gap: 0.5rem; }
+.syka-memoria-check h3 { font-size: 0.8125rem; font-weight: 600; }
+.syka-memoria-check-mark { display: grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; background: var(--foreground); color: var(--background); }
+.syka-memoria-check.is-ok .syka-memoria-check-mark { background: var(--accent); color: var(--muted-foreground); }
+.syka-memoria-check.is-ok h3 { color: var(--muted-foreground); font-weight: 500; }
+.syka-memoria-check ul { display: flex; flex-direction: column; gap: 0.3rem; }
+.syka-memoria-check li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.syka-memoria-chip { flex: none; padding: 0.15rem 0.5rem; border-radius: 0.3rem; border: 1px solid var(--border); font-size: 0.75rem; color: var(--foreground); }
+.syka-memoria-chip:hover { background: var(--accent); }
+
 /* Narrow windows: the note keeps the room; connections and properties step aside. */
 @media (max-width: 1180px) {
-  .syka-memoria { grid-template-columns: 12rem minmax(0, 1fr); }
+  .syka-memoria { grid-template-columns: 13rem minmax(0, 1fr); }
   .syka-memoria-side { display: none; }
 }
 @media (max-width: 900px) {
-  .syka-memoria { grid-template-columns: 10rem minmax(0, 1fr); }
+  .syka-memoria { grid-template-columns: 11rem minmax(0, 1fr); }
   .syka-memoria-main { padding: 0.75rem 1rem; }
 }

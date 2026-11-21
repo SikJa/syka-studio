@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ftsQuery, sectionsOf } from '../src/memoria/indice';
+import { MemoriaIndex, ftsQuery, sectionsOf } from '../src/memoria/indice';
 import { cerrarIndicesDeMemoria, memoria, nucleoDeMemoria, sectionText } from '../src/memoria/herramienta';
 import { ensureVault } from '../src/memoria/starter';
 import { readNote, withRule, writeNote } from '../src/memoria/vault';
@@ -45,6 +45,21 @@ describe('memory search', () => {
     expect(JSON.stringify(result).length).toBeLessThan(1400);
     const audio = await memoria(root, index, { action: 'buscar', q: 'música debajo de la voz' }) as { hit: { nota: string } };
     expect(audio.hit.nota).toBe('Audio');
+  });
+
+  it('lists every note that matches for the view: by name first, then by text, with the passage marked', async () => {
+    const list = new MemoriaIndex(root, join(index, 'lista'));
+    try {
+      const subtitles = await list.lista('subtítulos');
+      expect(subtitles[0]).toMatchObject({ titulo: 'Subtítulos', porNombre: true });
+      const vertical = subtitles.find(row => row.titulo === 'Video vertical');
+      expect(vertical).toMatchObject({ porNombre: false, seccion: 'Reglas' });
+      expect(vertical!.fragmento).toContain('\u0001Subtítulos\u0002');
+      expect(new Set(subtitles.map(row => row.ruta)).size).toBe(subtitles.length);
+      // Two letters already find a note by its name, as the person types.
+      expect((await list.lista('au')).map(row => row.titulo)).toContain('Audio');
+      expect(await list.lista('   ')).toEqual([]);
+    } finally { list.close(); }
   });
 
   it('sees a rule written a moment ago, as from Obsidian', async () => {

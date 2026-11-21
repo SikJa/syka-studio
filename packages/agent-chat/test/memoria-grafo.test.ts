@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MEMORIA_GRAPH_FILE, grafoDeMemoria, memoriaGraphScripts, saludDeMemoria, temaDeMemoria, type MemoriaGraphArtifact } from '../src/memoria/grafo';
+import { MEMORIA_GRAPH_FILE, grafoDeMemoria, memoriaGraphScripts, saludDeMemoria, temaDeMemoria, vistaDeMemoria, type MemoriaGraphArtifact } from '../src/memoria/grafo';
 import { MemoriaIndex } from '../src/memoria/indice';
 
 const page = (path: string, type: string, community: number, extra: Partial<MemoriaGraphArtifact['pages'][number]> = {}) =>
@@ -109,6 +109,14 @@ describe('memory graph from Graphify', () => {
     const salud = saludDeMemoria(out)!;
     expect(salud).toMatchObject({ notas: 8, rotos: { total: 1 }, huerfanas: { total: 1 }, duplicados: { total: 1 } });
     expect(salud.rotos.lista[0]!.enlace).toBe('Cliente ACME');
+  });
+
+  it('gives the graph view every note with its topic and weight, and the links between them', () => {
+    const vista = vistaDeMemoria(out)!;
+    expect(vista.notas).toHaveLength(8);
+    expect(vista.notas[0]).toEqual(expect.objectContaining({ ruta: expect.any(String), titulo: expect.any(String), entrantes: expect.any(Number) }));
+    expect(vista.enlaces.every(([from, to]) => vista.notas[from] && vista.notas[to])).toBe(true);
+    expect(vista.temas.length).toBeGreaterThan(0);
   });
 
   it('feeds syka_memoria buscar: authority to rank, related notes with their reason', async () => {

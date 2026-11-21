@@ -15,6 +15,8 @@ import { splitFrontmatter } from './vault';
 
 export type Section = { path: string; title: string; heading: string; body: string; tags: string; start: number; end: number; type: string; status: string };
 /** What the graph knows about the notes; optional. Paths are vault-relative with forward slashes. */
+/** One note in the Memory view's search list; `rank` orders it and stays internal. */
+export type Coincidencia = { ruta: string; titulo: string; tipo: string; seccion: string; fragmento: string; porNombre: boolean; rank: number };
 export type Grafo = { autoridad(path: string): number; relacionadas(semillas: { path: string; peso: number }[], excluir: Set<string>, n: number): { path: string; por: string }[] };
 
 const MAX_NOTE_BYTES = 1_000_000;
@@ -179,6 +181,39 @@ export class MemoriaIndex {
       otras: otras.map(other => ({ nota: other.path.split('/').pop()!.replace(/\.md$/i, ''), ruta: other.path, por: other.por })),
       grafo: grafoState,
     };
+  }
+
+  /**
+   * What the Memory view lists while the person types: the notes whose name matches first, then the ones whose text
+   * does, one row per note with the passage that matched between \u0001 and \u0002.
+   */
+  async lista(q: string, limit = 30): Promise<Coincidencia[]> {
+    await this.refresh();
+    const needle = plain(q.trim());
+    if (!needle) return [];
+    const db = await this.open();
+    const found = new Map<string, Coincidencia>();
+    // One row per note: its first section, whose text opens the note.
+    const notes = db.prepare('SELECT path, title, type, body, min(rowid) FROM sec GROUP BY path').all() as { path: string; title: string; type: string; body: string }[];
+    for (const note of notes) {
+      const name = plain(note.title);
+      if (!name.includes(needle) && !plain(note.path).includes(needle)) continue;
+      found.set(note.path, { ruta: note.path, titulo: note.title, tipo: note.type, seccion: '', fragmento: cut(note.body.replace(/\s+/g, ' '), 140), porNombre: true, rank: name.startsWith(needle) ? 2 : 1 });
+    }
+    const match = ftsQuery(q);
+    if (match) {
+      const rows = db.prepare(`SELECT path, title, heading, type, snippet(sec, 2, char(1), char(2), '…', 16) AS fragmento, bm25(sec, 4.0, 3.0, 1.0, 2.0) AS score
+        FROM sec WHERE sec MATCH ? AND status NOT IN ('reemplazada', 'archivada') ORDER BY score LIMIT 200`).all(match) as { path: string; title: string; heading: string; type: string; fragmento: string; score: number }[];
+      for (const row of rows) {
+        if (row.path.startsWith('Archivo/')) continue;
+        const known = found.get(row.path);
+        // A note found by name still shows the passage that matched, when there is one.
+        if (known?.porNombre && !known.seccion && row.fragmento.includes('\u0001')) { known.seccion = row.heading; known.fragmento = row.fragmento; continue; }
+        if (known) continue;
+        found.set(row.path, { ruta: row.path, titulo: row.title, tipo: row.type, seccion: row.heading, fragmento: row.fragmento, porNombre: false, rank: -row.score * (TYPE_PRIOR[row.type] ?? 1) });
+      }
+    }
+    return [...found.values()].sort((a, b) => Number(b.porNombre) - Number(a.porNombre) || b.rank - a.rank).slice(0, limit);
   }
 
   /** The notes linked from or to a note, by Obsidian's link rules. */
