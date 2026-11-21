@@ -10,6 +10,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PLAN_DIR, gateBlocker } from './gate-receipt';
+import { proponer } from '../../memoria/bandeja';
 import { RECETA_FILE, guardarReceta, recetaHash, todasLasRecetas, validarReceta, type Receta } from './receta';
 import { documentosDelPlan, guardarPlan, iniciarDocumentos, leerPlan, nuevoPlan, type Plan } from './plan';
 import { AMBITOS, registrarCorreccion, reglasGlobales, type Ambito } from './correcciones';
@@ -100,6 +101,10 @@ export async function planTool(cwd: string, raw: unknown, personalDir?: string) 
       // The log is memory, not the plan: a failure to write it never loses the note.
       const repetidas = personalDir ? await registrarCorreccion(personalDir, { ...nota, proyecto: cwd, receta: receta.slug }).catch(() => []) : [];
       const videos = new Set(repetidas.map(row => row.proyecto)).size;
+      // A correction asked in other videos is a rule candidate: it also waits in the memory's inbox for the person's yes.
+      if (videos && process.env.SYKA_MEMORIA_DIR) await proponer(process.env.SYKA_MEMORIA_DIR, { texto: nota.cambio || nota.pedido,
+        ambito: ambito === 'formato' ? `formato:${receta.slug}` : 'global', por: `Lo pediste en ${videos + 1} videos`,
+        evidencia: { fecha: nota.at.slice(0, 10), proyecto: cwd, pedido: nota.pedido } }).catch(() => undefined);
       return { notas: plan.notas.length, ...(videos ? { repetida: { videosAnteriores: videos, ejemplo: repetidas.at(-1)!.pedido },
         siguiente: `La persona ya pidió esto en ${videos === 1 ? 'otro video' : `${videos} videos anteriores`}. Aplicalo y, al terminar, preguntale con syka_ask_user si lo guardás para siempre: como regla de la receta (formato o estilo) o para todos los videos (syka_reglas agregar).` } : {}) };
     }

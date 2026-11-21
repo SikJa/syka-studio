@@ -16,6 +16,7 @@ import { HARNESS_IDS, HARNESS_LABELS, isHarnessId, titleFor } from "../protocol"
 import { progressiveChatInstructions } from './task-guidance';
 import { ofertaDeReceta } from './plan/tools';
 import { projectSnapshot } from './first-turn';
+import { nucleoDeMemoria } from '../memoria/herramienta';
 import { cleanTitle, TITLE_INSTRUCTIONS, titleModel, titlePrompt } from './titles';
 import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -1262,7 +1263,9 @@ export class AgentHost {
       if(chat.turn?.interrupted)throw Error('Turno cancelado.');
       // The first message gets a factual index of the project (names and counts) so research starts informed.
       const firstTurn = chat.transcript.items.filter(item => item.kind === 'user').length <= 1;
-      const snapshot = firstTurn ? await projectSnapshot(chat.meta.cwd).catch(() => '') : '';
+      // The person's memory core reaches the agent once, with the first message; nothing is added to later ones.
+      const memory = firstTurn ? await nucleoDeMemoria(process.env.SYKA_MEMORIA_DIR).catch(() => null) : null;
+      const snapshot = firstTurn ? [await projectSnapshot(chat.meta.cwd).catch(() => ''), memory ? `Memoria de la persona:\n${memory}` : ''].filter(Boolean).join('\n\n') : '';
       const prompt = snapshot ? `${text}\n\n<app_context>\n${snapshot.replaceAll('</', '<\\/')}\n</app_context>` : text;
       if (snapshot) trace?.payload('host', 'instructions', snapshot);
       // An assistant out of quota or saturated can retry on its own without a word: after a while with no sign

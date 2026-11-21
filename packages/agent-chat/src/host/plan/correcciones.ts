@@ -12,6 +12,7 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
+import { guardarReglaAprobada, reglasDeLaMemoria } from '../../memoria/bandeja';
 
 /** este-video: a one-off for this piece; formato: how this kind of video is made; estilo: its look and sound; global: every video. */
 export const AMBITOS = ['este-video', 'formato', 'estilo', 'global'] as const;
@@ -80,9 +81,13 @@ const REGLA_LINE = /^- (.+?) \((?:aprobada)[^)]*\)$/;
 
 /** The rules every video follows, from the syka-reglas skill. */
 export async function reglasGlobales(personalDir: string | undefined): Promise<string[]> {
-  if (!personalDir) return [];
+  // The memory is where rules live now; the skill keeps the ones approved before it existed, read without repeats.
+  const memoria = await reglasDeLaMemoria(process.env.SYKA_MEMORIA_DIR).catch(() => [] as string[]);
+  if (!personalDir) return memoria;
   const text = await readFile(join(personalDir, REGLAS_SKILL, 'SKILL.md'), 'utf8').catch(() => '');
-  return text.split('\n').map(line => REGLA_LINE.exec(line.trim())?.[1]).filter((rule): rule is string => !!rule);
+  const skill = text.split('\n').map(line => REGLA_LINE.exec(line.trim())?.[1]).filter((rule): rule is string => !!rule);
+  const known = new Set(memoria.map(rule => rule.toLocaleLowerCase('es')));
+  return [...memoria, ...skill.filter(rule => !known.has(rule.toLocaleLowerCase('es')))];
 }
 
 const reglasSkill = (rules: { texto: string; fecha: string; fuente: string }[]) =>
@@ -92,6 +97,11 @@ const reglasSkill = (rules: { texto: string; fecha: string; fuente: string }[]) 
 
 /** Adds a rule for every video once the person said yes; an equal or near-equal rule is not duplicated. */
 export async function agregarReglaGlobal(personalDir: string, texto: string, fuente: string): Promise<{ agregada: boolean; reglas: number; parecida?: string }> {
+  const memoria = process.env.SYKA_MEMORIA_DIR;
+  if (memoria && await readFile(join(memoria, 'Reglas.md')).then(() => true, () => false)) {
+    const saved = await guardarReglaAprobada(memoria, texto, 'global', fuente);
+    return { agregada: saved.agregada, reglas: (await reglasDeLaMemoria(memoria)).length, ...(saved.parecida ? { parecida: saved.parecida } : {}) };
+  }
   const clean = texto.trim().replace(/\s+/g, ' ').replace(/[()]/g, '');
   if (!clean) throw Error('Escribí la regla.');
   const dir = join(personalDir, REGLAS_SKILL), file = join(dir, 'SKILL.md');

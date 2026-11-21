@@ -13,6 +13,7 @@ import { editingRecipe } from './editing-recipe';
 import { SOUND_CATEGORIES } from './sound-categories';
 import { ONBOARDING_TOOL, onboardingMemory } from './onboarding-memory';
 import { CODE_GRAPH_TOOL, codeGraph } from './code-graph';
+import { MEMORIA_TOOL, memoria } from '../memoria/herramienta';
 import { BACKGROUND_TOOL, backgroundRemovalService } from './background-removal';
 import { MOTION_REVIEW_TOOL, motionReview } from './motion-review';
 import { MOTION_KNOWLEDGE_TOOL, motionKnowledge } from './motion-knowledge';
@@ -45,6 +46,7 @@ export const WORKSPACE_TOOLS = [
   REFERENCE_VIDEO_TOOL,
   VIDEO_WATCH_TOOL,
   CODE_GRAPH_TOOL,
+  MEMORIA_TOOL,
   BACKGROUND_TOOL,
   ONBOARDING_TOOL,
   MOTION_REVIEW_TOOL,
@@ -184,6 +186,8 @@ export class WorkspaceTools {
     }
     if(name==='syka_audio_review')return audioReview(this.cwd,raw,this.toolEnv?{env:this.toolEnv}:undefined);
     if(name==='syka_code_graph')return codeGraph(this.codeGraphRoot,raw);
+    // The memory index is a cache beside the app data, never inside the person's vault.
+    if(name==='syka_memoria')return memoria(this.toolEnv?.SYKA_MEMORIA_DIR,join(this.toolEnv?.SYKA_AGENT_CONFIG?dirname(this.toolEnv.SYKA_AGENT_CONFIG):tmpdir(),'memoria-index'),raw);
     const args=raw as TextReadOptions & {action?:string;path?:string;content?:string;length?:number;file?:string};
     if(name==='syka_editing_recipe')return editingRecipe(this.cwd,raw);
     if(name==='syka_onboarding_memory')return onboardingMemory(this.cwd,raw);

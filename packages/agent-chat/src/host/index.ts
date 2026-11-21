@@ -19,6 +19,7 @@ import { NativeUsageRecovery } from './native-usage';
 import { resolveLocalTool } from './local-tools';
 import { loadExternalHarnesses, readHarnessSettings, saveHarnessSettings } from './external-harnesses';
 import { startCodeGraph } from './code-graph';
+import { prepararMemoria } from '../memoria/importar';
 import { prepareProviderComponent, resolveManagedComponents, prepareLoginTerminal } from './provider-components';
 import { AccountRegistry } from './agent-accounts';
 
@@ -49,6 +50,8 @@ export type AgentHostConfig = {
   docsDir?: string;
   /** Explicit public application repository; never derived from an editorial project. */
   codeGraphRoot?: string;
+  /** The person's memory vault (Markdown notes); prepared at start, created where missing. */
+  memoriaDir?: string;
   /** For tests: replaces the real harnesses. */
   harnesses?: Harness[];
   log?: (message: string) => void;
@@ -82,6 +85,7 @@ export async function createAgentHost(config: AgentHostConfig): Promise<RunningA
       ...(config.browserModulesRoot ? { SYKA_BROWSER_MODULES_ROOT: config.browserModulesRoot } : {}),
       ...(config.docsDir ? { SYKA_REFERENCE_DOCS_DIR: config.docsDir } : {}),
       ...(config.codeGraphRoot ? { SYKA_CODE_GRAPH_ROOT: config.codeGraphRoot } : {}),
+      ...(config.memoriaDir ? { SYKA_MEMORIA_DIR: config.memoriaDir } : {}),
     } };
     // Receipt-only discovery: no downloads or interactive authorization at startup.
     if (!config.harnesses) await resolveManagedComponents(['codex', 'claude', 'antigravity', 'grok', 'cursor', 'opencode'], ready, runtimeDir);
@@ -135,6 +139,11 @@ export async function createAgentHost(config: AgentHostConfig): Promise<RunningA
     log,
   });
   const stopCodeGraph = config.codeGraphRoot ? startCodeGraph(config.codeGraphRoot, log) : async () => {};
+  // A first start creates the memory; later starts only add what is missing. Never blocks the chat.
+  if (config.memoriaDir) void prepararMemoria(config.memoriaDir, { recetasDir: config.docsDir ? join(config.docsDir, 'recetas') : undefined,
+    personalDir: join(runtimeDir, 'profile', 'skills'), onboardingDir: process.env.SYKA_ONBOARDING_DIR })
+    .then(result => { if (result.creadas.length || result.importado) log(`memoria: ${result.creadas.length} notas nuevas${result.importado ? `, ${result.importado.reglas} reglas y ${result.importado.marcas} marcas copiadas` : ''}`); },
+      error => log(`memoria: no se pudo preparar (${(error as Error).message})`));
   return {
     isBusy: () => agentHost.isBusy(),
     providersChanged: () => agentHost.providersChanged(),

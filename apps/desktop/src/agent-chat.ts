@@ -18,6 +18,7 @@ import { join, resolve } from "node:path";
 import { randomUUID } from 'node:crypto';
 import type { AgentNoticeEvent } from '../../../packages/agent-chat/src/notifications';
 import type { HostProvider } from '../../../packages/agent-chat/src/host/providers';
+import { memoriaDir } from "./syka-memoria";
 
 import type { UtilityProcess } from "electron";
 
@@ -49,7 +50,7 @@ export function pushAgentProviders(list: HostProvider[]): void { try { child?.po
 function spawn(): void {
   if (!options || stopped) return;
   const path = join(app.getAppPath(), "dist", "agent-host.mjs");
-  const proc = utilityProcess.fork(path, [], { serviceName: "Agent Chat", stdio: "inherit", env: { ...agentToolEnvironment(), ...backgroundEnvironment(), SYKA_ONBOARDING_DIR: join(app.getPath('userData'), 'brand-kits') } });
+  const proc = utilityProcess.fork(path, [], { serviceName: "Agent Chat", stdio: "inherit", env: { ...agentToolEnvironment(), ...backgroundEnvironment(), SYKA_ONBOARDING_DIR: join(app.getPath('userData'), 'brand-kits'), SYKA_MEMORIA_DIR: memoriaDir() } });
   child = proc;
 
   proc.on("spawn", () => {
@@ -62,6 +63,7 @@ function spawn(): void {
         browserModulesRoot: isPackagedBuild() ? join(process.resourcesPath, "runtime") : undefined,
         docsDir: options!.docsDir ?? undefined,
         codeGraphRoot: process.env.SYKA_CODE_GRAPH_ROOT || (isPackagedBuild() ? undefined : resolve(app.getAppPath(), '../..')),
+        memoriaDir: memoriaDir(),
         mcp: options!.mcpUrl ? { name: "syka", url: options!.mcpUrl } : null,
         version: options!.version,
         ffmpegPath: ffmpegPath(),

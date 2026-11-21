@@ -1,0 +1,61 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+import { app, shell } from "electron";
+import { join } from "node:path";
+import { MAIN_CHANNELS } from "./main-channels";
+import { MemoriaIndex } from "../../../packages/agent-chat/src/memoria/indice";
+import { cleanTitle, createNoteIfMissing, listNotes, notePath, readNote, writeNote } from "../../../packages/agent-chat/src/memoria/vault";
+import { ensureVault, recipesIn } from "../../../packages/agent-chat/src/memoria/starter";
+import { aprobar, descartar, pendientes } from "../../../packages/agent-chat/src/memoria/bandeja";
+import type { mainBridge } from "./main-manager";
+import type { MemoriaRequest, MemoriaResponse } from "./syka-memoria-contract";
+
+/**
+ * Where the person's memory vault lives. A person's install keeps it in Documents, where they can find it and open
+ * it with Obsidian; an instance with its own data root (a test instance, a portable copy) keeps it inside that root,
+ * so it never writes into the person's real Documents.
+ */
+export function memoriaDir(): string {
+  if (process.env.SYKA_MEMORIA_DIR) return process.env.SYKA_MEMORIA_DIR;
+  if (process.env.SYKA_RUNTIME_ROOT) return join(process.env.SYKA_RUNTIME_ROOT, "Memoria");
+  return join(app.getPath("documents"), "Syka Studio", "Memoria");
+}
+
+/** The Memory section of the app: the person's vault, read and edited here or in any Markdown editor. */
+export function registerSykaMemoria(bridge: typeof mainBridge, docsDir: string | null): void {
+  let index: MemoriaIndex | undefined;
+  const root = () => memoriaDir();
+  // The section keeps its own index file: the agent's host indexes the same vault in another process.
+  const search = () => index ??= new MemoriaIndex(root(), join(process.env.SYKA_RUNTIME_ROOT || app.getPath("userData"), "memoria-index", "ui"));
+  bridge.handle(MAIN_CHANNELS.SYKA_MEMORIA, async (request: MemoriaRequest): Promise<MemoriaResponse> => {
+    const vault = root();
+    if (request.action === "estado") {
+      // Creates what is missing for a person opening the section before any chat; the copy of older memory is
+      // left to the agent's host so it happens once.
+      await ensureVault(vault, await recipesIn(docsDir ? join(docsDir, "recetas") : undefined));
+      return { ruta: vault, notas: await listNotes(vault), pendientes: await pendientes(vault), obsidian: !!app.getApplicationNameForProtocol("obsidian://") };
+    }
+    if (request.action === "leer") return { nota: await readNote(vault, request.ruta) };
+    if (request.action === "guardar") return { hash: (await writeNote(vault, request.ruta, { body: request.cuerpo }, request.hash)).hash };
+    if (request.action === "crear") {
+      const ruta = `${request.carpeta.replace(/[\/]+$/, "")}/${cleanTitle(request.titulo)}.md`.replace(/^\//, "");
+      const title = ruta.split("/").pop()!.replace(/\.md$/, "");
+      if (!await createNoteIfMissing(vault, ruta, { type: request.tipo, summary: request.resumen ?? "" , updated: new Date().toISOString().slice(0, 10) }, `# ${title}\n\nParte de [[Mapa]].\n\n## Reglas\n\n`)) throw Error("Ya existe una nota con ese nombre.");
+      return { creada: ruta };
+    }
+    if (request.action === "buscar") return { resultado: await search().buscar(request.q) };
+    if (request.action === "enlaces") return { enlaces: await search().enlaces(request.ruta) };
+    if (request.action === "aprobar") return { aprobacion: await aprobar(vault, request.id, request), pendientes: await pendientes(vault) };
+    if (request.action === "descartar") { await descartar(vault, request.id); return { pendientes: await pendientes(vault) }; }
+    if (request.action === "abrir-carpeta") { await shell.openPath(vault); return {}; }
+    if (request.action === "abrir-obsidian") {
+      const target = request.ruta ? await notePath(vault, request.ruta) : vault;
+      await shell.openExternal(`obsidian://open?path=${encodeURIComponent(target)}`);
+      return {};
+    }
+    throw Error("Acción de memoria desconocida.");
+  });
+  app.once("will-quit", () => index?.close());
+}

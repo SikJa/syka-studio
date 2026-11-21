@@ -7,6 +7,7 @@ import { toast } from 'somoto';
 import { DashboardHomeView } from '@/components/dashboard/home-view';
 import { DashboardProjectsView } from '@/components/dashboard/projects-view';
 import { PublicationView } from '@/components/publication/drafts';
+import { MemoriaView } from '@/components/memoria/memoria-view';
 import { openSettings, settingsPage, type SettingsPage } from '@/components/settings/state';
 import { DashboardSidebarConnectCard, DashboardSidebarHeader, DashboardSidebarItem, DashboardSidebarNav, DashboardSidebarSection, DashboardSidebarTitleBar, DashboardSidebarUser } from '@/components/dashboard/sidebar';
 import { Separator } from '@/components/ui/separator';
@@ -42,7 +43,7 @@ export function DashboardPage() {
   const [params, setParams] = useSearchParams();
   const isFullscreen = useFullscreenState();
   const rawView = () => Array.isArray(params.dashboard) ? params.dashboard[0] : params.dashboard ?? 'home';
-  const view = () => ['home', 'projects', 'publication'].includes(rawView()) ? rawView() : 'home';
+  const view = () => ['home', 'projects', 'publication', 'memory'].includes(rawView()) ? rawView() : 'home';
   const setView = (next: string) => setParams({ dashboard: next }, { replace: true });
   createEffect(() => { const alias = settingsAliases[rawView()]; if (alias) openSettings(alias); });
   let hadSettings = false;
@@ -70,12 +71,13 @@ export function DashboardPage() {
           <DashboardSidebarItem active={view() === 'home'} onClick={() => setView('home')} icon="home" label="Inicio" />
           <DashboardSidebarItem active={view() === 'projects'} onClick={() => setView('projects')} icon="diffusion-project-file" leading={<SykaBrandOrb />} label="Proyectos" />
           <DashboardSidebarItem active={view() === 'publication'} onClick={() => setView('publication')} icon="film-video-export" label="Publicaciones" />
+          <DashboardSidebarItem active={view() === 'memory'} onClick={() => setView('memory')} icon="memoria" label="Memoria" />
         </DashboardSidebarSection>
         <DashboardSidebarSection><DashboardSidebarItem onClick={() => openSettings('general')} icon="settings" label="Configuración" /></DashboardSidebarSection>
       </DashboardSidebarNav>
       <DashboardSidebarUser onClick={() => openSettings('profile')} />
     </aside>
     <Separator orientation="vertical" class="bg-border-strong" />
-    <section class="syka-dashboard-main flex min-h-0 flex-1 flex-col"><Switch fallback={<DashboardHomeView />}><Match when={view() === 'projects'}><DashboardProjectsView /></Match><Match when={view() === 'publication'}><PublicationView /></Match></Switch></section>
+    <section class="syka-dashboard-main flex min-h-0 flex-1 flex-col"><Switch fallback={<DashboardHomeView />}><Match when={view() === 'projects'}><DashboardProjectsView /></Match><Match when={view() === 'publication'}><PublicationView /></Match><Match when={view() === 'memory'}><MemoriaView /></Match></Switch></section>
   </div>;
 }

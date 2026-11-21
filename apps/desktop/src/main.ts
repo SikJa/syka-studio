@@ -48,6 +48,7 @@ import { hasActiveScreenCaptures, registerScreenCapture } from './screen-capture
 import { registerPublication } from "./publication/register";
 import { registerStudioSettings } from "./studio-settings";
 import { registerSykaOnboarding } from "./syka-onboarding";
+import { registerSykaMemoria } from "./syka-memoria";
 import { registerSykaGlossary } from "./syka-glossary";
 import { hasActiveVideoImports, registerVideoImport } from "./video-import/register";
 import { registerStorage } from './storage/register';
@@ -265,6 +266,7 @@ registerScreenCapture(mainBridge);
 registerPublication(mainBridge);
 registerStudioSettings(mainBridge);
 registerSykaOnboarding(mainBridge);
+registerSykaMemoria(mainBridge, docsDir());
 registerSykaAgentSettings(mainBridge);
 setAgentProviders(registerProviders(mainBridge, runtimeRoot, pushAgentProviders));
 registerSykaDependencies(mainBridge, async () => openWrites.size > 0 || rendererExporting || dapi.isBusy() || hasActiveScreenCaptures() || isGroqTranscribing() || hasActiveVideoImports() || await isAgentChatBusy());

@@ -38,6 +38,7 @@ export const MAIN_CHANNELS = {
   SYKA_STORAGE: 'syka:storage',
   SYKA_DIAGNOSTICS: 'syka:diagnostics',
   SYKA_ONBOARDING: 'syka:onboarding',
+  SYKA_MEMORIA: 'syka:memoria',
   SYKA_RESOURCES: 'syka:resources',
   SYKA_FONTS: 'syka:fonts',
   SYKA_DEPENDENCIES: 'syka:dependencies',
@@ -227,6 +228,7 @@ export type MainRequestMap = {
   [MAIN_CHANNELS.SYKA_STORAGE]: { request: import('./storage/types').StorageRequest; response: import('./storage/types').StorageResponse };
   [MAIN_CHANNELS.SYKA_DIAGNOSTICS]: { request: void; response: import('./diagnostics').AppDiagnostics };
   [MAIN_CHANNELS.SYKA_ONBOARDING]: { request: import('./syka-onboarding-contract').BrandRequest; response: import('./syka-onboarding-contract').BrandResponse };
+  [MAIN_CHANNELS.SYKA_MEMORIA]: { request: import('./syka-memoria-contract').MemoriaRequest; response: import('./syka-memoria-contract').MemoriaResponse };
   [MAIN_CHANNELS.APP_OPEN_CHAT_WINDOW]: { request: { url: string }; response: void };
   [MAIN_CHANNELS.APP_OPEN_EXTERNAL]: {
     request: { url: string };
