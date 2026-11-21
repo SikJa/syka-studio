@@ -20,6 +20,7 @@ import { resolveLocalTool } from './local-tools';
 import { loadExternalHarnesses, readHarnessSettings, saveHarnessSettings } from './external-harnesses';
 import { startCodeGraph } from './code-graph';
 import { prepararMemoria } from '../memoria/importar';
+import { memoriaGraphScripts, startMemoriaGraph } from '../memoria/grafo';
 import { prepareProviderComponent, resolveManagedComponents, prepareLoginTerminal } from './provider-components';
 import { AccountRegistry } from './agent-accounts';
 
@@ -144,6 +145,11 @@ export async function createAgentHost(config: AgentHostConfig): Promise<RunningA
     personalDir: join(runtimeDir, 'profile', 'skills'), onboardingDir: process.env.SYKA_ONBOARDING_DIR })
     .then(result => { if (result.creadas.length || result.importado) log(`memoria: ${result.creadas.length} notas nuevas${result.importado ? `, ${result.importado.reglas} reglas y ${result.importado.marcas} marcas copiadas` : ''}`); },
       error => log(`memoria: no se pudo preparar (${(error as Error).message})`));
+  // Graphify keeps the memory's graph (links, topics, health) outside the vault; search works without it.
+  const memoriaScripts = config.memoriaDir ? memoriaGraphScripts(config.browserModulesRoot) : undefined;
+  const stopMemoriaGraph = config.memoriaDir && memoriaScripts
+    ? startMemoriaGraph(config.memoriaDir, join(runtimeDir, '..', 'memoria-index', 'grafo'), join(runtimeDir, '..', 'tools'), memoriaScripts, log)
+    : async () => {};
   return {
     isBusy: () => agentHost.isBusy(),
     providersChanged: () => agentHost.providersChanged(),
@@ -156,7 +162,7 @@ export async function createAgentHost(config: AgentHostConfig): Promise<RunningA
     releaseProject: projectId => agentHost.releaseProject(projectId),
     async stop() {
       try { await agentHost.stop(); await server.close(); }
-      finally { await stopCodeGraph(); }
+      finally { await Promise.all([stopCodeGraph(), stopMemoriaGraph()]); }
     },
   };
 }

@@ -75,6 +75,9 @@ if (useLock) {
   copyFileSync(join(stageDir, 'package-lock.json'), lockPath);
 }
 copyFileSync(join(desktopDir, '../../scripts/background-removal-runner.mjs'), join(stageDir, 'background-removal-runner.mjs'));
+// The memory vault's Graphify worker and its extractor run on the managed Python (graphify-memoria venv).
+mkdirSync(join(stageDir, 'graphify-memoria'), { recursive: true });
+for (const name of ['graphify-memoria.py', 'graphify_memoria_extractor.py']) copyFileSync(join(desktopDir, '../../scripts', name), join(stageDir, 'graphify-memoria', name));
 
 // The Windows recorder is standalone: consumers need neither Rust nor Whispera.
 if (process.platform === 'win32') {

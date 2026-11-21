@@ -74,6 +74,8 @@ export function checkDistributionLayout({ appDir, resourcesDir = appDir, platfor
     }
   });
   check('background-removal runner', () => file(resourcesDir, 'runtime/background-removal-runner.mjs'));
+  check('memory graph worker', () => file(resourcesDir, 'runtime/graphify-memoria/graphify-memoria.py'));
+  check('memory graph extractor', () => file(resourcesDir, 'runtime/graphify-memoria/graphify_memoria_extractor.py'));
   check('native esbuild for target', () => file(resourcesDir,
     `runtime/node_modules/@esbuild/${platform}-${arch}/${platform === 'win32' ? 'esbuild.exe' : 'bin/esbuild'}`));
   check('native ONNX for target', () => file(resourcesDir,
