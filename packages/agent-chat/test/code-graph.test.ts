@@ -22,7 +22,7 @@ beforeEach(async () => {
     { id: 'render', label: 'render()', source_file: 'src/main.ts', source_location: 'L1' },
     { id: 'double', label: 'double()', source_file: 'src/main.ts', source_location: 'L1' },
   ], links: [{ source: 'render', target: 'double', relation: 'calls', confidence: 'INFERRED', source_file: 'src/main.ts', source_location: 'L1' }] });
-  await writeFile(join(root, 'graphify-out/code-index.json'), JSON.stringify({ schemaVersion: 1, pipelineVersion: 1, sourceRoot: root, files: { 'src/main.ts': hash(source) }, scopeHash: hash(policy), generation: 'fixture', generatedAt: new Date().toISOString(), extractor: 'fixture (not real AST)', graphJson, checksum: hash(graphJson) }));
+  await writeFile(join(root, 'graphify-out/code-index.json'), JSON.stringify({ schemaVersion: 1, pipelineVersion: 2, sourceRoot: root, files: { 'src/main.ts': hash(source) }, scopeHash: hash(policy), generation: 'fixture', generatedAt: new Date().toISOString(), extractor: 'fixture (not real AST)', graphJson, checksum: hash(graphJson) }));
 });
 afterEach(async () => {
   if (!resolve(root).startsWith(resolve(tmpdir()) + sep) || !root.includes('syka-code-graph-test-')) throw Error('Unsafe fixture cleanup');

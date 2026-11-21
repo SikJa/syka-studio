@@ -21,6 +21,8 @@ export const CODE_GRAPH_INSTRUCTIONS = 'When locating Syka Studio implementation
 
 type Node = { id: string; label?: string; source_file?: string; source_location?: string; community?: number };
 type Edge = { source: string; target: string; relation?: string; confidence?: string; source_file?: string; source_location?: string };
+/** The index layout scripts/graphify-runtime.py writes (its PIPELINE_VERSION); an older one is stale. */
+const PIPELINE_VERSION = 2;
 type Index = { schemaVersion: number; pipelineVersion?: number; generation: string; generatedAt: string; sourceRoot: string; scopeHash: string; files: Record<string, string>; graph: { nodes: Node[]; links: Edge[] }; extractor: string; checksum: string; diagnostics?: { lastUpdateUnresolvedEdgesOmitted: number; scope: string }; parsedFiles?: string[] };
 type Policy = { files: string[]; patterns: string[]; directories: string[]; extensions: string[]; maxFiles: number; maxFileBytes: number };
 type Status = { state?: string; pid?: number; checkedAt?: string; error?: string | null; generation?: string };
@@ -104,7 +106,7 @@ export async function codeGraph(root: string | undefined, raw: unknown): Promise
   try { source = await readSources(root); }
   catch (error) { return { status: { state: 'error', current: false, error: (error as Error).message }, coverage: 'unknown', fallback: 'No se pudo verificar el alcance; no usar el grafo como fuente vigente.' }; }
   const changes = [...new Set([...Object.keys(source.hashes), ...Object.keys(index?.files ?? {})])].filter(p => source.hashes[p] !== index?.files[p]);
-  const current = !!index && index.pipelineVersion === 1 && !changes.length && index.scopeHash === source.scopeHash;
+  const current = !!index && index.pipelineVersion === PIPELINE_VERSION && !changes.length && index.scopeHash === source.scopeHash;
   const status = { state: current ? 'current' : index ? 'stale' : 'unavailable', current,
     generation: index?.generation, generatedAt: index?.generatedAt, verifiedAt: new Date().toISOString(),
     checkedFiles: Object.keys(source.hashes).length, changedFiles: changes.slice(0, 20), changedCount: changes.length,
