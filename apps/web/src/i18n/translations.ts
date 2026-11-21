@@ -11,6 +11,10 @@ export const sourceTranslations: readonly (readonly [string, string, string])[] 
 ];
 export const supplementalTranslations: readonly (readonly [string, string, string])[] = [
   ['Mostrar en el Explorador', 'Show in Explorer', 'Mostrar no Explorador'],
+  ["Zonas seguras de redes","Social app safe zones","Zonas seguras das redes"],
+  ["Sin zonas seguras","No safe zones","Sem zonas seguras"],
+  ["Instagram Reels","Instagram Reels","Instagram Reels"],
+  ["YouTube Shorts","YouTube Shorts","YouTube Shorts"],
   ["Instalada","Installed","Instalada"],
   ["Se instala con Syka","Installed with Syka","Instalada com o Syka"],
   ["Tus herramientas","Your tools","Suas ferramentas"],

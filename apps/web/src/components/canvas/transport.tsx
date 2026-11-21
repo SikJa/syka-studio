@@ -10,6 +10,7 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverPortal } from '@/compon
 import { DockButton } from './dock-button';
 import './transport.css';
 import { EditorShortcuts } from './editor-shortcuts';
+import { SAFE_ZONES, safeZonePlatform, setSafeZonePlatform, type SafeZonePlatform } from '@/engine/safe-zones';
 
 /** Preview preferences never change clip timing, authored volume or exports. */
 export function CanvasTransport(props: { fullscreen: boolean; onFullscreen: () => void; portalMount: HTMLElement }) {
@@ -40,6 +41,7 @@ export function CanvasTransport(props: { fullscreen: boolean; onFullscreen: () =
   const frame = useDerived(() => scene()?.get(Computed)?.localTime ?? 0);
   const duration = useDerived(() => scene()?.get(Computed)?.duration ?? 0);
   const fps = useDerived(() => world.get(FrameRate)?.value ?? 30);
+  const safeZone = useDerived(() => safeZonePlatform(world));
   const seekToFrame = (value: number) => {
     const current=scene(); if(!current)return;
     const bounds=previewBounds(duration(),current.has(Workarea)?current.get(Workarea):undefined);
@@ -105,6 +107,17 @@ export function CanvasTransport(props: { fullscreen: boolean; onFullscreen: () =
           onInput={event => world.set(AudioEngine,{previewVolume:Number(event.currentTarget.value)/100,previewMuted:false})} />
       </PopoverContent></PopoverPortal>
     </Popover>
+    <DropdownMenu placement="top">
+      <DropdownMenuTrigger as={Button} size="icon-square" variant="ghost" disabled={!scene()} aria-label="Zonas seguras de redes" title="Zonas seguras de redes" aria-pressed={!!safeZone()}>
+        <PreviewIcon name="safe" />
+      </DropdownMenuTrigger>
+      <DropdownMenuPortal mount={props.portalMount}><DropdownMenuContent class="syka-speed-menu w-48">
+        <DropdownMenuRadioGroup value={safeZone() ?? 'none'} onChange={value => setSafeZonePlatform(world, value === 'none' ? null : value as SafeZonePlatform)}>
+          <DropdownMenuRadioItem value="none">Sin zonas seguras</DropdownMenuRadioItem>
+          <For each={Object.keys(SAFE_ZONES) as SafeZonePlatform[]}>{platform => <DropdownMenuRadioItem value={platform}>{SAFE_ZONES[platform].label}</DropdownMenuRadioItem>}</For>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent></DropdownMenuPortal>
+    </DropdownMenu>
     {control(props.fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa', props.fullscreen ? 'collapse' : 'fullscreen', props.onFullscreen, { shortcut: 'Ctrl+Enter', active: props.fullscreen })}
     <Show when={props.fullscreen}><EditorShortcuts fullscreen portalMount={props.portalMount} /></Show>
   </div>;

@@ -50,6 +50,12 @@ export const exportScene = defineTool({
       .enum(["web", "keep"])
       .optional()
       .describe("web (default): a mix outside -16..-9 LUFS is brought to -14 LUFS. keep: the mix is left exactly as rendered"),
+    maxMB: z
+      .number()
+      .min(1)
+      .max(4000)
+      .optional()
+      .describe("also write beside the export a copy that weighs at most this many MB, for where uploads are capped (a chat app, a mail); the export itself stays as rendered"),
   }),
   output: z.object({
     path: z.string(),
@@ -83,6 +89,15 @@ export const exportScene = defineTool({
       })
       .optional()
       .describe("the exported file decoded whole and compared with what was asked, when FFmpeg is configured"),
+    compressed: z
+      .object({
+        status: z.enum(["compressed", "already", "too-small", "unsupported", "failed"]),
+        path: z.string().optional(), size: z.number().optional(), targetMB: z.number(),
+        videoKbps: z.number().optional(), audioKbps: z.number().optional(), width: z.number().optional(), height: z.number().optional(),
+        note: z.string(),
+      })
+      .optional()
+      .describe("the copy under maxMB, when it was asked for"),
     config: ExportSettings.describe(
       "the settings the export was made with — the package.json entry (or the defaults), with the container the extension resolved to",
     ),

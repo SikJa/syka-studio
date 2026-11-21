@@ -11,6 +11,7 @@ import { RendererCalls } from "./renderer-calls";
 import { serveCatalog } from "./tools-session";
 import { exportLoudness, exportSound } from "./export-loudness";
 import { verifyExport } from "./export-verify";
+import { compressToSize } from "./export-compress";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { projectTarget, canonicalPreviewJob } from './project-target';
@@ -94,7 +95,9 @@ export class DapiServer {
     // Read back last, after the level correction may have rewritten the file.
     const asked = result as { width?: unknown; height?: unknown; duration?: unknown };
     const check = await verifyExport(this.deps.ffmpeg?.(), path, { width: Number(asked.width) || 0, height: Number(asked.height) || 0, duration: Number(asked.duration) || 0 });
-    return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}), ...(check ? { check } : {}), ...(revision ? { revision } : {}) };
+    const maxMB = Number((args as { maxMB?: unknown } | null)?.maxMB);
+    const compressed = maxMB > 0 && check?.ok ? await compressToSize(this.deps.ffmpeg?.(), path, maxMB, check) : null;
+    return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}), ...(check ? { check } : {}), ...(compressed ? { compressed } : {}), ...(revision ? { revision } : {}) };
   }
   private readonly deps: DapiServerDeps;
   private readonly renderer: RendererCalls;

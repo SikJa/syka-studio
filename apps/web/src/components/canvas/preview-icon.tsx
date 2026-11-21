@@ -28,6 +28,7 @@ const paths: Record<string, string> = {
   frame: 'M4 8h16M4 16h16M8 4v16M16 4v16',
   rectangle: 'M7 4h10q3 0 3 3v10q0 3-3 3H7q-3 0-3-3V7q0-3 3-3Z',
   text: 'M4 7V4h16v3M12 4v16m-4 0h8',
+  safe: 'M8 3h8q2 0 2 2v14q0 2-2 2H8q-2 0-2-2V5q0-2 2-2ZM9.5 7h5M9.5 17h5M9.5 7v10M14.5 7v10',
 };
 /** One optical size and stroke throughout the canvas dock. */
 export function PreviewIcon(props: { name: string }) {
