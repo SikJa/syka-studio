@@ -10,6 +10,7 @@ import { instructions } from "./docs";
 import { RendererCalls } from "./renderer-calls";
 import { serveCatalog } from "./tools-session";
 import { exportLoudness, exportSound } from "./export-loudness";
+import { verifyExport } from "./export-verify";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { projectTarget, canonicalPreviewJob } from './project-target';
@@ -90,7 +91,10 @@ export class DapiServer {
     const composed = projectDir ? await composedMusic(projectDir) : false;
     const sound = loudness.status === "kept" || loudness.status === "normalized" ? await exportSound(this.deps.ffmpeg?.(), path, process.env, composed) : null;
     const revision = projectDir ? await missingReview(projectDir) : null;
-    return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}), ...(revision ? { revision } : {}) };
+    // Read back last, after the level correction may have rewritten the file.
+    const asked = result as { width?: unknown; height?: unknown; duration?: unknown };
+    const check = await verifyExport(this.deps.ffmpeg?.(), path, { width: Number(asked.width) || 0, height: Number(asked.height) || 0, duration: Number(asked.duration) || 0 });
+    return { ...(result as object), ...(size ? { size } : {}), loudness, ...(sound ? { sound } : {}), ...(check ? { check } : {}), ...(revision ? { revision } : {}) };
   }
   private readonly deps: DapiServerDeps;
   private readonly renderer: RendererCalls;

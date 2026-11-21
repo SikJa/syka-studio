@@ -61,7 +61,7 @@ export async function exportSound(binary: string | undefined, path: string, env:
 export const REMIX_FROM_DB = 6;
 export const WEB_RANGE = { low: -16, high: -9, target: -14, ceilingDb: -1 };
 
-function ffmpeg(binary: string, args: string[], timeoutMs = 600_000): Promise<{ code: number | null; stderr: string }> {
+export function ffmpeg(binary: string, args: string[], timeoutMs = 600_000): Promise<{ code: number | null; stderr: string }> {
   return new Promise((done, fail) => {
     const child = spawn(binary, ["-nostdin", "-hide_banner", ...args], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
     let stderr = "";

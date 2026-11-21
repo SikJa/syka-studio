@@ -99,6 +99,10 @@ Syka trae más de 2.000 logos en SVG (marcas, apps, herramientas e IA: Claude, C
 
 Un tramo sin cambios es una pregunta, no una orden. Si es una espera a propósito (un título que se lee, la pausa antes del remate), queda y lo decís. Si no, adelantá el próximo momento o cortá el tramo. Nunca lo resuelvas con decoración: ni barridos de luz, ni pulsos, ni flotación, ni brillo.
 
+### Chats y mensajes
+
+Cada persona habla siempre desde el mismo lado: quien protagoniza a la derecha, en el color de acento; la otra a la izquierda, en gris. Cada burbuja se pega a su borde y no pasa del 70 % del ancho útil (`imessage-chat-flow` usa 72 %): con letra grande, partí el texto en más líneas antes que ensanchar la burbuja. Una burbuja que llega cerca del borde contrario se lee como del otro lado, aunque el código la alinee bien. En las capturas, todas las burbujas de una persona arrancan del mismo borde.
+
 ### Por tipo de video
 
 Leé el archivo del tipo antes de escribir el SPEC: [references/vertical.md](references/vertical.md) para 9:16 (redes). Los demás tipos usan los números de esta skill y los de su receta.

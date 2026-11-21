@@ -37,7 +37,7 @@ export const exportScene = defineTool({
   name: "export",
   title: "Export scene",
   description:
-    "Encode a scene to a video file — the same render the app's export runs, covering the scene's workarea. Settings come from the scene's `diffusion.export.<id>` entry in the project's package.json (the entry the app's export panel writes); a scene without one exports with the defaults (1080p H.264 MP4, AAC audio). The output path's extension picks the container, overriding the configured format; a codec the container cannot hold is swapped for the container's own (Opus for WebM and Ogg audio, VP9 for WebM video). After the render the sound is measured and, when it is outside the web range (-16 to -9 LUFS), the whole of it is brought to -14 LUFS with one gain and a limiter at -1 dBTP: loudness says what was measured and done. Then the file is listened to: sound brings the critique of its sound against professional launch films with the fixes to make first; fix the critical and major ones and export again. Returns the written path and the settings used. One export runs at a time; progress shows in the app. Only export when asked to: capture is the tool for checking a composition.",
+    "Encode a scene to a video file — the same render the app's export runs, covering the scene's workarea. Settings come from the scene's `diffusion.export.<id>` entry in the project's package.json (the entry the app's export panel writes); a scene without one exports with the defaults (1080p H.264 MP4, AAC audio). The output path's extension picks the container, overriding the configured format; a codec the container cannot hold is swapped for the container's own (Opus for WebM and Ogg audio, VP9 for WebM video). After the render the sound is measured and, when it is outside the web range (-16 to -9 LUFS), the whole of it is brought to -14 LUFS with one gain and a limiter at -1 dBTP: loudness says what was measured and done. Then the file is listened to: sound brings the critique of its sound against professional launch films with the fixes to make first; fix the critical and major ones and export again. Last, the file is decoded whole and checked against what was asked (picture size, length, frames, sound track): check says what was found; when ok is false, fix what it names and export again. Returns the written path and the settings used. One export runs at a time; progress shows in the app. Only export when asked to: capture is the tool for checking a composition.",
   input: z.object({
     id: SceneId,
     path: z
@@ -73,6 +73,16 @@ export const exportScene = defineTool({
       .object({ verdict: z.string(), score: z.number().nullable(), fixFirst: z.array(z.string()), tips: z.array(z.string()), note: z.string() })
       .optional()
       .describe("the critique of the exported sound, when the listening engine is installed"),
+    check: z
+      .object({
+        ok: z.boolean(),
+        width: z.number(), height: z.number(), fps: z.number().nullable(), duration: z.number().nullable(), frames: z.number().nullable(),
+        video: z.string().nullable(), audio: z.string().nullable(),
+        problems: z.array(z.string()),
+        note: z.string(),
+      })
+      .optional()
+      .describe("the exported file decoded whole and compared with what was asked, when FFmpeg is configured"),
     config: ExportSettings.describe(
       "the settings the export was made with — the package.json entry (or the defaults), with the container the extension resolved to",
     ),
