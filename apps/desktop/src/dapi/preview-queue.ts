@@ -5,7 +5,7 @@ import type { DapiProjectTarget } from '@diffusionstudio/dapi';
 export type PreviewJob = { project: DapiProjectTarget; tool: string; args: unknown };
 /** Keep existing long media budgets; ordinary reviews fail quickly if their renderer hangs. */
 export function previewExecutionTimeout(tool: string): number {
-  if (tool === 'media_segment') return 3_600_000;
+  if (tool === 'media_segment' || tool === 'export') return 3_600_000;
   if (['capture', 'gate', 'media_transcribe', 'media_listen'].includes(tool)) return 600_000;
   return 120_000;
 }

@@ -17,6 +17,7 @@ export const GateIssueCode = z.enum([
   "line-unsafe",
   "text-unsafe",
   "plan-missing",
+  "glow-blobs",
 ]);
 
 export const GateLine = z.object({
@@ -42,7 +43,7 @@ export const gate = defineTool({
   name: "gate",
   title: "Film gate",
   description:
-    "Watch a scene the way an export draws it, frame by frame (5 per second by default), and fail what a viewer would see as broken: frames that are almost empty, text that leaves the canvas, text covered by an element drawn over it, and two texts on top of each other; it warns when nothing changes for a while (a question, never a reason to add decoration) and when the product picture sits small in a mostly empty frame. With a video plan, every scene line must show whole inside the 5% safe margin during its scene. Local, no credits. Run it on the finished scene before replying and fix every error, then run it again; ranges are seconds relative to the scene's export start, the clock capture uses. Warnings are judged: say why one is intended. The final hold may stand still for finalHold seconds. Text inside a clip or mask that hides it on purpose can show as cut or covered: confirm with capture.",
+    "Watch a scene the way an export draws it, frame by frame (5 per second by default), and fail what a viewer would see as broken: frames that are almost empty, text that leaves the canvas, text covered by an element drawn over it, two texts on top of each other, and soft blobs of coloured light (radial gradients fading out, blurred coloured shapes, huge coloured shadows); it warns when nothing changes for a while (a question, never a reason to add decoration) and when the product picture sits small in a mostly empty frame. With a video plan, every scene line must show whole inside the 5% safe margin during its scene. Local, no credits. Run it on the finished scene before replying and fix every error, then run it again; ranges are seconds relative to the scene's export start, the clock capture uses. Warnings are judged: say why one is intended. The final hold may stand still for finalHold seconds. Text inside a clip or mask that hides it on purpose can show as cut or covered: confirm with capture.",
   input: z.object({
     id: SceneId,
     fps: z.number().min(2).max(10).optional().describe("frames examined per second (default 5)"),

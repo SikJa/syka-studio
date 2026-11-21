@@ -13,7 +13,7 @@ import { useTicker } from "@diffusionstudio/jsx";
 import { createEffect, onCleanup, onMount } from "solid-js";
 import { CustomEase } from "gsap/CustomEase";
 import { SplitText } from "gsap/SplitText";
-import { Fuentes, gsap, type Timeline } from "../motion/motion";
+import { gsap, type Timeline } from "../motion/motion";
 
 export type BloqueExternoDef = { name: string; duration: number; fonts: string[]; css: string; markup: string; script: string };
 
@@ -104,7 +104,6 @@ export function BloqueExterno(props: BloqueExternoProps & { def: BloqueExternoDe
 
   return (
     <>
-      {props.def.fonts.map((family) => <Fuentes family={family} weights={[400, 500, 600, 700]} end={props.end} />)}
       <html id={props.id} x={props.x ?? 0} y={props.y ?? 0} width={width} height={height} start={props.start} end={props.end}>
         <div ref={caja} style={`position:relative;width:${width}px;height:${height}px;overflow:hidden;`} />
       </html>

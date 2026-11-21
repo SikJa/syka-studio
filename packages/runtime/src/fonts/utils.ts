@@ -136,9 +136,48 @@ export function loadWebFont(
 	return waitForFont(world, loading);
 }
 
+/** Per page (each window has its own FontFaceSet): the catalog revision declared and the faces it holds. */
+const declaredFaces = new WeakMap<FontFaceSet, { revision: number; keys: Set<string> }>();
+/**
+ * Declares every catalog face to the page without loading it, the way an @font-face rule does: the browser fetches
+ * a file only when a layout uses its family. Text inside an `<html>` box then finds Syka's families by name.
+ * Before, a family loaded only when a native text used it, and agents hid a native text off the frame to force
+ * it, which the gate reads as cut text.
+ */
+export function declareFontFaces(): void {
+	const set = getFontFaceSet();
+	if (!set || typeof FontFace === 'undefined') return;
+	const declared = declaredFaces.get(set) ?? { revision: -1, keys: new Set<string>() };
+	if (declared.revision === catalogRevision) return;
+	declared.revision = catalogRevision;
+	declaredFaces.set(set, declared);
+	// One face per file, spanning the weights the catalog lists for it, as loadWebFont does for a family.
+	const files = new Map<string, { family: string; source: string; style: FontStyle; weights: number[] }>();
+	for (const family of getWebFonts()) {
+		for (const variant of family.variants) {
+			const style = variant.style ?? FontStyle.NORMAL;
+			const key = JSON.stringify([variant.family, variant.source, style]);
+			const file = files.get(key) ?? { family: variant.family, source: variant.source, style, weights: [] };
+			const weight = Number(variant.weight ?? 400);
+			if (Number.isFinite(weight)) file.weights.push(weight);
+			files.set(key, file);
+		}
+	}
+	for (const [key, file] of files) {
+		const low = Math.min(...file.weights), high = Math.max(...file.weights);
+		const weight = !file.weights.length ? 'normal' : low === high ? String(low) : `${low} ${high}`;
+		const face = `${key}:${weight}`;
+		if (declared.keys.has(face)) continue;
+		declared.keys.add(face);
+		try { set.add(new FontFace(file.family, file.source, { weight, style: STYLE_MAP[file.style] })); }
+		catch (error) { console.warn(`[fonts] Could not declare ${file.family}`, error); }
+	}
+}
+
 const requestedStyles = new WeakMap<World, Map<number, string>>();
 /** Also loads fonts authored by the agent/JSX, with the same export barrier as presets. */
 export function fontSystem(world: World): void {
+	declareFontFaces();
 	let requested = requestedStyles.get(world);
 	if (!requested) { requested = new Map(); requestedStyles.set(world, requested); }
 	for (const entity of world.query(TextStyle)) {

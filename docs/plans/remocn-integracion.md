@@ -185,7 +185,7 @@ Decisiones:
 - Escala el lienzo con `zoom`; nunca con `transform` (3.3).
 - Un límite de errores por isla: si un componente rompe, su caja queda vacía, el error va a la consola con su
   nombre y el resto de la escena sigue.
-- Carga las familias de Syka con un `<text>` nativo invisible dentro del cuadro (fuera de cuadro, `gate` lo marca
+- Las familias de Syka se cargan solas por su nombre en el HTML (antes hacía falta un `<text>` nativo invisible dentro del cuadro; fuera de cuadro, `gate` lo marca
   como texto cortado).
 
 Por qué React y no Preact: fidelidad. Los componentes usan hooks, contexto, `useId` y `useLayoutEffect` tal como

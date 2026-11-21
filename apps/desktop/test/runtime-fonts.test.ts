@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWorld } from 'koota';
 import { FontStyle } from '../../../packages/runtime/src/constants';
 import { Fonts, FramePromises, TextStyle } from '../../../packages/runtime/src/traits';
-import { loadWebFont, registerFontSources, fontSystem } from '../../../packages/runtime/src/fonts/utils';
+import { declareFontFaces, getWebFonts, loadWebFont, registerFontSources, fontSystem } from '../../../packages/runtime/src/fonts/utils';
 import { resolverSystem } from '../../../packages/encoder/src/encoder';
 import type { World } from 'koota';
 
@@ -36,9 +36,10 @@ function fontWorld(offline = false) {
 	worlds.push(world);
 	return world;
 }
+/** Faces asked to load; fontSystem also declares the whole catalog unloaded, which fetches nothing. */
 async function requestedFaces() {
 	await Promise.resolve();
-	return ControlledFontFace.faces;
+	return ControlledFontFace.faces.filter(face => face.load.mock.calls.length > 0);
 }
 beforeEach(() => {
   registerFontSources([]);
@@ -76,6 +77,22 @@ describe('web font operations', () => {
     second.finish(); await regular;
     expect(world.get(Fonts)!.list.map(f => f.weight)).toEqual(['700', '400']);
   });
+	it('declares every catalog file to the page unloaded, once, and again only when the catalog changes', () => {
+		declareFontFaces();
+		const files = new Set(getWebFonts().flatMap(family => family.variants.map(variant => variant.source)));
+		expect(ControlledFontFace.faces).toHaveLength(files.size);
+		expect(ControlledFontFace.faces.every(face => face.load.mock.calls.length === 0)).toBe(true);
+		expect(add).toHaveBeenCalledTimes(files.size);
+		declareFontFaces();
+		expect(ControlledFontFace.faces).toHaveLength(files.size);
+		registerFontSources([{ family: 'Imported Fixture', variants: [
+			{ family: 'Imported Fixture', source: 'url(regular.ttf)', weight: '400', style: FontStyle.NORMAL },
+			{ family: 'Imported Fixture', source: 'url(bold.ttf)', weight: '700', style: FontStyle.NORMAL },
+		] }]);
+		declareFontFaces();
+		const imported = ControlledFontFace.faces.filter(face => face.family === 'Imported Fixture');
+		expect(imported.map(face => [face.source, face.descriptors.weight])).toEqual([['url(regular.ttf)', '400'], ['url(bold.ttf)', '700']]);
+	});
 	it('shares the pending promise and keeps both callers waiting for the same load', async () => {
 		const world = fontWorld();
 		const first = loadWebFont(world, 'Urbanist', FontStyle.NORMAL, '400');

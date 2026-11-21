@@ -2,6 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { declareFontFaces } from '../fonts/utils';
+
 export function isHtmlInCanvasSupported(): boolean {
 	return typeof CanvasRenderingContext2D !== 'undefined'
 		&& 'drawElementImage' in CanvasRenderingContext2D.prototype;
@@ -64,6 +66,10 @@ export function whenHtmlReady(root: HTMLElement, timeInSeconds: number): Promise
 		animation.currentTime = timeInSeconds * 1000;
 	}
 
+	// Layout first: it starts loading the families this frame's text uses, so `ready` below waits for them
+	// instead of the frame being drawn in a fallback font.
+	declareFontFaces();
+	void root.getBoundingClientRect();
 	const pending: Promise<unknown>[] = [document.fonts.ready];
 	for (const image of root.querySelectorAll('img')) {
 		if (image.complete) continue;

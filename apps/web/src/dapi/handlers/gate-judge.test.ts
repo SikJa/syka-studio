@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judgeFrames, judgeLines, judgeZone, type Drawn, type FrameReading } from './gate-judge';
+import { glowOf, isColouredLight, judgeFrames, judgeGlows, judgeLines, judgeZone, type Drawn, type FrameReading, type GlowStyle, type Rgba } from './gate-judge';
 
 const W = 480, H = 270, STEP = 0.2;
 const plate: Drawn = { stamp: 'plate', box: { minX: 40, minY: 20, maxX: 440, maxY: 250 }, order: 0, text: false };
@@ -100,5 +100,54 @@ describe('film gate', () => {
     const next: Drawn = { stamp: 'next', box: { minX: 150, minY: 205, maxX: 330, maxY: 232 }, order: 2, text: true };
     const readings = film(60, i => i >= 40 && i < 43 ? frame(i, [plate, caption(), next]) : frame(i));
     expect(judgeFrames(readings, STEP, 3)).toEqual([expect.objectContaining({ code: 'text-overlap', node: 'caption', other: 'next', ranges: [{ start: 8, end: 8.6 }] })]);
+  });
+});
+
+describe('light blobs', () => {
+  /** What a page's computed styles spell: rgb(), rgba() and transparent. */
+  const colour = (token: string): Rgba | null => {
+    if (token === 'transparent') return [0, 0, 0, 0];
+    const parts = /rgba?\(([^)]*)\)/.exec(token)?.[1]?.split(',').map(Number);
+    return parts ? [parts[0]!, parts[1]!, parts[2]!, parts[3] ?? 1] : null;
+  };
+  const FRAME = { width: 480, height: 270 };
+  /** Styles of an element at the scale of a 1920 px page drawn 480 px wide. */
+  const style = (overrides: Partial<GlowStyle>): GlowStyle => ({ backgroundImage: 'none', backgroundColor: 'rgba(0, 0, 0, 0)', filter: 'none', boxShadow: 'none', width: 275, height: 275, scale: 0.25, ...overrides });
+
+  it('tells coloured light from dark, grey and faint colours', () => {
+    expect(isColouredLight([86, 110, 255, 0.55])).toBe(true);
+    expect(isColouredLight([60, 200, 230, 0.25])).toBe(true);
+    expect(isColouredLight([7, 11, 26, 0.75])).toBe(false);
+    expect(isColouredLight([255, 255, 255, 0.6])).toBe(false);
+    expect(isColouredLight([128, 128, 128, 1])).toBe(false);
+    expect(isColouredLight([86, 110, 255, 0.05])).toBe(false);
+  });
+
+  it('finds the orbs of the comparison of 20/11: large radial gradients of colour fading out', () => {
+    const orb = style({ backgroundImage: 'radial-gradient(circle, rgba(86, 110, 255, 0.55) 0%, rgba(0, 0, 0, 0) 68%)' });
+    expect(glowOf(orb, FRAME, colour)).toEqual({ how: 'gradient', share: expect.closeTo(0.58, 2) });
+  });
+
+  it('lets a dark vignette, a white spotlight and a small coloured glow be', () => {
+    const vignette = style({ width: 480, height: 270, backgroundImage: 'radial-gradient(rgba(7, 11, 26, 0) 40%, rgba(7, 11, 26, 0.75) 100%)' });
+    const spotlight = style({ backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 70%)' });
+    const dot = style({ width: 40, height: 40, backgroundImage: 'radial-gradient(rgba(86, 110, 255, 0.8) 0%, rgba(0, 0, 0, 0) 70%)' });
+    const button = style({ width: 60, height: 20, backgroundColor: 'rgb(255, 120, 40)', boxShadow: 'rgba(255, 120, 40, 0.6) 0px 0px 24px 0px' });
+    for (const calm of [vignette, spotlight, dot, button]) expect(glowOf(calm, FRAME, colour)).toBeNull();
+  });
+
+  it('finds blurred coloured circles and huge coloured shadows', () => {
+    expect(glowOf(style({ backgroundColor: 'rgb(168, 96, 255)', filter: 'blur(120px)', width: 150, height: 150 }), FRAME, colour)).toEqual(expect.objectContaining({ how: 'blur' }));
+    expect(glowOf(style({ fill: 'rgb(60, 200, 230)', blur: 90, width: 150, height: 150 }), FRAME, colour)).toEqual(expect.objectContaining({ how: 'blur' }));
+    expect(glowOf(style({ width: 10, height: 10, boxShadow: 'rgba(86, 110, 255, 0.6) 0px 0px 300px 200px' }), FRAME, colour)).toEqual(expect.objectContaining({ how: 'shadow' }));
+    expect(glowOf(style({ backgroundColor: 'rgb(128, 128, 128)', filter: 'blur(120px)' }), FRAME, colour)).toBeNull();
+  });
+
+  it('fails a film with blobs on screen, names the box, and lets a blob of one frame pass', () => {
+    const blob = { stamp: 'placa.tsx:ab12', what: 'div', share: 0.4, how: 'gradient' as const };
+    const readings = film(30, i => frame(i, [plate], { glows: [blob] }));
+    expect(judgeGlows(readings, STEP)).toEqual([expect.objectContaining({ code: 'glow-blobs', severity: 'error', node: 'placa.tsx:ab12', ranges: [{ start: 0, end: 6 }] })]);
+    expect(judgeGlows(film(30, i => frame(i, [plate], { glows: i === 3 ? [blob] : [] })), STEP)).toEqual([]);
+    expect(judgeGlows(film(30), STEP)).toEqual([]);
   });
 });

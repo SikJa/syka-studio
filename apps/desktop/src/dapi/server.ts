@@ -188,9 +188,15 @@ export class DapiServer {
       if (tool.environment === "main") return this.runInMain(tool.name as MainToolName, args, signal);
       if (!project && tool.name === "export") return this.withLoudness(await this.renderer.call(tool.name, args, signal), args);
       if (!project) return this.renderer.call(tool.name, args, signal);
-      // The file is rendered by the editor the person sees (its progress shows there), never by the hidden
-      // preview; the editor refuses when it is showing another project.
-      if (tool.name === "export") return this.withLoudness(await this.renderer.call(tool.name, args, signal, project), args, project.dir);
+      // The file is rendered by the editor the person sees (its progress shows there); the editor refuses when it
+      // is showing another project. A minimized editor paints about once a second, so a 6 s motion took 3 minutes
+      // there (21/11/2026): then the hidden preview renders it, in seconds.
+      if (tool.name === "export") {
+        const rendered = this.previewQueue && this.editorHidden()
+          ? await this.runInPreview({ project, tool: tool.name, args }, signal)
+          : await this.renderer.call(tool.name, args, signal, project);
+        return this.withLoudness(rendered, args, project.dir);
+      }
       // The gate checks every text against the recipe's safe zone; the agent never has to pass it.
       if (tool.name === "gate") {
         const given = args as { safeZone?: unknown; stillMax?: unknown };
@@ -211,6 +217,12 @@ export class DapiServer {
       { inlineImages: !progressive, lean: compact && !progressive },
     );
     return session;
+  }
+
+  /** Whether the editor window is minimized or hidden, where it cannot paint frames at speed. */
+  private editorHidden(): boolean {
+    const editor = this.deps.editorWindow?.();
+    return !!editor && !editor.isDestroyed() && (editor.isMinimized() || !editor.isVisible());
   }
 
   private async runInPreview(job: import('./preview-queue').PreviewJob, signal: AbortSignal): Promise<unknown> {

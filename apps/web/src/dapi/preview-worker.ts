@@ -12,6 +12,8 @@ import { initializeFontCatalog } from '@/engine/fonts';
 import { getDocumentEditor } from '@/engine/editor';
 import { createEditWriter } from '@/projects/edits';
 import { attachProjectReadiness } from '@/projects/readiness';
+import { ProjectConfig } from '@/engine/project-config';
+import { ProjectConfig as ProjectConfigTrait } from '@/engine/traits';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
 import { mainBridge } from '@/lib/ipc';
 import { handlers } from './handlers';
@@ -72,8 +74,10 @@ async function review(call: DapiCall, signal: AbortSignal): Promise<unknown> {
   const info = await mainBridge.call(MAIN_CHANNELS.PROJECTS_GET, { dir: target.dir });
   if (!info || info.id !== target.id) throw new DapiError('not-found', 'La revisión pertenece a otro proyecto o su carpeta cambió.');
   if (call.tool === 'open') return { id: info.id, name: info.displayName, dir: info.dir };
-  if (call.tool === 'export' || call.tool === 'screenshot') throw new DapiError('unsupported',
-    'Usá capture/check para revisar la composición. La exportación y la interfaz pertenecen a la ventana del usuario.');
+  // Export comes here only while the editor window is minimized: a minimized window paints about once a second,
+  // so a 6 s motion took 3 minutes there (21/11/2026) and this hidden window takes seconds.
+  if (call.tool === 'screenshot') throw new DapiError('unsupported',
+    'Usá capture/check para revisar la composición. La interfaz pertenece a la ventana del usuario.');
   const handler = handlers[call.tool as ServedToolName] as (args: unknown, ctx: ToolContext) => Promise<unknown>;
   if (!handler) throw new DapiError('unsupported', `No existe la herramienta ${call.tool}.`);
 
@@ -105,12 +109,13 @@ async function review(call: DapiCall, signal: AbortSignal): Promise<unknown> {
   let detachReady: (() => void) | undefined;
   let writer: ReturnType<typeof createEditWriter> | undefined;
   let unlisten: (() => void) | undefined;
+  let config: ProjectConfig | undefined;
   try {
     await Promise.all([initializeFontCatalog(), library.load()]);
     checkCanceled();
     // Asset/media/font tools need no compiled scene. Broken syntax must not
     // prevent importing assets or probing footage to repair the composition.
-    const needsScene = ['context', 'capture', 'check', 'gate', 'motion_events'].includes(call.tool)
+    const needsScene = ['context', 'capture', 'check', 'gate', 'motion_events', 'export'].includes(call.tool)
       || (call.tool === 'assets' && (call.args as { action?: string }).action === 'rename');
     let sourceRevision: string | undefined;
     if (needsScene) {
@@ -136,6 +141,13 @@ async function review(call: DapiCall, signal: AbortSignal): Promise<unknown> {
       const first = getEntityChildren(world, world.get(Root)!).find(isScene);
       if (!getActiveEntity(world) && first) setActive(world, first);
       detachReady = attachProjectReadiness(world, async () => { checkCanceled(); });
+      if (call.tool === 'export') {
+        // The scene's export settings in package.json, as the editor's export reads them.
+        config = new ProjectConfig(world, info.dir);
+        world.set(ProjectConfigTrait, config);
+        await config.load();
+        checkCanceled();
+      }
       if (call.tool === 'assets') {
         writer = createEditWriter(info.dir, world);
         unlisten = getDocumentEditor(world).onEdit(edit => writer!.push(edit));
@@ -161,7 +173,7 @@ async function review(call: DapiCall, signal: AbortSignal): Promise<unknown> {
   } finally {
     // Only the renderer stays warm briefly. No project world survives a job.
     let cleanupError: unknown;
-    for (const release of [unlisten, () => writer?.dispose(), detachReady, detachBundle,
+    for (const release of [unlisten, () => writer?.dispose(), () => config?.dispose(), detachReady, detachBundle,
       () => disposeDecoders(world, world.get(Root)!), () => mounted?.dispose()]) {
       try { release?.(); } catch (error) { cleanupError ??= error; }
     }

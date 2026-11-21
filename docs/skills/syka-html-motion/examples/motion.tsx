@@ -9,9 +9,9 @@
  * - EASE: las curvas de docs/brand/video.md.
  * - seeded: aleatorio con semilla. Math.random daría otro resultado en cada
  *   montaje y el export no coincidiría con la preview.
- * - Fuentes: las tipografías incluidas en Syka se cargan cuando un <text>
- *   nativo las usa; un <html> solo no las pide. Este componente las carga
- *   fuera de cuadro.
+ * - Tipografías: las incluidas en Syka se usan por su nombre en font-family;
+ *   Syka las carga sola. `Fuentes` queda solo para que compilen los proyectos
+ *   que ya lo montan, y no dibuja nada.
  *
  * Necesita GSAP instalado en la carpeta del proyecto: `npm i gsap`.
  */
@@ -20,7 +20,7 @@ import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { SplitText } from "gsap/SplitText";
 import { useTicker } from "@diffusionstudio/jsx";
-import { createEffect, For, onCleanup, onMount } from "solid-js";
+import { createEffect, onCleanup, onMount } from "solid-js";
 
 gsap.registerPlugin(CustomEase, SplitText);
 // Sin 3D: mientras dura una tween, GSAP usa translate3d y Chromium pasa el nodo a
@@ -87,17 +87,9 @@ export function words(el: HTMLElement): HTMLElement[] {
   return new SplitText(el, { type: "words" }).words as HTMLElement[];
 }
 
-/** Carga una tipografía incluida en Syka para que el HTML la encuentre. */
-export function Fuentes(props: { family: string; weights: number[]; end: number }) {
-  return (
-    <For each={props.weights}>
-      {(weight) => (
-        <text x={-4000} y={0} width={40} fontFamily={props.family} fontWeight={weight} fontSize={10} color="#000000" end={props.end}>
-          a
-        </text>
-      )}
-    </For>
-  );
+/** Ya no hace falta: Syka carga sola las tipografías que usa el HTML. Se conserva para proyectos que lo montan. */
+export function Fuentes(_props: { family: string; weights: number[]; end: number }) {
+  return null;
 }
 
 export { gsap };
