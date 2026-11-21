@@ -1,0 +1,94 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The floating sidebar, after BoardUI's tokens (MIT; see CREDITS.md): a lifted panel with a
+   hairline border, pills for the search and the theme switch, and the selected row filled
+   with the accent. Variables live on the root because the profile menu renders in a portal. */
+:root {
+  --syka-rail-bg: #fbfbfc;
+  --syka-rail-border: #ffffff;
+  --syka-rail-shadow: 0 1px 0 0 rgb(0 0 0 / 0.02), 0 1px 12px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.32);
+  --syka-rail-hover: rgb(0 0 0 / 0.045);
+  --syka-rail-pill: rgb(0 0 0 / 0.055);
+  --syka-rail-pill-hover: rgb(0 0 0 / 0.09);
+  --syka-rail-active-ring: rgb(0 0 0 / 0.28);
+  --syka-rail-thumb: #ffffff;
+  --syka-rail-icon: #737373;
+}
+[data-kb-theme="dark"] {
+  --syka-rail-bg: #191919;
+  --syka-rail-border: rgb(255 255 255 / 0.06);
+  --syka-rail-shadow: 0 1px 0 0 rgb(0 0 0 / 0.1), 0 1px 12px 0 rgb(0 0 0 / 0.16), 0 0 1px 0 rgb(0 0 0 / 0.42);
+  --syka-rail-hover: rgb(255 255 255 / 0.05);
+  --syka-rail-pill: rgb(255 255 255 / 0.065);
+  --syka-rail-pill-hover: rgb(255 255 255 / 0.1);
+  --syka-rail-active-ring: rgb(255 255 255 / 0.3);
+  --syka-rail-thumb: rgb(255 255 255 / 0.13);
+  --syka-rail-icon: #8f8f8f;
+}
+
+.syka-rail {
+  background: var(--syka-rail-bg);
+  border: 1px solid var(--syka-rail-border);
+  box-shadow: var(--syka-rail-shadow);
+}
+
+/* The brand row is where the window is dragged from, as the title bar was. */
+.syka-rail-drag { -webkit-app-region: drag; }
+.syka-rail-drag button { -webkit-app-region: no-drag; }
+
+.syka-rail-item-icon { color: var(--syka-rail-icon); }
+.syka-rail-item-label { color: var(--muted-foreground); }
+.syka-rail-item:hover:not(.is-selected) { background: var(--syka-rail-hover); }
+.syka-rail-item:hover:not(.is-selected) .syka-rail-item-label { color: var(--foreground); }
+.syka-rail-item.is-selected {
+  background: linear-gradient(to bottom, var(--primary), var(--primary-hover));
+  box-shadow: 0 0 0 1px var(--primary), inset 0 1px 0 0 rgb(255 255 255 / 0.25);
+}
+.syka-rail-item.is-selected .syka-rail-item-icon,
+.syka-rail-item.is-selected .syka-rail-item-label { color: var(--primary-foreground); }
+
+.syka-rail-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  background: var(--syka-rail-pill);
+}
+.syka-rail-item.is-selected .syka-rail-count { color: var(--primary-foreground); background: rgb(255 255 255 / 0.22); }
+
+.syka-rail-pill { background: var(--syka-rail-pill); }
+button.syka-rail-pill:hover { background: var(--syka-rail-pill-hover); }
+.syka-rail-search { box-shadow: inset 0 0 0 2px var(--syka-rail-active-ring); }
+.syka-rail-search input::-webkit-search-cancel-button { display: none; }
+.syka-rail-close { color: var(--muted-foreground); background: var(--syka-rail-pill-hover); }
+.syka-rail-close:hover { color: var(--foreground); }
+.syka-rail-kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  background: var(--syka-rail-bg);
+  box-shadow: 0 0 0 1px var(--syka-rail-pill);
+}
+
+.syka-rail-theme { background: var(--syka-rail-pill); }
+.syka-rail-theme-thumb { background: var(--syka-rail-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.syka-rail-theme button { color: var(--syka-rail-icon); }
+.syka-rail-theme button:hover, .syka-rail-theme button.is-on { color: var(--foreground); }
+
+.syka-rail-card { background: var(--syka-rail-pill); }
+button.syka-rail-card:hover { border-color: var(--syka-rail-pill-hover); }
+.syka-rail-chevron { color: var(--muted-foreground); background: var(--syka-rail-pill-hover); }
+
+.syka-rail-menu { box-shadow: var(--syka-rail-shadow), 0 12px 32px rgb(0 0 0 / 0.18); }
+.syka-rail-menu-row:hover { background: var(--syka-rail-hover); }
