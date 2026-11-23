@@ -70,10 +70,29 @@ describe('recetas y planes', () => {
     expect(await planTool(project, { action: 'estado' })).toMatchObject({ gate: 'pasó sobre la versión actual' });
   });
 
-  it('never holds a delivery back for a plan or a gate', async () => {
-    await expect(projectDelivery(project, { status: 'ready', message: 'Listo', artifact: 'index.tsx', evidence: ['index.tsx'] })).resolves.toMatchObject({ kind: 'complete' });
+  it('never holds a delivery back for a plan, only for a gate that failed or code changed after it', async () => {
+    const ready = (message: string, extra: Record<string, unknown> = {}) => projectDelivery(project, { status: 'ready', message, artifact: 'index.tsx', evidence: ['index.tsx'], ...extra });
+    await expect(ready('Listo')).resolves.toMatchObject({ kind: 'complete' });
     await recetaTool(project, docs, personal, { action: 'usar', slug: 'lanzamiento' });
-    await expect(projectDelivery(project, { status: 'ready', message: 'Listo otra vez', artifact: 'index.tsx', evidence: ['index.tsx'] })).resolves.toMatchObject({ kind: 'complete' });
+    await expect(ready('Listo otra vez')).resolves.toMatchObject({ kind: 'complete' });
+
+    await writeGateReceipt(project, 'main', { passed: false, issues: [{ code: 'text-overflow', severity: 'error' }] });
+    await expect(ready('Listo con el gate en rojo')).rejects.toThrow(/último gate falló.*text-overflow.*status review/s);
+    await expect(projectDelivery(project, { status: 'review', message: 'Avance', artifact: 'index.tsx' })).resolves.toMatchObject({ kind: 'review' });
+
+    // A small correction is not held only for the missing plan.
+    await writeGateReceipt(project, 'main', { passed: false, issues: [{ code: 'plan-missing', severity: 'error' }] });
+    await expect(ready('Retoque')).rejects.toThrow(/plan-missing/);
+    await expect(ready('Retoque', { correccion: true })).resolves.toMatchObject({ kind: 'complete' });
+
+    await writeGateReceipt(project, 'main', { passed: true, issues: [] });
+    await expect(ready('Listo con gate')).resolves.toMatchObject({ kind: 'complete' });
+    const entry = join(project, 'index.tsx');
+    const code = await readFile(entry, 'utf8');
+    await writeFile(entry, `${code}\n// cambio después del gate\n`);
+    try { await expect(ready('Listo sin volver a correrlo')).rejects.toThrow(/cambió después del último gate/); }
+    finally { await writeFile(entry, code); }
+    await expect(ready('Listo de nuevo')).resolves.toMatchObject({ kind: 'complete' });
   });
 
   it('reads a plan from before the documents, keeping its recipe and notes', async () => {

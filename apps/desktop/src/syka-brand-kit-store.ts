@@ -254,34 +254,37 @@ export class BrandKitStore {
       else if (state.defaultKitId === kit.id) state.defaultKitId = null;
     });
   }
-  import(revision: number, kitId: string, source: string) {
+  async import(revision: number, kitId: string, source: string) {
+    const info = await lstat(source);
+    if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_ASSET)
+      throw new Error("Archivo inválido o mayor a 5 MB.");
+    return this.importData(revision, kitId, basename(source), await readFile(source));
+  }
+  /** An asset from bytes already in memory, such as a logo read from a website; `name` carries the extension. */
+  importData(revision: number, kitId: string, name: string, data: Buffer) {
     return this.mutate(revision, async (state) => {
       const kit = state.kits.find((k) => k.id === kitId);
       if (!kit) throw new Error("Guardá el kit antes de importar.");
       if (kit.assets.length >= 12)
         throw new Error("Máximo 12 recursos por kit.");
-      const info = await lstat(source);
-      if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_ASSET)
-        throw new Error("Archivo inválido o mayor a 5 MB.");
       if (
         state.kits
           .flatMap((k) => k.assets)
           .reduce((total, a) => total + a.bytes, 0) +
-          info.size >
+          data.length >
         50 * 1024 * 1024
       )
         throw new Error(
           "Los recursos de marca alcanzaron el límite total de 50 MB. Quitá los que no uses.",
         );
-      const data = await readFile(source);
-      const mime = validateAsset(source, data);
+      const mime = validateAsset(name, data);
       const assetId = randomUUID();
-      const file = assetId + extname(source).toLowerCase();
+      const file = assetId + extname(name).toLowerCase();
       await mkdir(join(this.root, "assets"), { recursive: true });
       await atomic(join(this.root, "assets", file), data);
       kit.assets.push({
         id: assetId,
-        name: basename(source),
+        name: basename(name),
         file,
         mime,
         bytes: data.length,

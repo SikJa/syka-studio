@@ -139,6 +139,29 @@ export function SykaOnboardingSettings(props: {
   const [refs, setRefs] = createSignal("");
   const [makeDefault, setDefault] = createSignal(false);
   const [deleting, setDeleting] = createSignal(false);
+  const [webUrl, setWebUrl] = createSignal("");
+  const [reading, setReading] = createSignal(false);
+  // A new kit from a website: Syka reads it in a hidden window and opens the kit to review.
+  const fromWeb = async () => {
+    const url = webUrl().trim();
+    if (!url || busy()) return;
+    setBusy(true); setReading(true); setError(""); setMessage("");
+    try {
+      const result = await call({ action: "from-web", revision: revision(), url });
+      mutate(result);
+      const found = result.fromWeb;
+      const kit = found && result.state.kits.find((k) => k.id === found.kitId);
+      if (kit) select(kit);
+      setWebUrl("");
+      if (found) {
+        const families = found.fonts.map((f) => f.family);
+        const fonts = families.length === 0 ? "ninguna tipografía propia" : families.length === 1 ? `la tipografía ${families[0]}` : `las tipografías ${families.join(" y ")}`;
+        setMessage(`Leí ${found.colors.length} ${found.colors.length === 1 ? "color" : "colores"}, ${fonts} ${found.logo ? "y el logo" : "pero no encontré un logo que se pueda guardar"}. Revisalo y guardalo si está bien.${found.memoria ? " También quedó en Memoria › Marcas." : ""}`);
+      }
+    } catch (failure) {
+      setError((failure as Error).message.replace(/^Error invoking remote method [^:]+: (Error: )?/, ""));
+    } finally { setBusy(false); setReading(false); }
+  };
   const state = () => (data.error ? undefined : data()?.state);
   const revision = () => state()?.revision ?? 0;
   const select = (kit: BrandKit) => {
@@ -333,6 +356,15 @@ export function SykaOnboardingSettings(props: {
               + Nuevo kit
             </button>
           </header>
+          <form class="syka-kit-web" onSubmit={(event) => { event.preventDefault(); void fromWeb(); }}>
+            <label for="syka-kit-web-url">Crear desde una web</label>
+            <div>
+              <input id="syka-kit-web-url" type="text" inputmode="url" placeholder="tumarca.com" value={webUrl()} disabled={busy() || dirty()}
+                onInput={(event) => setWebUrl(event.currentTarget.value)} />
+              <button type="submit" disabled={busy() || dirty() || !webUrl().trim()}>{reading() ? "Leyendo la web…" : "Leer la web"}</button>
+            </div>
+            <p>Syka abre la página en una ventana oculta y saca el nombre, los colores, las tipografías y el logo. Después lo revisás.</p>
+          </form>
           <div class="syka-kit-layout">
             <nav aria-label="Kits de marca">
               <Show

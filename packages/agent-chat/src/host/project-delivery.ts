@@ -2,15 +2,16 @@ import { createHash } from 'node:crypto';
 import { realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import type { NoticeReport } from '../notifications';
+import { deliveryBlocker } from './plan/gate-receipt';
 
 export const DELIVERY_TOOL = {
   type: 'function', name: 'syka_delivery',
-  description: 'Publish a notice for an audiovisual project delivery or blocker. artifact must be the native editable entry index.tsx for an edit/motion, a supporting plan/document for review, or existing audiovisual media. Standalone HTML/apps/games/URLs cannot be delivered. A preview failure leaves the same native source in review, never changes the deliverable. Ready requires real review evidence; file checks do not certify aesthetics, animation or user approval. Do not notify ordinary messages.',
+  description: 'Publish a notice for an audiovisual project delivery or blocker. artifact must be the native editable entry index.tsx for an edit/motion, a supporting plan/document for review, or existing audiovisual media. Standalone HTML/apps/games/URLs cannot be delivered. A preview failure leaves the same native source in review, never changes the deliverable. Ready requires real review evidence; file checks do not certify aesthetics, animation or user approval. Ready on index.tsx is refused while the last gate failed or the code changed after it. Do not notify ordinary messages.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     status: { type: 'string', enum: ['ready', 'review', 'blocked'] },
     message: { type: 'string', maxLength: 600 }, artifact: { type: 'string' },
     evidence: { type: 'array', maxItems: 8, items: { type: 'string' } },
-    correccion: { type: 'boolean', description: 'true for a small correction of an existing piece (kept for older calls; it changes nothing).' },
+    correccion: { type: 'boolean', description: 'true for a small correction of an existing piece: a gate whose only error is the missing plan does not hold it back.' },
   }, required: ['status', 'message'] },
 };
 
@@ -39,8 +40,12 @@ export async function projectDelivery(cwd: string, raw: unknown): Promise<Notice
   if (args.status === 'ready') {
     if (!Array.isArray(args.evidence) || !args.evidence.length || args.evidence.length > 8) throw Error('Falta la evidencia de revisión; usá review si hay comprobaciones pendientes.');
     for (const path of args.evidence) await file(path);
-    // A delivery is no longer held back for a plan phase or a gate receipt: the agent judges when a piece is
-    // ready, with the review of syka-oficio and the gate as its own checks.
+    // A composition is not ready while its last gate failed or its code changed after the gate. A piece never gated
+    // is not held: the agent's review and syka-oficio decide, as before.
+    if (artifact && artifact.path === await realpath(resolve(root, 'index.tsx')).catch(() => '')) {
+      const blocker = await deliveryBlocker(root, args.correccion === true);
+      if (blocker) throw Error(`Todavía no está lista: ${blocker} Si querés mostrar el avance, entregá con status review.`);
+    }
   }
   // Same file revision is one delivery, even if the provider retries the tool.
   const revision = createHash('sha256').update(JSON.stringify([args.status, args.message.trim(), artifact?.path, artifact?.info.size, artifact?.info.mtimeMs])).digest('hex');

@@ -3,15 +3,30 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // What Syka already remembered before the memory existed, copied into it once: the rules the person approved for
-// every video (the syka-reglas skill) and their brand kits. The originals stay where they are and keep working;
+// every video (the syka-reglas skill), their brand kits and the log of what they corrected in each video. The originals stay where they are and keep working;
 // a later run never copies again, so a rule the person deletes from the memory does not come back.
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MACHINE_DIR, cleanTitle, createNoteIfMissing, newRuleId, readNote, rulesOf, today, withRule, writeNote } from './vault';
 import { ensureVault, recipesIn, type Formato } from './starter';
 
 const IMPORT_MARKER = 'importado.json';
+const CORRECTIONS = 'correcciones.jsonl';
+
+/**
+ * The log of what the person corrected in each video moves into the memory, so it travels with it. Copied once,
+ * when the memory has none yet; the old log stays where it was.
+ */
+export async function traerCorrecciones(root: string, personalDir: string | undefined): Promise<boolean> {
+  if (!personalDir) return false;
+  const target = join(root, MACHINE_DIR, CORRECTIONS), source = join(personalDir, MACHINE_DIR, CORRECTIONS);
+  if (await stat(target).then(() => true, () => false)) return false;
+  if (!(await stat(source).then(info => info.isFile() && info.size > 0, () => false))) return false;
+  await mkdir(join(root, MACHINE_DIR), { recursive: true });
+  await copyFile(source, target);
+  return true;
+}
 
 /** The rules of the syka-skill file: `- texto (aprobada · fecha · fuente)`. */
 export function reglasDeLaSkill(text: string): { texto: string; fecha: string; fuente: string }[] {
@@ -23,6 +38,23 @@ export function reglasDeLaSkill(text: string): { texto: string; fecha: string; f
 
 type Kit = { name?: unknown; colors?: unknown; fonts?: unknown; references?: unknown; tone?: unknown; notes?: unknown };
 const strings = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && !!item.trim()) : [];
+
+/**
+ * A brand kit as a note in Marcas/, so the agent finds it like any other memory; an existing note is never
+ * overwritten (the person may have written rules in it). True when the note was created.
+ */
+export async function notaDeMarca(root: string, kit: Kit, origen = 'Copiada del brand kit de Syka'): Promise<boolean> {
+  if (typeof kit.name !== 'string' || !kit.name.trim()) return false;
+  const title = (() => { try { return cleanTitle(kit.name as string); } catch { return null; } })();
+  if (!title) return false;
+  const tone = typeof kit.tone === 'string' ? kit.tone.trim() : '', notes = typeof kit.notes === 'string' ? kit.notes.trim() : '';
+  const body = [`# ${title}`, '', `Parte de [[Marcas]]. ${origen}; el logo y los archivos siguen en Configuración › Brand kit.`, '',
+    ...(tone ? ['## Tono', '', tone, ''] : []), ...(notes ? ['## Notas', '', notes, ''] : []), '## Reglas', ''].join('\n');
+  return createNoteIfMissing(root, `Marcas/${title}.md`, {
+    type: 'marca', scope: `marca:${title.toLocaleLowerCase('es').replace(/\s+/g, '-')}`, summary: `Marca ${title}: colores, tipografías y tono.`,
+    colores: strings(kit.colors), tipografias: strings(kit.fonts), referencias: strings(kit.references), updated: today(),
+  }, body);
+}
 
 /** Copies what Syka remembered before into the memory, once. */
 export async function importarMemoriaPrevia(root: string, sources: { personalDir?: string; onboardingDir?: string }): Promise<{ reglas: number; marcas: number } | null> {
@@ -54,19 +86,7 @@ export async function importarMemoriaPrevia(root: string, sources: { personalDir
 
   if (sources.onboardingDir) {
     const state = await readFile(join(sources.onboardingDir, 'onboarding.json'), 'utf8').then(text => JSON.parse(text) as { kits?: Kit[] }, () => null);
-    for (const kit of Array.isArray(state?.kits) ? state!.kits : []) {
-      if (typeof kit.name !== 'string' || !kit.name.trim()) continue;
-      const title = (() => { try { return cleanTitle(kit.name); } catch { return null; } })();
-      if (!title) continue;
-      const tone = typeof kit.tone === 'string' ? kit.tone.trim() : '', notes = typeof kit.notes === 'string' ? kit.notes.trim() : '';
-      const body = [`# ${title}`, '', 'Parte de [[Marcas]]. Copiada del brand kit de Syka; el logo y los archivos siguen en Configuración › Brand kit.', '',
-        ...(tone ? ['## Tono', '', tone, ''] : []), ...(notes ? ['## Notas', '', notes, ''] : []), '## Reglas', ''].join('\n');
-      const created = await createNoteIfMissing(root, `Marcas/${title}.md`, {
-        type: 'marca', scope: `marca:${title.toLocaleLowerCase('es').replace(/\s+/g, '-')}`, summary: `Marca ${title}: colores, tipografías y tono.`,
-        colores: strings(kit.colors), tipografias: strings(kit.fonts), referencias: strings(kit.references), updated: today(),
-      }, body);
-      if (created) marcas++;
-    }
+    for (const kit of Array.isArray(state?.kits) ? state!.kits : []) if (await notaDeMarca(root, kit)) marcas++;
   }
 
   await writeFile(marker, `${JSON.stringify({ version: 1, fecha: today(), reglas, marcas }, null, 2)}\n`);
@@ -81,6 +101,7 @@ export async function prepararMemoria(root: string, sources: { recetasDir?: stri
   const formatos: Formato[] = [...fabrica.filter(recipe => !personales.some(own => own.slug === recipe.slug)), ...personales];
   const creadas = await ensureVault(root, formatos);
   const importado = await importarMemoriaPrevia(root, sources);
+  await traerCorrecciones(root, sources.personalDir).catch(() => false);
   return { creadas, importado };
 }
 

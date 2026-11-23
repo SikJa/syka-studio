@@ -125,6 +125,20 @@ export async function withPlanIssue(dir: string, result: unknown): Promise<unkno
   return issue ? { ...value, passed: false, issues: [issue, ...value.issues] } : result;
 }
 
+/**
+ * What keeps a composition from being delivered as ready: a gate that failed, or code changed after the gate. A
+ * piece never gated is not held (the gate cannot judge every edit); a small correction is not held only for lacking
+ * a plan, when that was the gate's one error.
+ */
+export async function deliveryBlocker(dir: string, correccion: boolean): Promise<string | null> {
+  const receipt = await readGateReceipt(dir);
+  if (!receipt) return null;
+  const onlyPlan = receipt.errors === 1 && receipt.codes.includes('plan-missing');
+  if (!receipt.passed && !(correccion && onlyPlan)) return `el último gate falló (${receipt.errors} error${receipt.errors === 1 ? '' : 'es'}: ${receipt.codes.join(', ')}). Corregí y volvé a correr gate.`;
+  if (receipt.source !== await sourceHash(dir)) return 'el código cambió después del último gate. Volvé a correr gate sobre la versión final.';
+  return null;
+}
+
 /** Why the current source has no passing gate, or null when it has one. */
 export async function gateBlocker(dir: string): Promise<string | null> {
   const receipt = await readGateReceipt(dir);

@@ -74,6 +74,12 @@
 .syka-memoria-card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .syka-memoria-choque { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8125rem; }
 .syka-memoria-inbox-view { display: flex; flex-direction: column; gap: 0.75rem; max-width: 46rem; width: 100%; margin: 0 auto; }
+.syka-memoria-history-title { margin-top: 1rem; font-size: 0.9375rem; font-weight: 600; }
+.syka-memoria-history { display: flex; flex-direction: column; }
+.syka-memoria-history li { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.55rem 0; border-top: 1px solid var(--border); font-size: 0.8125rem; }
+.syka-memoria-history-ask { color: var(--foreground); }
+.syka-memoria-history-change { color: var(--muted-foreground); }
+.syka-memoria-history-meta { font-size: 0.6875rem; color: var(--muted-foreground); }
 .syka-memoria-steps { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.75rem 0.75rem 2rem; border-radius: 0.5rem; background: var(--accent); font-size: 0.8125rem; color: var(--muted-foreground); list-style: decimal; }
 .syka-memoria-steps strong { color: var(--foreground); font-weight: 500; }
 .syka-memoria-card-kicker { font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }

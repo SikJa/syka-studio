@@ -36,6 +36,8 @@ export type MemoriaResponse = {
   /** A note renamed: its new path and how many links to it were rewritten. */
   renombrada?: { path: string; links: number };
   pendientes?: MemoriaPropuesta[];
+  /** What the person corrected in each video, newest first: where proposals come from. */
+  historial?: MemoriaCorreccion[];
   /** Obsidian is installed and handles obsidian:// links. */
   obsidian?: boolean;
   nota?: { meta: MemoriaNota; frontmatter: Record<string, unknown>; body: string; hash: string };
@@ -49,6 +51,8 @@ export type MemoriaResponse = {
   grafo?: MemoriaGrafo;
   salud?: MemoriaSalud;
 };
+
+export type MemoriaCorreccion = { fecha: string; proyecto: string; pedido: string; cambio: string; ambito?: string };
 
 /** A note found by the view's search; the matched words sit between \u0001 and \u0002 in `fragmento`. */
 export type MemoriaCoincidencia = { ruta: string; titulo: string; tipo: string; seccion: string; fragmento: string; porNombre: boolean };

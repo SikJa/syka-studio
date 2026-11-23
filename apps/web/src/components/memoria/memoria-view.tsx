@@ -12,7 +12,7 @@ import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount }
 import { setMemoriaPendientes } from "./pending";
 import { toast } from "somoto";
 import { MAIN_CHANNELS } from "@desktop/main-channels";
-import type { MemoriaCoincidencia, MemoriaGrafo, MemoriaNota, MemoriaPropuesta, MemoriaRequest, MemoriaResponse, MemoriaSalud } from "@desktop/syka-memoria-contract";
+import type { MemoriaCoincidencia, MemoriaCorreccion, MemoriaGrafo, MemoriaNota, MemoriaPropuesta, MemoriaRequest, MemoriaResponse, MemoriaSalud } from "@desktop/syka-memoria-contract";
 import { mainBridge } from "@/lib/ipc";
 import { Button } from "@/components/ui/button";
 import { NoteEditor } from "./editor";
@@ -154,6 +154,7 @@ export function MemoriaView() {
   const [carpetas, setCarpetas] = createSignal<string[]>([]);
   const [panel, setPanel] = createSignal<"archivos" | "buscar">("archivos");
   const [pendientes, setPendientes] = createSignal<MemoriaPropuesta[]>([]);
+  const [historial, setHistorial] = createSignal<MemoriaCorreccion[]>([]);
   createEffect(() => setMemoriaPendientes(pendientes().length));
   const [ruta, setRuta] = createSignal("");
   const [obsidian, setObsidian] = createSignal(false);
@@ -174,7 +175,7 @@ export function MemoriaView() {
   const cargar = async () => {
     try {
       const estado = await call({ action: "estado" });
-      setNotas(estado.notas ?? []); setCarpetas(estado.carpetas ?? []); setPendientes(estado.pendientes ?? []); setRuta(estado.ruta ?? ""); setObsidian(!!estado.obsidian); setError(null);
+      setNotas(estado.notas ?? []); setCarpetas(estado.carpetas ?? []); setPendientes(estado.pendientes ?? []); setHistorial(estado.historial ?? []); setRuta(estado.ruta ?? ""); setObsidian(!!estado.obsidian); setError(null);
       if (!actual() || !(estado.notas ?? []).some(entry => entry.path === actual())) await abrir((estado.notas ?? []).find(entry => entry.type === "mapa")?.path ?? estado.notas?.[0]?.path ?? null);
     } catch (failure) { setError((failure as Error).message); }
   };
@@ -311,6 +312,19 @@ export function MemoriaView() {
             </ol>
             <Show when={pendientes().length} fallback={<p class="syka-memoria-empty">Por ahora no hay ninguna esperando. Aparecen cuando repetís un pedido en más de un video.</p>}>
               <For each={pendientes()}>{item => <Propuesta item={item} busy={busy()} onDone={async pending => { setPendientes(pending); await cargar(); }} />}</For>
+            </Show>
+            <h3 class="syka-memoria-history-title">Lo que fuiste pidiendo</h3>
+            <p class="syka-memoria-card-meta">Cada corrección que le pediste al agente en un video queda anotada acá. De esto salen las propuestas: cuando algo se repite en otro video.</p>
+            <Show when={historial().length} fallback={<p class="syka-memoria-empty">Todavía no hay correcciones anotadas.</p>}>
+              <ul class="syka-memoria-history">
+                <For each={historial()}>{row => (
+                  <li>
+                    <span class="syka-memoria-history-ask">«{row.pedido}»</span>
+                    <Show when={row.cambio}><span class="syka-memoria-history-change">{row.cambio}</span></Show>
+                    <span class="syka-memoria-history-meta">{[row.fecha, row.proyecto, row.ambito === "este-video" ? "solo ese video" : row.ambito].filter(Boolean).join(" · ")}</span>
+                  </li>
+                )}</For>
+              </ul>
             </Show>
           </section>
         </Show>

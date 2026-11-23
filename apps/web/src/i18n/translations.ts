@@ -11,6 +11,13 @@ export const sourceTranslations: readonly (readonly [string, string, string])[] 
 ];
 export const supplementalTranslations: readonly (readonly [string, string, string])[] = [
   ['Mostrar en el Explorador', 'Show in Explorer', 'Mostrar no Explorador'],
+  ["Lo que fuiste pidiendo", "What you have asked for", "O que você foi pedindo"],
+  ["Todavía no hay correcciones anotadas.", "No corrections noted yet.", "Ainda não há correções anotadas."],
+  ["Cada corrección que le pediste al agente en un video queda anotada acá. De esto salen las propuestas: cuando algo se repite en otro video.", "Every correction you asked the agent for in a video is noted here. Proposals come from this: when something repeats in another video.", "Cada correção que você pediu ao agente num vídeo fica anotada aqui. Daqui saem as propostas: quando algo se repete em outro vídeo."],
+  ["Crear desde una web", "Create from a website", "Criar a partir de um site"],
+  ["Leer la web", "Read the website", "Ler o site"],
+  ["Leyendo la web…", "Reading the website…", "Lendo o site…"],
+  ["Syka abre la página en una ventana oculta y saca el nombre, los colores, las tipografías y el logo. Después lo revisás.", "Syka opens the page in a hidden window and takes the name, colours, fonts and logo. Then you review it.", "O Syka abre a página numa janela oculta e tira o nome, as cores, as tipografias e o logo. Depois você revisa."],
   ["Agrupar por", "Group by", "Agrupar por"],
   ["Nada", "Nothing", "Nada"],
   ["Un color por grupo", "One colour per group", "Uma cor por grupo"],

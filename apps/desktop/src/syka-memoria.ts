@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import { app, shell } from "electron";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { MAIN_CHANNELS } from "./main-channels";
 import { MemoriaIndex } from "../../../packages/agent-chat/src/memoria/indice";
@@ -11,7 +12,7 @@ import { ensureVault, recipesIn } from "../../../packages/agent-chat/src/memoria
 import { aprobar, descartar, pendientes } from "../../../packages/agent-chat/src/memoria/bandeja";
 import { saludDeMemoria, vistaDeMemoria } from "../../../packages/agent-chat/src/memoria/grafo";
 import type { mainBridge } from "./main-manager";
-import type { MemoriaRequest, MemoriaResponse } from "./syka-memoria-contract";
+import type { MemoriaCorreccion, MemoriaRequest, MemoriaResponse } from "./syka-memoria-contract";
 
 /**
  * Where the person's memory vault lives. A person's install keeps it in Documents, where they can find it and open
@@ -22,6 +23,21 @@ export function memoriaDir(): string {
   if (process.env.SYKA_MEMORIA_DIR) return process.env.SYKA_MEMORIA_DIR;
   if (process.env.SYKA_RUNTIME_ROOT) return join(process.env.SYKA_RUNTIME_ROOT, "Memoria");
   return join(app.getPath("documents"), "Syka Studio", "Memoria");
+}
+
+/** The last corrections the person asked, read from the memory's log (one JSON line each); torn lines are skipped. */
+async function historial(vault: string, limit = 40): Promise<MemoriaCorreccion[]> {
+  const text = await readFile(join(vault, ".syka-memoria", "correcciones.jsonl"), "utf8").catch(() => "");
+  const rows: MemoriaCorreccion[] = [];
+  for (const line of text.split("\n").reverse()) {
+    if (rows.length >= limit) break;
+    try {
+      const row = JSON.parse(line) as { at?: string; proyecto?: string; pedido?: string; cambio?: string; ambito?: string };
+      if (typeof row.pedido !== "string" || !row.pedido.trim()) continue;
+      rows.push({ fecha: (row.at ?? "").slice(0, 10), proyecto: (row.proyecto ?? "").split(/[\\/]/).pop() ?? "", pedido: row.pedido.trim(), cambio: (row.cambio ?? "").trim(), ...(row.ambito ? { ambito: row.ambito } : {}) });
+    } catch { /* not a full line */ }
+  }
+  return rows;
 }
 
 /** Where the agent host's Graphify worker publishes the memory graph (its data root, beside the chats). */
@@ -41,7 +57,7 @@ export function registerSykaMemoria(bridge: typeof mainBridge, docsDir: string |
       // Creates what is missing for a person opening the section before any chat; the copy of older memory is
       // left to the agent's host so it happens once.
       await ensureVault(vault, await recipesIn(docsDir ? join(docsDir, "recetas") : undefined));
-      return { ruta: vault, notas: await listNotes(vault), carpetas: await listFolders(vault), pendientes: await pendientes(vault), obsidian: !!app.getApplicationNameForProtocol("obsidian://") };
+      return { ruta: vault, notas: await listNotes(vault), carpetas: await listFolders(vault), pendientes: await pendientes(vault), historial: await historial(vault), obsidian: !!app.getApplicationNameForProtocol("obsidian://") };
     }
     if (request.action === "leer") return { nota: await readNote(vault, request.ruta) };
     if (request.action === "guardar") return { hash: (await writeNote(vault, request.ruta, { body: request.cuerpo }, request.hash)).hash };

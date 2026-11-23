@@ -3,9 +3,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // The person's corrections outlive the project they were asked in. Every
-// note a plan takes is also appended to one log in the personal skills
-// folder, so a correction asked again in another video is noticed and can be
-// offered as a rule. Rules for every video live in the syka-reglas skill;
+// note a plan takes is also appended to one log, kept inside the memory (it
+// travels with it; before the memory, beside the personal skills), so a
+// correction asked again in another video is noticed and can be offered as a
+// rule. Rules for every video live in the syka-reglas skill;
 // rules for one kind of video or one look go into its recipe. Nothing here
 // turns a correction into a rule by itself: that waits for the person's yes.
 
@@ -23,7 +24,12 @@ export type Correccion = {
 };
 
 const MEMORIA_DIR = '.syka-memoria';
-const LOG_FILE = 'correcciones.jsonl';
+export const LOG_FILE = 'correcciones.jsonl';
+
+/** The folder of the log: the memory's machine folder when there is a memory, else the one beside the personal skills. */
+export function carpetaDeCorrecciones(personalDir: string): string {
+  return process.env.SYKA_MEMORIA_DIR ? join(process.env.SYKA_MEMORIA_DIR, MEMORIA_DIR) : join(personalDir, MEMORIA_DIR);
+}
 export const REGLAS_SKILL = 'syka-reglas';
 
 const STOP = new Set(['que', 'los', 'las', 'del', 'una', 'uno', 'unos', 'unas', 'con', 'por', 'para', 'como', 'mas', 'muy', 'esto', 'esta', 'este', 'eso', 'ese', 'esa', 'acá', 'aca', 'ahi', 'sea', 'sin', 'pero', 'cuando', 'todo', 'toda', 'todos', 'tiene', 'quiero', 'hace', 'hacer', 'poner', 'cada', 'algo', 'the', 'and']);
@@ -39,7 +45,7 @@ export function parecido(a: string, b: string): number {
 }
 
 export async function leerCorrecciones(personalDir: string): Promise<Correccion[]> {
-  const text = await readFile(join(personalDir, MEMORIA_DIR, LOG_FILE), 'utf8').catch(() => '');
+  const text = await readFile(join(carpetaDeCorrecciones(personalDir), LOG_FILE), 'utf8').catch(() => '');
   const rows: Correccion[] = [];
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
@@ -53,8 +59,8 @@ export async function registrarCorreccion(personalDir: string, correccion: Corre
   const previas = await leerCorrecciones(personalDir);
   const texto = `${correccion.pedido} ${correccion.cambio}`;
   const repetidas = previas.filter(row => row.proyecto !== correccion.proyecto && row.ambito !== 'este-video' && parecido(`${row.pedido} ${row.cambio}`, texto) >= 0.5);
-  await mkdir(join(personalDir, MEMORIA_DIR), { recursive: true });
-  await appendFile(join(personalDir, MEMORIA_DIR, LOG_FILE), JSON.stringify(correccion) + '\n');
+  await mkdir(carpetaDeCorrecciones(personalDir), { recursive: true });
+  await appendFile(join(carpetaDeCorrecciones(personalDir), LOG_FILE), JSON.stringify(correccion) + '\n');
   return repetidas;
 }
 

@@ -52,11 +52,15 @@ export type BrandRequest =
   | { action: "remove-asset"; revision: number; id: string; assetId: string }
   | { action: "dismiss"; revision: number; dismissed: boolean }
   | { action: "answers"; revision: number; answers: Answers }
-  | { action: "project"; revision: number; id: string | null };
+  | { action: "project"; revision: number; id: string | null }
+  /** A new kit read from a website: name, colours by role, fonts, logo and icon. */
+  | { action: "from-web"; revision: number; url: string };
 export type BrandResponse = {
   state: OnboardingState;
   projectName?: string;
   cancelled?: boolean;
+  /** The kit just created by "from-web", and what was found. */
+  fromWeb?: { kitId: string; colors: { rol: string; hex: string }[]; fonts: { rol: string; family: string }[]; logo: boolean; memoria: boolean };
 };
 
 export const emptyOnboarding = (): OnboardingState => ({
