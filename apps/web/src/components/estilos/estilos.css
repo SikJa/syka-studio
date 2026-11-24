@@ -1,0 +1,223 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The Styles section, in the sidebar's language (BoardUI tokens in sidebar.css). The chrome stays in neutrals; the
+   colour lives in the frames of the references and the kits' title cards. The one detail of its own is the cut
+   strip: a reference's cuts as thin ticks, the same strip a recipe's parts are drawn on. Spacing on a 4px grid.
+   Motion tokens after Transitions.dev (Jakub Antalik, Transitions.dev License): one ease-out curve, short for feedback, longer for what enters. */
+.syka-estilos {
+  --estilos-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --estilos-quick: 150ms;
+  --estilos-fast: 250ms;
+  --estilos-panel-open: 400ms;
+  --estilos-panel-close: 350ms;
+  --estilos-reveal: 500ms;
+  --estilos-stagger: 40ms;
+  --estilos-hairline: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --estilos-tick: color-mix(in srgb, var(--foreground) 28%, transparent);
+  display: flex; flex-direction: column; height: 100%; min-height: 0; container-type: inline-size;
+}
+.syka-estilos-head { padding: 20px 24px 0; }
+.syka-estilos-head h1 { font-size: 24px; line-height: 28px; font-weight: 450; color: var(--foreground); }
+.syka-estilos-head p { max-width: 640px; margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+.syka-estilos-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px 4px; }
+.syka-estilos-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 12px 24px 32px; }
+
+/* Search: a pill, like the sidebar's quick search. */
+.syka-estilos-search { display: flex; flex: 0 1 256px; min-width: 192px; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 18px; background: var(--syka-rail-pill); color: var(--syka-rail-icon); transition: background-color var(--estilos-quick) var(--estilos-ease); }
+.syka-estilos-search:hover { background: var(--syka-rail-pill-hover); }
+.syka-estilos-search:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+.syka-estilos-search input { flex: 1; min-width: 0; background: transparent; font-size: 13px; color: var(--foreground); outline: none; }
+.syka-estilos-search input::placeholder { color: var(--muted-foreground); }
+.syka-estilos-search input::-webkit-search-cancel-button { display: none; }
+@container (max-width: 640px) { .syka-estilos-search { flex-basis: 100%; } }
+
+/* Tabs: transitions.dev "Tabs sliding". The pill is measured from the chosen tab and slides to it. */
+.syka-estilos-tabs { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 20px; background: var(--syka-rail-pill); }
+.syka-estilos-tabs-pill {
+  position: absolute; top: 4px; left: 0; height: 32px; width: 0; border-radius: 16px; z-index: 0; pointer-events: none;
+  background: var(--syka-rail-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px var(--estilos-hairline);
+  transform: translateX(0);
+  transition: transform var(--estilos-fast) var(--estilos-ease), width var(--estilos-fast) var(--estilos-ease);
+  will-change: transform, width;
+}
+.syka-estilos-tabs button {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border-radius: 16px;
+  font-size: 13px; color: var(--muted-foreground); white-space: nowrap; transition: color var(--estilos-fast) var(--estilos-ease);
+}
+.syka-estilos-tabs button:hover, .syka-estilos-tabs button[aria-selected="true"] { color: var(--foreground); }
+.syka-estilos-tabs button[aria-selected="true"] { font-weight: 500; }
+.syka-estilos-tabs button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.syka-estilos-tabs-count { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* Project filter: small toggles; the chosen one is filled in the primary ink. */
+.syka-estilos-filters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
+.syka-estilos-filters button { height: 28px; padding: 0 12px; border-radius: 8px; background: var(--syka-rail-pill); font-size: 12px; color: var(--muted-foreground); transition: background-color var(--estilos-quick) var(--estilos-ease), color var(--estilos-quick) var(--estilos-ease); }
+.syka-estilos-filters button:hover { background: var(--syka-rail-pill-hover); color: var(--foreground); }
+.syka-estilos-filters button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.syka-estilos-filters button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.syka-estilos-lead { max-width: 672px; margin-bottom: 16px; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+.syka-estilos-lead.is-flush { margin-bottom: 20px; }
+.syka-estilos-lead b { font-weight: 500; color: var(--foreground); }
+
+/* Cards */
+.syka-estilos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 24px 16px; align-content: start; }
+.syka-estilos-grid.is-wide { grid-template-columns: repeat(auto-fill, minmax(288px, 1fr)); gap: 16px; }
+/* References: three columns, four once there is room; two on a narrow window. */
+.syka-estilos-grid.is-references { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+@media (min-width: 1440px) { .syka-estilos-grid.is-references { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .syka-estilos-grid.is-references { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.syka-estilos-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; text-align: left; color: inherit; border-radius: 16px; transition: transform var(--estilos-quick) var(--estilos-ease), background-color var(--estilos-quick) var(--estilos-ease), box-shadow var(--estilos-quick) var(--estilos-ease); }
+button.syka-estilos-card:active { transform: scale(0.98); }
+.syka-estilos-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.syka-estilos-card.is-surface { padding: 8px; background: var(--syka-rail-bg); border: 1px solid var(--syka-rail-border); box-shadow: var(--syka-rail-shadow); }
+.syka-estilos-card.is-recipe { gap: 12px; padding: 16px; }
+button.syka-estilos-card.is-surface:hover { box-shadow: var(--syka-rail-shadow), 0 0 0 1px var(--estilos-hairline); background: color-mix(in srgb, var(--syka-rail-bg) 94%, var(--foreground)); }
+.syka-estilos-card-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 4px; }
+.syka-estilos-card-title { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 18px; color: var(--foreground); }
+.syka-estilos-card-title.is-big { font-size: 15px; line-height: 20px; font-weight: 500; -webkit-line-clamp: 1; }
+.syka-estilos-card-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.syka-estilos-card-sub.is-mono { margin-top: 4px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.syka-estilos-card-sub.is-wrap { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.syka-estilos-card-desc { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+
+/* A reference's frame, whole: vertical shorts sit centred over a blurred copy of themselves. */
+.syka-estilos-poster { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: var(--syka-rail-pill); box-shadow: inset 0 0 0 1px var(--estilos-hairline); transition: box-shadow var(--estilos-quick) var(--estilos-ease); }
+.syka-estilos-card.is-reference:hover .syka-estilos-poster { box-shadow: inset 0 0 0 1px var(--estilos-tick), 0 4px 16px rgb(0 0 0 / 0.12); }
+.syka-estilos-poster-blur { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(16px) saturate(1.2) brightness(0.8); opacity: 0.85; }
+.syka-estilos-poster-img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+.syka-estilos-poster-img.is-tall { width: auto; object-fit: contain; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
+.syka-estilos-chip { position: absolute; padding: 2px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.55); backdrop-filter: blur(8px); font-size: 11px; line-height: 16px; font-weight: 500; color: #fff; }
+.syka-estilos-chip.is-top { top: 8px; left: 8px; }
+.syka-estilos-chip.is-bottom { right: 8px; bottom: 8px; font-family: var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* The cut strip: one hairline track, a tick per cut, the opening cut in the accent. */
+.syka-estilos-cuts { position: relative; display: block; height: 8px; margin: 0 4px; }
+.syka-estilos-cuts::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--estilos-hairline); }
+.syka-estilos-cuts span { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--estilos-tick); }
+.syka-estilos-cuts span.is-first { width: 2px; background: var(--primary); }
+
+/* Template kits: a small title card in the kit's own type and colours. */
+.syka-estilos-kit { display: flex; flex-direction: column; justify-content: center; gap: 12px; aspect-ratio: 16 / 9; padding: 20px 24px; border-radius: 8px; overflow: hidden; }
+.syka-estilos-kit-title { font-size: 28px; line-height: 32px; letter-spacing: -0.01em; }
+.syka-estilos-kit-caption { align-self: flex-start; padding: 4px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.35); font-size: 12px; line-height: 16px; font-weight: 600; }
+.syka-estilos-swatches { display: flex; flex: none; }
+.syka-estilos-swatches span { width: 14px; height: 14px; margin-left: -4px; border-radius: 7px; box-shadow: 0 0 0 2px var(--syka-rail-bg), inset 0 0 0 1px rgb(0 0 0 / 0.1); }
+
+/* Recipes */
+.syka-estilos-frameshape { flex: none; margin-top: 4px; border-radius: 3px; border: 1.5px solid var(--syka-rail-icon); }
+.syka-estilos-structure { display: flex; gap: 2px; height: 6px; overflow: hidden; border-radius: 3px; }
+.syka-estilos-structure span { flex-basis: 0; min-width: 4px; background: var(--estilos-tick); }
+.syka-estilos-structure span:nth-child(even) { background: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.syka-estilos-structure span.is-first { background: var(--primary); }
+.syka-estilos-structure.is-detailed { height: 28px; gap: 4px; border-radius: 8px; }
+.syka-estilos-structure.is-detailed span { display: flex; align-items: center; padding: 0 8px; overflow: hidden; border-radius: 4px; color: var(--foreground); }
+.syka-estilos-structure.is-detailed span.is-first { color: var(--primary-foreground, #fff); }
+.syka-estilos-structure.is-detailed b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; font-weight: 500; }
+.syka-estilos-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.syka-estilos-badge { padding: 2px 8px; border-radius: 6px; background: var(--syka-rail-pill); font-size: 11px; line-height: 16px; color: var(--muted-foreground); }
+.syka-estilos-badge.is-mine { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--foreground); }
+.syka-estilos-meta { font-family: var(--font-mono); font-size: 11px; line-height: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* Empty states */
+.syka-estilos-empty { max-width: 480px; margin: 48px auto; padding: 32px; border-radius: 16px; background: var(--syka-rail-bg); border: 1px solid var(--syka-rail-border); box-shadow: var(--syka-rail-shadow); text-align: center; }
+.syka-estilos-empty-title { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--foreground); }
+.syka-estilos-empty-text { margin-top: 8px; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+.syka-estilos-steps { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; text-align: left; }
+.syka-estilos-steps li { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 12px; border-radius: 8px; background: var(--syka-rail-pill); color: var(--foreground); }
+.syka-estilos-steps span { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--foreground); color: var(--background); font-family: var(--font-mono); font-size: 11px; }
+.syka-estilos-error { padding: 12px 16px; border-radius: 8px; background: color-mix(in srgb, var(--destructive) 12%, transparent); font-size: 13px; line-height: 20px; color: var(--foreground); }
+
+/* Loading: transitions.dev "Skeleton loader and reveal". Placeholders pulse while the data is read; the cards that
+   replace them rise in through a soft blur, staggered over the first six. */
+.syka-estilos-skeleton { border-radius: 12px; background: var(--syka-rail-pill); animation: syka-estilos-pulse 1000ms ease-in-out infinite; }
+@keyframes syka-estilos-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.syka-estilos-enter { animation: syka-estilos-rise var(--estilos-reveal) var(--estilos-ease) both; animation-delay: calc(var(--i, 0) * var(--estilos-stagger)); }
+.syka-estilos-reveal { animation: syka-estilos-unblur var(--estilos-panel-open) ease-in-out both; }
+@keyframes syka-estilos-rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
+@keyframes syka-estilos-unblur { from { opacity: 0; filter: blur(2px); } }
+
+/* Drawer: transitions.dev "Panel reveal", sliding from the right edge. Slower in than out. */
+.syka-estilos-drawer-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.syka-estilos-drawer-layer[data-open="true"] { pointer-events: auto; }
+.syka-estilos-drawer-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 0.18); opacity: 0; transition: opacity var(--estilos-panel-close) var(--estilos-ease); }
+.syka-estilos-drawer {
+  position: absolute; top: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; width: min(544px, calc(100vw - 96px));
+  border-radius: 16px; background: var(--syka-rail-bg); border: 1px solid var(--syka-rail-border); box-shadow: var(--syka-rail-shadow), 0 24px 64px rgb(0 0 0 / 0.18);
+  transform: translateX(48px); opacity: 0; filter: blur(2px);
+  transition: transform var(--estilos-panel-close) var(--estilos-ease), opacity var(--estilos-panel-close) var(--estilos-ease), filter var(--estilos-panel-close) var(--estilos-ease);
+  will-change: transform, opacity, filter;
+}
+.syka-estilos-drawer-layer[data-open="true"] .syka-estilos-drawer-backdrop { opacity: 1; transition-duration: var(--estilos-panel-open); }
+.syka-estilos-drawer-layer[data-open="true"] .syka-estilos-drawer { transform: translateX(0); opacity: 1; filter: blur(0); transition-duration: var(--estilos-panel-open); }
+.syka-estilos-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 12px; }
+.syka-estilos-drawer-head h2 { font-size: 18px; line-height: 24px; font-weight: 500; color: var(--foreground); }
+.syka-estilos-kicker { margin-bottom: 4px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.syka-estilos-drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 20px; }
+.syka-estilos-drawer-foot { display: flex; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--estilos-hairline); }
+.syka-estilos-icon-button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--muted-foreground); transition: background-color var(--estilos-quick) var(--estilos-ease), color var(--estilos-quick) var(--estilos-ease); }
+.syka-estilos-icon-button:hover { background: var(--syka-rail-pill); color: var(--foreground); }
+.syka-estilos-button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--syka-rail-pill); font-size: 13px; color: var(--foreground); transition: background-color var(--estilos-quick) var(--estilos-ease), transform var(--estilos-quick) var(--estilos-ease); }
+.syka-estilos-button:hover { background: var(--syka-rail-pill-hover); }
+.syka-estilos-button:active { transform: scale(0.98); }
+.syka-estilos-button:focus-visible, .syka-estilos-icon-button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.syka-estilos-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 24px; }
+.syka-estilos-facts div { padding: 8px 12px; border-radius: 10px; background: var(--syka-rail-pill); }
+.syka-estilos-facts dt { font-size: 11px; line-height: 16px; color: var(--muted-foreground); }
+.syka-estilos-facts dd { margin-top: 4px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.syka-estilos-block { margin-bottom: 24px; }
+.syka-estilos-block h3 { margin-bottom: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
+.syka-estilos-shotstrip { position: relative; height: 20px; overflow: hidden; border-radius: 6px; background: var(--syka-rail-pill); }
+.syka-estilos-shotstrip span { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--syka-rail-bg); background: var(--estilos-tick); }
+.syka-estilos-shotstrip span:nth-child(even) { background: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.syka-estilos-shotstrip span.is-first { background: var(--primary); }
+.syka-estilos-frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.syka-estilos-frames.is-tall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.syka-estilos-frames figure { position: relative; }
+.syka-estilos-frames img { width: 100%; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--estilos-hairline); }
+.syka-estilos-frames figcaption { position: absolute; left: 4px; bottom: 4px; padding: 0 4px; border-radius: 4px; background: rgb(0 0 0 / 0.55); font-family: var(--font-mono); font-size: 10px; line-height: 16px; color: #fff; font-variant-numeric: tabular-nums; }
+.syka-estilos-sheet { width: 100%; border-radius: 8px; }
+.syka-estilos-note { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.syka-estilos-note code { font-family: var(--font-mono); }
+.syka-estilos-sections { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.syka-estilos-sections li { padding: 8px 12px; border-radius: 10px; background: var(--syka-rail-pill); }
+.syka-estilos-sections b { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--foreground); }
+.syka-estilos-sections span { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.syka-estilos-sections p { margin-top: 4px; font-size: 12px; line-height: 18px; color: var(--muted-foreground); }
+.syka-estilos-rules { display: flex; flex-direction: column; gap: 4px; }
+.syka-estilos-rules li { position: relative; padding-left: 16px; font-size: 13px; line-height: 20px; color: var(--foreground); }
+.syka-estilos-rules li::before { content: ""; position: absolute; left: 4px; top: 8px; width: 4px; height: 4px; border-radius: 2px; background: var(--syka-rail-icon); }
+
+@media (prefers-reduced-motion: reduce) {
+  .syka-estilos-tabs-pill, .syka-estilos-tabs button, .syka-estilos-drawer, .syka-estilos-drawer-backdrop, .syka-estilos-card, .syka-estilos-button { transition: none !important; }
+  .syka-estilos-skeleton, .syka-estilos-enter, .syka-estilos-reveal { animation: none !important; }
+}
+
+/* ---------- Estilos ---------- */
+/* Two frames side by side (three for a vertical source) as the style's face, its palette right under. */
+.syka-estilos-mosaic { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: var(--syka-rail-pill); }
+.syka-estilos-mosaic.is-tall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.syka-estilos-mosaic img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--estilos-reveal) var(--estilos-ease); }
+button.syka-estilos-card.is-style:hover .syka-estilos-mosaic img { transform: scale(1.04); }
+.syka-estilos-mosaic .syka-estilos-badge { position: absolute; top: 8px; left: 8px; background: rgb(0 0 0 / 0.56); color: rgb(255 255 255 / 0.92); backdrop-filter: blur(8px); }
+.syka-estilos-palette { display: flex; height: 20px; overflow: hidden; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--estilos-hairline); }
+.syka-estilos-palette span { flex: 1; }
+.syka-estilos-palette.is-large { height: 40px; }
+.syka-estilos-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.syka-estilos-chips span { padding: 2px 8px; border-radius: 6px; background: var(--syka-rail-pill); font-size: 11px; line-height: 16px; color: var(--muted-foreground); }
+.syka-estilos-chips.is-large span { padding: 4px 12px; font-size: 12px; color: var(--foreground); }
+.syka-estilos-swatch-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.syka-estilos-swatch-list button { display: flex; flex-direction: column; gap: 4px; text-align: left; border-radius: 8px; transition: transform var(--estilos-quick) var(--estilos-ease); }
+.syka-estilos-swatch-list button:hover { transform: translateY(-2px); }
+.syka-estilos-swatch-list button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.syka-estilos-swatch-list span { height: 56px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--estilos-hairline); }
+.syka-estilos-swatch-list code { font-family: var(--font-mono); font-size: 11px; line-height: 16px; color: var(--muted-foreground); }
+.syka-estilos-button.is-primary { background: linear-gradient(to bottom, var(--primary), var(--primary-hover)); color: var(--primary-foreground); box-shadow: 0 0 0 1px var(--primary), inset 0 1px 0 0 rgb(255 255 255 / 0.25); }
+.syka-estilos-button.is-primary:hover { background: linear-gradient(to bottom, var(--primary-hover), var(--primary-hover)); }
+@media (prefers-reduced-motion: reduce) {
+  .syka-estilos-mosaic img, .syka-estilos-swatch-list button { transition: none; }
+  button.syka-estilos-card.is-style:hover .syka-estilos-mosaic img, .syka-estilos-swatch-list button:hover { transform: none; }
+}

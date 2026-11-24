@@ -354,7 +354,8 @@ export function AgentComposer({
   useEffect(() => {
     if (!addMenuOpen && !modelMenuOpen && !suggestionsMenuOpen) return;
     const close = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node) && !modelMenuRef.current?.contains(event.target as Node) && !addMenuRef.current?.contains(event.target as Node)) {
+      // A card the picker opens beside itself (the account card) counts as part of the picker.
+      if (!rootRef.current?.contains(event.target as Node) && !modelMenuRef.current?.contains(event.target as Node) && !addMenuRef.current?.contains(event.target as Node) && !(event.target as Element | null)?.closest?.('[data-picker-satellite]')) {
         setAddMenuOpen(false);
         setModelMenuOpen(false);
         setSuggestionsMenuOpen(false);

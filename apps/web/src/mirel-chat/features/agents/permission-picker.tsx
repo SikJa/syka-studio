@@ -53,7 +53,7 @@ export function PermissionPicker({ supported, disabled = false }: {
   const menu = useRef<HTMLDivElement | null>(null);
   // The menu lives on the page (a portal): inside the composer's own stacking context the chat
   // drew over it. It opens upward from the pill, as in Syka Code.
-  const [at, setAt] = useState({ left: 0, bottom: 0 });
+  const [at, setAt] = useState<{ left: number; bottom?: number; top?: number; room?: number }>({ left: 0, bottom: 0 });
   const Icon = POLICY_ICONS[value];
   const risky = value === "full";
 
@@ -83,7 +83,12 @@ export function PermissionPicker({ supported, disabled = false }: {
         title={supported ? "Cambiar permisos" : "Este proveedor no puede pedir aprobación: trabaja con acceso completo."}
         onClick={() => {
           const rect = root.current?.getBoundingClientRect();
-          if (rect) setAt({ left: Math.max(8, rect.left - 6), bottom: window.innerHeight - rect.top + 10 });
+          // Above the pill when the menu fits there, else on the roomier side; it never runs past the window and
+          // scrolls inside what is left.
+          if (rect) {
+            const above = rect.top - 22, below = window.innerHeight - rect.bottom - 22, left = Math.max(8, rect.left - 6);
+            setAt(above >= 380 || above >= below ? { left, bottom: window.innerHeight - rect.top + 10, room: above } : { left, top: rect.bottom + 10, room: below });
+          }
           setOpen(current => !current);
         }}
       >
@@ -91,7 +96,7 @@ export function PermissionPicker({ supported, disabled = false }: {
         <span>{POLICY_TEXT[value].label}</span>
       </button>
       {open ? createPortal(
-        <div ref={menu} role="menu" aria-label="¿Cómo deben aprobarse las acciones?" className="agent-permission-menu" style={{ left: at.left, bottom: at.bottom }}>
+        <div ref={menu} role="menu" aria-label="¿Cómo deben aprobarse las acciones?" className="agent-permission-menu" data-side={at.top === undefined ? 'top' : 'bottom'} style={{ left: at.left, bottom: at.bottom, top: at.top, maxHeight: at.room }}>
           <p className="agent-permission-menu-title">¿Cómo deben aprobarse las acciones?</p>
           {!supported ? <p className="agent-permission-menu-note">Este proveedor no puede pedir aprobación: trabaja con acceso completo.</p> : null}
           {POLICIES.map(policy => {

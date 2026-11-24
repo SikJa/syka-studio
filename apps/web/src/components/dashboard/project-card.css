@@ -1,0 +1,13 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* A project card without a cover on record: a frame of its own footage fading in, or its initial on a quiet plate. */
+.syka-project-portada { animation: syka-project-portada-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes syka-project-portada-in { from { opacity: 0; filter: blur(2px); } }
+.syka-project-initial {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 40px; line-height: 1; font-weight: 450; letter-spacing: -0.02em; color: var(--muted-foreground);
+  background: var(--syka-rail-pill);
+}
+@media (prefers-reduced-motion: reduce) { .syka-project-portada { animation: none; } }

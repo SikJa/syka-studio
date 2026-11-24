@@ -119,3 +119,8 @@ Syka Studio, Diffusion Studio, HeyGen y las marcas del catálogo identifican a s
 ## Detector de planos · 10/11/2026
 
 - **rea-video, JuneYaooo** (github.com/JuneYaooo/rea-video, commit 89e27e0, Apache-2.0): el detector de cortes, saltos de toma, fundidos a negro y fundidos cruzados de `packages/agent-chat/src/host/shot-detector.ts` es un porte a TypeScript de `rea_video/shots.py`. Cambios: lee cuadros RGB crudos de FFmpeg en lugar de OpenCV; la prueba de flujo óptico que separa un movimiento de cámara de un fundido es una búsqueda del mejor desplazamiento global; no se portaron los barridos ni los golpes de motion graphics; un corte dentro de un fundido a negro toma el nombre del fundido.
+
+## Inicio, Estilos y Memoria · 24/11/2026
+
+- **Seek, de [Bencho](https://github.com/cabralorenzo/bencho)** (blocks/seek, MIT, Copyright (c) 2026 Lorenzo Cabra): la búsqueda que se abre desde un círculo, con su resorte, la compresión al tocarla y el imán, en `apps/web/src/components/ui/seek.tsx` y `seek.css`, reescrita en Solid. Sus sonidos son los de Bencho que ya están en la app.
+- **[transitions.dev](https://transitions.dev)**: las curvas y duraciones de apertura y cierre de la pestaña Estilos (`apps/web/src/components/estilos/`) siguen su contrato de transiciones, como el resto de la app.

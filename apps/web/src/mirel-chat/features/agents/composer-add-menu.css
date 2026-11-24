@@ -59,3 +59,28 @@
 @media (prefers-reduced-motion: reduce) {
   .t-dropdown { transition: none !important; }
 }
+
+/* Tactile glass, after the model picker: the menu stays frosted, the row under the pointer rises, and the plain icons
+   sit in small sunk wells beside the coloured tiles. */
+.syka-composer-add-menu{
+ --add-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.1),rgb(255 255 255/.04));
+ --add-raised-edge:inset 0 1px 0 0 rgb(255 255 255/.12),0 1px 2px 0 rgb(0 0 0/.35),0 0 0 1px rgb(0 0 0/.25);
+ --add-well-fill:rgb(0 0 0/.28);
+ --add-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.45),0 1px 0 0 rgb(255 255 255/.05);
+ padding:6px;border-radius:16px;
+}
+:root[data-kb-theme="light"] .syka-composer-add-menu{
+ --add-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.95),rgb(255 255 255/.7));
+ --add-raised-edge:inset 0 1px 0 0 #fff,0 1px 2px 0 rgb(0 0 0/.12),0 0 0 1px rgb(0 0 0/.06);
+ --add-well-fill:rgb(0 0 0/.05);
+ --add-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.08),0 1px 0 0 rgb(255 255 255/.8);
+}
+.syka-composer-add-heading{padding:10px 10px 4px;font-size:11.5px;font-weight:500;letter-spacing:.01em}
+.syka-composer-add-menu>button{height:32px;padding:0 10px 0 5px;border-radius:10px;transition:background-color 150ms cubic-bezier(.22,1,.36,1),box-shadow 150ms cubic-bezier(.22,1,.36,1)}
+.syka-composer-add-menu>button:hover,.syka-composer-add-menu>button:focus-visible{background:var(--add-raised-fill);box-shadow:var(--add-raised-edge)}
+.syka-composer-add-tile,.syka-composer-add-icon{width:22px;height:22px;flex:0 0 22px;border-radius:7px}
+.syka-composer-add-tile{box-shadow:inset 0 1px 0 rgb(255 255 255/.3),0 1px 2px rgb(0 0 0/.35)}
+.syka-composer-add-tile>svg{width:13px;height:13px}
+.syka-composer-add-icon{background:var(--add-well-fill);box-shadow:var(--add-well-edge)}
+.syka-composer-add-icon>svg{width:14px;height:14px}
+@media(prefers-reduced-motion:reduce){.syka-composer-add-menu>button{transition:none}}

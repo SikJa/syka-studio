@@ -760,3 +760,37 @@
 
 /* The context card opens to the left of the meter, inside the chat, never clipped by its edge. */
 .agent-composer-context-popover { left: auto !important; right: 0 !important; width: min(210px, calc(100vw - 32px)); }
+
+/* Tactile glass for the permission menu, after the model picker: frosted panel, the chosen way raised, each icon in
+   a small sunk well. Opening downward it grows from its top. */
+.agent-permission-menu{
+ --perm-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.1),rgb(255 255 255/.04));
+ --perm-raised-edge:inset 0 1px 0 0 rgb(255 255 255/.12),0 1px 2px 0 rgb(0 0 0/.35),0 0 0 1px rgb(0 0 0/.25);
+ --perm-well-fill:rgb(0 0 0/.28);
+ --perm-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.45),0 1px 0 0 rgb(255 255 255/.05);
+ width:min(22rem,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:none;padding:6px;border-radius:16px;
+ background:color-mix(in srgb,#18181b 78%,transparent);border-color:rgb(255 255 255/.08);
+ box-shadow:inset 0 1px 0 rgb(255 255 255/.06),0 24px 60px -24px rgb(0 0 0/.7);
+}
+:root[data-kb-theme="light"] .agent-permission-menu{
+ --perm-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.95),rgb(255 255 255/.7));
+ --perm-raised-edge:inset 0 1px 0 0 #fff,0 1px 2px 0 rgb(0 0 0/.12),0 0 0 1px rgb(0 0 0/.06);
+ --perm-well-fill:rgb(0 0 0/.05);
+ --perm-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.08),0 1px 0 0 rgb(255 255 255/.8);
+ background:color-mix(in srgb,#fbfbfc 82%,transparent);border-color:rgb(0 0 0/.08);box-shadow:0 24px 60px -28px rgb(0 0 0/.3);
+}
+.agent-permission-menu[data-side="bottom"]{animation-name:agent-permission-in-down}
+@keyframes agent-permission-in-down{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.agent-permission-menu-title{padding:6px 10px 8px;font-size:12px;font-weight:500;letter-spacing:.01em}
+.agent-permission-option{align-items:center;gap:10px;padding:7px 10px 7px 7px;border-radius:11px;transition:background-color 150ms cubic-bezier(.22,1,.36,1),box-shadow 150ms cubic-bezier(.22,1,.36,1)}
+.agent-permission-option+.agent-permission-option{margin-top:2px}
+.agent-permission-option:hover:not(:disabled),.agent-permission-option:focus-visible{background:rgb(255 255 255/.05)}
+:root[data-kb-theme="light"] .agent-permission-option:hover:not(:disabled){background:rgb(0 0 0/.04)}
+.agent-permission-option[aria-checked="true"],.agent-permission-option[aria-checked="true"]:hover{background:var(--perm-raised-fill);box-shadow:var(--perm-raised-edge)}
+.agent-permission-option-icon{box-sizing:content-box;width:15px;height:15px;margin:0;padding:7px;border-radius:9px;background:var(--perm-well-fill);box-shadow:var(--perm-well-edge)}
+.agent-permission-option[data-risky="true"] .agent-permission-option-icon{color:#f59a4a}
+.agent-permission-option-text{gap:1px}
+.agent-permission-option-text>span{font-size:13px}
+.agent-permission-option-text>small{font-size:11.5px;line-height:15px}
+.agent-permission-option-check{margin:0}
+@media (prefers-reduced-motion:reduce){.agent-permission-option{transition:none}}

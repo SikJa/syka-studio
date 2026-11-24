@@ -118,3 +118,15 @@
 /* A row with its control below needs to wrap for the label to take the full width. */
 .syka-settings-row.syka-settings-row-below { flex-wrap: wrap; }
 .syka-settings-row-below > .syka-settings-control > * { flex: 1; min-width: 0; }
+
+/* The sidebar's look carried into Settings: the page stays translucent over the app, the section list floats as a
+   panel, the chosen section and the segmented choices are raised, the search and the switches' tracks sit in wells,
+   and every card is a panel instead of a grey wash. Tokens from dashboard/sidebar.css. */
+.syka-settings-sidenav { margin: 8px; border: 1px solid var(--syka-rail-border); border-radius: 24px; background: var(--syka-rail-bg); box-shadow: var(--syka-rail-shadow); }
+.syka-settings-back:hover, .syka-settings-navrow:hover { background: var(--syka-rail-hover); }
+.syka-settings-navrow[aria-current="page"] { background: var(--syka-rail-thumb); box-shadow: var(--syka-rail-raised); }
+.syka-settings-search { background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }
+.syka-settings-shell .syka-settings-card { border: 1px solid var(--syka-rail-border); background: var(--syka-rail-bg); box-shadow: var(--syka-rail-shadow); }
+.syka-avatar-segmented { background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }
+.syka-avatar-segmented button[aria-checked="true"] { background: var(--syka-rail-thumb); box-shadow: var(--syka-rail-raised); }
+.syka-provider-catalog { background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }

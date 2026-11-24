@@ -49,6 +49,7 @@ import { registerPublication } from "./publication/register";
 import { registerStudioSettings } from "./studio-settings";
 import { registerSykaOnboarding } from "./syka-onboarding";
 import { registerSykaMemoria } from "./syka-memoria";
+import { registerSykaEstilos } from "./syka-estilos";
 import { registerSykaGlossary } from "./syka-glossary";
 import { hasActiveVideoImports, registerVideoImport } from "./video-import/register";
 import { registerStorage } from './storage/register';
@@ -101,9 +102,10 @@ const MACOS_BACKDROP = { blur: 80, red: 0.07, green: 0.07, blue: 0.07, alpha: 0.
 // `--muted-foreground` like the other title bar icons. The dark value is that
 // token flattened onto the sidebar, since the overlay takes opaque colours.
 const WINDOWS_OVERLAY_HEIGHT = 40;
+// Transparent behind the buttons: they sit on whatever panel reaches the corner instead of a grey block of their own.
 const WINDOWS_OVERLAY_COLORS = {
-  dark: { color: "#121212", symbolColor: "#a1a1a1" },
-  light: { color: "#f7f7f7", symbolColor: "#737373" },
+  dark: { color: "#00000000", symbolColor: "#a1a1a1" },
+  light: { color: "#00000000", symbolColor: "#737373" },
 };
 
 // A Squirrel.Windows install/update/uninstall launch: housekeeping only, the
@@ -267,6 +269,7 @@ registerPublication(mainBridge);
 registerStudioSettings(mainBridge);
 registerSykaOnboarding(mainBridge);
 registerSykaMemoria(mainBridge, docsDir());
+registerSykaEstilos(mainBridge, docsDir());
 registerSykaAgentSettings(mainBridge);
 setAgentProviders(registerProviders(mainBridge, runtimeRoot, pushAgentProviders));
 registerSykaDependencies(mainBridge, async () => openWrites.size > 0 || rendererExporting || dapi.isBusy() || hasActiveScreenCaptures() || isGroqTranscribing() || hasActiveVideoImports() || await isAgentChatBusy());

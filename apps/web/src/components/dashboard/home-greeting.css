@@ -2,12 +2,70 @@
 .syka-home-orb {display:grid;place-items:center;width:72px;height:72px;}
 .syka-home-orb .agent-identity-orb-hero {width:72px;height:72px;}
 .syka-home-orb .agent-identity-orb-hero canvas {width:64px !important;height:64px !important;}
-.syka-home-heading {max-width:680px;overflow-wrap:anywhere;text-wrap:balance;font-size:clamp(22px,2vw,26px);line-height:1.4;}
+.syka-home-heading {max-width:720px;overflow-wrap:anywhere;text-wrap:balance;font-size:clamp(24px,2.4vw,32px);line-height:1.25;letter-spacing:-0.01em;}
 .syka-home-intro > * {opacity:1;translate:0 0;filter:blur(0);transition:opacity 400ms cubic-bezier(.22,1,.36,1),translate 400ms cubic-bezier(.22,1,.36,1),filter 400ms cubic-bezier(.22,1,.36,1);}
 .syka-home-intro > h1 {transition-delay:70ms;}
 @starting-style {.syka-home-intro > * {opacity:0;translate:0 8px;filter:blur(3px);}}
 [data-syka-motion="reduced"] .syka-home-intro > * {transition:none;}
 @media(prefers-reduced-motion:reduce){.syka-home-intro > * {transition:none;}}
-.syka-home-hero {display:flex;flex:1 0 auto;min-height:380px;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:32px 24px;box-sizing:border-box;}
-.syka-home-prompt-stack {display:flex;flex-direction:column;align-items:center;width:min(596px,100%);min-width:0;}
+.syka-home-hero {display:flex;flex:1 0 auto;min-height:380px;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px 24px 32px;box-sizing:border-box;}
+.syka-home-prompt-stack {display:flex;flex-direction:column;align-items:center;width:min(720px,100%);min-width:0;}
 .syka-home-project-target {width:calc(100% - 40px);min-width:0;box-sizing:border-box;}
+
+/* The composer is the page's one big control: a lifted surface, after the sidebar's panel. */
+.syka-home-composer {border-radius:16px;box-shadow:var(--syka-rail-shadow);}
+/* Dark: the composer on the home page takes the panels' near-black instead of the chat's grey surface. */
+[data-kb-theme="dark"] .syka-home-composer .agent-composer-surface {background:var(--syka-rail-bg);box-shadow:var(--syka-rail-shadow);}
+
+/* The composer's controls in the panels' tactile look: actions you press are raised, states you read sit in a
+   sunk well. Home page only; the chat panel keeps its own composer. */
+.syka-home-prompt-stack .syka-home-project-target {padding:6px 6px 4px;border:1px solid var(--syka-rail-border);border-bottom:0;border-radius:16px 16px 0 0;background:color-mix(in srgb,var(--syka-rail-bg) 70%,transparent);}
+.syka-home-project-target > button {height:28px;gap:2px;padding:0 6px 0 2px;border-radius:9px;color:var(--muted-foreground);background:var(--syka-rail-pill);box-shadow:var(--syka-rail-well);transition:color 150ms ease,background 150ms ease,box-shadow 150ms ease;}
+.syka-home-project-target > button:hover,.syka-home-project-target > button[aria-expanded="true"],.syka-home-project-target > button[data-expanded] {color:var(--foreground);background:var(--syka-rail-thumb);box-shadow:var(--syka-rail-raised);}
+.syka-home-project-target > button:active {scale:.98;}
+.syka-home-composer .agent-composer-toolbar {gap:8px;}
+.syka-home-composer .agent-composer-toolbar-start,.syka-home-composer .agent-composer-toolbar-controls {gap:6px;}
+/* «+»: a raised key that turns into the open menu's mark. */
+.syka-home-composer .agent-composer-add-trigger {width:30px;height:30px;border-radius:10px;color:var(--foreground);background:var(--syka-rail-thumb);box-shadow:var(--syka-rail-raised);}
+.syka-home-composer .agent-composer-add-trigger:hover:not(:disabled) {background:var(--syka-rail-thumb);filter:brightness(1.15);}
+.syka-home-composer .agent-composer-add-trigger[aria-expanded="true"] {background:var(--syka-rail-pill);box-shadow:var(--syka-rail-well);filter:none;}
+/* Access: a state, so it sits in a well; full access keeps its warning colour and a small lit dot. */
+.syka-home-composer .agent-composer-access {height:30px;padding:0 10px 0 9px;border-radius:10px;background:var(--syka-rail-pill);box-shadow:var(--syka-rail-well);font-size:12px;transition:background 150ms ease,box-shadow 150ms ease,color 150ms ease;}
+.syka-home-composer .agent-composer-access:hover,.syka-home-composer .agent-composer-access[aria-expanded="true"] {background:var(--syka-rail-thumb);box-shadow:var(--syka-rail-raised);}
+.syka-home-composer .agent-composer-access[data-risky="true"] {color:#f59a4a;}
+.syka-home-composer .agent-composer-access[data-risky="true"]::after {content:"";width:6px;height:6px;margin-left:2px;border-radius:50%;background:#f59a4a;box-shadow:0 0 0 3px color-mix(in srgb,#f59a4a 18%,transparent),0 0 8px #f59a4a;}
+/* Context: a gauge in a well, the ring a touch thicker and lit by how full it is. */
+.syka-home-composer .agent-composer-context {height:30px;gap:5px;padding:0 9px 0 7px;border-radius:10px;background:var(--syka-rail-pill);box-shadow:var(--syka-rail-well);font-size:10px;cursor:pointer;}
+.syka-home-composer .agent-composer-context:hover {color:var(--foreground);}
+.syka-home-composer .agent-composer-context svg {width:16px;height:16px;}
+.syka-home-composer .agent-composer-context circle {stroke:color-mix(in srgb,var(--foreground) 12%,transparent);stroke-width:3;}
+.syka-home-composer .agent-composer-context[data-context-known="false"] circle {stroke:color-mix(in srgb,var(--foreground) 30%,transparent);stroke-dasharray:3 4;}
+.syka-home-composer .agent-composer-context[data-context-known="false"] > svg,.syka-home-composer .agent-composer-context[data-context-known="false"] > strong {opacity:1;}
+.syka-home-composer .agent-composer-context .agent-composer-context-value {stroke:var(--foreground);stroke-linecap:round;}
+.syka-home-composer .agent-composer-context > strong {min-width:0;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--muted-foreground);}
+.syka-home-composer .agent-composer-context-popover {box-sizing:border-box;width:240px;gap:8px;padding:12px;border:1px solid var(--syka-rail-border);border-radius:14px;background:var(--syka-rail-bg);box-shadow:var(--syka-rail-raised),0 18px 40px rgb(0 0 0 / .45);color:var(--muted-foreground);}
+.syka-home-composer .agent-composer-context-popover > span:first-child {flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:8px;border-bottom:1px solid var(--syka-rail-border);}
+.syka-home-composer .agent-composer-context-popover strong {font-size:12px;white-space:nowrap;}
+.syka-home-composer .agent-composer-context-popover em {font-style:normal;font-size:11px;line-height:15px;}
+.syka-home-composer .agent-composer-context-popover > i {display:block;height:6px;border-radius:99px;background:var(--syka-rail-pill);box-shadow:var(--syka-rail-well);overflow:hidden;}
+.syka-home-composer .agent-composer-context-popover > i > b {display:block;height:100%;border-radius:inherit;background:var(--syka-rail-thumb);box-shadow:var(--syka-rail-raised);}
+/* Model: a raised key with the engine's mark; the mic stays a quiet icon. */
+.syka-home-composer .agent-composer-model-trigger {height:30px;max-width:200px;padding:0 8px 0 4px;border-radius:10px;color:var(--foreground);background:var(--syka-rail-thumb);box-shadow:var(--syka-rail-raised);outline:none;}
+.syka-home-composer .agent-composer-model-trigger:hover:not(:disabled),.syka-home-composer .agent-composer-model-trigger:focus-visible {color:var(--foreground);background:var(--syka-rail-thumb);filter:brightness(1.15);}
+.syka-home-composer .agent-composer-model-trigger[aria-expanded="true"] {background:var(--syka-rail-pill);box-shadow:var(--syka-rail-well);filter:none;}
+.syka-home-composer .agent-composer-model-trigger span {max-width:160px;}
+.syka-home-composer .agent-composer-voice {width:30px;height:30px;border-radius:10px;background:transparent;}
+.syka-home-composer .agent-composer-voice:hover:not(:disabled) {background:var(--syka-rail-pill);box-shadow:var(--syka-rail-well);}
+@media(prefers-reduced-motion:reduce){.syka-home-project-target > button,.syka-home-composer .agent-composer-access {transition:none;}}
+
+/* The project menu in the same tactile glass: frosted panel, the row under the pointer raised, folders in wells. */
+.syka-home-project-menu {--pm-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.1),rgb(255 255 255/.04));--pm-raised-edge:inset 0 1px 0 0 rgb(255 255 255/.12),0 1px 2px 0 rgb(0 0 0/.35),0 0 0 1px rgb(0 0 0/.25);--pm-well-fill:rgb(0 0 0/.28);--pm-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.45),0 1px 0 0 rgb(255 255 255/.05);
+  width:17rem;padding:6px;border:1px solid rgb(255 255 255/.08);border-radius:16px;background:color-mix(in srgb,#18181b 78%,transparent);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);box-shadow:inset 0 1px 0 rgb(255 255 255/.06),0 24px 60px -24px rgb(0 0 0/.7);}
+[data-kb-theme="light"] .syka-home-project-menu {--pm-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.95),rgb(255 255 255/.7));--pm-raised-edge:inset 0 1px 0 0 #fff,0 1px 2px 0 rgb(0 0 0/.12),0 0 0 1px rgb(0 0 0/.06);--pm-well-fill:rgb(0 0 0/.05);--pm-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.08),0 1px 0 0 rgb(255 255 255/.8);
+  border-color:rgb(0 0 0/.08);background:color-mix(in srgb,#fbfbfc 82%,transparent);box-shadow:0 24px 60px -28px rgb(0 0 0/.3);}
+.syka-home-project-menu [role="menuitem"] {height:32px;gap:10px;padding:0 10px 0 5px;border-radius:10px;font-size:13px;transition:background-color 150ms cubic-bezier(.22,1,.36,1),box-shadow 150ms cubic-bezier(.22,1,.36,1);}
+.syka-home-project-menu [role="menuitem"]:is(:hover,:focus,[data-highlighted]) {background:var(--pm-raised-fill);box-shadow:var(--pm-raised-edge);outline:none;}
+.syka-home-project-menu [role="menuitem"] > svg:first-child,.syka-home-project-menu [role="menuitem"] > span:first-child:not(:last-child) {box-sizing:content-box;flex:none;width:14px;height:14px;padding:4px;border-radius:7px;background:var(--pm-well-fill);box-shadow:var(--pm-well-edge);}
+.syka-home-project-menu [role="separator"] {margin:6px 4px;background:var(--syka-rail-border);}
+.syka-home-project-menu [role="presentation"] > [id$="label"],.syka-home-project-menu [data-slot="dropdown-menu-group-label"] {padding:6px 10px 4px;font-size:11.5px;font-weight:500;}
+@media(prefers-reduced-motion:reduce){.syka-home-project-menu [role="menuitem"]{transition:none;}}

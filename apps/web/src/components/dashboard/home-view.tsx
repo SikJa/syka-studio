@@ -305,7 +305,7 @@ export function DashboardHomeView() {
                   </span>
                 </DropdownMenuTrigger>
                 <DropdownMenuPortal>
-                  <DropdownMenuContent class="w-60">
+                  <DropdownMenuContent class="syka-home-project-menu w-60">
                     {/* One action, not a new/open pair: the picker takes any
                         folder, and a folder that is not a project yet becomes
                         one when the prompt is sent. */}

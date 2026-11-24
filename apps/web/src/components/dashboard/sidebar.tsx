@@ -14,18 +14,20 @@ import { Dynamic } from 'solid-js/web';
 import { useColorMode } from '@kobalte/core';
 import { __iconNode as House } from 'lucide-react/dist/esm/icons/house.js';
 import { __iconNode as Folder } from 'lucide-react/dist/esm/icons/folder.js';
-import { __iconNode as Send } from 'lucide-react/dist/esm/icons/send.js';
+import { __iconNode as Instagram } from 'lucide-react/dist/esm/icons/instagram.js';
 import { __iconNode as Brain } from 'lucide-react/dist/esm/icons/brain.js';
+import { __iconNode as SwatchBook } from 'lucide-react/dist/esm/icons/swatch-book.js';
 import { __iconNode as Settings } from 'lucide-react/dist/esm/icons/settings.js';
-import { __iconNode as CircleHelp } from 'lucide-react/dist/esm/icons/circle-question-mark.js';
 import { __iconNode as Search } from 'lucide-react/dist/esm/icons/search.js';
 import { __iconNode as PanelLeft } from 'lucide-react/dist/esm/icons/panel-left.js';
 import { __iconNode as Sun } from 'lucide-react/dist/esm/icons/sun.js';
 import { __iconNode as Moon } from 'lucide-react/dist/esm/icons/moon.js';
 import { __iconNode as ChevronDown } from 'lucide-react/dist/esm/icons/chevron-down.js';
 import { __iconNode as X } from 'lucide-react/dist/esm/icons/x.js';
+import { __iconNode as Plug } from 'lucide-react/dist/esm/icons/plug.js';
+import { __iconNode as ExternalLink } from 'lucide-react/dist/esm/icons/external-link.js';
+import { __iconNode as AudioLines } from 'lucide-react/dist/esm/icons/audio-lines.js';
 import { TESTING_INSTANCE } from "@/lib/instance";
-import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverPortal, PopoverTrigger } from '@/components/ui/popover';
 import { SykaBrandOrb } from "@/components/ui/syka-brand-orb";
 import { SettingsNavIcon } from '@/components/settings/nav-icon';
@@ -37,7 +39,7 @@ import { revealTheme } from '@/lib/appearance/theme-reveal';
 import { mainBridge } from '@/lib/ipc';
 import { isInputTarget } from '@/utils';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
-import { UpdateMenu } from './update-menu';
+import { UpdateMenu, connectUpdates, updateState } from './update-menu';
 import { DependencySetupNotice } from './syka-dependencies';
 
 type IconNode = readonly (readonly [string, Record<string, string>])[];
@@ -107,14 +109,15 @@ function RailItem(props: RailItemProps) {
   );
 }
 
-export type DashboardView = 'home' | 'projects' | 'publication' | 'memory';
+export type DashboardView = 'home' | 'projects' | 'publication' | 'memory' | 'styles';
 
 type NavEntry = { key: DashboardView; label: string; icon: IconNode; keywords: string[] };
 const NAV: NavEntry[] = [
   { key: 'home', label: 'Inicio', icon: House, keywords: ['chat', 'agente', 'empezar'] },
   { key: 'projects', label: 'Proyectos', icon: Folder, keywords: ['videos', 'carpetas', 'editar'] },
-  { key: 'publication', label: 'Publicaciones', icon: Send, keywords: ['redes', 'borradores', 'publicar', 'zernio'] },
+  { key: 'publication', label: 'Publicaciones', icon: Instagram, keywords: ['redes', 'borradores', 'publicar', 'zernio'] },
   { key: 'memory', label: 'Memoria', icon: Brain, keywords: ['notas', 'reglas', 'bandeja', 'grafo', 'obsidian'] },
+  { key: 'styles', label: 'Estilos', icon: SwatchBook, keywords: ['referencias', 'plantillas', 'recetas', 'looks', 'formatos'] },
 ];
 
 const normalize = (text: string) => text.normalize('NFD').replaceAll(/\p{Diacritic}/gu, '').toLowerCase();
@@ -172,7 +175,7 @@ function ProfileCard(props: { collapsed: boolean }) {
   );
   const go = (page: SettingsPage) => { setOpen(false); openSettings(page); };
   return (
-    <Popover open={open()} onOpenChange={setOpen} placement="right-end" gutter={10}>
+    <Popover open={open()} onOpenChange={setOpen} placement="right-end" gutter={30}>
       <PopoverTrigger
         type="button"
         aria-label={displayName() || 'Perfil'}
@@ -199,7 +202,7 @@ function ProfileCard(props: { collapsed: boolean }) {
       </PopoverTrigger>
       <PopoverPortal>
         <PopoverContent class="syka-rail-menu w-[265px] rounded-2xl p-2.5">
-          <div class="flex items-center gap-2 px-2 pb-2 pt-1">
+          <div class="syka-rail-menu-head flex items-center gap-2">
             <Picture />
             <div class="flex min-w-0 flex-col">
               <span class="truncate text-[13px] text-foreground">{displayName()}</span>
@@ -234,30 +237,70 @@ type DashboardSidebarConnectCardProps = {
   onConfigure: (page: 'codex' | 'groq' | 'zernio') => void;
 };
 
-/** The nudge towards the agent setup, shown until an agent is connected. */
-export function DashboardSidebarConnectCard(props: DashboardSidebarConnectCardProps) {
+/** Zernio's mark from assets/providers/zernio.svg, drawn alone in the brand red for a white plate. */
+const ZernioMark = () => <svg viewBox="240 240 520 520" aria-hidden="true"><path fill="#EB3514" d="M253.803 294.019L253.803 478.63L540.935 403.248C576.717 393.854 609.198 426.823 599.272 462.46L519.204 749.918L702.287 749.918L740.228 563.688C743.395 548.144 738.664 532.039 727.593 520.677L483.105 269.754C471.726 258.076 455.189 252.984 439.212 256.24L253.803 294.019Z" /></svg>;
+
+const CONNECT_DISMISSED_KEY = 'syka.sidebar.connect.dismissed';
+
+/** A newer version is there, downloading or ready to install. */
+const updatePending = () => { const { phase, availableVersion } = updateState(); return ['available', 'downloading', 'ready'].includes(phase) || phase === 'error' && !!availableVersion; };
+
+/** One tool to connect: its own logo, what it is for, and a link to create its key. */
+function ConnectRow(props: { logo: JSX.Element; name: string; use: string; keysUrl?: string; keysLabel?: string; onConfigure(): void }) {
   return (
-    <div class="syka-rail-card flex w-full shrink-0 flex-col gap-3 rounded-xl p-3">
-      <div class="flex w-full flex-col gap-1">
-        <p class="truncate text-[13px] text-foreground">Conectá tus herramientas</p>
-        <p class="w-full text-[11px] text-muted-foreground">
-          Activá lo que necesites para editar, transcribir o publicar.
-        </p>
-      </div>
-      <Show when={props.agentMissing}><Button variant="secondary" class="w-full" onClick={() => props.onConfigure('codex')}>Conectar un modelo</Button></Show>
-      <Show when={props.groqMissing}>
-        <div class="flex flex-col gap-1">
-          <Button variant="secondary" class="w-full" onClick={() => props.onConfigure('groq')}>Groq · transcripción y dictado</Button>
-          <button class="text-left text-xxs text-muted-foreground hover:text-foreground" onClick={() => void mainBridge.call(MAIN_CHANNELS.APP_OPEN_EXTERNAL, {url:'https://console.groq.com/keys'})}>Crear tu API key de Groq ↗</button>
-        </div>
-      </Show>
-      <Show when={props.zernioMissing}>
-        <div class="flex flex-col gap-1">
-          <Button variant="secondary" class="w-full" onClick={() => props.onConfigure('zernio')}>Zernio · publicar en redes</Button>
-          <button class="text-left text-xxs text-muted-foreground hover:text-foreground" onClick={() => void mainBridge.call(MAIN_CHANNELS.APP_OPEN_EXTERNAL, {url:'https://zernio.com/dashboard/api-keys'})}>Crear tu API key de Zernio ↗</button>
-        </div>
-      </Show>
+    <div class="syka-connect-row group">
+      <button type="button" class="syka-connect-main focus-ring" onClick={() => props.onConfigure()}>
+        <span class="syka-connect-logo" aria-hidden="true">{props.logo}</span>
+        <span class="flex min-w-0 flex-col items-start">
+          <span class="truncate text-[13px] leading-4 text-foreground">{props.name}</span>
+          <span class="truncate text-[11px] leading-4 text-muted-foreground">{props.use}</span>
+        </span>
+      </button>
+      <Show when={props.keysUrl}>{url => (
+        <button type="button" class="syka-connect-key focus-ring" title={props.keysLabel} aria-label={props.keysLabel}
+          onClick={() => void mainBridge.call(MAIN_CHANNELS.APP_OPEN_EXTERNAL, { url: url() })}>
+          <RailIcon icon={ExternalLink} class="size-3.5" />
+        </button>
+      )}</Show>
     </div>
+  );
+}
+
+/**
+ * The nudge towards the tools Syka works with, shown while one is missing. It lives in the scrolling part of the
+ * sidebar, under the navigation, so it never covers it; closing it hides it until a different tool goes missing.
+ */
+export function DashboardSidebarConnectCard(props: DashboardSidebarConnectCardProps) {
+  const missing = () => [props.agentMissing && 'agent', props.groqMissing && 'groq', props.zernioMissing && 'zernio'].filter(Boolean).join(',');
+  const [dismissed, setDismissed] = createSignal((() => { try { return localStorage.getItem(CONNECT_DISMISSED_KEY); } catch { return null; } })());
+  const dismiss = () => { setDismissed(missing()); try { localStorage.setItem(CONNECT_DISMISSED_KEY, missing()); } catch { /* Hidden for this session only. */ } };
+  return (
+    <Show when={dismissed() !== missing()}>
+      <section class="syka-connect-card" aria-label="Conectá tus herramientas">
+        <header class="flex items-start justify-between gap-2 px-1">
+          <div class="min-w-0">
+            <p class="text-[13px] leading-5 text-foreground">Conectá tus herramientas</p>
+            <p class="text-[11px] leading-4 text-muted-foreground">Para transcribir, dictar y publicar</p>
+          </div>
+          <button type="button" class="syka-connect-close focus-ring" aria-label="Ocultar" title="Ocultar" onClick={dismiss}>
+            <RailIcon icon={X} class="size-3.5" />
+          </button>
+        </header>
+        <div class="flex flex-col gap-1">
+          <Show when={props.agentMissing}>
+            <ConnectRow logo={<RailIcon icon={Plug} class="size-4" />} name="Un modelo" use="El agente que edita" onConfigure={() => props.onConfigure('codex')} />
+          </Show>
+          <Show when={props.groqMissing}>
+            <ConnectRow logo={<span class="syka-connect-logo-groq"><RailIcon icon={AudioLines} class="size-4" /></span>} name="Groq" use="Transcripción y dictado"
+              keysUrl="https://console.groq.com/keys" keysLabel="Crear tu API key de Groq" onConfigure={() => props.onConfigure('groq')} />
+          </Show>
+          <Show when={props.zernioMissing}>
+            <ConnectRow logo={<span class="syka-connect-logo-zernio"><ZernioMark /></span>} name="Zernio" use="Publicar en redes"
+              keysUrl="https://zernio.com/dashboard/api-keys" keysLabel="Crear tu API key de Zernio" onConfigure={() => props.onConfigure('zernio')} />
+          </Show>
+        </div>
+      </section>
+    </Show>
   );
 }
 
@@ -283,7 +326,6 @@ export function DashboardSidebar(props: DashboardSidebarProps) {
   // Typing also finds the settings pages, by name or by the options inside them.
   const pages = () => needle() ? filterSettings(SETTINGS_GROUPS, query()).flatMap(group => group.sections.map(section => ({ ...section, group: group.label }))).slice(0, 6) : [];
   const secondary = () => [
-    { page: 'help' as const, label: 'Ayuda', icon: CircleHelp },
     { page: 'general' as const, label: 'Configuración', icon: Settings },
   ].filter(item => !searching() || matches(item.label));
 
@@ -316,6 +358,8 @@ export function DashboardSidebar(props: DashboardSidebarProps) {
     const timer = setTimeout(() => document.addEventListener('click', outside));
     onCleanup(() => { clearTimeout(timer); document.removeEventListener('click', outside); });
   });
+  // The sidebar shows the update button only when one is pending, so it has to hear about updates itself.
+  onMount(connectUpdates);
   onMount(() => {
     // Ctrl+L, as in BoardUI; inside a text field it keeps its own meaning (select the line).
     const shortcut = (event: KeyboardEvent) => {
@@ -336,7 +380,7 @@ export function DashboardSidebar(props: DashboardSidebarProps) {
           collapsed() ? "w-[60px] px-[11px] py-3" : "w-[260px] p-3",
         )}
       >
-        <div class="-m-2 flex min-h-0 w-[calc(100%+16px)] flex-col gap-3 overflow-y-auto p-2 [scrollbar-width:none]">
+        <div class="-m-2 flex min-h-0 w-[calc(100%+16px)] flex-1 flex-col gap-3 overflow-y-auto p-2 [scrollbar-width:none]">
           <div
             class={cx(
               "syka-rail-drag flex w-full transition-[gap] duration-300 ease-in-out",
@@ -368,7 +412,6 @@ export function DashboardSidebar(props: DashboardSidebarProps) {
                 ref={trigger}
                 type="button"
                 aria-label="Búsqueda rápida"
-                title={collapsed() ? 'Búsqueda rápida (Ctrl+L)' : undefined}
                 onClick={openSearch}
                 class={cx(
                   "syka-rail-pill flex items-center gap-2 rounded-full p-2 focus-ring",
@@ -424,16 +467,21 @@ export function DashboardSidebar(props: DashboardSidebarProps) {
               </Show>
             </nav>
           </div>
+
+          {/* Notices sit under the navigation and scroll with it, so a short window never hides the menu behind them. */}
+          <Show when={!collapsed() && !searching()}>
+            <div class="mt-auto flex w-full flex-col gap-3 empty:hidden">
+              <Show when={!!window.desktop}><DependencySetupNotice /></Show>
+              {props.connect}
+            </div>
+          </Show>
         </div>
 
         <div class="flex w-full shrink-0 flex-col gap-3 pt-3">
-          <Show when={!collapsed()}>
-            <Show when={!!window.desktop}><DependencySetupNotice /></Show>
-            {props.connect}
-          </Show>
+          {/* The update button only shows when there is one to get, coloured; otherwise it lives in Settings. */}
           <div class={cx("flex items-center justify-between", collapsed() && "flex-col gap-2")}>
             <ThemeToggle collapsed={collapsed()} />
-            <Show when={!!window.desktop}><UpdateMenu /></Show>
+            <Show when={!!window.desktop && updatePending()}><UpdateMenu /></Show>
           </div>
           <nav class="flex w-full flex-col gap-1">
             <For each={secondary()}>{item => (

@@ -15,16 +15,23 @@
   --syka-rail-active-ring: rgb(0 0 0 / 0.28);
   --syka-rail-thumb: #ffffff;
   --syka-rail-icon: #737373;
+  --syka-ground: #f1f1f2;
+  --syka-rail-well: inset 0 1px 2px 0 rgb(0 0 0 / 0.08), 0 1px 0 0 rgb(255 255 255 / 0.9);
+  --syka-rail-raised: inset 0 1px 0 0 rgb(255 255 255 / 1), 0 1px 2px 0 rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.06);
 }
+/* Dark: near-black panels on a black ground, and controls as darker wells instead of grey washes. */
 [data-kb-theme="dark"] {
-  --syka-rail-bg: #191919;
+  --syka-ground: #070708;
+  --syka-rail-bg: #111113;
   --syka-rail-border: rgb(255 255 255 / 0.06);
-  --syka-rail-shadow: 0 1px 0 0 rgb(0 0 0 / 0.1), 0 1px 12px 0 rgb(0 0 0 / 0.16), 0 0 1px 0 rgb(0 0 0 / 0.42);
-  --syka-rail-hover: rgb(255 255 255 / 0.05);
-  --syka-rail-pill: rgb(255 255 255 / 0.065);
-  --syka-rail-pill-hover: rgb(255 255 255 / 0.1);
+  --syka-rail-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.04), 0 1px 12px 0 rgb(0 0 0 / 0.4), 0 0 1px 0 rgb(0 0 0 / 0.8);
+  --syka-rail-hover: rgb(255 255 255 / 0.04);
+  --syka-rail-pill: #0a0a0b;
+  --syka-rail-pill-hover: #1a1a1d;
+  --syka-rail-well: inset 0 1px 2px 0 rgb(0 0 0 / 0.7), 0 1px 0 0 rgb(255 255 255 / 0.04);
   --syka-rail-active-ring: rgb(255 255 255 / 0.3);
-  --syka-rail-thumb: rgb(255 255 255 / 0.13);
+  --syka-rail-thumb: linear-gradient(to bottom, #2a2a2e, #1d1d20);
+  --syka-rail-raised: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.6), 0 0 0 1px rgb(0 0 0 / 0.6);
   --syka-rail-icon: #8f8f8f;
 }
 
@@ -63,7 +70,7 @@
 }
 .syka-rail-item.is-selected .syka-rail-count { color: var(--primary-foreground); background: rgb(255 255 255 / 0.22); }
 
-.syka-rail-pill { background: var(--syka-rail-pill); }
+.syka-rail-pill { background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }
 button.syka-rail-pill:hover { background: var(--syka-rail-pill-hover); }
 .syka-rail-search { box-shadow: inset 0 0 0 2px var(--syka-rail-active-ring); }
 .syka-rail-search input::-webkit-search-cancel-button { display: none; }
@@ -81,14 +88,45 @@ button.syka-rail-pill:hover { background: var(--syka-rail-pill-hover); }
   box-shadow: 0 0 0 1px var(--syka-rail-pill);
 }
 
-.syka-rail-theme { background: var(--syka-rail-pill); }
-.syka-rail-theme-thumb { background: var(--syka-rail-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.syka-rail-theme { background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }
+.syka-rail-theme-thumb { background: var(--syka-rail-thumb); box-shadow: var(--syka-rail-raised); }
 .syka-rail-theme button { color: var(--syka-rail-icon); }
 .syka-rail-theme button:hover, .syka-rail-theme button.is-on { color: var(--foreground); }
 
-.syka-rail-card { background: var(--syka-rail-pill); }
+.syka-rail-card { background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }
 button.syka-rail-card:hover { border-color: var(--syka-rail-pill-hover); }
 .syka-rail-chevron { color: var(--muted-foreground); background: var(--syka-rail-pill-hover); }
 
-.syka-rail-menu { box-shadow: var(--syka-rail-shadow), 0 12px 32px rgb(0 0 0 / 0.18); }
-.syka-rail-menu-row:hover { background: var(--syka-rail-hover); }
+/* The profile menu in the same materials: a panel, rows that rise when pointed at, the header and version in wells. */
+.syka-rail-menu { border: 1px solid var(--syka-rail-border); background: var(--syka-rail-bg); box-shadow: var(--syka-rail-shadow), 0 12px 32px rgb(0 0 0 / 0.18); }
+.syka-rail-menu-row { transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+.syka-rail-menu-row:hover, .syka-rail-menu-row:focus-visible { background: var(--syka-rail-thumb); box-shadow: var(--syka-rail-raised); }
+.syka-rail-menu-head { margin-bottom: 4px; padding: 8px; border-radius: 12px; background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }
+.syka-rail-menu .syka-rail-pill { box-shadow: var(--syka-rail-well); }
+@media (prefers-reduced-motion: reduce) { .syka-rail-menu-row { transition: none; } }
+
+/* Connect card: the rail's grey panel holding each tool as the same raised accent button as the chosen row of the
+   navigation (gradient, hairline ring, top highlight); each tool keeps its own logo. */
+.syka-connect-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 8px 8px; border-radius: 16px; background: var(--syka-rail-pill); box-shadow: var(--syka-rail-well); }
+.syka-connect-close { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin: -4px -4px 0 0; border-radius: 8px; color: var(--muted-foreground); transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+.syka-connect-close:hover { background: var(--syka-rail-pill-hover); color: var(--foreground); }
+.syka-connect-row {
+  display: flex; align-items: center; gap: 4px; border-radius: 10px; color: var(--primary-foreground);
+  background: linear-gradient(to bottom, var(--primary), var(--primary-hover));
+  box-shadow: 0 0 0 1px var(--primary), inset 0 1px 0 0 rgb(255 255 255 / 0.25);
+  transition: filter 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.syka-connect-row:hover { filter: brightness(1.06); }
+.syka-connect-row .text-foreground { color: var(--primary-foreground); }
+.syka-connect-row .text-muted-foreground { color: color-mix(in srgb, var(--primary-foreground) 75%, transparent); }
+.syka-connect-main { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; text-align: left; transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+.syka-connect-main:active { transform: scale(0.98); }
+.syka-connect-logo { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; overflow: hidden; background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 -1px 0 rgb(0 0 0 / 0.08); }
+/* Each brand as its mark in its own colour on a white plate, so neither fights the accent of the button. */
+.syka-connect-logo-groq { display: grid; place-items: center; width: 100%; height: 100%; color: #f55036; }
+.syka-connect-logo-groq svg { stroke-width: 2.2; }
+.syka-connect-logo-zernio { display: grid; place-items: center; width: 100%; height: 100%; }
+.syka-connect-logo-zernio svg { width: 18px; height: 18px; }
+.syka-connect-key { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 4px; border-radius: 8px; color: color-mix(in srgb, var(--primary-foreground) 80%, transparent); transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+.syka-connect-key:hover { background: rgb(255 255 255 / 0.16); color: var(--primary-foreground); }
+@media (prefers-reduced-motion: reduce) { .syka-connect-main, .syka-connect-row, .syka-connect-key, .syka-connect-close { transition: none; } }

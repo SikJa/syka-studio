@@ -22,6 +22,8 @@ const ICONS: Record<string, string> = {
   inbox: "M4 13l2.5-7h11L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 13h4l1.5 2.5h5L16 13h4",
   health: "M3 12h4l2-5 4 10 2-5h6",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  "panel-left": "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 5v14",
+  "panel-right": "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM15 5v14",
 };
 export function MemoriaIcon(props: { name: string; class?: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class={props.class ?? "syka-memoria-icon"} aria-hidden="true"><path d={ICONS[props.name] ?? ICONS.note} /></svg>;
@@ -31,6 +33,9 @@ type Sort = "nombre" | "nombre-desc" | "reciente";
 type Folder = { name: string; path: string; folders: Folder[]; notes: MemoriaNota[] };
 const SORT_LABEL: Record<Sort, string> = { nombre: "Nombre (A a Z)", "nombre-desc": "Nombre (Z a A)", reciente: "Modificadas recientemente" };
 const stored = <T,>(key: string, fallback: T): T => { try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } };
+
+/** The notes in a folder and every folder inside it. */
+const countNotes = (folder: Folder): number => folder.notes.length + folder.folders.reduce((sum, inner) => sum + countNotes(inner), 0);
 
 function buildTree(notes: MemoriaNota[], folders: string[], sort: Sort): Folder {
   const root: Folder = { name: "", path: "", folders: [], notes: [] };
@@ -108,7 +113,9 @@ export function MemoriaExplorer(props: { notas: MemoriaNota[]; carpetas: string[
           <button type="button" class="syka-memoria-row is-folder" style={{ "padding-left": `${0.25 + rows.depth * 0.9}rem` }} onClick={() => toggle(folder.path)}
             onContextMenu={event => { event.preventDefault(); event.stopPropagation(); setMenu({ x: event.clientX, y: event.clientY, path: folder.path, folder: true }); }}>
             <MemoriaIcon name="chevron" class={`syka-memoria-chevron${closed().has(folder.path) ? "" : " is-open"}`} />
+            <MemoriaIcon name="folder" class="syka-memoria-row-icon" />
             <span>{folder.name}</span>
+            <small class="syka-memoria-count">{countNotes(folder)}</small>
           </button>
           <Show when={!closed().has(folder.path)}><FolderRows folder={folder} depth={rows.depth + 1} /></Show>
         </>
@@ -118,6 +125,7 @@ export function MemoriaExplorer(props: { notas: MemoriaNota[]; carpetas: string[
           <button type="button" class="syka-memoria-row" classList={{ "is-active": props.actual === note.path }} style={{ "padding-left": `${1.25 + rows.depth * 0.9}rem` }}
             title={note.summary ?? note.path} onClick={() => props.actions.open(note.path)}
             onContextMenu={event => { event.preventDefault(); event.stopPropagation(); setMenu({ x: event.clientX, y: event.clientY, path: note.path, folder: false }); }}>
+            <MemoriaIcon name="note" class="syka-memoria-row-icon" />
             <span>{note.title}</span>
           </button>
         </Show>

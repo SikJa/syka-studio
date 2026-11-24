@@ -1,18 +1,43 @@
 /* The Memory section, after Obsidian: a quiet file explorer, the note, its connections. Colour only where it says
    something; everything else in the theme's ink. */
-.syka-memoria { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 14rem; height: 100%; min-height: 0; }
-.syka-memoria-tree, .syka-memoria-side { display: flex; flex-direction: column; min-height: 0; }
-.syka-memoria-tree { border-right: 1px solid var(--border); }
-.syka-memoria-side { border-left: 1px solid var(--border); overflow-y: auto; padding: 0.75rem; gap: 0.25rem; }
+/* Three floating panels with room between them, the same surface as the sidebar (BoardUI). */
+.syka-memoria { --memoria-ease: cubic-bezier(0.22, 1, 0.36, 1); position: relative; display: grid; grid-template-columns: var(--tree-w, 16rem) 12px minmax(0, 1fr) 12px var(--side-w, 15rem); height: 100%; min-height: 0; padding: 12px; box-sizing: border-box; }
+/* Each part keeps its own column, so folding one never shifts the others into the wrong track. */
+.syka-memoria-tree { grid-column: 1; } .syka-memoria-handle.is-tree { grid-column: 2; } .syka-memoria-main { grid-column: 3; }
+.syka-memoria-handle.is-side { grid-column: 4; } .syka-memoria-side { grid-column: 5; }
+.syka-memoria > * { grid-row: 1; }
+.syka-memoria[data-tree="closed"] .syka-memoria-tree, .syka-memoria[data-side="closed"] .syka-memoria-side { display: none; }
+.syka-memoria[data-side="closed"] { grid-template-columns: var(--tree-w, 16rem) 12px minmax(0, 1fr) 0 0; }
+/* The gutters between panels: drag to resize, double-click to fold. A hairline shows where you can grab. */
+.syka-memoria-handle { position: relative; cursor: col-resize; touch-action: none; }
+.syka-memoria-handle::after { content: ""; position: absolute; top: 25%; bottom: 25%; left: 5px; width: 2px; border-radius: 2px; background: var(--syka-rail-border); opacity: 0; transition: opacity 150ms var(--memoria-ease), background-color 150ms var(--memoria-ease); }
+.syka-memoria-handle:hover::after, .is-resizing .syka-memoria-handle::after { opacity: 1; background: color-mix(in srgb, var(--primary) 60%, transparent); }
+.syka-memoria[data-tree="closed"] .syka-memoria-handle.is-tree, .syka-memoria[data-side="closed"] .syka-memoria-handle.is-side { cursor: default; }
+.syka-memoria[data-tree="closed"] .syka-memoria-handle.is-tree::after, .syka-memoria[data-side="closed"] .syka-memoria-handle.is-side::after { display: none; }
+.is-resizing, .is-resizing * { cursor: col-resize !important; user-select: none; }
+/* The note's bar: the two panel switches at its ends and the note's place between them. */
+.syka-memoria-mainbar { display: flex; flex: none; align-items: center; gap: 8px; height: 48px; padding: 0 8px; border-bottom: 1px solid var(--syka-rail-border); }
+.syka-memoria-toggle { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--muted-foreground); transition: color 150ms var(--memoria-ease), background-color 150ms var(--memoria-ease), box-shadow 150ms var(--memoria-ease); }
+.syka-memoria-toggle:hover { color: var(--foreground); background: var(--syka-rail-hover); }
+.syka-memoria-toggle[aria-pressed="true"] { color: var(--foreground); background: var(--syka-rail-thumb); box-shadow: var(--syka-rail-raised); }
+.syka-memoria-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.syka-memoria-crumbs { display: flex; flex: 1; min-width: 0; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+.syka-memoria-crumbs span, .syka-memoria-crumbs b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.syka-memoria-crumbs b { font-weight: 500; color: var(--foreground); }
+.syka-memoria-mainbody { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 28px 40px 32px; display: flex; flex-direction: column; gap: 16px; }
+.syka-memoria-tree, .syka-memoria-side, .syka-memoria-main { min-height: 0; border: 1px solid var(--syka-rail-border); border-radius: 16px; background: var(--syka-rail-bg); box-shadow: var(--syka-rail-shadow); }
+.syka-memoria-tree, .syka-memoria-side { display: flex; flex-direction: column; overflow: hidden; }
+/* The graph, the inbox and health have nothing for the right panel: the middle takes its room. */
+.syka-memoria-side { overflow-y: auto; padding: 12px; gap: 4px; }
 .syka-memoria-icon { width: 1rem; height: 1rem; flex: none; }
 
 /* Ribbon: the section's views as icons, like Obsidian's left bar. */
-.syka-memoria-ribbon { display: flex; gap: 0.125rem; padding: 0.5rem 0.5rem 0.25rem; border-bottom: 1px solid var(--border); }
-.syka-memoria-ribbon button, .syka-memoria-toolbar button, .syka-memoria-footer button {
+.syka-memoria-ribbon { display: flex; align-items: center; gap: 2px; padding: 8px; border-bottom: 1px solid var(--syka-rail-border); }
+.syka-memoria-ribbon .syka-seek-under button, .syka-memoria-toolbar button, .syka-memoria-footer button {
   position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; color: var(--muted-foreground);
 }
-.syka-memoria-ribbon button:hover, .syka-memoria-toolbar button:hover, .syka-memoria-footer button:hover { background: var(--accent); color: var(--foreground); }
-.syka-memoria-ribbon button.is-active { background: var(--accent); color: var(--foreground); }
+.syka-memoria-ribbon .syka-seek-under button:hover, .syka-memoria-toolbar button:hover, .syka-memoria-footer button:hover { background: var(--accent); color: var(--foreground); }
+.syka-memoria-ribbon .syka-seek-under button.is-active { background: var(--syka-rail-pill); color: var(--foreground); }
 .syka-memoria-dot { position: absolute; top: 0.05rem; right: 0.05rem; min-width: 0.9rem; height: 0.9rem; padding: 0 0.2rem; border-radius: 999px; background: var(--foreground); color: var(--background); font-size: 0.5625rem; line-height: 0.9rem; text-align: center; }
 
 /* Explorer */
@@ -20,10 +45,14 @@
 .syka-memoria-toolbar { display: flex; justify-content: center; gap: 0.125rem; padding: 0.375rem 0.5rem; }
 .syka-memoria-toolbar-menu { position: relative; }
 .syka-memoria-rows { flex: 1; overflow-y: auto; padding: 0 0.375rem 0.75rem; }
-.syka-memoria-row { display: flex; align-items: center; gap: 0.25rem; width: 100%; min-height: 1.6rem; padding-right: 0.5rem; border-radius: 0.3rem; font-size: 0.8125rem; text-align: left; color: var(--muted-foreground); }
+.syka-memoria-row { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 28px; padding-right: 8px; border-radius: 8px; font-size: 0.8125rem; text-align: left; color: var(--muted-foreground); transition: background-color 150ms var(--memoria-ease), color 150ms var(--memoria-ease); }
+.syka-memoria-row-icon { width: 14px; height: 14px; flex: none; opacity: 0.7; }
+.syka-memoria-count { margin-left: auto; flex: none; font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
 .syka-memoria-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .syka-memoria-row.is-folder { color: var(--foreground); font-weight: 500; }
-.syka-memoria-row:hover, .syka-memoria-row.is-active { background: var(--accent); color: var(--foreground); }
+.syka-memoria-row:hover { background: var(--syka-rail-pill); color: var(--foreground); }
+.syka-memoria-row.is-active { background: var(--syka-rail-pill); color: var(--foreground); box-shadow: inset 0 0 0 1px var(--syka-rail-border); }
+.syka-memoria-row.is-active .syka-memoria-row-icon { opacity: 1; }
 .syka-memoria-chevron { width: 0.85rem; height: 0.85rem; flex: none; color: var(--muted-foreground); transition: transform 120ms ease-out; }
 .syka-memoria-chevron.is-open { transform: rotate(90deg); }
 .syka-memoria-rename { width: 100%; height: 1.6rem; border-radius: 0.3rem; background: var(--input); font-size: 0.8125rem; color: var(--foreground); outline: 1px solid var(--ring); }
@@ -48,21 +77,30 @@
 .syka-memoria-hit-text { font-size: 0.75rem; line-height: 1.4; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .syka-memoria-hit-text mark { background: color-mix(in srgb, var(--foreground) 16%, transparent); color: var(--foreground); border-radius: 2px; padding: 0 1px; }
 .syka-memoria-tree > .syka-memoria-card-meta { padding: 0 0.75rem; }
-.syka-memoria-footer { display: flex; align-items: center; gap: 0.125rem; margin-top: auto; padding: 0.375rem 0.5rem; border-top: 1px solid var(--border); }
+.syka-memoria-footer { display: flex; align-items: center; gap: 2px; margin-top: auto; padding: 6px 8px; border-top: 1px solid var(--syka-rail-border); }
 .syka-memoria-vault { flex: 1; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); padding-left: 0.25rem; }
 
 /* The note */
-.syka-memoria-main { position: relative; min-height: 0; overflow-y: auto; padding: 1rem 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
-.syka-memoria-note { display: flex; flex-direction: column; gap: 0.75rem; min-height: 0; flex: 1; max-width: 46rem; width: 100%; margin: 0 auto; }
-.syka-memoria-note-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-.syka-memoria-note-head h2, .syka-memoria-inbox-view h2 { font-size: 1.25rem; font-weight: 600; }
-.syka-memoria-note-head p { font-size: 0.75rem; color: var(--muted-foreground); margin-top: 0.25rem; }
-.syka-memoria-render { font-size: 0.9rem; line-height: 1.65; }
+.syka-memoria-main { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+.syka-memoria-note { display: flex; flex-direction: column; gap: 20px; min-height: 0; flex: 1; max-width: 680px; width: 100%; margin: 0 auto; }
+.syka-memoria-note-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding-bottom: 20px; border-bottom: 1px solid var(--syka-rail-border); }
+.syka-memoria-note-head h2, .syka-memoria-inbox-view h2 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; }
+.syka-memoria-note-head p { font-size: 13px; line-height: 20px; color: var(--muted-foreground); margin-top: 4px; }
+.syka-memoria-note-head .syka-memoria-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; line-height: 16px; }
+.syka-memoria-type { padding: 2px 8px; border-radius: 6px; background: var(--syka-rail-pill); color: var(--foreground); text-transform: capitalize; }
+/* Edit: the raised button of the sidebar's selected item. */
+.syka-memoria-raised { display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--primary-foreground); background: linear-gradient(to bottom, var(--primary), var(--primary-hover)); box-shadow: 0 0 0 1px var(--primary), inset 0 1px 0 0 rgb(255 255 255 / 0.25); transition: transform 150ms var(--memoria-ease), filter 150ms var(--memoria-ease); }
+.syka-memoria-raised:hover { filter: brightness(1.1); }
+.syka-memoria-raised:active { transform: scale(0.97); }
+.syka-memoria-raised:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.syka-memoria-render { font-size: 15px; line-height: 24px; }
 .syka-memoria-render h1 { display: none; }
-.syka-memoria-render h2 { margin: 1.1rem 0 0.4rem; font-size: 1rem; font-weight: 600; }
-.syka-memoria-render h3 { margin: 0.8rem 0 0.3rem; font-size: 0.9rem; font-weight: 600; }
-.syka-memoria-render ul { padding-left: 1.2rem; list-style: disc; }
-.syka-memoria-render p { margin: 0.4rem 0; }
+.syka-memoria-render h2 { margin: 28px 0 8px; font-size: 17px; line-height: 24px; font-weight: 600; }
+.syka-memoria-render h2:first-child { margin-top: 0; }
+.syka-memoria-render h3 { margin: 20px 0 4px; font-size: 15px; font-weight: 600; }
+.syka-memoria-render ul { display: flex; flex-direction: column; gap: 4px; padding-left: 20px; list-style: disc; }
+.syka-memoria-render li::marker { color: var(--muted-foreground); }
+.syka-memoria-render p { margin: 8px 0; }
 .syka-memoria-render a, .syka-memoria-link { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent); text-underline-offset: 3px; cursor: pointer; }
 .syka-memoria-render a:hover, .syka-memoria-link:hover { text-decoration-color: var(--foreground); }
 .syka-memoria-editor { flex: 1; min-height: 20rem; border: 1px solid var(--border); border-radius: 0.5rem; overflow: hidden; background: var(--input); }
@@ -90,12 +128,20 @@
 .syka-memoria-why ul { margin-top: 0.3rem; padding-left: 1.1rem; list-style: disc; display: flex; flex-direction: column; gap: 0.15rem; }
 .syka-memoria-why li { color: var(--foreground); }
 .syka-memoria-why li span { color: var(--muted-foreground); }
-.syka-memoria-side h3 { margin: 0.75rem 0 0.25rem; font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground); }
-.syka-memoria-item { display: block; width: 100%; padding: 0.25rem 0.5rem; border-radius: 0.3rem; font-size: 0.8125rem; text-align: left; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.syka-memoria-item:hover { background: var(--accent); color: var(--foreground); }
-.syka-memoria-props { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.5rem; font-size: 0.75rem; }
+.syka-memoria-side h3 { margin: 12px 4px 4px; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
+.syka-memoria-side h3:first-child { margin-top: 0; }
+.syka-memoria-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 4px 8px; border-radius: 8px; text-align: left; color: var(--foreground); transition: background-color 150ms var(--memoria-ease); }
+.syka-memoria-item:hover { background: var(--syka-rail-pill); }
+.syka-memoria-item-text { display: flex; flex-direction: column; min-width: 0; }
+.syka-memoria-item-text span, .syka-memoria-item-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syka-memoria-item-text span { font-size: 13px; line-height: 16px; }
+.syka-memoria-item-text small { font-size: 11px; line-height: 16px; color: var(--muted-foreground); text-transform: capitalize; }
+.syka-memoria-props { display: grid; grid-template-columns: auto 1fr; overflow: hidden; border-radius: 10px; background: var(--syka-rail-pill); font-size: 12px; line-height: 16px; }
+.syka-memoria-props dt, .syka-memoria-props dd { padding: 8px 10px; border-top: 1px solid var(--syka-rail-border); }
+.syka-memoria-props dt:first-of-type, .syka-memoria-props dd:first-of-type { border-top: 0; }
+.syka-memoria-props dd { text-align: right; color: var(--foreground); overflow-wrap: anywhere; }
 .syka-memoria-props dt { color: var(--muted-foreground); }
-.syka-memoria-path { margin-top: 0.75rem; font-size: 0.6875rem; color: var(--muted-foreground); word-break: break-all; }
+.syka-memoria-path { margin: 8px 4px 0; font-size: 0.6875rem; color: var(--muted-foreground); word-break: break-all; }
 .syka-memoria-empty, .syka-memoria-error { font-size: 0.8125rem; color: var(--muted-foreground); }
 .syka-memoria-error { color: var(--destructive); }
 
@@ -140,11 +186,19 @@
 .syka-memoria-chip:hover { background: var(--accent); }
 
 /* Narrow windows: the note keeps the room; connections and properties step aside. */
+@media (prefers-reduced-motion: reduce) {
+  .syka-memoria-row, .syka-memoria-item, .syka-memoria-raised, .syka-memoria-toggle, .syka-memoria-handle::after { transition: none; }
+}
 @media (max-width: 1180px) {
-  .syka-memoria { grid-template-columns: 13rem minmax(0, 1fr); }
-  .syka-memoria-side { display: none; }
+  .syka-memoria, .syka-memoria[data-side="closed"] { grid-template-columns: var(--tree-w) 12px minmax(0, 1fr) 0 0; }
+  .syka-memoria-side, .syka-memoria-handle.is-side { display: none; }
 }
 @media (max-width: 900px) {
-  .syka-memoria { grid-template-columns: 11rem minmax(0, 1fr); }
-  .syka-memoria-main { padding: 0.75rem 1rem; }
+  .syka-memoria, .syka-memoria[data-side="closed"] { grid-template-columns: min(var(--tree-w), 11rem) 12px minmax(0, 1fr) 0 0; }
+  .syka-memoria-mainbody { padding: 16px 20px; }
 }
+
+/* Windows draws its minimise, maximise and close buttons, on a clear ground, over the top right corner: the right
+   panel runs the full height and its header keeps that corner free. */
+[data-platform="win32"] .syka-memoria-side-title { padding-right: 132px; }
+[data-platform="win32"] .syka-memoria[data-side="closed"] .syka-memoria-mainbar { padding-right: 140px; }

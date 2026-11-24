@@ -66,3 +66,42 @@
 .syka-studio-model-fast{display:inline-grid;place-items:center;flex-shrink:0;width:16px;height:16px;border-radius:4px;color:#e0b25c;background:rgb(224 178 92 / .12)}
 .syka-studio-model-name>span:has(+small){flex-shrink:0}
 .syka-studio-model-name>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Tactile glass: the picker stays frosted, and its controls get the sidebar's relief in see-through tones so the
+   blur still shows through them. Chosen things are raised, fields are sunk, the on state is the accent's own relief. */
+.syka-model-portal .syka-studio-model-picker{
+ --picker-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.1),rgb(255 255 255/.04));
+ --picker-raised-edge:inset 0 1px 0 0 rgb(255 255 255/.12),0 1px 2px 0 rgb(0 0 0/.35),0 0 0 1px rgb(0 0 0/.25);
+ --picker-well-fill:rgb(0 0 0/.28);
+ --picker-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.45),0 1px 0 0 rgb(255 255 255/.05);
+ --syka-composer-row-hover:rgb(255 255 255/.05);
+}
+:root[data-kb-theme="light"] .syka-model-portal .syka-studio-model-picker{
+ --picker-raised-fill:linear-gradient(to bottom,rgb(255 255 255/.95),rgb(255 255 255/.7));
+ --picker-raised-edge:inset 0 1px 0 0 #fff,0 1px 2px 0 rgb(0 0 0/.12),0 0 0 1px rgb(0 0 0/.06);
+ --picker-well-fill:rgb(0 0 0/.05);
+ --picker-well-edge:inset 0 1px 2px 0 rgb(0 0 0/.08),0 1px 0 0 rgb(255 255 255/.8);
+ --syka-composer-row-hover:rgb(0 0 0/.04);
+}
+.syka-studio-picker-row{transition:background-color 150ms cubic-bezier(.22,1,.36,1),box-shadow 150ms cubic-bezier(.22,1,.36,1)}
+.syka-studio-picker-row[data-selected="true"]{background:var(--picker-raised-fill);box-shadow:var(--picker-raised-edge)}
+.syka-studio-provider-rail>button{transition:background-color 150ms cubic-bezier(.22,1,.36,1),box-shadow 150ms cubic-bezier(.22,1,.36,1)}
+.syka-studio-provider-rail>button[aria-pressed="true"]{background:var(--picker-raised-fill);box-shadow:var(--picker-raised-edge)}
+.syka-studio-picker-search{height:26px;padding:0 8px;border-radius:8px;background:var(--picker-well-fill);box-shadow:var(--picker-well-edge)}
+.syka-studio-picker-fast{border-radius:8px;background:var(--picker-raised-fill);box-shadow:var(--picker-raised-edge);color:var(--color-foreground,var(--text))}
+.syka-studio-picker-fast[aria-checked="true"]{background:linear-gradient(to bottom,var(--primary),var(--primary-hover,var(--primary)));color:var(--primary-foreground,#fff);box-shadow:0 0 0 1px var(--primary),inset 0 1px 0 0 rgb(255 255 255/.25)}
+.syka-studio-picker-more{border-radius:8px}
+.syka-studio-picker-more:hover{background:var(--syka-composer-row-hover)}
+@media(prefers-reduced-motion:reduce){.syka-studio-picker-row,.syka-studio-provider-rail>button{transition:none}}
+
+/* The engines sit in a sunk well instead of behind a divider line, and can be dragged into any order. */
+.syka-studio-provider-rail{margin:6px 0 6px 6px;border-right:0;border-radius:12px;background:var(--picker-well-fill);box-shadow:var(--picker-well-edge);padding:4px}
+.syka-studio-provider-rail>button[draggable="true"]{cursor:grab}
+.syka-studio-provider-rail>button[data-dragging="true"]{opacity:.4}
+.syka-studio-provider-rail>button[data-over="true"]{box-shadow:inset 0 2px 0 0 var(--primary)}
+/* The search takes the room the header has, so its placeholder is never cut. */
+.syka-studio-picker-center>header>span{flex:0 1 auto;min-width:0}
+.syka-studio-picker-search{flex:1 1 140px;width:auto;min-width:120px;max-width:220px}
+/* A model with no effort levels: a plain note in the column, not a slider that cannot move. */
+.syka-studio-effort-none{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:10px 8px;border-radius:10px;background:var(--picker-well-fill);box-shadow:var(--picker-well-edge);font-size:11px;line-height:15px;text-align:center;color:var(--color-muted-foreground,var(--text-soft))}
+.syka-studio-effort-none>b{font-weight:600;color:var(--color-foreground,var(--text))}

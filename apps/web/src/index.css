@@ -386,8 +386,9 @@
   --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.syka-dashboard-main { background: var(--overlay-soft); }
-[data-kb-theme="light"] .syka-dashboard-main { background: var(--background); }
+/* One ground under the floating sidebar and the content: two fills met in a visible seam below the sidebar. */
+.syka-dashboard { background: var(--syka-ground, var(--background)); }
+.syka-dashboard-main { background: transparent; }
 .syka-new-project-preview { background: var(--overlay-soft); }
 .group:hover .syka-new-project-preview { background: var(--overlay); }
 [data-kb-theme="light"] .syka-new-project-preview { background: var(--input); }

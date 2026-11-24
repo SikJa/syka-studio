@@ -50,6 +50,38 @@ export function parseAgyModels(output: string): HarnessInfo['models'] {
   return [...models.values()];
 }
 
+const EFFORT_SUFFIX = /-(low|medium|high)$/u;
+const EFFORT_LABEL = /\s*\((low|medium|high)\)\s*$/iu;
+const EFFORT_ORDER = ['low', 'medium', 'high'];
+/**
+ * `agy models` lists each effort as its own model (`gemini-3.8-flash-high`, «Gemini 3.8 Flash (High)»). The picker
+ * shows one model with its effort levels instead, after Syka Code's agyCatalog. A model offered at a single level
+ * keeps its own name and id: there is nothing to choose.
+ */
+export function agyCatalog(raw: HarnessInfo['models']): HarnessInfo['models'] {
+  const groups = new Map<string, {label: string; levels: Set<string>; first: HarnessInfo['models'][number]}>();
+  for (const model of raw) {
+    const level = EFFORT_SUFFIX.exec(model.id)?.[1];
+    const base = level ? model.id.slice(0, -level.length - 1) : model.id;
+    const group = groups.get(base) ?? {label: model.label.replace(EFFORT_LABEL, '').trim() || base, levels: new Set<string>(), first: model};
+    if (level) group.levels.add(level);
+    groups.set(base, group);
+  }
+  return [...groups].map(([base, group]) => {
+    if (group.levels.size < 2) return group.first;
+    const efforts = EFFORT_ORDER.filter(level => group.levels.has(level));
+    return {id: base, label: group.label, efforts, defaultEffort: efforts.includes('high') ? 'high' : efforts.at(-1)!};
+  });
+}
+/** The id `agy --model` takes for a model and effort; a suffixed id from an older chat is used as it is. */
+export function agyModelArg(catalog: HarnessInfo['models'], raw: readonly string[], model: string, effort?: string): string | undefined {
+  if (raw.includes(model)) return effort ? undefined : model;
+  const entry = catalog.find(item => item.id === model);
+  if (!entry?.efforts?.length) return undefined;
+  const level = effort ?? entry.defaultEffort;
+  return level && entry.efforts.includes(level) && raw.includes(`${model}-${level}`) ? `${model}-${level}` : undefined;
+}
+
 /** Bound for the short helper commands below (version, model list), not for a turn. */
 const MAX_OUTPUT = 4_000_000;
 function runOutput(config: Config, args: string[], env: HostEnv, signal: AbortSignal): Promise<string> {
@@ -102,6 +134,7 @@ async function editConfig(path: string, edit: (servers: Record<string, unknown>)
 export class AntigravityCliHarness implements Harness {
   readonly id = 'antigravity' as const;
   private models: HarnessInfo['models'] = [];
+  private raw: string[] = [];
   private config: Config;
   constructor(config: Config) { this.config = config; }
   async probe(env: HostEnv, signal: AbortSignal): Promise<HarnessInfo> {
@@ -110,7 +143,9 @@ export class AntigravityCliHarness implements Harness {
       await mkdir(this.config.profileDir, {recursive:true});
       const version = (await runOutput(this.config, ['--version'], env, signal)).trim();
       if (!/^\d+\.\d+\.\d+$/.test(version)) return {...base,status:'error',detail:'El ejecutable no se identifica como Antigravity CLI.'};
-      this.models = parseAgyModels(await runOutput(this.config, ['models'], env, signal));
+      const raw = parseAgyModels(await runOutput(this.config, ['models'], env, signal));
+      this.raw = raw.map(m => m.id);
+      this.models = agyCatalog(raw);
       // The native CLI keeps one Google account in the OS keyring for the whole
       // computer: there is no second account beside it. Switching means /logout
       // and a new login in its own terminal, offered as exactly that.
@@ -134,7 +169,7 @@ export class AntigravityCliHarness implements Harness {
   async open(options: OpenOptions): Promise<HarnessSession> {
     const profile = createHash('sha256').update(this.config.command + '\0' + (options.env.env.USERPROFILE ?? options.env.env.HOME ?? '')).digest('hex');
     if (options.resume && (!('antigravityCli' in options.resume) || options.resume.antigravityCli.profile !== profile)) throw Error('Este chat usaba otra conexión de Antigravity. Conservamos su historial; creá un chat nuevo para usar la CLI.');
-    return new AgySession(this.config, options, profile, this.models.map(m => m.id));
+    return new AgySession(this.config, options, profile, this.models, this.raw);
   }
 }
 
@@ -148,16 +183,20 @@ class AgySession implements HarnessSession {
   private config: Config;
   private options: OpenOptions;
   private profile: string;
-  private models: string[];
+  private models: HarnessInfo['models'];
+  private raw: string[];
   private mcpNamespace: string;
-  constructor(config: Config, options: OpenOptions, profile: string, models: string[]) {
-    this.config=config; this.options=options; this.profile=profile; this.models=models;
+  constructor(config: Config, options: OpenOptions, profile: string, models: HarnessInfo['models'], raw: string[]) {
+    this.config=config; this.options=options; this.profile=profile; this.models=models; this.raw=raw;
     const previous = options.resume && 'antigravityCli' in options.resume ? options.resume.antigravityCli : undefined;
     this.mcpNamespace = previous?.mcpNamespace && /^syka_[a-f0-9]{12}$/.test(previous.mcpNamespace) ? previous.mcpNamespace : 'syka_' + randomUUID().replaceAll('-', '').slice(0, 12);
     this.resume = {antigravityCli:{sessionId:previous?.sessionId ?? '',profile,mcpNamespace:this.mcpNamespace}};
   }
   send(text: string, model: string, emit: Emit, effort?: string, fast?: boolean): Promise<TurnOutcome> {
-    if (this.active || this.closed || !this.models.includes(model) || effort || fast) return Promise.resolve({status:'failed',error:'Sesión ocupada o modelo/opción no anunciado por Antigravity CLI.'});
+    // The effort picks the variant: `gemini-3.8-flash` at «high» runs as `gemini-3.8-flash-high`.
+    const variant = agyModelArg(this.models, this.raw, model, effort);
+    if (this.active || this.closed || !variant || fast) return Promise.resolve({status:'failed',error:'Sesión ocupada o modelo/opción no anunciado por Antigravity CLI.'});
+    model = variant;
     this.cancelled = false;
     this.active = this.run(text, model, emit).catch((error): TurnOutcome => {
       harnessTraceFor(this.options)?.error(error);

@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { Show, batch, createSignal } from "solid-js";
+import { Show, batch, createResource, createSignal } from "solid-js";
 import { toast } from "somoto";
 
 import {
@@ -22,6 +22,21 @@ import { formatEditedAt } from "./utils";
 import { ProjectTokenUsageLabel } from './project-token-usage';
 import { prefetchProjectChats } from '@/agent-chat/store';
 import { t } from "@/i18n";
+import { projectPortada } from "./project-portadas";
+import "./project-card.css";
+
+/**
+ * The card picture of a project with no cover on record yet: a frame of its own footage, or, when its folder has
+ * none, its initial on a quiet plate.
+ */
+function ProjectPortada(props: { dir: string; name: string }) {
+  const [src] = createResource(() => props.dir, projectPortada);
+  return (
+    <Show when={src()} fallback={
+      <span class="syka-project-initial" aria-hidden="true">{props.name.trim().charAt(0).toLocaleUpperCase("es") || "·"}</span>
+    }>{url => <img src={url()} alt="" class="syka-project-portada h-full w-full object-cover" draggable={false} />}</Show>
+  );
+}
 
 type DashboardProjectCardProps = {
   project: ProjectRecord;
@@ -153,7 +168,9 @@ export function DashboardProjectCard(props: DashboardProjectCardProps) {
           onDelete={props.onDelete}
         >
           <DashboardCardPreview>
-            <DashboardProjectThumbnail cover={props.project.cover} />
+            <Show when={props.project.cover} fallback={<ProjectPortada dir={props.project.dir} name={props.project.displayName} />}>
+              <DashboardProjectThumbnail cover={props.project.cover} />
+            </Show>
           </DashboardCardPreview>
           <div class="flex flex-col gap-1 px-2">
             <div class="relative h-4 w-full">

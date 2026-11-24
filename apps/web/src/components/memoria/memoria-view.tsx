@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { NoteEditor } from "./editor";
 import { MemoriaGraphView, MemoriaHealthView } from "./grafo";
 import { MemoriaExplorer, MemoriaIcon, type ExplorerActions } from "./explorer";
+import { Seek } from "@/components/ui/seek";
 import "./memoria.css";
 
 const call = (request: MemoriaRequest) => mainBridge.call(MAIN_CHANNELS.SYKA_MEMORIA, request) as Promise<MemoriaResponse>;
@@ -25,6 +26,16 @@ const call = (request: MemoriaRequest) => mainBridge.call(MAIN_CHANNELS.SYKA_MEM
 
 
 const KINDS: Record<string, string> = { formato: "Formato", oficio: "Oficio", estilo: "Estilo", marca: "Marca" };
+type MemoriaLayout = { tree: number; side: number; treeOpen: boolean; sideOpen: boolean };
+const LAYOUT_KEY = "syka.memoria.layout";
+const LIMITS = { tree: [192, 440], side: [200, 420] } as const;
+function leerLayout(): MemoriaLayout {
+  const fallback = { tree: 256, side: 240, treeOpen: true, sideOpen: true };
+  try { return { ...fallback, ...JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? "{}") as Partial<MemoriaLayout> }; } catch { return fallback; }
+}
+
+/** The folder a note lives in, as the explorer names it; empty at the top of the memory. */
+const folderOf = (path: string) => path.split("/").slice(0, -1).pop() ?? "";
 const capital = (text: string) => text.charAt(0).toLocaleUpperCase("es") + text.slice(1);
 /** A scope in the person's words. */
 function ambitoLegible(ambito: string): string {
@@ -60,10 +71,10 @@ function Fragmento(props: { texto: string }) {
 }
 
 /** The search panel: notes by name and by text while the person types, each with where it matched. */
-function MemoriaSearch(props: { actual: string | null; onOpen: (path: string) => void }) {
-  const [q, setQ] = createSignal("");
+function MemoriaSearch(props: { q: string; actual: string | null; onOpen: (path: string) => void; onHits?: (hits: MemoriaCoincidencia[] | null) => void }) {
+  const q = () => props.q;
   const [hits, setHits] = createSignal<MemoriaCoincidencia[] | null>(null);
-  let field!: HTMLInputElement;
+  createEffect(() => props.onHits?.(hits()));
   let turn = 0;
   createEffect(() => {
     const text = q().trim();
@@ -75,15 +86,9 @@ function MemoriaSearch(props: { actual: string | null; onOpen: (path: string) =>
     }, 120);
     onCleanup(() => clearTimeout(timer));
   });
-  onMount(() => field.focus());
   const folder = (path: string) => path.split("/").slice(0, -1).join(" › ");
   return (
     <div class="syka-memoria-searchpanel">
-      <div class="syka-memoria-search">
-        <MemoriaIcon name="search" />
-        <input ref={field} type="search" placeholder="Buscar en tus notas…" value={q()} onInput={event => setQ(event.currentTarget.value)}
-          onKeyDown={event => { if (event.key === "Enter" && hits()?.[0]) props.onOpen(hits()![0]!.ruta); if (event.key === "Escape") setQ(""); }} aria-label="Buscar en la memoria" />
-      </div>
       <Show when={hits()} fallback={<p class="syka-memoria-search-hint">Busca en el nombre y en el texto de tus notas mientras escribís. Es la misma memoria que lee el agente.</p>}>{list => (
         <>
           <p class="syka-memoria-search-hint">{list().length ? `${list().length} ${list().length === 1 ? "nota" : "notas"}` : `Ninguna nota habla de «${q().trim()}».`}</p>
@@ -153,6 +158,30 @@ export function MemoriaView() {
   const [notas, setNotas] = createSignal<MemoriaNota[]>([]);
   const [carpetas, setCarpetas] = createSignal<string[]>([]);
   const [panel, setPanel] = createSignal<"archivos" | "buscar">("archivos");
+  // The panels' widths and whether each is folded away, kept between sessions. Dragging a gutter resizes the panel
+  // beside it; double-clicking it, or the panel's own button, folds it.
+  const [layout, setLayout] = createSignal<MemoriaLayout>(leerLayout());
+  const guardarLayout = (next: MemoriaLayout) => { setLayout(next); try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(next)); } catch { /* Kept for this session only. */ } };
+  const sideShown = () => layout().sideOpen && vista() === "nota" && !!nota();
+  const arrastrar = (which: "tree" | "side") => (event: PointerEvent) => {
+    if (event.button !== 0 || !(which === "tree" ? layout().treeOpen : sideShown())) return;
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture(event.pointerId);
+    const from = event.clientX, start = layout()[which];
+    const move = (next: PointerEvent) => {
+      const delta = which === "tree" ? next.clientX - from : from - next.clientX;
+      setLayout({ ...layout(), [which]: Math.round(Math.min(LIMITS[which][1], Math.max(LIMITS[which][0], start + delta))) });
+    };
+    const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); document.documentElement.classList.remove("is-resizing"); guardarLayout(layout()); };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    document.documentElement.classList.add("is-resizing");
+  };
+  const [busqueda, setBusqueda] = createSignal("");
+  const [primera, setPrimera] = createSignal<string | null>(null);
+  // Back on the files, the search starts empty next time.
+  createEffect(() => { if (panel() === "archivos") setBusqueda(""); });
   const [pendientes, setPendientes] = createSignal<MemoriaPropuesta[]>([]);
   const [historial, setHistorial] = createSignal<MemoriaCorreccion[]>([]);
   createEffect(() => setMemoriaPendientes(pendientes().length));
@@ -245,20 +274,38 @@ export function MemoriaView() {
   onMount(() => { void cargar(); window.addEventListener("focus", cargar); onCleanup(() => window.removeEventListener("focus", cargar)); });
 
   return (
-    <div class="syka-memoria">
+    <div class="syka-memoria" data-tree={layout().treeOpen ? "open" : "closed"} data-side={sideShown() ? "open" : "closed"}
+      style={{ "--tree-w": `${layout().treeOpen ? layout().tree : 0}px`, "--side-w": `${sideShown() ? layout().side : 0}px` }}>
       <aside class="syka-memoria-tree">
         <nav class="syka-memoria-ribbon" aria-label="Memoria">
-          <button type="button" title="Archivos" aria-label="Archivos" classList={{ "is-active": panel() === "archivos" }} onClick={() => setPanel("archivos")}><MemoriaIcon name="files" /></button>
-          <button type="button" title="Buscar" aria-label="Buscar" classList={{ "is-active": panel() === "buscar" }} onClick={() => setPanel("buscar")}><MemoriaIcon name="search" /></button>
-          <button type="button" title="Grafo" aria-label="Grafo" classList={{ "is-active": vista() === "grafo" }} onClick={() => void verGrafo()}><MemoriaIcon name="graph" /></button>
-          <button type="button" title="Reglas para aprobar" aria-label="Reglas para aprobar" classList={{ "is-active": vista() === "bandeja" }} onClick={() => { setVista("bandeja"); void cargar(); }}>
-            <MemoriaIcon name="inbox" /><Show when={pendientes().length}><span class="syka-memoria-dot">{pendientes().length}</span></Show>
-          </button>
-          <button type="button" title="Salud de la memoria" aria-label="Salud de la memoria" classList={{ "is-active": vista() === "salud" }} onClick={() => void verSalud()}><MemoriaIcon name="health" /></button>
+          {/* The search is one object with the row: the circle grows over the view buttons into the field, and
+              closing it brings the files back. */}
+          <Seek
+            anchor="left"
+            corner={10}
+            open={panel() === "buscar"}
+            value={busqueda()}
+            label="Buscar en la memoria"
+            placeholder="Buscar en tus notas…"
+            onOpen={() => setPanel("buscar")}
+            onInput={setBusqueda}
+            onAway={() => { if (!busqueda().trim()) setPanel("archivos"); }}
+            onKeyDown={event => {
+              if (event.key === "Enter" && primera()) { event.preventDefault(); void abrir(primera()!); }
+              if (event.key === "Escape") { event.preventDefault(); if (busqueda()) setBusqueda(""); else setPanel("archivos"); }
+            }}
+            under={<>
+              <button type="button" aria-label="Grafo" classList={{ "is-active": vista() === "grafo" }} onClick={() => void verGrafo()}><MemoriaIcon name="graph" /></button>
+              <button type="button" aria-label="Reglas para aprobar" classList={{ "is-active": vista() === "bandeja" }} onClick={() => { setVista("bandeja"); void cargar(); }}>
+                <MemoriaIcon name="inbox" /><Show when={pendientes().length}><span class="syka-memoria-dot">{pendientes().length}</span></Show>
+              </button>
+              <button type="button" aria-label="Salud de la memoria" classList={{ "is-active": vista() === "salud" }} onClick={() => void verSalud()}><MemoriaIcon name="health" /></button>
+            </>}
+          />
         </nav>
         <Show when={panel() === "buscar"} fallback={
           <MemoriaExplorer notas={notas()} carpetas={carpetas()} actual={vista() === "nota" ? actual() : null} actions={explorer} />}>
-          <MemoriaSearch actual={vista() === "nota" ? actual() : null} onOpen={path => void abrir(path)} />
+          <MemoriaSearch q={busqueda()} actual={vista() === "nota" ? actual() : null} onOpen={path => void abrir(path)} onHits={hits => setPrimera(hits?.[0]?.ruta ?? null)} />
         </Show>
         <div class="syka-memoria-footer">
           <span class="syka-memoria-vault" title={ruta()}>Memoria</span>
@@ -266,8 +313,29 @@ export function MemoriaView() {
           <Show when={obsidian()}><button type="button" title="Abrir en Obsidian" aria-label="Abrir en Obsidian" onClick={() => void call({ action: "abrir-obsidian", ...(actual() ? { ruta: actual()! } : {}) })}><MemoriaIcon name="more" /></button></Show>
         </div>
       </aside>
+      <div class="syka-memoria-handle is-tree" role="separator" aria-orientation="vertical" aria-label="Ancho de las carpetas"
+        onPointerDown={arrastrar("tree")} onDblClick={() => guardarLayout({ ...layout(), treeOpen: !layout().treeOpen })} />
 
       <main class="syka-memoria-main">
+        {/* One place for the panels: the left switch folds the folders, the right one the connections, and between
+            them where the open note lives. Nothing floats over the note. */}
+        <div class="syka-memoria-mainbar">
+          <button type="button" class="syka-memoria-toggle" aria-label={layout().treeOpen ? "Plegar las carpetas" : "Mostrar las carpetas"} aria-pressed={layout().treeOpen}
+            onClick={() => guardarLayout({ ...layout(), treeOpen: !layout().treeOpen })}><MemoriaIcon name="panel-left" /></button>
+          <p class="syka-memoria-crumbs">
+            <Show when={vista() === "nota" && nota()} fallback={<span>{vista() === "grafo" ? "Grafo" : vista() === "bandeja" ? "Reglas para aprobar" : vista() === "salud" ? "Salud de la memoria" : "Memoria"}</span>}>{current => (
+              <>
+                <Show when={folderOf(current().meta.path)}><span>{folderOf(current().meta.path)}</span><span aria-hidden="true">/</span></Show>
+                <b>{current().meta.title}</b>
+              </>
+            )}</Show>
+          </p>
+          <Show when={vista() === "nota" && !!nota()}>
+            <button type="button" class="syka-memoria-toggle" aria-label={layout().sideOpen ? "Plegar las conexiones" : "Mostrar las conexiones"} aria-pressed={layout().sideOpen}
+              onClick={() => guardarLayout({ ...layout(), sideOpen: !layout().sideOpen })}><MemoriaIcon name="panel-right" /></button>
+          </Show>
+        </div>
+        <div class="syka-memoria-mainbody">
         <Show when={error()}><p class="syka-memoria-error" role="alert">{error()}</p></Show>
         <Show when={vista() === "grafo"}>
           <Show when={grafo()} fallback={<p class="syka-memoria-empty">El grafo todavía se está armando (Graphify indexa la memoria al abrir Syka). Probá de nuevo en un momento.</p>}>{data => (
@@ -287,12 +355,18 @@ export function MemoriaView() {
           <Show when={nota()} fallback={<p class="syka-memoria-empty">Elegí una nota.</p>}>{current => (
             <article class="syka-memoria-note">
               <header class="syka-memoria-note-head">
-                <div>
+                <div class="min-w-0">
+                  <Show when={current().meta.type || folderOf(current().meta.path)}>
+                    <p class="syka-memoria-kicker">
+                      <Show when={folderOf(current().meta.path)}><span>{folderOf(current().meta.path)}</span></Show>
+                      <Show when={current().meta.type}><span class="syka-memoria-type">{current().meta.type}</span></Show>
+                    </p>
+                  </Show>
                   <h2>{current().meta.title}</h2>
                   <Show when={current().meta.summary}><p>{current().meta.summary}</p></Show>
                 </div>
                 <div class="syka-memoria-card-actions">
-                  <Show when={editando()} fallback={<Button variant="secondary" onClick={() => { setBorrador(current().body); setEditando(true); }}>Editar</Button>}>
+                  <Show when={editando()} fallback={<button type="button" class="syka-memoria-raised" onClick={() => { setBorrador(current().body); setEditando(true); }}>Editar</button>}>
                     <Button disabled={busy()} onClick={() => void guardar()}>Guardar</Button>
                     <Button variant="ghost" onClick={() => setEditando(false)}>Cancelar</Button>
                   </Show>
@@ -329,14 +403,25 @@ export function MemoriaView() {
           </section>
         </Show>
         </Show>
+        </div>
       </main>
 
+      <div class="syka-memoria-handle is-side" role="separator" aria-orientation="vertical" aria-label="Ancho de las conexiones"
+        onPointerDown={arrastrar("side")} onDblClick={() => guardarLayout({ ...layout(), sideOpen: !layout().sideOpen })} />
       <aside class="syka-memoria-side">
         <Show when={vista() === "nota" && nota()}>{current => (
           <>
-            <h3>Conexiones</h3>
+            <h3 class="syka-memoria-side-title">Conexiones</h3>
             <Show when={enlaces().length} fallback={<p class="syka-memoria-card-meta">Sin enlaces.</p>}>
-              <For each={enlaces()}>{path => <button type="button" class="syka-memoria-item" onClick={() => void abrir(path)}>{path.split("/").pop()!.replace(/\.md$/, "")}</button>}</For>
+              <For each={enlaces()}>{path => (
+                <button type="button" class="syka-memoria-item" onClick={() => void abrir(path)}>
+                  <MemoriaIcon name="note" class="syka-memoria-row-icon" />
+                  <span class="syka-memoria-item-text">
+                    <span>{path.split("/").pop()!.replace(/\.md$/, "")}</span>
+                    <Show when={folderOf(path)}><small>{folderOf(path)}</small></Show>
+                  </span>
+                </button>
+              )}</For>
             </Show>
             <h3>Propiedades</h3>
             <dl class="syka-memoria-props">

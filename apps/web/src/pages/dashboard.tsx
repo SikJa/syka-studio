@@ -8,14 +8,19 @@ import { DashboardHomeView } from '@/components/dashboard/home-view';
 import { DashboardProjectsView } from '@/components/dashboard/projects-view';
 import { PublicationView } from '@/components/publication/drafts';
 import { MemoriaView } from '@/components/memoria/memoria-view';
+import { EstilosView } from '@/components/estilos/estilos-view';
 import { openSettings, settingsPage, type SettingsPage } from '@/components/settings/state';
 import { DashboardSidebar, DashboardSidebarConnectCard, type DashboardView } from '@/components/dashboard/sidebar';
+import { disableNativeTooltips } from '@/lib/no-native-tooltips';
 import { memoriaPendientes, setMemoriaPendientes } from '@/components/memoria/pending';
 import { chatState, ensureConnected } from '@/agent-chat/store';
 import { mainBridge } from '@/lib/ipc';
 import { MAIN_CHANNELS } from '@desktop/main-channels';
 import { isDesktop, openProjectFolder, pickProjectFolder } from '@/projects';
 import { isInputTarget } from '@/utils';
+
+// No native tooltips anywhere in the app; installed once, the first time the dashboard loads.
+disableNativeTooltips();
 
 const settingsAliases: Record<string, SettingsPage> = { settings: 'general', account: 'profile', preferences: 'appearance', mcp: 'codex', zernio: 'zernio', glossary: 'glossary', help: 'help', skills: 'skills', plugins: 'plugins', storage: 'storage', tools: 'tools', 'brand-kit': 'brand-kit', appearance: 'appearance', codex: 'codex' };
 export function DashboardPage() {
@@ -42,7 +47,7 @@ export function DashboardPage() {
   createEffect(() => { if (settingsPage() === null) void refreshConnections(); });
   const [params, setParams] = useSearchParams();
   const rawView = () => Array.isArray(params.dashboard) ? params.dashboard[0] : params.dashboard ?? 'home';
-  const view = (): DashboardView => (['home', 'projects', 'publication', 'memory'] as const).find(entry => entry === rawView()) ?? 'home';
+  const view = (): DashboardView => (['home', 'projects', 'publication', 'memory', 'styles'] as const).find(entry => entry === rawView()) ?? 'home';
   const setView = (next: string) => setParams({ dashboard: next }, { replace: true });
   createEffect(() => { const alias = settingsAliases[rawView()]; if (alias) openSettings(alias); });
   let hadSettings = false;
@@ -61,9 +66,9 @@ export function DashboardPage() {
     window.addEventListener('focus', refreshConnections);
     onCleanup(() => { connectionRevision++; window.removeEventListener('keydown', shortcut); window.removeEventListener('focus', refreshConnections); });
   });
-  return <div class="flex h-screen w-full min-h-0 flex-row overflow-hidden bg-sidebar">
+  return <div class="syka-dashboard flex h-screen w-full min-h-0 flex-row overflow-hidden">
     <DashboardSidebar view={view()} onNavigate={setView} badges={{ memory: memoriaPendientes() }}
       connect={<Show when={isDesktop() && (agentMissing() || groqConnected() === false || zernioConnected() === false)}><DashboardSidebarConnectCard agentMissing={agentMissing()} groqMissing={groqConnected() === false} zernioMissing={zernioConnected() === false} onConfigure={openSettings} /></Show>} />
-    <section class="syka-dashboard-main flex min-h-0 flex-1 flex-col"><Switch fallback={<DashboardHomeView />}><Match when={view() === 'projects'}><DashboardProjectsView /></Match><Match when={view() === 'publication'}><PublicationView /></Match><Match when={view() === 'memory'}><MemoriaView /></Match></Switch></section>
+    <section class="syka-dashboard-main flex min-h-0 flex-1 flex-col"><Switch fallback={<DashboardHomeView />}><Match when={view() === 'projects'}><DashboardProjectsView /></Match><Match when={view() === 'publication'}><PublicationView /></Match><Match when={view() === 'memory'}><MemoriaView /></Match><Match when={view() === 'styles'}><EstilosView /></Match></Switch></section>
   </div>;
 }

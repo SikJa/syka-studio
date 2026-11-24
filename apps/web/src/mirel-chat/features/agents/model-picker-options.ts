@@ -10,7 +10,7 @@ export const modelProviderId = (model: PickerModel) => model.providerId ?? model
 export function filterPickerModels(models: readonly PickerModel[], provider: string, search: string, favoritesOnly: boolean, favorites: readonly string[], freeOnly = false) {
   const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const query = normalize(search.trim());
-  return models.filter(model => modelProviderId(model) === provider && (!favoritesOnly || favorites.includes(model.id)) && (!freeOnly || model.free === true) && normalize(`${model.label} ${model.providerLabel ?? ''} ${model.description ?? ''}`).includes(query));
+  return models.filter(model => (!provider || modelProviderId(model) === provider) && (!favoritesOnly || favorites.includes(model.id)) && (!freeOnly || model.free === true) && normalize(`${model.label} ${model.providerLabel ?? ''} ${model.description ?? ''}`).includes(query));
 }
 /**
  * Services whose every model has a free tier (with usage limits), after Syka

@@ -346,6 +346,9 @@ export function currentModel(): ModelRef | null {
     if (pickerHarnesses().some(entry => entry.id === remembered.harness && (entry.status === 'checking' || entry.catalogSource === 'cache'))) return remembered;
     const harness = ready.find((entry) => entry.id === remembered.harness);
     if (harness && harness.models.some((model) => model.id === remembered.model)) return remembered;
+    // Antigravity used to list each effort as its own model (`…-high`); the same choice is now a model and a level.
+    const split = /^(.+)-(low|medium|high)$/u.exec(remembered.model);
+    if (harness && split && harness.models.some((model) => model.id === split[1] && model.efforts?.includes(split[2]!))) return { ...remembered, model: split[1]!, effort: split[2]! };
   }
   for (const pattern of PREFERRED_MODELS) {
     for (const harness of ready) {

@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AntigravityCliHarness, parseAgyModels, agyFailureMessage } from '../src/host/antigravity-cli';
+import { AntigravityCliHarness, parseAgyModels, agyCatalog, agyModelArg, agyFailureMessage } from '../src/host/antigravity-cli';
 import type { ChatEvent } from '../src/protocol';
 
 describe('official Antigravity CLI transport',()=>{
@@ -22,6 +22,20 @@ describe('official Antigravity CLI transport',()=>{
   });
   it('only accepts live tab-separated model rows, without a fabricated catalog',()=>{
     expect(parseAgyModels('Fetching available models...\nclaude-opus-5-5-low\tOpus\nclaude-opus-5-5-low\tOpus\nweird model\tbad')).toEqual([{id:'claude-opus-5-5-low',label:'Opus'}]);
+  });
+  it('shows one model per family with its effort levels, and turns the chosen level back into the CLI id',()=>{
+    const raw=parseAgyModels(['gemini-3.8-flash-high\tGemini 3.8 Flash (High)','gemini-3.8-flash-low\tGemini 3.8 Flash (Low)','gemini-3.8-flash-medium\tGemini 3.8 Flash (Medium)','gpt-oss-120b-medium\tGPT-OSS 120B (Medium)','claude-sonnet-4-6-thinking\tClaude Sonnet 4.6 (Thinking)'].join('\n'));
+    const catalog=agyCatalog(raw), ids=raw.map(m=>m.id);
+    expect(catalog).toEqual([
+      {id:'gemini-3.8-flash',label:'Gemini 3.8 Flash',efforts:['low','medium','high'],defaultEffort:'high'},
+      {id:'gpt-oss-120b-medium',label:'GPT-OSS 120B (Medium)'},
+      {id:'claude-sonnet-4-6-thinking',label:'Claude Sonnet 4.6 (Thinking)'},
+    ]);
+    expect(agyModelArg(catalog,ids,'gemini-3.8-flash','low')).toBe('gemini-3.8-flash-low');
+    expect(agyModelArg(catalog,ids,'gemini-3.8-flash')).toBe('gemini-3.8-flash-high');
+    expect(agyModelArg(catalog,ids,'gemini-3.8-flash','max')).toBeUndefined();
+    expect(agyModelArg(catalog,ids,'gemini-3.8-flash-medium')).toBe('gemini-3.8-flash-medium');
+    expect(agyModelArg(catalog,ids,'gpt-oss-120b-medium','high')).toBeUndefined();
   });
   for(const scenario of ['SUCCESS','FAILED_RESULT','MISSING_RESULT','EMPTY_RESULT','WAIT_FOREVER']) it(scenario+' preserves MCP configuration and settles the turn',async()=>{
     const cwd=await mkdtemp(join(tmpdir(),'syka-agy-'));

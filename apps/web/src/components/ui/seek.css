@@ -1,0 +1,79 @@
+/* The search circle that becomes the field, after Bencho's Seek (MIT, Lorenzo Cabra). Everything here is width: the box is sprung
+   in JS and every other value is derived from how far through that spring it is, so nothing arrives at the wrong
+   time relative to anything else. */
+.syka-seek-room { position: relative; display: flex; flex: 1; min-width: 0; height: var(--shut, 32px); align-items: center; }
+.syka-seek-under { display: flex; flex: 1; min-width: 0; align-items: center; gap: 2px; padding-right: 40px; }
+.syka-seek-room[data-anchor="left"] .syka-seek-under { justify-content: flex-end; padding-left: 40px; padding-right: 0; }
+
+/* The object: fully round at every width, so at 36 it is a circle and open it is a pill, one rule. */
+.syka-seek {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--w);
+  height: var(--shut);
+  border-radius: var(--r);
+  background: var(--syka-rail-pill);
+  overflow: hidden;
+  isolation: isolate;
+  /* the magnet and the press on one transform */
+  transform: translate(var(--lx), var(--ly)) scale(var(--sk, 1));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, box-shadow 220ms ease;
+}
+.syka-seek-room[data-anchor="left"] .syka-seek { left: 0; right: auto; }
+.syka-seek:not([data-open="true"]):hover { --sk: 1.045; background: var(--syka-rail-pill-hover); }
+/* It yields before it moves: held down, and for the 90 ms beat before it opens. */
+.syka-seek:not([data-open="true"]):active,
+.syka-seek:not([data-open="true"])[data-press="true"] { --sk: 0.93; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.syka-seek[data-open="true"] { cursor: text; box-shadow: inset 0 0 0 2px var(--syka-rail-active-ring); }
+
+/* The lens sits at the box's left inset and never animates: the box grows around it. */
+.syka-seek-lens {
+  position: absolute;
+  left: var(--inset);
+  top: 50%;
+  width: var(--lens);
+  height: var(--lens);
+  margin-top: calc(var(--lens) / -2);
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke 220ms ease, stroke-width 220ms ease;
+}
+.syka-seek:hover .syka-seek-lens { stroke: var(--foreground); }
+/* Typing: the lens thickens a hair and darkens, once per burst. */
+.syka-seek[data-busy="true"] .syka-seek-lens { stroke: var(--foreground); stroke-width: 1.8; }
+
+/* The field is there from the first frame and arrives in the last part of the width, sliding out of the lens. */
+.syka-seek-field {
+  position: absolute;
+  left: calc(var(--inset) + var(--lens) + 8px);
+  right: 32px;
+  top: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--foreground);
+  outline: none;
+  opacity: var(--say);
+  transform: translateX(calc((1 - var(--say)) * -6px));
+  pointer-events: none;
+}
+.syka-seek[data-open="true"] .syka-seek-field { pointer-events: auto; }
+.syka-seek-field::placeholder { color: var(--muted-foreground); }
+.syka-seek-field::-webkit-search-cancel-button { display: none; }
+
+.syka-seek-clear { position: absolute; top: 50%; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; margin-top: -10px; border-radius: 999px; color: var(--muted-foreground); background: var(--syka-rail-pill-hover); opacity: var(--say); }
+.syka-seek-clear:hover { color: var(--foreground); }
+.syka-seek-clear svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+.syka-seek-hit { position: absolute; inset: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.syka-seek-hit:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .syka-seek, .syka-seek-lens { transition: none; }
+  .syka-seek:not([data-open="true"]):hover, .syka-seek:not([data-open="true"]):active { --sk: 1; }
+}

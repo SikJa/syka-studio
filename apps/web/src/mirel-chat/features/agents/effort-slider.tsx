@@ -17,7 +17,7 @@ export function EffortSlider({ efforts, value, defaultValue, orientation = 'vert
      {reset !== undefined ? <button type="button" className="syka-effort-reset" aria-label="Restablecer el esfuerzo" title="Restablecer el esfuerzo predeterminado del modelo" disabled={!onChange || reset === value} onClick={() => onChange?.(reset)}><RotateCcw size={13} aria-hidden="true"/></button> : null}
      <span className="syka-effort-value">{note ?? (selected >= 0 ? efforts[selected].label : 'Automático')}</span></div>
    {orientation === 'vertical' ? <span className="syka-effort-endpoint">{efforts.at(-1)?.label}</span> : null}
-   <div className="syka-effort-control"><ReasoningEffort key={JSON.stringify(efforts.map(e => e.id))} labels={efforts.map(e => e.label)} value={index} labelledBy={titleId} orientation={orientation} stretch={100} disabled={!onChange} effect={onChange ? fast ? 'fast' : value === 'max' || value === 'ultra' ? 'ultra' : undefined : undefined} onValueChange={next => { const option = efforts[next]; if (option && option.id !== value) onChange?.(option.id); }}/></div>
+   <div className="syka-effort-control"><ReasoningEffort key={JSON.stringify(efforts.map(e => e.id))} labels={efforts.map(e => e.label)} value={index} labelledBy={titleId} orientation={orientation} stretch={100} disabled={!onChange} effect={onChange ? fast ? 'fast' : efforts.length > 1 && selected === efforts.length - 1 ? 'ultra' : undefined : undefined} onValueChange={next => { const option = efforts[next]; if (option && option.id !== value) onChange?.(option.id); }}/></div>
    {orientation === 'vertical' ? <span className="syka-effort-endpoint">{efforts[0]?.label}</span> : null}
  </div>;
 }
